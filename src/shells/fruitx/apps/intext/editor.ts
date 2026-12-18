@@ -8,11 +8,16 @@ const editors = new Map<string, EditorRef>();
 export function registerEditor(r: EditorRef) { editors.set(r.winId, r); return () => { editors.delete(r.winId); }; }
 export function editorFor(winId: string) { return editors.get(winId); }
 /** The frontmost InText document window's editor. */
+function topDoc() {
+  let best: ReturnType<typeof mainWindow> = null;
+  for (const w of useWM.getState().wins) if (w.type === 'intext' && !w.minimized && (!best || w.z > best.z)) best = w;
+  return best;
+}
 export function frontEditor(): EditorRef | null {
-  const w = mainWindow('intext');
+  const w = topDoc();
   return w ? editors.get(w.id) ?? null : null;
 }
-export function frontDoc() { return mainWindow('intext'); }
+export function frontDoc() { return topDoc(); }
 export function isRich(winId: string) { return !!useWM.getState().wins.find((w) => w.id === winId)?.props.rich; }
 
 /** Panels steal focus: restore the document's selection before running a command. */

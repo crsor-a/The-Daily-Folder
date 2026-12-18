@@ -124,7 +124,7 @@ export function LoginWindow() {
   const load = useDay((d) => d.load);
   const [picked, setPicked] = useState(false);
   const [pw, setPw] = useState('');
-  const [shake, setShake] = useState(0);
+  const [shaking, setShaking] = useState(false);
   const [fails, setFails] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { load(); }, []);
@@ -132,12 +132,12 @@ export function LoginWindow() {
   const choose = () => { if (!s.password) { logIn(); return; } setPicked(true); };
   const submit = () => {
     if (pw === s.password) { logIn(); return; }
-    playAlert(); setShake((x) => x + 1); setPw(''); setFails((f) => f + 1);
+    playAlert(); setShaking(true); window.setTimeout(() => setShaking(false), 420); setPw(''); setFails((f) => f + 1); input.current?.focus();
   };
   return (
     <div className="login-screen">
       <Wallpaper blur dim />
-      <div className={`login-panel ${shake ? 'shake' : ''}`} key={shake}>
+      <div className={`login-panel ${shaking ? 'shake' : ''}`}>
         <div className="login-wordmark"><Icon name="cornucopia" size={44} /><span>Fruit X <b>Tabby</b></span></div>
         <div className="login-users">
           <button className={`user-tile ${picked ? 'picked' : ''}`} onClick={choose}>

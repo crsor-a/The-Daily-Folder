@@ -281,7 +281,8 @@ export function ColumnView(p: ViewProps) {
     }
   }
   useEffect(() => { const el = ref.current; if (el) el.scrollLeft = el.scrollWidth; }, [columns.length, folder]);
-  const preview = selected && selected.kind !== 'folder' && selected.kind !== 'volume' ? selected : null;
+  const showPreview = useSettings((s) => s.iconView.showPreview);
+  const preview = showPreview && selected && selected.kind !== 'folder' && selected.kind !== 'volume' ? selected : null;
 
   return (
     <div className="column-view aqua-scroll" ref={ref} tabIndex={-1} onContextMenu={p.onBgMenu}
