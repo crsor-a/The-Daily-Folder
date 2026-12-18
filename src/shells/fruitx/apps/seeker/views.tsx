@@ -157,6 +157,7 @@ export function ListView(p: ViewProps) {
   const labelNames = useSettings((s) => s.labelNames);
   const nodes = useFS((s) => s.nodes);
   const drag = useUI((s) => s.drag);
+  const renamingState = useUI((s) => s.renaming);
   const sortKey = (p.win.props.sortKey as ColKey) ?? 'name';
   const sortDir = (p.win.props.sortDir as number) ?? 1;
   const expanded = new Set<string>(p.win.props.expanded ?? []);
@@ -224,7 +225,7 @@ export function ListView(p: ViewProps) {
           {rows.map(({ n, depth }) => {
             const isFolder = n.kind === 'folder' || n.kind === 'volume';
             const key = isFolder ? `folder:${n.id}` : undefined;
-            const renaming = useUI.getState().renaming?.id === n.id && useUI.getState().renaming?.scope === p.win.id;
+            const renaming = renamingState?.id === n.id && renamingState?.scope === p.win.id;
             return (
               <tr key={n.id} data-node={n.id} data-drop={key} className={`${p.sel.includes(n.id) ? 'sel' : ''} ${key && drag?.target === key ? 'drop-target' : ''}`}
                 onPointerDown={(e) => {
@@ -312,6 +313,7 @@ export function ColumnView(p: ViewProps) {
   }
 }
 function ColumnPane({ c, p, drag, onClick }: { c: { parent: string; items: FsNode[]; active?: string }; p: ViewProps; drag: string | null; onClick: (n: FsNode, parent: string) => void }) {
+  const renamingState = useUI((s) => s.renaming);
   const key = c.parent.startsWith('search') || c.parent === 'computer' ? undefined : `view:${c.parent}|col-${p.win.id}`;
   return (
     <div className={`column-pane aqua-scroll ${key && drag === key ? 'drop-target' : ''}`} data-drop={key}>
@@ -320,7 +322,7 @@ function ColumnPane({ c, p, drag, onClick }: { c: { parent: string; items: FsNod
         const active = c.active === n.id;
         const selected = p.sel.includes(n.id);
         const fkey = isFolder ? `folder:${n.id}` : undefined;
-        const renaming = useUI.getState().renaming?.id === n.id && useUI.getState().renaming?.scope === p.win.id;
+        const renaming = renamingState?.id === n.id && renamingState?.scope === p.win.id;
         return (
           <div key={n.id} data-drop={fkey} className={`column-row ${selected ? 'sel' : active ? 'path' : ''} ${fkey && drag === fkey ? 'drop-target' : ''}`}
             onPointerDown={(e) => {

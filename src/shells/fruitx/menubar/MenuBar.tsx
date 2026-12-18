@@ -118,8 +118,8 @@ function AnalogClock({ d, seconds }: { d: Date; seconds: boolean }) {
   );
 }
 
-function ClockMenu({ x, onNavigate, kbd }: { x: number; onNavigate: (d: -1 | 1) => void; kbd: boolean }) {
-  const items: MenuItem[] = [
+export function clockMenuItems(): MenuItem[] {
+  return [
     { label: longDate(new Date()), info: true },
     { separator: true },
     { label: 'View as Analog', checked: () => useSettings.getState().clockAnalog, action: () => useSettings.getState().set('clockAnalog', true) },
@@ -127,14 +127,11 @@ function ClockMenu({ x, onNavigate, kbd }: { x: number; onNavigate: (d: -1 | 1) 
     { separator: true },
     { label: 'Show Seconds', checked: () => useSettings.getState().clockSeconds, action: () => useSettings.getState().set('clockSeconds', !useSettings.getState().clockSeconds) },
   ];
-  return <MenuList items={items} x={x} y={22} keyboard={kbd} onNavigateBar={onNavigate} onClose={() => useUI.getState().set({ menuOpen: null })} />;
+}
+function ClockMenu({ x, onNavigate, kbd }: { x: number; onNavigate: (d: -1 | 1) => void; kbd: boolean }) {
+  return <MenuList items={clockMenuItems()} x={x} y={22} keyboard={kbd} onNavigateBar={onNavigate} onClose={() => useUI.getState().set({ menuOpen: null })} />;
 }
 
 export function FruitLogo() {
   return <span className="fruit-logo"><Icon name="cornucopia-mono" size={17} /></span>;
 }
-export const CLOCK_MENU_ITEMS = (): MenuItem[] => [
-  { label: 'View as Analog', action: () => useSettings.getState().set('clockAnalog', true) },
-  { label: 'View as Digital', action: () => useSettings.getState().set('clockAnalog', false) },
-  { label: 'Show Seconds', action: () => useSettings.getState().set('clockSeconds', !useSettings.getState().clockSeconds) },
-];

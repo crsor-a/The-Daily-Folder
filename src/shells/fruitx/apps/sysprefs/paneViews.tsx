@@ -103,7 +103,7 @@ function WallpaperPane() {
   const list: WallpaperDef[] = src === 'built' ? BUILT_IN : src === 'daily' ? dailyWallpapers() : SOLIDS;
   const current = effectiveWallpaperId(s.useTodaysWallpaper, s.wallpaper, todays);
   const cur = findWallpaper(current);
-  const thumb = (w: WallpaperDef) => (w.color ? { background: w.color } : { background: w.fallback, backgroundImage: wallpaperUrl(w) ? `url("${wallpaperUrl(w)}")` : undefined, backgroundSize: 'cover', backgroundPosition: 'center' });
+  const thumb = (w: WallpaperDef) => (w.color ? { background: w.color } : { backgroundColor: '#1d1d2b', backgroundImage: [wallpaperUrl(w) ? `url("${wallpaperUrl(w)}")` : '', w.fallback.includes('gradient') ? w.fallback : ''].filter(Boolean).join(', '), backgroundSize: 'cover', backgroundPosition: 'center' });
   void unlocked;
   return (
     <div className="pane wallpaper-pane">

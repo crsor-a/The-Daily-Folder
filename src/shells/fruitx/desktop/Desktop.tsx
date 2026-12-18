@@ -100,26 +100,7 @@ export function Desktop() {
     useUI.getState().set({ desktopSel: [] });
     const p = toScreen(e.clientX, e.clientY);
     const at = { x: p.x - area.left - opts.iconSize / 2, y: p.y - MENU_BAR_HEIGHT - opts.iconSize / 2 };
-    const items: MenuItem[] = [
-      { label: 'New Folder', action: () => { const id = ops.newFolder('desktop', opts.arrange === 'none' || opts.arrange === 'grid' ? at : undefined, 'desktop'); if (id) useUI.getState().set({ desktopSel: [id] }); } },
-      { label: 'Get Info', action: () => getInfo(['desktop']) },
-      ...(pasteEnabled() ? [{ label: pasteLabel(), action: () => void ops.pasteInto('desktop') } as MenuItem] : []),
-      { separator: true },
-      { label: 'Change Desktop Background…', action: () => import('../apps/sysprefs/sysprefsApp').then((m) => m.openPane('wallpaper')) },
-      { separator: true },
-      { label: 'Clean Up', action: () => desktopCleanUp(), enabled: () => desktopIconsMovable() },
-      { label: 'Clean Up By', enabled: () => desktopIconsMovable(), submenu: () => ARRANGE_LABELS.map(([k, l]) => ({ label: l, action: () => desktopCleanUp(k) })) },
-      {
-        label: 'Sort By', submenu: () => [
-          { label: 'None', checked: () => useSettings.getState().desktopView.arrange === 'none', action: () => setArrange('none') },
-          { separator: true },
-          { label: 'Snap to Grid', checked: () => useSettings.getState().desktopView.arrange === 'grid', action: () => setArrange('grid') },
-          { separator: true },
-          ...ARRANGE_LABELS.map(([k, l]) => ({ label: l, checked: () => useSettings.getState().desktopView.arrange === k, action: () => setArrange(k) })),
-        ],
-      },
-      { label: 'Show View Options', action: () => import('../apps/seeker/viewOptions').then((m) => m.openViewOptions('desktop')) },
-    ];
+    const items = desktopBackgroundMenu(at);
     useUI.getState().set({ contextMenu: { x: p.x, y: p.y, items } });
   };
 
@@ -170,6 +151,30 @@ export function Desktop() {
       {band && <div className="rubber-band" style={{ left: Math.min(band.x0, band.x1), top: Math.min(band.y0, band.y1), width: Math.abs(band.x1 - band.x0), height: Math.abs(band.y1 - band.y0) }} />}
     </div>
   );
+}
+
+export function desktopBackgroundMenu(at: { x: number; y: number }): MenuItem[] {
+  const opts = useSettings.getState().desktopView;
+  return [
+      { label: 'New Folder', action: () => { const id = ops.newFolder('desktop', opts.arrange === 'none' || opts.arrange === 'grid' ? at : undefined, 'desktop'); if (id) useUI.getState().set({ desktopSel: [id] }); } },
+      { label: 'Get Info', action: () => getInfo(['desktop']) },
+      ...(pasteEnabled() ? [{ label: pasteLabel(), action: () => void ops.pasteInto('desktop') } as MenuItem] : []),
+      { separator: true },
+      { label: 'Change Desktop Background…', action: () => import('../apps/sysprefs/sysprefsApp').then((m) => m.openPane('wallpaper')) },
+      { separator: true },
+      { label: 'Clean Up', action: () => desktopCleanUp(), enabled: () => desktopIconsMovable() },
+      { label: 'Clean Up By', enabled: () => desktopIconsMovable(), submenu: () => ARRANGE_LABELS.map(([k, l]) => ({ label: l, action: () => desktopCleanUp(k) })) },
+      {
+        label: 'Sort By', submenu: () => [
+          { label: 'None', checked: () => useSettings.getState().desktopView.arrange === 'none', action: () => setArrange('none') },
+          { separator: true },
+          { label: 'Snap to Grid', checked: () => useSettings.getState().desktopView.arrange === 'grid', action: () => setArrange('grid') },
+          { separator: true },
+          ...ARRANGE_LABELS.map(([k, l]) => ({ label: l, checked: () => useSettings.getState().desktopView.arrange === k, action: () => setArrange(k) })),
+        ],
+      },
+      { label: 'Show View Options', action: () => import('../apps/seeker/viewOptions').then((m) => m.openViewOptions('desktop')) },
+  ];
 }
 
 function setArrange(a: ArrangeBy) {

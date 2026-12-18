@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSession } from './session/session';
 import { PowerScreen, BootScreen, SetupAssistant, LoginWindow, SleepScreen, OffScreen } from './session/Screens';
-import { useSettings, highlightColor } from '../../core/settings';
+import { useSettings } from '../../core/settings';
+import { applySettingsToDom } from './theme/applySettings';
 import { useWM } from '../../wm/wm';
 import { geom } from './screen';
 import { installCursors } from './theme/cursors';
@@ -16,24 +17,14 @@ import { AppSwitcher } from './system/AppSwitcher';
 import { installKeyboard } from './system/keyboard';
 import { installScrollClick } from './system/scrollClick';
 import { Icon } from './icons/Icon';
+import { QuickLookController } from './apps/seeker/quickLook';
 import './register';
 
 const MIN_W = 1024, MIN_H = 700;
 
 function useApplySettings() {
   const s = useSettings();
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('graphite', s.appearance === 'Graphite');
-    root.classList.toggle('arrows-together', s.scrollArrows === 'together');
-    root.classList.toggle('arrows-ends', s.scrollArrows === 'ends');
-    root.classList.toggle('smooth-scroll', s.smoothScroll);
-    root.style.setProperty('--highlight', highlightColor(s));
-    const sm = { auto: ['subpixel-antialiased', '0'], standard: ['antialiased', '0'], light: ['antialiased', '0'], medium: ['subpixel-antialiased', '0.15px'], strong: ['subpixel-antialiased', '0.3px'] }[s.fontSmoothing];
-    root.style.setProperty('--smoothing', sm[0]);
-    root.style.setProperty('--text-stroke', sm[1]);
-    root.classList.toggle('font-light', s.fontSmoothing === 'light');
-  }, [s.appearance, s.scrollArrows, s.smoothScroll, s.highlight, s.highlightOther, s.fontSmoothing]);
+  useEffect(() => { applySettingsToDom(s); }, [s.appearance, s.scrollArrows, s.smoothScroll, s.highlight, s.highlightOther, s.fontSmoothing]);
 }
 
 export function FruitX() {
@@ -81,6 +72,7 @@ export function FruitX() {
             <Dock />
             <MenuBar />
             <Spotlight />
+            <QuickLookController />
             <NotificationHost />
             <AppSwitcher />
             <AlertHost />

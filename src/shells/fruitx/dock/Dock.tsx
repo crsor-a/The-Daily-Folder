@@ -119,7 +119,7 @@ export function Dock() {
                     if (isRunning && appWins.length && appWins.every((w) => w.minimized)) { const last = [...appWins].sort((a, b) => b.createdAt - a.createdAt)[0]; restoreWindow(last.id, e.shiftKey); useWM.getState().activate(app); return; }
                     launchApp(app);
                   }}
-                  onMenu={(e) => menuAt(e, appMenu(app, isRunning, hidden.includes(app)))}>
+                  onMenu={(e) => menuAt(e, dockAppMenu(app, isRunning, hidden.includes(app)))}>
                   <Icon name={app === 'sysprefs' ? 'sysprefs' : app} size={Math.round(sz)} />
                   {app === 'seeker' && hat && <span className="seasonal-hat" />}
                 </DockTile>
@@ -148,11 +148,7 @@ export function Dock() {
             return (
               <DockTile key={k} {...common} label="Trash" drop="trash" dropOn={drag?.target === 'trash'}
                 onClick={() => openNode('trash', { newWindow: true })}
-                onMenu={(e) => menuAt(e, [
-                  { label: 'Open', action: () => openNode('trash', { newWindow: true }) },
-                  { separator: true },
-                  { label: 'Empty Trash', action: () => void emptyTrash(), enabled: () => trashCount() > 0 },
-                ])}>
+                onMenu={(e) => menuAt(e, trashMenu())}>
                 <Icon name={trashFull ? 'trash-full' : 'trash-empty'} size={Math.round(sz)} />
               </DockTile>
             );
@@ -188,7 +184,7 @@ function DockTile(p: { i: number; sz: number; hover: boolean; label: string; run
   );
 }
 
-function appMenu(app: AppId, isRunning: boolean, isHidden: boolean): MenuItem[] {
+export function dockAppMenu(app: AppId, isRunning: boolean, isHidden: boolean): MenuItem[] {
   const wm = useWM.getState();
   const wins = wm.wins.filter((w) => w.app === app && !w.panel);
   const opts: MenuItem = {
@@ -220,7 +216,14 @@ function toggleKeep(app: AppId) {
   d.set({ apps: d.apps.includes(app) ? d.apps.filter((a) => a !== app) : [...d.apps, app] });
 }
 
-function stackMenu(): MenuItem[] {
+export function trashMenu(): MenuItem[] {
+  return [
+    { label: 'Open', action: () => openNode('trash', { newWindow: true }) },
+    { separator: true },
+    { label: 'Empty Trash', action: () => void emptyTrash(), enabled: () => trashCount() > 0 },
+  ];
+}
+export function stackMenu(): MenuItem[] {
   const d = useDockStore.getState();
   return [
     { label: 'Sort by', submenu: () => [

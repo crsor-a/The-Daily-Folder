@@ -5,7 +5,7 @@ import path from 'node:path';
 
 // Dev-only: serves git-ignored reference screenshots from ./reference for the overlay tool.
 function referenceScreenshots(): Plugin {
-  const dir = path.resolve(__dirname, 'reference');
+  const dir = path.resolve(import.meta.dirname, 'reference');
   return {
     name: 'reference-screenshots',
     apply: 'serve',
@@ -32,7 +32,7 @@ export default defineConfig({
   base: './',
   plugins: [react(), referenceScreenshots()],
   test: {
-    environment: 'node',
+    environment: 'jsdom',
     include: ['tests/**/*.test.ts'],
   },
 } as any);

@@ -27,7 +27,7 @@ export function SitePage({ url, nav, setTitle }: PageProps) {
   return (
     <div className="sf-site">
       <header className="sf-header">
-        <a className="sf-logo" data-href="/" onClick={(e) => nav('/', e)}><span className="sf-folder" />submit<b>folder</b>.org</a>
+        <a className="sf-logo" data-href="/" onClick={(e) => nav("/", e)}><span className="sf-folder" /><span>submit<b>folder</b>.org</span></a>
         <nav className="sf-nav">
           <a data-href="/" onClick={(e) => nav('/', e)} className={path === '/' ? 'on' : ''}>Today</a>
           <a data-href="/archive" onClick={(e) => nav('/archive', e)} className={path === '/archive' || path.startsWith('/day/') ? 'on' : ''}>Archive</a>
