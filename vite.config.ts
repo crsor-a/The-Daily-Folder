@@ -1,0 +1,38 @@
+import { defineConfig, type Plugin } from 'vite';
+import react from '@vitejs/plugin-react';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Dev-only: serves git-ignored reference screenshots from ./reference for the overlay tool.
+function referenceScreenshots(): Plugin {
+  const dir = path.resolve(__dirname, 'reference');
+  return {
+    name: 'reference-screenshots',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__reference', (req, res) => {
+        const url = decodeURIComponent((req.url || '/').split('?')[0]);
+        if (url === '/' || url === '') {
+          const files = fs.existsSync(dir)
+            ? fs.readdirSync(dir).filter((f) => /\.(png|jpe?g|webp|gif)$/i.test(f)).sort()
+            : [];
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(files));
+          return;
+        }
+        const file = path.join(dir, path.basename(url));
+        if (!fs.existsSync(file)) { res.statusCode = 404; res.end(); return; }
+        fs.createReadStream(file).pipe(res);
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  base: './',
+  plugins: [react(), referenceScreenshots()],
+  test: {
+    environment: 'node',
+    include: ['tests/**/*.test.ts'],
+  },
+} as any);
