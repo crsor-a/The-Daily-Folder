@@ -50,7 +50,9 @@ export const useDay = create<DayState>()(
         const day = get().today;
         const base = import.meta.env?.BASE_URL ?? '/';
         let content: DayContent | null = null;
-        for (const file of [`${day}.json`, 'default.json']) {
+        let available: string[] = [];
+        try { const r = await fetch(`${base}days/index.json`, { cache: 'no-cache' }); if (r.ok) available = await r.json(); } catch { /* offline */ }
+        for (const file of [...(available.includes(day) ? [`${day}.json`] : []), 'default.json']) {
           try {
             const r = await fetch(`${base}days/${file}`, { cache: 'no-cache' });
             if (r.ok && (r.headers.get('content-type') || '').includes('json')) { content = await r.json(); break; }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useWM, mainWindow, type Win } from '../../../../wm/wm';
+import { useWM, type Win } from '../../../../wm/wm';
 import { useSettings } from '../../../../core/settings';
 import { registerApp } from '../lifecycle';
 import { registerMenus, appMenu, windowMenu, helpMenu } from '../../../../menus/registry';
@@ -12,7 +12,11 @@ import { openAboutApp } from '../about/aboutApp';
 import { quitApp, launchApp } from '../../system/actions';
 
 const GRID_W = 668;
-function front() { return mainWindow('sysprefs'); }
+function front(): Win | null {
+  let best: Win | null = null;
+  for (const w of useWM.getState().wins) if (w.type === 'sysprefs' && !w.minimized && (!best || w.z > best.z)) best = w;
+  return best;
+}
 
 export function openPane(pane: string | null) {
   const go = () => {

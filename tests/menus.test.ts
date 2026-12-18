@@ -55,6 +55,12 @@ const STATES: Record<string, () => void> = {
   },
   'InText document': () => { useWM.getState().open({ type: 'intext', app: 'intext', title: 'Untitled', w: 500, h: 400, props: { rich: true, docId: null, meta: {}, deftab: 560 } }); },
   'Sahara window': () => { useWM.getState().open({ type: 'sahara', app: 'sahara', title: 'x', w: 800, h: 600, props: { tabs: [{ id: 't', url: 'http://submitfolder.org/', pending: null, back: [], forward: [], title: 'x', progress: 0 }], active: 0, zoom: 1, encoding: 'utf8' } }); },
+  'About/Help windows in front of every app': () => {
+    for (const app of ['seeker', 'intext', 'sahara', 'sysprefs'] as const) {
+      useWM.getState().open({ type: 'help', app, title: 'Help', w: 400, h: 300, props: { app, topic: 'x' } });
+      useWM.getState().open({ type: 'about-app', app, title: '', w: 300, h: 250, props: { app } });
+    }
+  },
   'System Configuration': () => { useWM.getState().open({ type: 'sysprefs', app: 'sysprefs', title: 'System Configuration', w: 668, h: 400, props: { pane: null, back: [], forward: [], q: '' } }); },
 };
 

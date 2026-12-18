@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useWM, mainWindow, type Win } from '../../../../wm/wm';
+import { useWM, type Win } from '../../../../wm/wm';
 import { useUI } from '../../../../ui/ui';
 import { useSettings } from '../../../../core/settings';
 import { registerApp } from '../lifecycle';
@@ -22,7 +22,11 @@ export function newWindow(url = HOME) {
   window.setTimeout(() => go(id, url, { push: false, tabId: t.id }), 0);
   return id;
 }
-const front = () => mainWindow('sahara');
+function front(): Win | null {
+  let best: Win | null = null;
+  for (const w of useWM.getState().wins) if (w.type === 'sahara' && !w.minimized && (!best || w.z > best.z)) best = w;
+  return best;
+}
 
 /** Links from other apps (Help, About) follow the "Open links from applications" preference. */
 export function openLinkFromApp(url: string) {
