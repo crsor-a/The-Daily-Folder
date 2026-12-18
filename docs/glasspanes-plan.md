@@ -84,7 +84,7 @@ We never host Microsoft font files. **Wine Tahoma** (LGPL, from the Wine project
 
 GlassPanes icons are brighter and rounder than Fruit X's, with a soft drop shadow and a slight 3/4 angle.
 
-- **GlassPanes logo:** three overlapping glass panes fanned like cards, tinted teal, amber and violet, with a white gleam. **Never** a four-color waving flag. Versions: full color (boot screen, Welcome screen, System Properties, Start button) and a one-color version for small sizes.
+- **GlassPanes logo (decided):** a real sash window seen straight on: a white frame with visible depth, a cross bar with a small brass latch at the center, and **four clear, see-through panes**. Whatever is behind the logo shows through the glass (the Bliss hill on the Welcome screen); each pane has a faint tinted edge (teal, amber, violet, sky) and a white gleam in its top-left corner. It never waves, is never drawn in perspective, and is never four floating colored tiles: the frame, latch and see-through glass are what make it an object rather than the flag or the modern four-tile mark. Versions: full color (boot screen, Welcome screen, System Properties, Start button) and a one-color outline for 16 px. Sketch: [glasspanes-logo.png](glasspanes-logo.png).
 - Program icons: **Pane Explorer** (an open folder with a magnifying glass), **Scratchpad** (a spiral notepad with a pencil), **Internet Ruminator** (a blue sphere with a chewing cow's-jaw swoosh — the "ruminator" joke; keep it subtle), **Command Panel** (a panel of colored switches and knobs), **Task Manager** (a little bar graph), **Run** (a running arrow), **Search** (a magnifier over a page).
 - Places: **My Computer** (a beige tower and monitor), **Local Disk (C:)** (a gray drive with a small GlassPanes logo), **My Documents** (yellow folder with a page), **Recycle Bin** empty/full (a rounded blue-gray bin, recycling-style arrows drawn our own way), Tasks and Finished folders (yellow folder with a checklist / a checkmark), generic yellow folder, Program Files folder, WINDOWS folder.
 - Documents: text document (.txt), rich text (.rtf), image, generic, shortcut arrow overlay (a small white box with a curved blue arrow).
@@ -122,7 +122,7 @@ The Fruit X wallpapers (auroras) also appear in GlassPanes' list, and vice versa
 | **Navigation click** | Every page load in Internet Ruminator (the tiny mechanical click; a big part of the era's feel) |
 | **Menu command / pop-up** | Off by default (matches the default sound scheme) |
 
-Global mute and scheme choice live in Command Panel → Sounds is **out of scope**; instead, one checkbox in Display Properties → Appearance → Effects: "Play GlassPanes sounds." *(Open decision 6: give sounds their own small page instead.)*
+There is no Sounds page. One checkbox in Display Properties → Appearance → Effects, "Play GlassPanes sounds," is the global mute (decision 6).
 
 ---
 
@@ -149,7 +149,7 @@ First visit ever: shared setup. If the player already set up Fruit X, GlassPanes
 
 - Desktop appears, then the taskbar, then icons, as the logon sound plays.
 - If today's files are new: a **balloon** from the notification area: title "This day's files are here." with the GlassPanes info icon and a close ×; text "Click here to open Local Disk (C:)." Clicking it opens Local Disk (C:) in Pane Explorer. The balloon fades after 10 s; it has the real pointer tail aimed at the tray icon (a small folder-with-clock tray icon that stays all day and reopens the balloon when clicked).
-- Sticky notes: GlassPanes has no sticky-note program, so the day's notes appear as the same yellow notes, restyled with a GlassPanes title strip (square corners, Tahoma). Daily content then works on both OSes unchanged. *(Open decision 4.)*
+- Sticky notes: GlassPanes has no sticky-note program, so the day's notes appear as the same yellow notes, restyled with a GlassPanes title strip (square corners, Tahoma). Daily content then works on both OSes unchanged. (Decision 4.)
 
 ### 3.4 Log Off
 
@@ -202,7 +202,7 @@ Holding **Shift** while the dialog is open changes Stand By to **Hibernate** in 
 
 - 30 px tall, full width, always on top (or **auto-hide**). Left: Start button. Middle: one button per open window, with icon and title, ~160 px wide, shrinking as more open.
 - **Group similar taskbar buttons:** when the bar runs out of room, windows of the same program collapse into one button with a count and a small arrow; clicking it lists the windows. (A Taskbar Properties option.)
-- **Notification area** (right): the day-files tray icon and the **clock** (no speaker icon: there's no volume control) ("4:12 PM"). Hovering the clock shows the full date in a tooltip; double-clicking it is out of scope (date/time not editable), so double-click does nothing — and the tooltip says "Thursday, December 17, 2026". *(Open decision 5: a tiny read-only calendar popup instead.)*
+- **Notification area** (right): the day-files tray icon and the **clock** ("4:12 PM"). There's no speaker icon, because there's no volume control. Hovering the clock shows the full date in a tooltip ("Thursday, December 17, 2026"); the date and time aren't editable, so double-clicking it does nothing (decision 5).
 - **Hide inactive icons:** the chevron button `‹` appears when there are hidden tray icons (we only have one, so the option exists but has a visible effect only on the day-files icon after it's been seen).
 - **Taskbar context menu:** Cascade Windows · Tile Windows Horizontally · Tile Windows Vertically · Show the Desktop · Task Manager · ☐ Lock the Taskbar · Properties.
 - **Taskbar and Start Menu Properties** (property sheet): Taskbar tab (Lock the taskbar, Auto-hide the taskbar, Keep the taskbar on top of other windows, Group similar taskbar buttons, Show the clock, Hide inactive icons) and Start Menu tab (Start menu / Classic Start menu — Classic is out of scope, so this tab has: Customize… → number of programs on the Start menu, Show on Start menu: Internet Ruminator, and "Clear List" for recent programs).
@@ -325,7 +325,7 @@ The plain-text editor. Deliberately simpler than InText, which is the point.
 | View | Status Bar |
 | Help | Help Topics · ─ · About Scratchpad |
 
-Page Setup and Print are left out (printing is out of scope; removing an item is allowed, a dead one never is). *(Open decision 3.)*
+Page Setup and Print are left out (printing is out of scope; removing an item is allowed, a dead one never is). (Decision 3.)
 
 ### 9.3 Internet Ruminator
 
@@ -442,7 +442,7 @@ Nothing else changes per day.
 
 - No Microsoft logos, flags, icons, wallpapers, sounds, fonts or copy. Everything redrawn or recorded from scratch; the Bliss we show is **a different, freely licensed photograph of the same hill**, which is the joke.
 - Our names only: **GlassPanes RT**, **Local Disk (C:)**, **Pane Explorer**, **Scratchpad**, **Internet Ruminator**, **Command Panel**, **Task Manager** (generic), **Recycle Bin** (generic term).
-- The logo is three fanned glass panes, never a four-color waving flag; the Start button is green with our logo and "start".
+- The logo is a see-through sash window (2.4): never a waving flag, never four floating colored tiles, never drawn in perspective, even in clear glass. The Start button is green with our logo and "start".
 - Copy is rewritten in the era's voice, never pasted. Message texts in this plan are drafts to be checked for being original.
 - "GlassPanes RT" + parody framing on the boot screen, the Welcome screen helper line and About GlassPanes.
 
@@ -517,15 +517,18 @@ GlassPanes is complete when every surface in this document exists, every test pa
 
 ---
 
-## 15. Open decisions
+## 15. Decisions (settled 2026-12-18)
 
-1. **OS alternation reference.** There's no start date yet. Options: alternate by the parity of the local day number since a fixed reference date (picked now, changeable later), or keep Fruit X every day and let players choose GlassPanes from Startup Disk / Startup until a start date exists. Recommendation: fixed reference date now, so the "available tomorrow" joke is real.
-2. **Version format.** "Version 2002 Alpha" now. When a start date exists: "Version 2002 Service Pack N" (N = days since inception) — the daily ticker, GlassPanes' answer to 10.6.N. Recommendation: yes, it's funnier.
-3. **Scratchpad printing.** Leave Page Setup/Print out (current plan), or include Print with the era's "no printers are installed" message box that offers nothing else. Recommendation: leave out.
-4. **Sticky notes on GlassPanes.** Restyled notes on the desktop (current plan), or deliver them as `.txt` files on the Desktop that open in Scratchpad. Recommendation: restyled notes, so daily content looks the same on both days.
-5. **Clock.** Tooltip only (era-accurate), or a small read-only calendar popup on click. Recommendation: tooltip only.
-6. **Sounds settings.** One checkbox in Display → Effects (current plan) vs a small Sounds page with a scheme list (Default / No Sounds) and per-event preview. Recommendation: the checkbox for v1.
-7. **Search assistant.** No animated helper in v1. A later original character (a tabby-adjacent creature for GlassPanes, e.g. a glass-cleaning hamster) could be a surprise update.
-8. **Classic theme.** The gray "Classic style" is a big visual job; keep it for a later surprise update ("GlassPanes RT Classic Edition").
-9. **Fonts.** Confirm Wine Tahoma's license for bundling, and pick free stand-ins for Trebuchet MS (title bars) and Franklin Gothic (Start button) during G1.
-10. **Command Prompt.** The terminal arrives with the command-line game modes, on both OSes. It's out of this plan; Start → All Programs → Accessories keeps a slot for it.
+| # | Topic | Decision |
+|---|---|---|
+| 1 | OS alternation | Alternate by the parity of the local day number counted from a **fixed reference date** chosen now (changeable later), so Startup's "Available tomorrow" is real from day one. |
+| 2 | Version | "Version 2002 Alpha" now; once a start date exists, **"Version 2002 Service Pack N"** (N = days since inception), GlassPanes' answer to Fruit X's 10.6.N. |
+| 3 | Scratchpad printing | Page Setup and Print are **left out**. |
+| 4 | Sticky notes | The day's notes appear as the same yellow notes, **restyled for GlassPanes**. |
+| 5 | Clock | **Tooltip only** (full date on hover), era-accurate. |
+| 6 | Sounds | One **"Play GlassPanes sounds"** checkbox in Display → Appearance → Effects for v1. |
+| 7 | Search assistant | No animated helper in v1; an original character may arrive as a later surprise update. |
+| 8 | Classic theme | Not in v1; a possible later surprise ("GlassPanes RT Classic Edition"). |
+| 9 | Fonts | Check Wine Tahoma's license for bundling and pick free stand-ins for Trebuchet MS and Franklin Gothic during G1. |
+| 10 | Command Prompt | Arrives with the command-line game modes on both OSes; Start → All Programs → Accessories keeps its slot. |
+| — | Logo | See-through sash window (2.4, 12). The waving four-pane flag is out, in any material. |
