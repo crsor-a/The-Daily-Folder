@@ -11,10 +11,10 @@ const FILES = [
 const url = (name) => { const h = crypto.createHash('md5').update(name).digest('hex'); return `https://upload.wikimedia.org/wikipedia/commons/${h[0]}/${h.slice(0, 2)}/${encodeURIComponent(name)}`; };
 fs.mkdirSync('public/wallpapers', { recursive: true });
 for (const f of FILES) {
-  const res = await fetch(url(f.name), { headers: { 'User-Agent': 'TheDailyFolder-build/1.0' } });
-  if (!res.ok) { console.error(`failed ${f.name}: ${res.status}`); process.exitCode = 1; continue; }
   const raw = `/tmp/${f.out}.orig.jpg`;
-  fs.writeFileSync(raw, Buffer.from(await res.arrayBuffer()));
+  // curl honours HTTPS_PROXY (Node's fetch does not)
+  try { execFileSync('curl', ['-sSfL', '-A', 'WallpaperFetch/1.0 (one-off download of two public-domain images; curl)', '-o', raw, url(f.name)]); }
+  catch (e) { console.error(`failed ${f.name}`); process.exitCode = 1; continue; }
   const args = [raw, '-auto-orient'];
   if (f.crop) args.push('-crop', f.crop, '+repage');
   args.push('-resize', '2560x1600>', '-strip', '-quality', '84', `public/wallpapers/${f.out}`);
