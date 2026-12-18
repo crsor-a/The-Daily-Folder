@@ -47,10 +47,10 @@
 .swatch.checked { outline: 2px solid #333; outline-offset: 1px; }
 .menu-swatches-name { font-size: 12px; color: #555; margin-top: 3px; height: 15px; }
 .help-arrow {
-  position: absolute; left: -64px; top: 50%; width: 56px; height: 18px; transform: translateY(-50%);
+  position: absolute; left: calc(100% + 6px); top: 50%; width: 56px; height: 18px; transform: translateY(-50%) scaleX(-1);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 18'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2389b9ff'/%3E%3Cstop offset='1' stop-color='%231a5fd6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1 5 H38 V1 L55 9 L38 17 V13 H1z' fill='url(%23g)' stroke='%230d3d94' stroke-width='1'/%3E%3C/svg%3E") no-repeat;
   animation: help-bob .6s ease-in-out infinite alternate;
 }
-@keyframes help-bob { from { transform: translate(-4px, -50%); } to { transform: translate(2px, -50%); } }
+@keyframes help-bob { from { transform: translate(4px, -50%) scaleX(-1); } to { transform: translate(-2px, -50%) scaleX(-1); } }
 .menu-help-search { padding: 2px 0; }
 .help-results { max-height: 340px; overflow: auto; }

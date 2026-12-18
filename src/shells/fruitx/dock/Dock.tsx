@@ -100,6 +100,7 @@ export function Dock() {
 
   const trashFull = useFS((f) => Object.values(f.nodes).some((n) => n.parent === 'trash'));
   return (
+    <>
     <div className={`dock dock-${s.dockPosition} ${shown ? '' : 'dock-hidden'}`}>
       <div className={`dock-shelf ${vertical ? 'vertical' : ''}`} ref={ref} onMouseMove={onMove} onMouseLeave={onLeave}
         style={vertical ? { height: acc + 8, width: base + 16 } : { width: acc + 8, height: base + 16 }}>
@@ -155,8 +156,9 @@ export function Dock() {
           })}
         </div>
       </div>
-      {stackOpen && <StackFan />}
     </div>
+    {stackOpen && <StackFan />}
+    </>
   );
 }
 
@@ -177,7 +179,7 @@ function DockTile(p: { i: number; sz: number; hover: boolean; label: string; run
       onMouseUp={() => { if (holdTimer.current && holdTimer.current > 0) window.clearTimeout(holdTimer.current); }}
       onClick={(e) => { if (holdTimer.current === -1) { holdTimer.current = null; return; } p.onClick(e); }}
       onContextMenu={p.onMenu}>
-      {p.hover && <div className={`dock-label dock-label-${pos}`}>{p.label}</div>}
+      {p.hover && !useUI.getState().stackOpen && <div className={`dock-label dock-label-${pos}`}>{p.label}</div>}
       <div className="dock-icon-img" style={{ width: p.sz, height: p.sz }}>{p.children}</div>
       {p.running && <span className="dock-dot" />}
     </div>
