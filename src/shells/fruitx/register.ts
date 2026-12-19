@@ -15,3 +15,4 @@ import './apps/forcequit/forceQuit';
 import './apps/help/help';
 import './apps/system/dockPrefs';
 import './dialogs/fileDialogs';
+import './apps/games/gameApps';

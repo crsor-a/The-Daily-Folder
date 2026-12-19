@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useFS, childrenOf, resolvePath, pathOf, uniqueName, findChild, nodeSize } from '../src/core/fs';
+import { useFS, childrenOf, resolvePath, pathOf, uniqueName, findChild, nodeSize, setViewingOs, withSystemNodes } from '../src/core/fs';
 
 const fs = () => useFS.getState();
 const N = () => useFS.getState().nodes;
@@ -7,9 +7,31 @@ beforeEach(() => fs().reset('tabby'));
 
 describe('virtual file system', () => {
   it('has the Fruit HD layout', () => {
+    setViewingOs('fruitx');
     expect(childrenOf(N(), 'root').map((n) => n.name).sort()).toEqual(['Applications', 'Finished', 'System', 'Tasks', 'Users']);
     expect(pathOf(N(), 'documents')).toBe('/Users/tabby/Documents');
-    expect(childrenOf(N(), 'applications').map((n) => n.name).sort()).toEqual(['InText', 'Sahara', 'System Configuration']);
+    expect(childrenOf(N(), 'applications').map((n) => n.name).sort()).toEqual(['InText', 'Sahara', 'Sorts', 'System Configuration']);
+    setViewingOs(null);
+  });
+  it('each computer sees only its own copy of a game program', () => {
+    setViewingOs('glasspanes');
+    expect(childrenOf(N(), 'root').map((n) => n.name)).toContain('Games');
+    expect(childrenOf(N(), 'games').map((n) => n.name)).toEqual(['Sorts.exe']);
+    expect(childrenOf(N(), 'applications').map((n) => n.name)).not.toContain('Sorts');
+    expect(findChild(N(), 'root', 'Games')).toBeTruthy();
+    setViewingOs('fruitx');
+    expect(childrenOf(N(), 'root').map((n) => n.name)).not.toContain('Games');
+    expect(findChild(N(), 'root', 'Games')).toBeUndefined();
+    // a name held by the other computer's file is still taken, so the two never clash
+    expect(uniqueName(N(), 'root', 'Games')).toBe('Games 2');
+    setViewingOs(null);
+  });
+  it('adds game programs to a file system saved by an older version', () => {
+    const old = { ...N() }; delete old['app-sorts']; delete old['exe-sorts']; delete old.games;
+    const fixed = withSystemNodes(old);
+    expect(fixed['app-sorts']?.parent).toBe('applications');
+    expect(fixed['exe-sorts']?.parent).toBe('games');
+    expect(withSystemNodes(fixed)).toBe(fixed);
   });
   it('creates folders with unique names', () => {
     fs().createFolder('desktop'); fs().createFolder('desktop');

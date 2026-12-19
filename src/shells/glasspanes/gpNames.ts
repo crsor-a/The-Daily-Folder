@@ -1,5 +1,6 @@
 // How GlassPanes presents the shared file system: same files, Windows-era names and paths.
-import { useFS, extOf, baseOf, fileTypeOf, childrenOf, type FsNode, type Nodes } from '../../core/fs';
+import { useFS, extOf, baseOf, fileTypeOf, childrenOf, gameForExt, GAME_FILE_TYPES, type FsNode, type Nodes } from '../../core/fs';
+import { GP_ICON_NAMES } from './icons/GpIcon';
 import { useGP } from './gpSettings';
 
 export const VIRTUAL = { myComputer: 'mycomputer' } as const;
@@ -8,13 +9,13 @@ const SPECIAL_NAMES: Record<string, string> = {
   documents: 'My Documents', trash: 'Recycle Bin',
 };
 const APP_NAMES: Record<string, string> = { sahara: 'Internet Ruminator', intext: 'Scratchpad', sysprefs: 'Command Panel' };
-const KNOWN = new Set(['txt', 'rtf', 'png', 'jpg', 'jpeg', 'gif', 'bmp', 'html', 'htm', 'ico', 'zip', 'log', 'csv', 'md']);
+const KNOWN = new Set(['txt', 'rtf', 'png', 'jpg', 'jpeg', 'gif', 'bmp', 'html', 'htm', 'ico', 'zip', 'log', 'csv', 'md', 'exe', ...Object.values(GAME_FILE_TYPES).map((t) => t.ext)]);
 
 export function gpName(n: FsNode | undefined, forceExt?: boolean): string {
   if (!n) return '';
   if (SPECIAL_NAMES[n.id]) return SPECIAL_NAMES[n.id];
   if (n.kind === 'app' && n.app && APP_NAMES[n.app]) return APP_NAMES[n.app];
-  if (n.kind === 'file' && !forceExt && useGP.getState().foHideExt && KNOWN.has(extOf(n.name))) return baseOf(n.name);
+  if ((n.kind === 'file' || n.kind === 'app') && !forceExt && useGP.getState().foHideExt && KNOWN.has(extOf(n.name))) return baseOf(n.name);
   return n.name;
 }
 export function gpKind(n: FsNode): string {
@@ -30,12 +31,14 @@ export function gpKind(n: FsNode): string {
     case 'html': case 'htm': return 'HTML Document';
     case 'zip': return 'Compressed (zipped) Folder';
     case '': return 'File';
-    default: return `${extOf(n.name).toUpperCase()} File`;
+    case 'exe': return 'Application';
+    default: { const g = gameForExt(extOf(n.name)); return g ? GAME_FILE_TYPES[g].kind : `${extOf(n.name).toUpperCase()} File`; }
   }
 }
 export function gpIcon(n: FsNode | undefined, nodes: Nodes = useFS.getState().nodes): string {
   if (!n) return 'doc-generic';
   if (n.kind === 'alias') return gpIcon(n.target ? nodes[n.target] : undefined, nodes);
+  if (n.icon && GP_ICON_NAMES.includes(n.icon)) return n.icon;
   switch (n.id) {
     case 'root': return 'drive';
     case 'trash': return childrenOf(nodes, 'trash').length ? 'bin-full' : 'bin-empty';
@@ -48,9 +51,12 @@ export function gpIcon(n: FsNode | undefined, nodes: Nodes = useFS.getState().no
     case 'desktop': return 'folder-desktop';
     case 'tasks': return 'folder-tasks';
     case 'finished': return 'folder-finished';
+    case 'games': return 'folder-games';
   }
   if (n.kind === 'folder' || n.kind === 'volume') return 'folder';
-  if (n.kind === 'app') return n.app === 'sahara' ? 'ruminator' : n.app === 'intext' ? 'scratchpad' : n.app === 'sysprefs' ? 'cmdpanel' : 'run';
+  if (n.kind === 'app') return n.app === 'sahara' ? 'ruminator' : n.app === 'intext' ? 'scratchpad' : n.app === 'sysprefs' ? 'cmdpanel' : n.app && GP_ICON_NAMES.includes(n.app) ? n.app : 'run';
+  const game = gameForExt(extOf(n.name));
+  if (game) return `doc-${game}`;
   const t = fileTypeOf(n);
   if (t === 'txt') return 'doc-txt';
   if (t === 'rtf') return 'doc-rtf';

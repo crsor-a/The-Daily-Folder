@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { persistStorage } from './storage';
 import { dayKey } from './time';
+import type { DayGames } from '../games/types';
 
 export interface Sticky { id: string; text: string; os?: 'fruitx' | 'glasspanes'; color?: 'yellow' | 'blue' | 'green' | 'pink' | 'purple' | 'gray'; x?: number; y?: number; w?: number; h?: number }
 export interface DayWallpaper { id: string; name: string; src: string; credit?: string; thumb?: string }
@@ -15,6 +16,10 @@ export interface DayContent {
   loginMessage?: string;
   seasonal?: { seekerHat?: boolean; snowOnLogo?: boolean };
   tasks?: { name: string; content: string; hideExt?: boolean }[];
+  /** The day's number once the game has a start date (shown as “Day 132”). Until then games use the date. */
+  number?: number;
+  /** Puzzle data for each game in today's lineup. Each game seeds its own file into Tasks. */
+  games?: DayGames;
 }
 
 interface StickyState { x: number; y: number; collapsed: boolean; closed: boolean }

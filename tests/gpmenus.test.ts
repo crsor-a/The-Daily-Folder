@@ -60,6 +60,7 @@ const STATES: Record<string, () => void> = {
   'Internet Ruminator (loading, full screen)': () => { open('gp-ruminator', 'ruminator', { url: '', pending: 'http://example.com/', progress: 0.3, back: [], forward: ['http://submitfolder.org/'], title: '', bar: null, encoding: 'latin1', full: true, find: true }); },
   'Command Panel (category)': () => { open('gp-cmdpanel', 'cmdpanel', { classic: false, cat: 'appearance' }); },
   'Command Panel (classic)': () => { open('gp-cmdpanel', 'cmdpanel', { classic: true, cat: null }); },
+  'Sorts': () => { open('gp-game-sorts', 'sorts', { day: '2026-12-19', game: 'sorts' }); },
   'Task Manager': () => { open('gp-taskmgr', 'taskmgr', { tab: 'Processes', sel: null }); },
   'Help and Support': () => { open('gp-help', 'system', { section: 'explorer', topic: 'Searching', q: '' }); },
 };
@@ -93,6 +94,8 @@ describe('GlassPanes: no dead menus', () => {
     walk(newMenu('desktop', 'desktop'), 'New', problems);
     const sel = (ids: string[], folder = 'desktop') => itemMenu({ folder, ids, scope: 'desktop', winId: null, select: () => {} });
     walk(sel([id]), 'Item (file)', problems);
+    const game = useFS.getState().createFile('desktop', 'Sorts.sort', 'x');
+    if (game.ok) walk(sel(game.ids!), 'Item (game file)', problems);
     walk(sel([fid]), 'Item (folder)', problems);
     walk(sel([id, fid]), 'Item (two)', problems);
     const alias = Object.values(useFS.getState().nodes).find((n) => n.kind === 'alias');
@@ -103,9 +106,9 @@ describe('GlassPanes: no dead menus', () => {
     if (trashed) walk(sel([trashed.id], 'trash'), 'Item (in Recycle Bin)', problems);
     expect(problems).toEqual([]);
   });
-  it('registers all five programs and their windows', () => {
-    expect(allGpPrograms().map((p) => p.id).sort()).toEqual(['cmdpanel', 'explorer', 'ruminator', 'scratchpad', 'taskmgr']);
-    expect(allGpWindowTypes().map(([t]) => t).sort()).toEqual(['gp-cmdpanel', 'gp-explorer', 'gp-help', 'gp-ruminator', 'gp-scratchpad', 'gp-taskmgr']);
+  it('registers all five programs, every game, and their windows', () => {
+    expect(allGpPrograms().map((p) => p.id).sort()).toEqual(['cmdpanel', 'explorer', 'ruminator', 'scratchpad', 'sorts', 'taskmgr']);
+    expect(allGpWindowTypes().map(([t]) => t).sort()).toEqual(['gp-cmdpanel', 'gp-explorer', 'gp-game-sorts', 'gp-help', 'gp-ruminator', 'gp-scratchpad', 'gp-taskmgr']);
   });
   it('actually walked the menus', () => { expect(visited).toBeGreaterThan(500); });
 });

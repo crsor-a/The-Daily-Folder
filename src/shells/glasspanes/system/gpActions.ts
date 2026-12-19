@@ -1,6 +1,6 @@
 import { useUI } from '../../../ui/ui';
 import { useWM, type GpAppId } from '../../../wm/wm';
-import { useFS, fileTypeOf, extOf, isTextNode, type FsNode } from '../../../core/fs';
+import { useFS, fileTypeOf, extOf, isTextNode, gameForExt, GAME_IDS, type FsNode, type GameId } from '../../../core/fs';
 import { useRecents } from '../../../core/recents';
 import { useGP } from '../gpSettings';
 import { gpName } from '../gpNames';
@@ -57,14 +57,14 @@ export function gpOpenNode(id: string, opts: { fromWin?: string; newWindow?: boo
     import('../apps/explorer/explorerApp').then((m) => m.openExplorer(n!.id, opts));
     return;
   }
-  if (n.kind === 'app') { const p = COUNTERPART[n.app ?? '']; if (p) gpLaunch(p); return; }
+  if (n.kind === 'app') { const p = COUNTERPART[n.app ?? ''] ?? (n.app && GAME_IDS.includes(n.app as GameId) ? (n.app as GameId) : undefined); if (p) gpLaunch(p); return; }
   gpOpenFile(n);
 }
 
 export function gpOpenFile(n: FsNode, prog?: GpAppId) {
   useRecents.getState().addDoc(n.id);
   const ext = extOf(n.name);
-  const target: GpAppId | null = prog ?? (isTextNode(n) || ['txt', 'log', 'csv', 'md', 'rtf', 'ini'].includes(ext) ? 'scratchpad' : fileTypeOf(n) === 'image' || /^html?$/.test(ext) ? 'ruminator' : null);
+  const target: GpAppId | null = prog ?? (isTextNode(n) || ['txt', 'log', 'csv', 'md', 'rtf', 'ini'].includes(ext) ? 'scratchpad' : fileTypeOf(n) === 'image' || /^html?$/.test(ext) ? 'ruminator' : gameForExt(ext));
   if (!target) { void import('../dialogs/openWith').then((m) => m.openWithDialog(n.id)); return; }
   const p = programs[target];
   if (!p?.open) return;

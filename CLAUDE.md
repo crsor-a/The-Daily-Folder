@@ -18,7 +18,7 @@ At the end of every chat that changed something, add an entry to the top of `doc
 - **No dead menus.** Every menu item either works or is visibly greyed for a real reason (with an `enabled` rule). Removing an item is allowed; a fake one never is. `tests/menus.test.ts` and `tests/gpmenus.test.ts` enforce it.
 - **Every setting has a real effect.** A control must change stored state that something else reads. `tests/settings.test.ts` and `tests/gpsettings.test.ts` enforce it.
 - **Everything is original.** No Apple or Microsoft logos, icons, wallpapers, sounds, fonts or copy. Parody names only. The GlassPanes logo is a see-through sash window and is **never** a waving four-pane flag or four floating tiles.
-- **Puzzles don't know which OS they run on.** Game modes work only with the shared file system and the day file; each shell decides how things look.
+- **Games don't know which OS they run on.** They work only with the shared file system, their saved state and the day file, through the `GameHost` each shell provides; each shell decides how the frame looks.
 - **No real-world tracking or personal data** leaves the player's browser. Everything is saved locally (`localStorage`, prefix `fruitx:v1:`).
 - **Daily reset is local midnight** for each player, not coordinated. Version stays **Alpha** (no start date yet).
 
@@ -26,6 +26,7 @@ At the end of every chat that changed something, add an entry to the top of `doc
 
 - `src/core/` — shared engine: virtual file system (`fs.ts`), settings, day loader (`day.ts`), history, scoring runner (`scoring.ts`), OS choice (`os.ts`), storage, version.
 - `src/wm/` — window manager shared by both shells. `src/menus/` — menus as data. `src/ui/` — alerts, context menus, drag.
+- `src/games/` — the games (OS-neutral): registry, game files, per-day state, and one folder per game (`sorts/`). Each shell hosts them from `apps/games/`.
 - `src/sites/submitfolder/` — submitfolder.org, shared by Sahara (Fruit X) and Internet Ruminator (GlassPanes).
 - `src/shells/fruitx/` and `src/shells/glasspanes/` — the two OSes. GlassPanes CSS is scoped under `.gp`; Fruit X CSS is global.
 - `public/days/` — daily content (`default.json`, optional `YYYY-MM-DD.json`, listed in `index.json`).

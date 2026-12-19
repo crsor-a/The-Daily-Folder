@@ -1,5 +1,5 @@
 // Seeker commands shared by the desktop, Seeker windows, menus and context menus.
-import { useFS, childrenOf, inTrash, type FsNode } from '../../../../core/fs';
+import { useFS, childrenOf, inTrash, extOf, gameForExt, GAME_FILE_TYPES, type FsNode } from '../../../../core/fs';
 import { useWM, keyWindow } from '../../../../wm/wm';
 import { useUI } from '../../../../ui/ui';
 import { useSettings, LABEL_COLORS } from '../../../../core/settings';
@@ -102,6 +102,8 @@ function openWithList(n: FsNode): MenuItem[] {
   const text = /\.(txt|text|rtf|md|log|csv)$/i.test(n.name);
   const out: MenuItem[] = [];
   if (text) out.push({ label: 'InText (default)', icon: undefined, action: () => import('../../system/actions').then((m) => m.openFile(n, 'intext')) });
+  const game = gameForExt(extOf(n.name));
+  if (game) out.push({ label: `${GAME_FILE_TYPES[game].name} (default)`, icon: undefined, action: () => import('../../system/actions').then((m) => m.openFile(n, game)) });
   if (out.length) out.push({ separator: true });
   out.push({ label: 'Other…', action: () => import('./openWith').then((m) => m.chooseApplication(n.id)) });
   return out;

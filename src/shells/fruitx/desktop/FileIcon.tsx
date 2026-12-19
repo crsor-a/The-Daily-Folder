@@ -4,6 +4,8 @@ import { useSettings, LABEL_COLORS } from '../../../core/settings';
 import { formatSize, plural } from '../../../core/format';
 import { Icon } from '../icons/Icon';
 import { iconForNode } from '../icons/nodeIcon';
+import { ticketBadge } from '../../../games/registry';
+import { useGameState } from '../../../games/state';
 import { renameItem } from '../system/fileops';
 import { useUI } from '../../../ui/ui';
 
@@ -16,6 +18,8 @@ export function displayName(n: FsNode, showAll = useSettings.getState().showAllE
 export function NodeIcon({ node, size, preview = true }: { node: FsNode; size: number; preview?: boolean }) {
   const nodes = useFS((s) => s.nodes);
   const trashFull = useFS((s) => node.special === 'trash' && Object.values(s.nodes).some((x) => x.parent === 'trash'));
+  useGameState((s) => s.records);
+  const badge = node.kind === 'file' ? ticketBadge(node, nodes) : null;
   if (node.kind === 'alias') {
     const t = node.target ? nodes[node.target] : undefined;
     return <Icon name={t ? iconForNode(t) : 'doc-generic'} size={size} badge="alias" />;
@@ -27,7 +31,7 @@ export function NodeIcon({ node, size, preview = true }: { node: FsNode; size: n
       </span>
     );
   }
-  return <Icon name={iconForNode(node, { full: trashFull })} size={size} />;
+  return <Icon name={iconForNode(node, { full: trashFull })} size={size} status={badge} />;
 }
 
 export function itemInfo(n: FsNode, nodes: Record<string, FsNode>): string | null {

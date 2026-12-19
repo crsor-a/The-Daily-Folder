@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useFS, nodeSize, countDescendants, childrenOf, diskUsed, DISK_TOTAL, SPECIAL_UNDELETABLE, fileTypeOf } from '../../../../core/fs';
+import { useFS, nodeSize, countDescendants, childrenOf, diskUsed, DISK_TOTAL, SPECIAL_UNDELETABLE, fileTypeOf, extOf, gameForExt, GAME_FILE_TYPES } from '../../../../core/fs';
 import { useGpUI } from '../../gpUI';
 import { useGP } from '../../gpSettings';
 import { GpIcon } from '../../icons/GpIcon';
@@ -10,6 +10,7 @@ import { gpRename } from '../../system/gpFileOps';
 import { gpInfo, gpOpenNode } from '../../system/gpActions';
 import { openWithDialog } from '../../dialogs/openWith';
 import { VIRTUAL } from '../../gpNames';
+import { ticketBadge } from '../../../../games/registry';
 
 export function Tabs({ tabs, active, onChange }: { tabs: string[]; active: string; onChange: (t: string) => void }) {
   return <div className="gp-tabs">{tabs.map((t) => <button key={t} className={`gp-tab ${t === active ? 'on' : ''}`} onClick={() => onChange(t)}>{t}</button>)}</div>;
@@ -85,11 +86,11 @@ function PropsBody({ id, close }: { id: string; close: () => void }) {
         )}
         {tab === 'General' && !isDrive && (
           <div>
-            <div className="gp-prop-head"><GpIcon name={gpIcon(n, nodes)} size={32} badge={n.kind === 'alias' ? 'shortcut' : undefined} /><input className="gp-field" value={name} disabled={special} onChange={(e) => mark(setName)(e.target.value)} onKeyDown={(e) => e.stopPropagation()} style={{ flex: 1 }} /></div>
+            <div className="gp-prop-head"><GpIcon name={gpIcon(n, nodes)} size={32} badge={n.kind === 'alias' ? 'shortcut' : undefined} status={ticketBadge(n, nodes)} /><input className="gp-field" value={name} disabled={special} onChange={(e) => mark(setName)(e.target.value)} onKeyDown={(e) => e.stopPropagation()} style={{ flex: 1 }} /></div>
             <hr />
             <div className="gp-prop-grid">
               <span>Type of file:</span><span>{gpKind(n)}{isFile && !hideExt ? '' : ''}</span>
-              {isFile && <><span>Opens with:</span><span className="gp-opens">{fileTypeOf(n) === 'txt' || fileTypeOf(n) === 'rtf' ? <><GpIcon name="scratchpad" size={16} />Scratchpad</> : fileTypeOf(n) === 'image' ? <><GpIcon name="ruminator" size={16} />Internet Ruminator</> : 'Unknown application'}<button className="gp-btn small" onClick={() => openWithDialog(id)}>Change...</button></span></>}
+              {isFile && <><span>Opens with:</span><span className="gp-opens">{gameForExt(extOf(n.name)) ? <><GpIcon name={gameForExt(extOf(n.name))!} size={16} />{GAME_FILE_TYPES[gameForExt(extOf(n.name))!].name}</> : fileTypeOf(n) === 'txt' || fileTypeOf(n) === 'rtf' ? <><GpIcon name="scratchpad" size={16} />Scratchpad</> : fileTypeOf(n) === 'image' ? <><GpIcon name="ruminator" size={16} />Internet Ruminator</> : 'Unknown application'}<button className="gp-btn small" onClick={() => openWithDialog(id)}>Change...</button></span></>}
               {n.kind === 'alias' && <><span>Target:</span><span>{n.target && nodes[n.target] ? gpPath(n.target, nodes) : '(missing)'}</span></>}
             </div>
             <hr />

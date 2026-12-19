@@ -4,6 +4,14 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-19 — Games blueprint; Sorts built on both OSes
+
+**Done:** agreed the game blueprint with the owner (three internal classes, six games a day 2/2/2 from a rotating pool, launch gate, one file type per game, state per game per day, progress badges, no verdict until submission, under 30 minutes a day): all in `docs/games.md` and `docs/decisions.md`. Built the shared game layer (`src/games/`) and both hosts (`apps/games/` in each shell): programs in `/Applications` and `C:\Games`, Open dialog gate, `.sort` association, document icons, Open With / Get Info / Properties, Start menu ▸ Games, Help topics, badges. Built **Sorts** end to end (intro ceremony, unpacking animation, ribbon group folders, live progress view, Trash/gone/expired screens, original synthesized sounds). Sample puzzle in `default.json`. New tests (`tests/games.test.ts`, day-file game validation, menu states); 3 new visual baselines; 9 baselines updated where Tasks now lists Sorts.sort or the update notes changed.
+
+**Unfinished / next:** the other games (Chesser, Racer, Archery, Rocketry; the owner will send the roster); File ▸ Save flow for games with an end state; scoring and the reveal on submitfolder.org; rotation and the daily feed (after the skeletons). The GitHub Pages, default-branch and wallpaper items from 2026-12-18 are still open.
+
+**Watch out:** game programs exist twice in the file system (one per OS, `os` field); use `childrenOf` / `isVisibleNode`, not raw node loops, when listing things players see. Game-owned files are found by `tag`, never by name. Sorts' CSS is scoped under `.sx` with doubled selectors where a shell styles bare elements (`.gp h1`).
+
 ## 2026-12-19 — Shared memory set up
 
 **Done:** added `CLAUDE.md` (front door: rules, layout, how to verify), `docs/games.md` (the game design: loop, mode contract, candidate modes, day files, tone, open questions) and this log.

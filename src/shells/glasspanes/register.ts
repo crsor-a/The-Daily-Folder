@@ -5,3 +5,4 @@ import './apps/ruminator/ruminatorApp';
 import './apps/cmdpanel/cmdpanelApp';
 import './apps/taskmgr/taskmgr';
 import './apps/help/gpHelp';
+import './apps/games/gpGames';

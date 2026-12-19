@@ -3,7 +3,7 @@ import { registerWindowType } from '../../windows/registry';
 import { Icon } from '../../icons/Icon';
 import type { AppId } from '../../../../core/fs';
 
-const HELP: Record<AppId, Record<string, string[]>> = {
+const HELP: Record<string, Record<string, string[]>> = {
   seeker: {
     'Getting around with Seeker': ['Seeker shows the files on Fruit HD. Click a folder in the sidebar to jump to it, or double-click a folder to open it.', 'Use the View buttons to switch between icons, a list and columns (⌘1, ⌘2, ⌘3).'],
     'Moving and copying files': ['Drag an item onto a folder to move it. Hold Option while dragging to make a copy instead.', 'You can also choose Edit ▸ Copy and then Edit ▸ Paste. In Fruit X, files can’t be cut and pasted — drag them, or copy and paste.'],
@@ -31,6 +31,11 @@ const HELP: Record<AppId, Record<string, string[]>> = {
     'Startup Disk': ['Fruit X Tabby and GlassPanes RT take turns as your computer. Startup Disk shows which one is available.'],
     'Your stats and history': ['About System shows your days played, streaks and every day you’ve submitted. Click a day to see its results.'],
   },
+};
+HELP.sorts = {
+  'Playing Sorts': ['Sorts arrives as a file named Sorts.sort in Tasks on days it’s in the lineup. Double-click it, then click Unpack today’s Sorts.', 'A folder appears in Tasks with four group folders and sixteen slips. Open each slip to read it, then drag it into the group where you think it belongs.'],
+  'When you’re done': ['You’re done when every group folder holds four slips. There’s nothing to save: submit your folder at submitfolder.org.', 'Sorts never tells you whether a group is right. You find out when you submit.'],
+  'Opening Sorts': ['Sorts only opens Sorts files. Opening the app by itself asks you to choose one; today’s is in Tasks.', 'Every copy of a day’s Sorts file opens the same puzzle, and your folder stays exactly as you left it.'],
 };
 export function openHelp(app: AppId, topic?: string) {
   const topics = Object.keys(HELP[app]);

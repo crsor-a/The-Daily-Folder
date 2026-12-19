@@ -1,5 +1,6 @@
 // Original GlassPanes RT icon set (48×48 grid): bright, rounded, soft shadow. Nothing here is copied.
 import { useId, type ReactElement } from 'react';
+import type { TicketBadge } from '../../../games/types';
 
 type G = (n: string) => string;
 type Draw = (g: G) => ReactElement;
@@ -77,6 +78,63 @@ function doc(kind: 'txt' | 'rtf' | 'image' | 'generic' | 'html'): Draw {
     </>
   );
 }
+
+
+// ---------- games: chunkier, outlined, warmer than Fruit X's versions of the same pictures ----------
+const RIBBONS: [string, string, string][] = [['#ff8f6e', '#d9472a', '#8a2210'], ['#a9c25e', '#6f8a2c', '#3f5214'], ['#6f86c4', '#2f4787', '#17224a'], ['#ffd36a', '#d39b1c', '#7d5506']];
+const sorts: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('fr'), [[0, '#f2be78'], [1, '#c4853c']])}{lin(g('sd'), [[0, '#b0702c'], [1, '#86501a']])}
+      {lin(g('in'), [[0, '#6e4517'], [1, '#3a2208']])}{lin(g('fl'), [[0, '#ffd08c'], [1, '#d99a50']])}
+      {lin(g('ro'), [[0, '#d6c08c'], [0.35, '#fffbee'], [1, '#c2a76c']], 1, 0)}{lin(g('rb'), [[0, '#ff8f6e'], [1, '#b8361c']])}{shadow(g)}
+    </defs>
+    <g filter={`url(#${g('sh')})`}>
+      <path d="M16 20 L43 22 L44 13 L17 11 Z" fill={`url(#${g('fl')})`} stroke="#5a3510" strokeWidth=".9" strokeLinejoin="round" />
+      <path d="M5 25 L16 20 L43 22 L34 27 Z" fill={`url(#${g('in')})`} stroke="#3a2208" strokeWidth=".6" />
+      <g transform="translate(25 16) rotate(22)">
+        <rect x="-5" y="-13" width="10" height="25" rx="2" fill={`url(#${g('ro')})`} stroke="#5e4a20" strokeWidth=".9" />
+        <ellipse cx="0" cy="-13" rx="5" ry="1.8" fill="#fff6dc" stroke="#5e4a20" strokeWidth=".8" />
+        <ellipse cx="0" cy="-13" rx="2.2" ry=".8" fill="#b39a62" />
+        <rect x="-5.4" y="-3" width="10.8" height="4" fill={`url(#${g('rb')})`} stroke="#6e1a08" strokeWidth=".7" />
+      </g>
+      <path d="M34 27 L43 22 L42 37 L33 43 Z" fill={`url(#${g('sd')})`} stroke="#4a2a08" strokeWidth=".9" strokeLinejoin="round" />
+      <path d="M5 25 L34 27 L33 43 L6 41 Z" fill={`url(#${g('fr')})`} stroke="#4a2a08" strokeWidth=".9" strokeLinejoin="round" />
+      <path d="M5 25 L34 27 L34.5 32 L4.5 30 Z" fill={`url(#${g('fl')})`} stroke="#5a3510" strokeWidth=".8" strokeLinejoin="round" />
+      <rect x="11" y="34" width="15" height="5" rx="1" fill="none" stroke="#4a2a08" strokeWidth=".9" transform="skewY(4)" opacity=".8" />
+      <path d="M28 19 C30 25 31 29 29.5 34 C28.5 38 30 40 31 43 L28.6 41.6 L27 44.5 C26.5 40 25.5 37 26.6 33 C27.6 29 26 25 25.5 20 Z" fill="#d9472a" stroke="#6e1a08" strokeWidth=".7" />
+    </g>
+  </>
+);
+function docWithApp(app: Draw): Draw {
+  return (g) => (
+    <>
+      <defs>{lin(g('dp'), [[0, '#ffffff'], [1, '#e6eaf0']])}{shadow(g)}</defs>
+      <g filter={`url(#${g('sh')})`}>
+        <path d="M10 4 h20 l9 9 v31 h-29z" fill={`url(#${g('dp')})`} stroke="#8a96a8" strokeWidth=".8" />
+        <path d="M30 4 v9 h9" fill="#dfe5ee" stroke="#8a96a8" strokeWidth=".8" />
+      </g>
+      <g transform="translate(12 16) scale(.56)">{app(g)}</g>
+    </>
+  );
+}
+function ribbonFolder(i: number): Draw {
+  const [light, mid, dark] = RIBBONS[i];
+  return (g) => (
+    <>
+      {folder()(g)}
+      <rect x="21" y="17" width="6" height="25" fill={mid} stroke={dark} strokeWidth=".7" />
+      <path d="M22.3 18 v23" stroke={light} strokeWidth=".9" />
+      <g transform="translate(24 18)">
+        <path d="M-1 1 L-4 7 L-2.6 6.2 L-1.8 8 Z M1 1 L4 7 L2.6 6.2 L1.8 8 Z" fill={dark} />
+        <path d="M-1 -.5 C-5 -6 -10.5 -5 -9 -.5 C-8 2.5 -4 1.5 -1 .5 Z M1 -.5 C5 -6 10.5 -5 9 -.5 C8 2.5 4 1.5 1 .5 Z" fill={mid} stroke={dark} strokeWidth=".7" />
+        <rect x="-1.8" y="-1.8" width="3.6" height="3.6" rx="1" fill={mid} stroke={dark} strokeWidth=".6" />
+      </g>
+    </>
+  );
+}
+const sortsFolder: Draw = (g) => (<>{folder()(g)}<g transform="translate(13 17) scale(.5)">{sorts(g)}</g></>);
+const gamesGlyph = <g><rect x="15" y="24" width="18" height="12" rx="6" fill="#4a5568" stroke="#2a303b" strokeWidth=".7" /><path d="M19 28 v4 M17 30 h4" stroke="#fff" strokeWidth="1.4" /><circle cx="28" cy="29" r="1.2" fill="#ff6b5a" /><circle cx="30" cy="31.5" r="1.2" fill="#ffd34d" /></g>;
 
 // ---------- programs and places ----------
 const explorer: Draw = (g) => (
@@ -274,9 +332,31 @@ const DRAWS: Record<string, Draw> = {
   info, warning, error, question, display, accounts, startup, system, taskbar: taskbarIcon, 'folder-options': folderOptions,
   'internet-options': internetOptions, appearance, performance, network, programs, tray, key, power, standby, restart, turnoff,
   shortcut, favorites, history, home, refresh, stop, back, forward, up, views, folders,
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph),
+  'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 
-export function GpIcon({ name, size = 32, badge, className, style }: { name: string; size?: number; badge?: 'shortcut'; className?: string; style?: React.CSSProperties }) {
+/** A game file's corner badge: nothing, a grey progress ring (how far, not how well), or a green check. */
+function statusBadge(g: G, st: TicketBadge) {
+  if (st.kind === 'none') return null;
+  if (st.kind === 'done') return (
+    <g>
+      <defs>{rad(g('ok'), [[0, '#b6f7a0'], [0.6, '#3ea64a'], [1, '#1d6a24']])}</defs>
+      <circle cx="38" cy="38" r="8.6" fill={`url(#${g('ok')})`} stroke="#0f3d14" strokeWidth="1" />
+      <path d="M34 38 l3 3 l5 -6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  );
+  const C = 2 * Math.PI * 4.6;
+  return (
+    <g>
+      <circle cx="38" cy="38" r="8.6" fill="#f1f1ee" stroke="#4d4d4d" strokeWidth="1" />
+      <circle cx="38" cy="38" r="4.6" fill="none" stroke="#cfcfcf" strokeWidth="2.6" />
+      <circle cx="38" cy="38" r="4.6" fill="none" stroke="#6b6b6b" strokeWidth="2.6" strokeDasharray={`${Math.max(0.001, st.value) * C} ${C}`} transform="rotate(-90 38 38)" />
+    </g>
+  );
+}
+
+export function GpIcon({ name, size = 32, badge, className, style, status }: { name: string; size?: number; badge?: 'shortcut'; className?: string; style?: React.CSSProperties; status?: TicketBadge | null }) {
   const id = useId().replace(/:/g, '');
   const g: G = (n) => `${id}-${n}`;
   const d = DRAWS[name] ?? DRAWS['doc-generic'];
@@ -284,6 +364,7 @@ export function GpIcon({ name, size = 32, badge, className, style }: { name: str
     <svg width={size} height={size} viewBox="0 0 48 48" className={className} style={style} aria-hidden>
       {d(g)}
       {badge === 'shortcut' && shortcut(g)}
+      {status && statusBadge(g, status)}
     </svg>
   );
 }

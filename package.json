@@ -14,6 +14,8 @@
     "assets": "node scripts/make-sounds.mjs && node scripts/make-gp-sounds.mjs && python3 scripts/make-fonts.py"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/inter": "^5.3.2",
     "html-to-image": "^1.11.13",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

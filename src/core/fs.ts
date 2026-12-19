@@ -3,11 +3,26 @@ import { persist } from 'zustand/middleware';
 import { persistStorage } from './storage';
 import { uid } from './format';
 
-export type AppId = 'seeker' | 'intext' | 'sahara' | 'sysprefs';
+/** Games are real programs on both computers (Sorts.app in Applications, Sorts.exe in C:\\Games). */
+export type GameId = 'sorts';
+export const GAME_IDS: GameId[] = ['sorts'];
+/** The file type each game owns. Double-clicking one opens the game; text editors see it as binary. */
+export const GAME_FILE_TYPES: Record<GameId, { name: string; ext: string; kind: string }> = {
+  sorts: { name: 'Sorts', ext: 'sort', kind: 'Sorts Puzzle' },
+};
+export function gameForExt(ext: string): GameId | null {
+  const e = ext.toLowerCase();
+  for (const id of GAME_IDS) if (GAME_FILE_TYPES[id].ext === e) return id;
+  return null;
+}
+export type AppId = 'seeker' | 'intext' | 'sahara' | 'sysprefs' | GameId;
 export type NodeKind = 'folder' | 'file' | 'alias' | 'app' | 'volume';
 export type Special =
   | 'root' | 'applications' | 'system' | 'users' | 'home' | 'desktop' | 'documents'
-  | 'downloads' | 'tasks' | 'finished' | 'trash' | 'library';
+  | 'downloads' | 'tasks' | 'finished' | 'trash' | 'library' | 'games';
+export type NodeOS = 'fruitx' | 'glasspanes';
+/** A game's hidden mark on a file it made. Copies never inherit it (cloneTree drops it), so only originals count. */
+export interface NodeTag { game: GameId; day: string; role: string; key?: string; gen?: number }
 
 export interface FsNode {
   id: string;
@@ -32,6 +47,11 @@ export interface FsNode {
   noPermission?: boolean;
   pos?: { x: number; y: number };
   fakeSize?: number;
+  /** Shown only on this computer (each OS has its own copy of a game's program file). */
+  os?: NodeOS;
+  /** Custom icon set by a program (era-true: pasted folder icons, desktop.ini). Each shell draws its own version. */
+  icon?: string;
+  tag?: NodeTag;
 }
 
 export type Nodes = Record<string, FsNode>;
@@ -81,7 +101,7 @@ export function kindLabel(n: FsNode): string {
     case 'svg': return 'SVG document';
     case 'ico': return 'Windows icon image';
     case 'zip': return 'ZIP archive';
-    default: return 'Document';
+    default: { const g = gameForExt(e); return g ? GAME_FILE_TYPES[g].kind : 'Document'; }
   }
 }
 
@@ -101,7 +121,27 @@ const APPS: { id: string; name: string; app: AppId }[] = [
   { id: 'app-intext', name: 'InText', app: 'intext' },
   { id: 'app-sysprefs', name: 'System Configuration', app: 'sysprefs' },
 ];
-export const APP_NODE: Record<AppId, string> = { seeker: '', sahara: 'app-sahara', intext: 'app-intext', sysprefs: 'app-sysprefs' };
+export const APP_NODE: Record<AppId, string> = { seeker: '', sahara: 'app-sahara', intext: 'app-intext', sysprefs: 'app-sysprefs', sorts: 'app-sorts' };
+/** Game programs: Fruit X sees “Sorts” in /Applications, GlassPanes sees “Sorts.exe” in C:\\Games. */
+const GAME_PROGRAMS: { id: GameId; name: string; size: number }[] = [{ id: 'sorts', name: 'Sorts', size: 3_840_000 }];
+export function gameProgramNodes(installed: number): FsNode[] {
+  const out: FsNode[] = [
+    { id: 'games', name: 'Games', kind: 'folder', parent: 'root', special: 'games', readonly: true, os: 'glasspanes', created: installed, modified: installed },
+  ];
+  for (const g of GAME_PROGRAMS) {
+    out.push({ id: `app-${g.id}`, name: g.name, kind: 'app', parent: 'applications', app: g.id, os: 'fruitx', fakeSize: g.size, created: installed, modified: installed });
+    out.push({ id: `exe-${g.id}`, name: `${g.name}.exe`, kind: 'app', parent: 'games', app: g.id, os: 'glasspanes', fakeSize: g.size, created: installed, modified: installed });
+  }
+  return out;
+}
+/** Adds program files that a save from an older version doesn't have yet. */
+export function withSystemNodes(nodes: Nodes): Nodes {
+  const missing = gameProgramNodes(new Date(2009, 7, 28, 9, 41).getTime()).filter((n) => !nodes[n.id]);
+  if (!missing.length) return nodes;
+  const next = { ...nodes };
+  for (const n of missing) next[n.id] = n;
+  return next;
+}
 
 export function initialNodes(username = 'user', now = Date.now()): Nodes {
   const t = now;
@@ -122,13 +162,26 @@ export function initialNodes(username = 'user', now = Date.now()): Nodes {
   add({ id: 'documents', name: 'Documents', kind: 'folder', parent: 'home', special: 'documents', created: t, modified: t });
   add({ id: 'downloads', name: 'Downloads', kind: 'folder', parent: 'home', special: 'downloads', created: t, modified: t });
   for (const a of APPS) add({ id: a.id, name: a.name, kind: 'app', parent: 'applications', app: a.app, locked: false, fakeSize: a.app === 'sahara' ? 118_400_000 : a.app === 'intext' ? 9_300_000 : 6_100_000 });
+  for (const n of gameProgramNodes(installed)) nodes[n.id] = n;
   return nodes;
 }
 
-export const SPECIAL_UNDELETABLE = new Set(['root', 'trash', 'applications', 'tasks', 'finished', 'system', 'users', 'home', 'desktop', 'documents', 'downloads']);
+export const SPECIAL_UNDELETABLE = new Set(['root', 'trash', 'applications', 'tasks', 'finished', 'system', 'users', 'home', 'desktop', 'documents', 'downloads', 'games']);
+
+// ---------- which computer is looking ----------
+let viewingOs: NodeOS | null = null;
+/** Each shell calls this at start-up so nodes that belong to the other computer stay out of sight. */
+export function setViewingOs(os: NodeOS | null) { viewingOs = os; }
+export function isVisibleNode(n: FsNode | undefined): boolean { return !!n && (!n.os || !viewingOs || n.os === viewingOs); }
 
 // ---------- pure helpers ----------
 export function childrenOf(nodes: Nodes, id: string): FsNode[] {
+  const out: FsNode[] = [];
+  for (const k in nodes) if (nodes[k].parent === id && isVisibleNode(nodes[k])) out.push(nodes[k]);
+  return out;
+}
+/** Every child, whichever computer it belongs to (for name clashes). */
+export function allChildrenOf(nodes: Nodes, id: string): FsNode[] {
   const out: FsNode[] = [];
   for (const k in nodes) if (nodes[k].parent === id) out.push(nodes[k]);
   return out;
@@ -181,7 +234,7 @@ export function ancestry(nodes: Nodes, id: string): FsNode[] {
 }
 export function findChild(nodes: Nodes, parent: string, name: string): FsNode | undefined {
   const lower = name.toLowerCase();
-  for (const k in nodes) if (nodes[k].parent === parent && nodes[k].name.toLowerCase() === lower) return nodes[k];
+  for (const k in nodes) if (nodes[k].parent === parent && nodes[k].name.toLowerCase() === lower && isVisibleNode(nodes[k])) return nodes[k];
   return undefined;
 }
 export function resolvePath(nodes: Nodes, raw: string, from = 'root'): string | null {
@@ -202,7 +255,7 @@ export function resolvePath(nodes: Nodes, raw: string, from = 'root'): string | 
   return cur;
 }
 export function uniqueName(nodes: Nodes, parent: string, desired: string, style: 'number' | 'copy' = 'number', ignoreId?: string): string {
-  const taken = new Set(childrenOf(nodes, parent).filter((n) => n.id !== ignoreId).map((n) => n.name.toLowerCase()));
+  const taken = new Set(allChildrenOf(nodes, parent).filter((n) => n.id !== ignoreId).map((n) => n.name.toLowerCase()));
   if (!taken.has(desired.toLowerCase())) return desired;
   const ext = extOf(desired); const base = ext ? desired.slice(0, -(ext.length + 1)) : desired; const dot = ext ? '.' + ext : '';
   if (style === 'copy') {
@@ -257,7 +310,7 @@ interface FsState {
 function cloneTree(nodes: Nodes, id: string, newParent: string, out: Nodes, now: number, newName?: string): string {
   const src = nodes[id];
   const nid = uid('n');
-  out[nid] = { ...src, id: nid, parent: newParent, name: newName ?? src.name, created: now, modified: src.modified, special: undefined, trashedFrom: undefined, pos: undefined, readonly: false, noPermission: false, locked: false };
+  out[nid] = { ...src, id: nid, parent: newParent, name: newName ?? src.name, created: now, modified: src.modified, special: undefined, trashedFrom: undefined, pos: undefined, readonly: false, noPermission: false, locked: false, tag: undefined, os: undefined };
   if (src.kind === 'folder' || src.kind === 'volume') {
     out[nid].kind = 'folder';
     for (const c of childrenOf(nodes, id)) cloneTree(nodes, c.id, nid, out, now);
@@ -467,7 +520,13 @@ export const useFS = create<FsState>()(
         set({ nodes: { ...nodes, home: { ...nodes.home, name: username } }, version: get().version + 1 });
       },
     }),
-    { name: 'fs', storage: persistStorage, partialize: (s) => ({ nodes: s.nodes }) as any },
+    {
+      name: 'fs', storage: persistStorage, partialize: (s) => ({ nodes: s.nodes }) as any,
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<FsState>;
+        return { ...current, ...p, nodes: withSystemNodes(p.nodes ?? current.nodes) };
+      },
+    },
   ),
 );
 

@@ -25,6 +25,11 @@ export const GP_HELP: Record<string, { title: string; icon: string; topics: Topi
     'Hidden files and extensions': ['Some files are hidden. To see them, open Tools ▸ Folder Options ▸ View and choose Show hidden files and folders.', 'Clear Hide extensions for known file types to see names like notes.txt in full. Puzzles sometimes care.'],
     'Searching': ['Click Search on the toolbar (or press Ctrl+E). Type part of a file name or a word inside the file, choose where to look, and click Search.'],
   } },
+  sorts: { title: 'Sorts', icon: 'sorts', topics: {
+    'Playing Sorts': ['Sorts arrives as a Sorts file in C:\\Tasks on days it’s in the lineup. Double-click it, then click Unpack today’s Sorts.', 'A folder appears in Tasks with four group folders and sixteen slips. Open each slip to read it, then move it into the group where you think it belongs (drag it, or use Cut and Paste).'],
+    'When you’re done': ['You’re done when every group folder holds four slips. There’s nothing to save: submit your folder at submitfolder.org.', 'Sorts never tells you whether a group is right. You find out when you submit.'],
+    'Opening Sorts': ['Sorts only opens Sorts files. Running Sorts from C:\\Games or the Start menu asks you to choose one; today’s is in Tasks.', 'Every copy of a day’s Sorts file opens the same puzzle, and your folder stays exactly as you left it.'],
+  } },
   scratchpad: { title: 'Scratchpad', icon: 'scratchpad', topics: {
     'Writing and saving': ['Scratchpad edits plain text. Choose File ▸ Save (Ctrl+S). The first time, pick a folder and a name in the Save As dialog.', 'Rich text files open as their raw codes, because Scratchpad shows exactly what is in the file.'],
     'Finding and replacing text': ['Choose Edit ▸ Find (Ctrl+F), then Find Next (F3) to keep going. Edit ▸ Replace (Ctrl+H) swaps one word for another.'],

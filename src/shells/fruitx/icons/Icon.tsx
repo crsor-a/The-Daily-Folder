@@ -1,5 +1,6 @@
 // Original Fruit X Tabby icon set, drawn as SVG on a 128×128 grid. Nothing here is copied from any real OS.
 import { useId, type ReactElement } from 'react';
+import type { TicketBadge } from '../../../games/types';
 
 type G = (name: string) => string;
 type Draw = (g: G, u: (name: string) => string) => ReactElement;
@@ -90,6 +91,84 @@ function doc(kind: 'txt' | 'rtf' | 'generic' | 'image' | 'zip'): Draw {
     </>
   );
 }
+
+
+// ---------- games ----------
+const RIBBON_COLORS: [string, string, string][] = [['#e2775c', '#c8452c', '#8f2b18'], ['#93a75a', '#6b7f35', '#46561f'], ['#52648f', '#2c3a5c', '#18223a'], ['#dcb45a', '#b98a2e', '#7f5c16']];
+/** Sorts: a kraft cardboard bin with a paper scroll leaning out of it, tied with a cinnabar ribbon. */
+const sorts: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('sfront'), [[0, '#e6b676'], [1, '#b37d42']])}
+      {lin(g('sside'), [[0, '#a8743c'], [1, '#7f5427']])}
+      {lin(g('sin'), [[0, '#7a5127'], [1, '#3b240e']])}
+      {lin(g('sflap'), [[0, '#d9a868'], [1, '#c08a4c']])}
+      {lin(g('sbflap'), [[0, '#d7a666'], [1, '#b9844a']])}
+      {lin(g('sroll'), [[0, '#cdb98d'], [0.3, '#fffaf0'], [0.62, '#f2e5c8'], [1, '#b9a273']], 0, 0, 1, 0)}
+      {lin(g('srib'), [[0, '#8f2b18'], [0.45, '#d4553a'], [1, '#e98a70']], 0, 0, 1, 0)}
+      {lin(g('stail'), [[0, '#e2775c'], [1, '#a2321c']])}
+      {rad(g('sshadow'), [[0, 'rgba(0,0,0,.38)'], [1, 'rgba(0,0,0,0)']])}
+      {lin(g('sgloss'), [[0, 'rgba(255,255,255,.55)'], [1, 'rgba(255,255,255,0)']])}
+    </defs>
+    <ellipse cx="64" cy="114" rx="54" ry="8" fill={`url(#${g('sshadow')})`} />
+    <path d="M42 50 L114 56 L117 32 Q117 29 114 29 L46 24 Q43 24 43 27 Z" fill={`url(#${g('sbflap')})`} stroke="#8a5a28" strokeWidth="1.2" strokeLinejoin="round" />
+    <path d="M18 60 L42 50 L114 56 L92 66 Z" fill={`url(#${g('sin')})`} />
+    <path d="M18 60 L42 50 L31 34 Q29 32 27 34 L6 45 Q4 47 6 48 Z" fill={`url(#${g('sflap')})`} stroke="#8a5a28" strokeWidth="1.2" strokeLinejoin="round" />
+    <g transform="translate(66 42) rotate(23)">
+      <rect x="-12" y="-38" width="24" height="70" rx="5" fill={`url(#${g('sroll')})`} stroke="#9c8659" strokeWidth="1.2" />
+      <ellipse cx="0" cy="-38" rx="12" ry="4.2" fill="#f7eed9" stroke="#9c8659" strokeWidth="1.2" />
+      <ellipse cx="0" cy="-38" rx="7.5" ry="2.6" fill="none" stroke="#c4ad7c" strokeWidth="1.1" />
+      <ellipse cx="0" cy="-38" rx="3.4" ry="1.2" fill="#c4ad7c" />
+      <rect x="-12.6" y="-8" width="25.2" height="9" fill={`url(#${g('srib')})`} stroke="#7a2412" strokeWidth=".8" />
+      <path d="M-11 -7 h22" stroke="#f3a48f" strokeWidth="1" opacity=".8" />
+      <path d="M12 -5 C20 -14 28 -10 25 -3 C23 2 16 0 12 -2 Z M12 -2 C20 4 24 12 18 13 C13 14 12 6 12 1 Z" fill="#c8452c" stroke="#7a2412" strokeWidth=".9" />
+      <rect x="9.5" y="-6.5" width="6" height="6" rx="1.6" fill="#d4553a" stroke="#7a2412" strokeWidth=".8" />
+    </g>
+    <path d="M92 66 L114 56 L111 102 L90 113 Z" fill={`url(#${g('sside')})`} stroke="#6f4820" strokeWidth="1.2" strokeLinejoin="round" />
+    <path d="M18 60 L92 66 L90 113 L20 108 Z" fill={`url(#${g('sfront')})`} stroke="#7d5124" strokeWidth="1.2" strokeLinejoin="round" />
+    <path d="M18 60 L92 66 L94 80 Q94 82 92 82 L18 76 Q16 76 16 74 Z" fill={`url(#${g('sflap')})`} stroke="#8a5a28" strokeWidth="1.2" strokeLinejoin="round" />
+    <path d={`M17 75 ${Array.from({ length: 19 }, (_, i) => `q2 ${i % 2 ? 1.6 : -1.6} 4 .33`).join(' ')}`} fill="none" stroke="#9c6a32" strokeWidth=".9" />
+    <path d="M20 62 L90 68" stroke="#f5d3a0" strokeWidth="1.4" opacity=".85" />
+    <g transform="translate(55 95) skewY(4.6)" opacity=".78">
+      <rect x="-21" y="-8" width="42" height="15" rx="2.2" fill="none" stroke="#3a2614" strokeWidth="1.6" />
+      <text x="0" y="3.6" textAnchor="middle" fontSize="9" fontWeight="800" fontFamily="Georgia, serif" fill="#3a2614" letterSpacing="1.6">SORTS</text>
+    </g>
+    <path d="M77 50 C80 62 84 70 80 84 C77 95 82 100 84 108 L79 104 L75 111 C74 101 71 94 73 84 C76 72 71 62 70 52 Z" fill={`url(#${g('stail')})`} stroke="#7a2412" strokeWidth=".9" />
+    <path d="M18 60 L92 66 L90 80 L18 74 Z" fill={`url(#${g('sgloss')})`} opacity=".35" />
+  </>
+);
+/** A Fruit X document owned by an app: a dog-eared page with the app's icon on it. */
+function docWithApp(app: Draw): Draw {
+  return (g, u) => (
+    <>
+      <defs>
+        {lin(g('pg'), [[0, '#ffffff'], [1, '#eef0f3']])}
+        {lin(g('fold'), [[0, '#ffffff'], [1, '#d5d9de']], 0, 0, 1, 1)}
+      </defs>
+      <path d="M26 8 h52 l26 26 v86 H26z" fill={`url(#${g('pg')})`} stroke="#9aa1a9" strokeWidth="1.5" />
+      <path d="M78 8 v26 h26" fill={`url(#${g('fold')})`} stroke="#9aa1a9" strokeWidth="1.5" strokeLinejoin="round" />
+      <g transform="translate(28 42) scale(.58)">{app(g, u)}</g>
+    </>
+  );
+}
+/** A folder a program decorated: a ribbon tied around it, or the program's emblem on the front. */
+function ribbonFolder(i: number): Draw {
+  const [light, mid, dark] = RIBBON_COLORS[i];
+  return (g, u) => (
+    <>
+      {folder()(g, u)}
+      <defs>{lin(g('rb'), [[0, dark], [0.35, mid], [0.7, light], [1, mid]], 0, 0, 1, 0)}</defs>
+      <rect x="57" y="40" width="14" height="69" fill={`url(#${g('rb')})`} stroke={dark} strokeWidth=".8" />
+      <g transform="translate(64 44) scale(1.35)">
+        <path d="M-2 2 L-8 14 L-5.5 12.5 L-4 16 Z M2 2 L8 14 L5.5 12.5 L4 16 Z" fill={dark} />
+        <path d="M-2 -1 C-10 -12 -21 -10 -18 -1 C-16 5 -8 3 -2 1 Z M2 -1 C10 -12 21 -10 18 -1 C16 5 8 3 2 1 Z" fill={mid} stroke={dark} strokeWidth=".8" />
+        <path d="M-14 -4 C-11 -8 -7 -6 -4 -2" stroke={light} strokeWidth="1.1" fill="none" />
+        <rect x="-3.5" y="-3.5" width="7" height="7" rx="2" fill={mid} stroke={dark} strokeWidth=".8" />
+      </g>
+    </>
+  );
+}
+const sortsFolder: Draw = (g, u) => (<>{folder()(g, u)}<g transform="translate(37 44) scale(.42)">{sorts(g, u)}</g></>);
 
 // ---------- app icons ----------
 const catFace = (g: G) => (
@@ -493,12 +572,37 @@ const DRAWS: Record<string, Draw> = {
   cornucopia, 'cornucopia-mono': cornucopiaMono,
   accounts, appearance, wallpaper: wallpaperIcon, startupdisk: startupDisk, aboutsystem: aboutSystem,
   'downloads-stack': downloadsStack, 'lock-closed': lockClosed, 'lock-open': lockOpen, caution, glasspanes,
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder,
+  'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 USER_PICTURES.forEach((p, i) => { DRAWS[`user-${i}`] = p.draw; });
 
 export type IconName = keyof typeof DRAWS | string;
 
-export function Icon({ name, size = 32, className, style, badge, title }: { name: IconName; size?: number; className?: string; style?: React.CSSProperties; badge?: 'alias'; title?: string }) {
+/** A game file's corner badge: nothing, a grey progress ring (how far, not how well), or a green check. */
+function statusBadge(g: G, st: TicketBadge) {
+  if (st.kind === 'none') return null;
+  if (st.kind === 'done') return (
+    <g>
+      <defs>{lin(g('ok'), [[0, '#8be07f'], [0.5, '#3fb23a'], [1, '#23861f']])}</defs>
+      <circle cx="100" cy="100" r="23" fill="rgba(0,0,0,.25)" transform="translate(0 2)" />
+      <circle cx="100" cy="100" r="22" fill={`url(#${g('ok')})`} stroke="#fff" strokeWidth="3.5" />
+      <path d="M89 100 l8 8 l14 -16" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M84 92 q16 -14 32 0" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+  const C = 2 * Math.PI * 13;
+  return (
+    <g>
+      <circle cx="100" cy="100" r="23" fill="rgba(0,0,0,.22)" transform="translate(0 2)" />
+      <circle cx="100" cy="100" r="22" fill="#f6f6f6" stroke="#fff" strokeWidth="3.5" />
+      <circle cx="100" cy="100" r="13" fill="none" stroke="#d3d3d3" strokeWidth="6" />
+      <circle cx="100" cy="100" r="13" fill="none" stroke="#7b7f86" strokeWidth="6" strokeDasharray={`${Math.max(0.001, st.value) * C} ${C}`} transform="rotate(-90 100 100)" />
+    </g>
+  );
+}
+
+export function Icon({ name, size = 32, className, style, badge, title, status }: { name: IconName; size?: number; className?: string; style?: React.CSSProperties; badge?: 'alias'; title?: string; status?: TicketBadge | null }) {
   const id = useId().replace(/:/g, '');
   const g: G = (n) => `${id}-${n}`;
   const draw = DRAWS[name] ?? DRAWS.generic;
@@ -507,6 +611,7 @@ export function Icon({ name, size = 32, className, style, badge, title }: { name
       {title && <title>{title}</title>}
       {draw(g, g)}
       {badge === 'alias' && alias(g, g)}
+      {status && statusBadge(g, status)}
     </svg>
   );
 }

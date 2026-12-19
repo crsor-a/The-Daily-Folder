@@ -4,7 +4,7 @@ import { useGpUI } from '../gpUI';
 import { useGP } from '../gpSettings';
 import { useSettings } from '../../../core/settings';
 import { useRecents } from '../../../core/recents';
-import { useFS, inTrash } from '../../../core/fs';
+import { useFS, inTrash, GAME_FILE_TYPES } from '../../../core/fs';
 import { useUI } from '../../../ui/ui';
 import { GpIcon } from '../icons/GpIcon';
 import { Icon } from '../../fruitx/icons/Icon';
@@ -15,10 +15,12 @@ import { gpName, gpIcon } from '../gpNames';
 import { rectOf, toScreen } from '../../fruitx/screen';
 import type { GpAppId } from '../../../wm/wm';
 import { GP_VERSION } from '../../../core/version';
+import { allGames } from '../../../games/registry';
 
 const close = () => useGpUI.getState().set({ startOpen: false });
 const PINNED: GpAppId[] = ['ruminator', 'scratchpad'];
-const PROG_NAMES: Record<string, string> = { explorer: 'Pane Explorer', scratchpad: 'Scratchpad', ruminator: 'Internet Ruminator', cmdpanel: 'Command Panel', taskmgr: 'Task Manager' };
+const PROG_NAMES: Record<string, string> = { explorer: 'Pane Explorer', scratchpad: 'Scratchpad', ruminator: 'Internet Ruminator', cmdpanel: 'Command Panel', taskmgr: 'Task Manager', ...Object.fromEntries(Object.entries(GAME_FILE_TYPES).map(([id, t]) => [id, t.name])) };
+const isGame = (id: string) => id in GAME_FILE_TYPES;
 
 export function allProgramsMenu(): MenuItem[] {
   const run = (id: GpAppId) => () => { close(); gpLaunch(id); };
@@ -27,6 +29,7 @@ export function allProgramsMenu(): MenuItem[] {
       { label: '&Scratchpad', icon: <GpIcon name="scratchpad" size={16} />, action: run('scratchpad') },
       { label: 'Pane &Explorer', icon: <GpIcon name="explorer" size={16} />, action: () => { close(); gpOpenNode('mycomputer', { newWindow: true }); } },
     ] },
+    { label: '&Games', icon: <GpIcon name="folder-games" size={16} />, submenu: () => allGames().map((g) => ({ label: g.name, icon: <GpIcon name={g.id} size={16} />, action: run(g.id) })) },
     { label: '&Startup', icon: <GpIcon name="folder-programs" size={16} />, submenu: () => [{ label: '(Empty)', info: true }] },
     { separator: true },
     { label: '&Internet Ruminator', icon: <GpIcon name="ruminator" size={16} />, action: run('ruminator') },
@@ -46,7 +49,7 @@ export function startItemMenu(id: GpAppId, pinned: boolean): MenuItem[] {
     pinned ? { label: 'Remo&ve from This List', action: () => { if (id === 'ruminator') useGP.getState().set('startShowRuminator', false); else useGP.setState({ usage: { ...useGP.getState().usage, [id]: 0 } }); } }
       : { label: 'Remo&ve from This List', action: () => useGP.getState().set('usage' as any, { ...useGP.getState().usage, [id]: 0 } as any) },
     { separator: true },
-    { label: 'P&roperties', action: () => { close(); void gpInfo(`${PROG_NAMES[id]} Properties`, `${PROG_NAMES[id]}\n\nGlassPanes RT ${GP_VERSION.label}\nPart of GlassPanes RT. Made for The Daily Folder.`, 'info'); } },
+    { label: 'P&roperties', action: () => { close(); void gpInfo(`${PROG_NAMES[id]} Properties`, isGame(id) ? `${PROG_NAMES[id]}\n\nA game from The Daily Folder.\nIt opens only its own files; today’s are in Tasks.` : `${PROG_NAMES[id]}\n\nGlassPanes RT ${GP_VERSION.label}\nPart of GlassPanes RT. Made for The Daily Folder.`, 'info'); } },
   ];
 }
 

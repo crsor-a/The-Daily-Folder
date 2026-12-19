@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUI } from '../../../ui/ui';
-import { useFS, isTextNode, inTrash, type FsNode, type AppId } from '../../../core/fs';
+import { useFS, isTextNode, inTrash, isVisibleNode, type FsNode, type AppId } from '../../../core/fs';
 import { Icon } from '../icons/Icon';
 import { NodeIcon, displayName } from '../desktop/FileIcon';
 import { launchApp, openNode } from '../system/actions';
@@ -23,7 +23,7 @@ export function searchEverything(q: string, nodes: Record<string, FsNode>): Resu
   }
   for (const k in nodes) {
     const n = nodes[k];
-    if (!n.parent || inTrash(nodes, k) || n.noPermission || n.kind === 'app') continue;
+    if (!n.parent || !isVisibleNode(n) || inTrash(nodes, k) || n.noPermission || n.kind === 'app') continue;
     if (nodes[n.parent]?.noPermission) continue;
     let sc = score(n.name);
     if (!sc && isTextNode(n) && n.content && n.content.toLowerCase().includes(s)) sc = 20;

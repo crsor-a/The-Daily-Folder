@@ -17,7 +17,8 @@
   "update": {
     "title": "Today",
     "notes": [
-      "The Daily Folder is in alpha. Puzzle modes arrive in a future update."
+      "The Daily Folder is in alpha.",
+      "New: Sorts, the first game. Look for Sorts.sort in Tasks."
     ]
   },
   "aboutEgg": "No cats were harmed in the making of this operating system.",
@@ -25,7 +26,49 @@
   "tasks": [
     {
       "name": "Read Me.txt",
-      "content": "Welcome to The Daily Folder.\n\nEvery day at midnight, new files show up here in Tasks.\n\n1. Open the files and solve them.\n2. Put what you make in the Finished folder.\n3. Open your web browser (Sahara on Fruit X, Internet Ruminator on GlassPanes) and submit your folder at submitfolder.org.\n\nThe Daily Folder is in alpha: puzzles arrive in a future update. You can still submit your folder to start your streak.\n"
+      "content": "Welcome to The Daily Folder.\n\nEvery day at midnight, new files show up here in Tasks.\n\n1. Open the files and solve them. Game files (like Sorts.sort) open their game.\n2. Put what you make in the Finished folder.\n3. Open your web browser (Sahara on Fruit X, Internet Ruminator on GlassPanes) and submit your folder at submitfolder.org.\n\nThe Daily Folder is in alpha: more games arrive in future updates. You can still submit your folder to start your streak.\n"
     }
-  ]
+  ],
+  "games": {
+    "sorts": {
+      "groups": [
+        {
+          "name": "Things with shells",
+          "items": [
+            "Turtle",
+            "Taco",
+            "Pistachio",
+            "Snail"
+          ]
+        },
+        {
+          "name": "___cake",
+          "items": [
+            "Pan",
+            "Cup",
+            "Cheese",
+            "Sponge"
+          ]
+        },
+        {
+          "name": "Keys on a keyboard",
+          "items": [
+            "Shift",
+            "Escape",
+            "Tab",
+            "Enter"
+          ]
+        },
+        {
+          "name": "___board",
+          "items": [
+            "Snow",
+            "Skate",
+            "Dash",
+            "Clip"
+          ]
+        }
+      ]
+    }
+  }
 }

@@ -4,6 +4,7 @@ import { useUI } from '../../../ui/ui';
 import { useSettings } from '../../../core/settings';
 import { useDay, DEFAULT_NOTIFICATION } from '../../../core/day';
 import { useFS } from '../../../core/fs';
+import { seedGameFiles } from '../../../games/seed';
 import { useOS } from '../../../core/os';
 import { dayKey, msUntilMidnight } from '../../../core/time';
 import { store } from '../../../core/storage';
@@ -48,6 +49,7 @@ async function arriveDay() {
   const today = useDay.getState().today;
   if (!useDay.getState().seededDays.includes(today)) {
     for (const t of content.tasks ?? []) useFS.getState().createFile('tasks', t.name, t.content, { hideExt: t.hideExt });
+    seedGameFiles(content, today);
     useDay.getState().markSeeded(today);
   }
   if (useDay.getState().lastSeenDay !== today) {

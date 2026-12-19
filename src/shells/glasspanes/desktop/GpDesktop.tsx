@@ -8,6 +8,7 @@ import { useGpUI } from '../gpUI';
 import { GpIcon } from '../icons/GpIcon';
 import { gpName, gpIcon, gpKind } from '../gpNames';
 import { gpOpenNode } from '../system/gpActions';
+import { ticketBadge } from '../../../games/registry';
 import { gpBeginDrag, registerGpPlacer } from '../system/gpDrag';
 import { itemMenu, desktopMenu, startRename } from '../system/gpCommands';
 import * as ops from '../system/gpFileOps';
@@ -182,7 +183,7 @@ export function GpDesktop() {
         return (
           <div key={it.id} className={`gp-icon ${sel.includes(it.id) ? 'sel' : ''} ${cut.includes(it.id) ? 'cut' : ''} ${dropKey && drag?.target === dropKey ? 'drop' : ''}`} style={{ left: p.x, top: p.y }} data-drop={dropKey}
             onPointerDown={onIconDown(it)} onDoubleClick={() => gpOpenNode(it.id, { newWindow: true })} onContextMenu={onMenu(it)}>
-            <div className="gp-icon-img"><GpIcon name={it.icon} size={32} badge={it.node?.kind === 'alias' ? 'shortcut' : undefined} /></div>
+            <div className="gp-icon-img"><GpIcon name={it.icon} size={32} badge={it.node?.kind === 'alias' ? 'shortcut' : undefined} status={ticketBadge(it.node, nodes)} /></div>
             {renaming?.id === it.id && renaming.scope === 'desktop' ? <GpRename id={it.id} scope="desktop" /> : <div className="gp-icon-label">{it.name}</div>}
           </div>
         );

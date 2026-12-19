@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useFS, canModifyFolder, findChild, type FsNode } from '../../../core/fs';
+import { useFS, canModifyFolder, findChild, type FsNode, type AppId } from '../../../core/fs';
 import { useUI } from '../../../ui/ui';
 import { useWM, type Win } from '../../../wm/wm';
 import { store } from '../../../core/storage';
@@ -109,7 +109,7 @@ export function showSaveSheet(o: SaveOpts) {
 }
 
 /** Window-style Open dialog (app-modal panel). */
-export interface OpenOpts { app: 'intext'; title?: string; canChoose: (n: FsNode) => boolean; onOpen: (n: FsNode) => void }
+export interface OpenOpts { app: AppId; title?: string; folder?: string; canChoose: (n: FsNode) => boolean; onOpen: (n: FsNode) => void }
 const pending = new Map<string, OpenOpts>();
 export function showOpenDialog(o: OpenOpts) {
   const wm = useWM.getState();
@@ -120,7 +120,7 @@ export function showOpenDialog(o: OpenOpts) {
 }
 function OpenDialog({ win }: { win: Win }) {
   const o = pending.get(win.id);
-  const [folder, setFolder] = useState(store.get<string>('lastOpenFolder', 'documents'));
+  const [folder, setFolder] = useState(o?.folder ?? store.get<string>('lastOpenFolder', 'documents'));
   const [sel, setSel] = useState<string | null>(null);
   const nodes = useFS((s) => s.nodes);
   if (!o) return null;
