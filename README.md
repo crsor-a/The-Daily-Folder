@@ -8,7 +8,9 @@ A daily puzzle game that happens inside a parody computer. Two operating systems
 Both share one file system, one account and one history, so files you leave on one are waiting on the other.
 
 - Specs: [docs/fruitx-plan.md](docs/fruitx-plan.md), [docs/glasspanes-plan.md](docs/glasspanes-plan.md)
+- The game itself (daily loop, puzzle modes, day files): [docs/games.md](docs/games.md)
 - Decisions, status and how things are tested: [docs/decisions.md](docs/decisions.md)
+- What each work session did and what's next: [docs/sessions.md](docs/sessions.md); contributor rules in [CLAUDE.md](CLAUDE.md)
 
 ## Run it
 
