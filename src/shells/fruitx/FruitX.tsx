@@ -3,7 +3,9 @@ import { useSession } from './session/session';
 import { PowerScreen, BootScreen, SetupAssistant, LoginWindow, SleepScreen, OffScreen } from './session/Screens';
 import { useSettings } from '../../core/settings';
 import { applySettingsToDom } from './theme/applySettings';
-import { useWM } from '../../wm/wm';
+import { useWM, setBaseApp } from '../../wm/wm';
+import { useOS } from '../../core/os';
+import { powerOn } from './session/session';
 import { geom } from './screen';
 import { installCursors } from './theme/cursors';
 import { Desktop } from './desktop/Desktop';
@@ -33,7 +35,7 @@ export function FruitX() {
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
   const screenRef = useRef<HTMLDivElement>(null);
   useApplySettings();
-  useEffect(() => { installCursors(); installKeyboard(); installScrollClick(); }, []);
+  useEffect(() => { setBaseApp('seeker'); installCursors(); installKeyboard(); installScrollClick(); if (useOS.getState().consumeBoot()) powerOn(); }, []);
   useEffect(() => {
     const r = () => setVp({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener('resize', r); return () => window.removeEventListener('resize', r);

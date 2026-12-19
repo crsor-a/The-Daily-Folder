@@ -87,8 +87,11 @@ export function MenuList(props: MenuListProps) {
       else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (hover >= 0) activate(hover); else onClose('escape'); }
       else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose('escape'); }
       else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) {
+        // access keys ("&File") activate their item directly, like the era's menus
+        const ak = items.findIndex((it) => selectable(it) && accessKey(it.label) === e.key.toLowerCase());
+        if (ak >= 0) { e.preventDefault(); activate(ak); return; }
         const now = Date.now(); typed.current.s = (now - typed.current.t > 800 ? '' : typed.current.s) + e.key.toLowerCase(); typed.current.t = now;
-        const n = sel.find((i) => (items[i].label ?? '').toLowerCase().startsWith(typed.current.s));
+        const n = sel.find((i) => stripAccess(items[i].label ?? '').toLowerCase().startsWith(typed.current.s));
         if (n != null) setHover(n);
       }
     };
@@ -125,7 +128,7 @@ export function MenuList(props: MenuListProps) {
               onMouseUp={(e) => { e.stopPropagation(); if (enabled && !it.info) activate(i); }}>
               <span className="menu-check">{checked === true ? '✓' : checked === 'diamond' ? '◆' : checked === 'dash' ? '–' : ''}</span>
               {it.icon && <span className="menu-icon">{it.icon}</span>}
-              <span className="menu-label" style={hasChecks ? undefined : undefined}>{it.label}</span>
+              <span className="menu-label" style={hasChecks ? undefined : undefined}>{renderAccess(it.label ?? '')}</span>
               {it.shortcut && <span className="menu-shortcut">{prettyShortcut(it.shortcut)}</span>}
               {it.submenu && <span className="menu-arrow">▶</span>}
               {arrow && <span className="help-arrow" />}
@@ -176,7 +179,7 @@ function HelpSearch({ onClose }: { onClose: () => void }) {
   useEffect(() => { const t = window.setTimeout(() => input.current?.focus(), 30); return () => window.clearTimeout(t); }, []);
   const defs = activeMenuDefs().filter((d) => d.id !== 'help');
   const results = q.trim().length < 1 ? [] : defs.flatMap((d) => flatten(d.items()).filter(({ item }) => (item.label ?? '').toLowerCase().includes(q.toLowerCase()) && item.action).map((r) => ({ ...r, def: d }))).slice(0, 12);
-  const topics = q.trim() ? HELP_TOPICS[app]?.filter((t) => t.toLowerCase().includes(q.toLowerCase())).slice(0, 4) ?? [] : [];
+  const topics = q.trim() ? HELP_TOPICS[app as string]?.filter((t) => t.toLowerCase().includes(q.toLowerCase())).slice(0, 4) ?? [] : [];
   useEffect(() => {
     const r = results[sel];
     useUI.getState().set({ helpTarget: r ? { menuId: r.def.id, path: r.path } : null });
@@ -208,7 +211,7 @@ function HelpSearch({ onClose }: { onClose: () => void }) {
             </div>
           ))}
           {topics.length > 0 && <><div className="menu-header">Help Topics</div>{topics.map((t) => (
-            <div key={t} className="menu-item" onMouseUp={() => { onClose(); window.setTimeout(() => import('../shells/fruitx/apps/help/help').then((m) => m.openHelp(app, t)), 0); }}>
+            <div key={t} className="menu-item" onMouseUp={() => { onClose(); window.setTimeout(() => import('../shells/fruitx/apps/help/help').then((m) => m.openHelp(app as any, t)), 0); }}>
               <span className="menu-check" /><span className="menu-label">{t}</span>
             </div>
           ))}</>}
@@ -224,3 +227,15 @@ export const HELP_TOPICS: Record<string, string[]> = {
   sahara: ['Visiting submitfolder.org', 'Using tabs', 'Bookmarks', 'Private Browsing'],
   sysprefs: ['Changing your picture or name', 'Choosing a wallpaper', 'Startup Disk', 'Your stats and history'],
 };
+
+/** "&File" → File with an underlined F (shown when the shell asks for access keys). */
+export function renderAccess(label: string) {
+  const i = label.indexOf('&');
+  if (i < 0 || label[i + 1] === '&' || i === label.length - 1) return label.replace('&&', '&');
+  return <>{label.slice(0, i)}<span className="ak">{label[i + 1]}</span>{label.slice(i + 2)}</>;
+}
+export function stripAccess(label: string) { return label.replace(/&(?!&)/, '').replace('&&', '&'); }
+export function accessKey(label?: string): string | null {
+  if (!label) return null; const i = label.indexOf('&');
+  return i >= 0 && label[i + 1] && label[i + 1] !== '&' ? label[i + 1].toLowerCase() : null;
+}

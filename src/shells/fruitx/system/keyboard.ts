@@ -60,7 +60,7 @@ export function installKeyboard() {
     if ((e.key === 'Meta' || e.key === 'Control') && ui.appSwitcher) {
       const app = useWM.getState().running[ui.appSwitcher.index];
       ui.set({ appSwitcher: null });
-      if (app) launchApp(app);
+      if (app) launchApp(app as any);
     }
   }, true);
   window.addEventListener('blur', () => useUI.getState().set({ optionKey: false }));

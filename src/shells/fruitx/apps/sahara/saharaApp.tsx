@@ -7,7 +7,7 @@ import { registerMenus, appMenu, windowMenu, helpMenu } from '../../../../menus/
 import { registerWindowType } from '../../windows/registry';
 import type { MenuItem } from '../../../../menus/types';
 import { SaharaWindow, newTabState, go, back, forward, reload, stop, newTab, closeTab, switchTab, activeTab, type Tab } from './SaharaWindow';
-import { useSahara, HOME, pruneHistory, normalizeUrl } from './saharaStore';
+import { useSahara, HOME, pruneHistory, normalizeUrl } from '../../../../sites/submitfolder/browserStore';
 import { openPane } from '../sysprefs/sysprefsApp';
 import { openAboutApp } from '../about/aboutApp';
 import { ask } from '../../system/alerts';

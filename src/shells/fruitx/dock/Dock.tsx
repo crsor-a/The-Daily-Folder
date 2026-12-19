@@ -56,7 +56,7 @@ export function Dock() {
 
   const items: Item[] = [
     ...pinned.map((a) => ({ kind: 'app', app: a }) as Item),
-    ...running.filter((a) => !pinned.includes(a)).map((a) => ({ kind: 'app', app: a }) as Item),
+    ...(running as AppId[]).filter((a) => !pinned.includes(a)).map((a) => ({ kind: 'app', app: a }) as Item),
     { kind: 'sep' },
     ...wins.filter((w) => w.minimized).sort((a, b) => a.createdAt - b.createdAt).map((w) => ({ kind: 'win', id: w.id }) as Item),
     { kind: 'stack' }, { kind: 'trash' },

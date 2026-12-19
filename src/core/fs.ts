@@ -24,7 +24,9 @@ export interface FsNode {
   target?: string;
   trashedFrom?: string;
   app?: AppId;
-  meta?: { author?: string; title?: string; comments?: string };
+  meta?: { author?: string; title?: string; comments?: string; subject?: string };
+  /** GlassPanes "Hidden" attribute: hidden in Pane Explorer unless hidden files are shown. */
+  hidden?: boolean;
   special?: Special;
   readonly?: boolean;
   noPermission?: boolean;
@@ -37,7 +39,8 @@ export type FsResult = { ok: true; ids?: string[] } | { ok: false; error: string
 
 export const DISK_TOTAL = 160_000_000_000;
 export const SYSTEM_USED = 23_412_000_000;
-export const ILLEGAL_NAME = /[:/]/;
+// Names must be valid on both computers, so the shared file system uses the stricter (GlassPanes) rule.
+export const ILLEGAL_NAME = /[\\/:*?"<>|]/;
 
 export function extOf(name: string): string {
   const i = name.lastIndexOf('.');
@@ -319,7 +322,7 @@ export const useFS = create<FsState>()(
         name = name.trim();
         if (name === n.name) return { ok: true, ids: [id] };
         if (!name) return { ok: false, error: 'You must type a name.', code: 'empty' };
-        if (ILLEGAL_NAME.test(name)) return { ok: false, error: `The name “${name}” can’t be used.`, info: 'Try using a name with fewer characters, or with no punctuation marks.', code: 'illegal' };
+        if (ILLEGAL_NAME.test(name)) return { ok: false, error: `The name “${name}” can’t be used.`, info: 'Names can’t contain any of these characters: \\ / : * ? " < > |', code: 'illegal' };
         if (name.startsWith('.')) return { ok: false, error: 'You can’t use a name that begins with a dot “.”, because these names are reserved for the system.', info: 'Please choose another name.', code: 'dot' };
         if (n.locked) return { ok: false, error: `The item “${n.name}” is locked.`, info: 'Unlock it in the Get Info window to rename it.', code: 'locked' };
         if (n.special && SPECIAL_UNDELETABLE.has(n.special) && n.special !== 'home') return { ok: false, error: `The name of “${n.name}” can’t be changed.`, info: 'This item is used by Fruit X Tabby.', code: 'system' };

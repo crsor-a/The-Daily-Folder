@@ -7,5 +7,6 @@ export const VERSION = {
   get label() { return `${this.marketing} ${this.stage}`; },
 };
 export const OS_NAME = 'Fruit X Tabby';
-// GlassPanes RT is not built yet. When it ships, set this to true and Fruit X / GlassPanes alternate by local day.
-export const OS_ALTERNATION_ENABLED = false;
+// Fruit X Tabby and GlassPanes RT alternate by local day (see core/os.ts).
+export const OS_ALTERNATION_ENABLED = true;
+export const GP_VERSION = { marketing: '2002', stage: 'Alpha', build: '2600.alpha', get label() { return `Version ${this.marketing} ${this.stage}`; } };

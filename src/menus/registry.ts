@@ -13,7 +13,7 @@ export function fruitMenuDef(): MenuDef | null { return fruitMenu?.() ?? null; }
 export function activeMenuDefs(): MenuDef[] {
   const app = useWM.getState().active;
   const f = fruitMenuDef();
-  return [...(f ? [f] : []), ...menusFor(app)];
+  return [...(f ? [f] : []), ...menusFor(app as AppId)];
 }
 export function allRegisteredApps(): AppId[] { return Object.keys(registry) as AppId[]; }
 

@@ -10,8 +10,8 @@ export function openForceQuit() {
   useWM.getState().open({ type: 'force-quit', app: 'system', title: 'Force Quit Applications', w: 340, h: 360, resizable: false, noMinimize: true, center: true, singleton: 'force-quit', remember: false });
 }
 function ForceQuit() {
-  const running = useWM((s) => s.running);
-  const active = useWM((s) => s.active);
+  const running = useWM((s) => s.running) as AppId[];
+  const active = useWM((s) => s.active) as AppId;
   const [sel, setSel] = useState<AppId>(active);
   const pick = running.includes(sel) ? sel : running[0];
   const go = async () => {

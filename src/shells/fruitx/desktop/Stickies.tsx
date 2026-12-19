@@ -1,6 +1,7 @@
 import { useDay, type Sticky } from '../../../core/day';
 import { useWM } from '../../../wm/wm';
 import { toScreen } from '../screen';
+import { useOS } from '../../../core/os';
 
 const EMPTY: Record<string, { x: number; y: number; collapsed: boolean; closed: boolean }> = {};
 export function Stickies() {
@@ -9,7 +10,8 @@ export function Stickies() {
   const stateRaw = useDay((s) => s.stickies[today]);
   const state = stateRaw ?? EMPTY;
   const screen = useWM((s) => s.screen);
-  const list = content?.stickies ?? [];
+  const os = useOS((o) => o.running);
+  const list = (content?.stickies ?? []).filter((st) => !st.os || st.os === os);
   return (
     <div className="stickies">
       {list.map((st, i) => {

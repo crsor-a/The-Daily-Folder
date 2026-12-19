@@ -17,6 +17,9 @@ export interface AlertSpec {
   input?: { value: string; secure?: boolean; placeholder?: string; onChange: (v: string) => void };
   shake?: number;
   sound?: boolean;
+  /** GlassPanes message boxes: caption and icon kind. */
+  title?: string;
+  kind?: 'info' | 'warning' | 'error' | 'question';
 }
 export interface SheetSpec { id: string; render: (close: () => void) => ReactNode; width?: number }
 export interface NotificationSpec { id: string; title: string; text: string; onClick?: () => void }

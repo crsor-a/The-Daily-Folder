@@ -1,15 +1,16 @@
 // submitfolder.org — the only real destination on the Fruit X network.
 import { useEffect, useState } from 'react';
-import { useFS, childrenOf, type FsNode } from '../../../../core/fs';
-import { useHistory, computeStats, type DayRecord } from '../../../../core/history';
-import { useSettings } from '../../../../core/settings';
-import { useDay } from '../../../../core/day';
-import { scoreSubmission } from '../../../../core/scoring';
-import { dayKey, longDate, parseDayKey, msUntilMidnight, countdownText, MONTHS } from '../../../../core/time';
-import { formatSize, plural } from '../../../../core/format';
-import { useClipboard } from '../../../../core/clipboard';
-import { VERSION } from '../../../../core/version';
-import { useSahara } from './saharaStore';
+import { useFS, childrenOf, type FsNode } from '../../core/fs';
+import { useHistory, computeStats, type DayRecord } from '../../core/history';
+import { useSettings } from '../../core/settings';
+import { useDay } from '../../core/day';
+import { scoreSubmission } from '../../core/scoring';
+import { dayKey, longDate, parseDayKey, msUntilMidnight, countdownText, MONTHS } from '../../core/time';
+import { formatSize, plural } from '../../core/format';
+import { useClipboard } from '../../core/clipboard';
+import { VERSION } from '../../core/version';
+import { useSahara } from './browserStore';
+import { useOS, OS_LABEL, OS_FULL } from '../../core/os';
 
 export interface PageProps { url: URL; nav: (href: string, e?: React.MouseEvent) => void; setTitle: (t: string) => void }
 
@@ -74,7 +75,7 @@ function Home({ nav }: { nav: PageProps['nav'] }) {
   const submit = () => {
     setStage('scoring');
     window.setTimeout(() => {
-      const rec = scoreSubmission(useFS.getState().nodes, today, 'Fruit X');
+      const rec = scoreSubmission(useFS.getState().nodes, today, useOS.getState().running === 'glasspanes' ? 'GlassPanes' : 'Fruit X');
       useHistory.getState().record(rec);
       // the folders empty themselves after submitting
       useFS.getState().removeChildren('tasks'); useFS.getState().removeChildren('finished');
@@ -198,7 +199,7 @@ function HowTo({ nav }: { nav: PageProps['nav'] }) {
         <li>Come back here and press <b>Submit Folder</b>. We read the folders, score them, and save the day to your history.</li>
         <li>The folders empty themselves. Your stats live in System Configuration ▸ About System.</li>
       </ol>
-      <p>Fruit X Tabby and GlassPanes RT take turns as the computer you play on. Today you’re on Fruit X.</p>
+      <p>Fruit X Tabby and GlassPanes RT take turns as the computer you play on. Today you’re on {OS_LABEL[useOS.getState().running]}.</p>
       <p><a data-href="/" onClick={(e) => nav('/', e)}>Go to today’s folder →</a></p>
     </div>
   );
@@ -208,7 +209,7 @@ function About() {
   return (
     <div className="sf-prose">
       <h1>About submitfolder.org</h1>
-      <p>submitfolder.org is the scoring desk for The Daily Folder, a daily puzzle game that happens inside a parody computer. It’s the only site Fruit X Tabby can reach.</p>
+      <p>submitfolder.org is the scoring desk for The Daily Folder, a daily puzzle game that happens inside a parody computer. It’s the only site {OS_FULL[useOS.getState().running]} can reach.</p>
       <p>Everything — your files, your streak, your history — is stored in this browser. Nothing is sent anywhere.</p>
       <p className="sf-note">Version {VERSION.label}. Wallpaper credits are listed in About My Fruit ▸ More Info ▸ Credits.{wp ? ` Today’s wallpaper: ${wp.name}.` : ''}</p>
     </div>
@@ -247,7 +248,7 @@ export function ErrorPage({ url }: { url: string }) {
       <div className="sahara-error-icon"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="28" fill="#d9d9d9" stroke="#9a9a9a" strokeWidth="2" /><path d="M20 22 L44 46 M44 22 L20 46" stroke="#fff" strokeWidth="6" strokeLinecap="round" /></svg></div>
       <h1>Sahara can’t open the page.</h1>
       <p>Sahara can’t open the page “{url}” because Sahara can’t find the server “{host}”.</p>
-      <p className="dim">Fruit X is only connected to submitfolder.org.</p>
+      <p className="dim">{useOS.getState().running === 'glasspanes' ? 'GlassPanes' : 'Fruit X'} is only connected to submitfolder.org.</p>
     </div>
   );
 }

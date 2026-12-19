@@ -4,7 +4,9 @@ import { store } from '../core/storage';
 import { dayKey } from '../core/time';
 import { uid } from '../core/format';
 
-export type OwnerApp = AppId | 'system';
+export type GpAppId = 'explorer' | 'scratchpad' | 'ruminator' | 'cmdpanel' | 'taskmgr';
+export type ProgId = AppId | GpAppId;
+export type OwnerApp = ProgId | 'system';
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Win {
   id: string;
@@ -38,36 +40,41 @@ export interface OpenSpec {
 
 export const APP_NAMES: Record<OwnerApp, string> = {
   seeker: 'Seeker', intext: 'InText', sahara: 'Sahara', sysprefs: 'System Configuration', system: 'Seeker',
+  explorer: 'Pane Explorer', scratchpad: 'Scratchpad', ruminator: 'Internet Ruminator', cmdpanel: 'Command Panel', taskmgr: 'Task Manager',
 };
 
 interface WMState {
   wins: Win[];
   zTop: number;
-  running: AppId[];
-  launching: AppId[];
-  active: AppId;
-  hidden: AppId[];
+  running: ProgId[];
+  launching: ProgId[];
+  active: ProgId;
+  hidden: ProgId[];
   keyWin: string | null;
   screen: { w: number; h: number };
   open(spec: OpenSpec): string;
   focus(id: string): void;
-  activate(app: AppId): void;
+  activate(app: ProgId): void;
   update(id: string, patch: Partial<Win>): void;
   setProps(id: string, patch: Record<string, any>): void;
   destroy(id: string): void;
   minimize(id: string, value: boolean): void;
-  launch(app: AppId): void;
-  finishLaunch(app: AppId): void;
-  quit(app: AppId): void;
-  hide(app: AppId): void;
-  unhide(app: AppId): void;
-  hideOthers(app: AppId): void;
+  launch(app: ProgId): void;
+  finishLaunch(app: ProgId): void;
+  quit(app: ProgId): void;
+  hide(app: ProgId): void;
+  unhide(app: ProgId): void;
+  hideOthers(app: ProgId): void;
   showAll(): void;
   setScreen(w: number, h: number): void;
   closeAll(): void;
 }
 
 const MENU_H = 22;
+/** The shell's always-running program: Seeker on Fruit X, Pane Explorer on GlassPanes. */
+let baseApp: ProgId = 'seeker';
+export function setBaseApp(a: ProgId) { baseApp = a; useWM?.setState?.({ running: [a], active: a, wins: [], hidden: [], keyWin: null, launching: [] }); }
+export function getBaseApp() { return baseApp; }
 
 function frameKey(k: string) { return `frames:${dayKey()}:${k}`; }
 export function rememberFrame(key: string, r: Rect) {
@@ -75,10 +82,10 @@ export function rememberFrame(key: string, r: Rect) {
 }
 function recallFrame(key: string): Rect | null { return store.get<Rect | null>(frameKey(key), null); }
 
-function topVisible(wins: Win[], hidden: AppId[]): Win | null {
+function topVisible(wins: Win[], hidden: ProgId[]): Win | null {
   let best: Win | null = null;
   for (const w of wins) {
-    if (w.minimized || (w.app !== 'system' && hidden.includes(w.app as AppId))) continue;
+    if (w.minimized || (w.app !== 'system' && hidden.includes(w.app as ProgId))) continue;
     if (!best || w.z > best.z) best = w;
   }
   return best;
@@ -87,9 +94,9 @@ function topVisible(wins: Win[], hidden: AppId[]): Win | null {
 export const useWM = create<WMState>()((set, get) => ({
   wins: [],
   zTop: 10,
-  running: ['seeker'],
+  running: [baseApp],
   launching: [],
-  active: 'seeker',
+  active: baseApp,
   hidden: [],
   keyWin: null,
   screen: { w: typeof window !== 'undefined' ? window.innerWidth : 1280, h: typeof window !== 'undefined' ? window.innerHeight : 800 },
@@ -173,12 +180,12 @@ export const useWM = create<WMState>()((set, get) => ({
   },
   finishLaunch(app) { set({ launching: get().launching.filter((a) => a !== app) }); },
   quit(app) {
-    if (app === 'seeker') return;
+    if (app === baseApp) return;
     const st = get();
     st.wins.filter((w) => w.app === app && w.props.rememberKey).forEach((w) => rememberFrame(w.props.rememberKey, { x: w.x, y: w.y, w: w.w, h: w.h }));
     const wins = st.wins.filter((w) => w.app !== app);
     const running = st.running.filter((a) => a !== app);
-    const nextApp: AppId = st.active === app ? 'seeker' : st.active;
+    const nextApp: ProgId = st.active === app ? baseApp : st.active;
     const t = topVisible(wins.filter((w) => w.app === nextApp), st.hidden);
     set({ wins, running, active: nextApp, keyWin: t?.id ?? null, hidden: st.hidden.filter((a) => a !== app), launching: st.launching.filter((a) => a !== app) });
   },
@@ -187,10 +194,10 @@ export const useWM = create<WMState>()((set, get) => ({
     const hidden = [...st.hidden.filter((a) => a !== app), app];
     const others = st.running.filter((a) => !hidden.includes(a));
     // activate the next app that has visible windows (Seeker if none)
-    let nextApp: AppId = 'seeker';
-    const cand = topVisible(st.wins.filter((w) => w.app !== 'system' && !hidden.includes(w.app as AppId)), hidden);
-    if (cand && cand.app !== 'system') nextApp = cand.app as AppId; else if (others.includes('seeker')) nextApp = 'seeker';
-    const finalHidden = nextApp === 'seeker' ? hidden.filter((a) => a !== 'seeker') : hidden;
+    let nextApp: ProgId = baseApp;
+    const cand = topVisible(st.wins.filter((w) => w.app !== 'system' && !hidden.includes(w.app as ProgId)), hidden);
+    if (cand && cand.app !== 'system') nextApp = cand.app as ProgId; else if (others.includes(baseApp)) nextApp = baseApp;
+    const finalHidden = nextApp === baseApp ? hidden.filter((a) => a !== baseApp) : hidden;
     set({ hidden: finalHidden, active: nextApp, keyWin: topVisible(st.wins.filter((w) => w.app === nextApp), finalHidden)?.id ?? null });
   },
   unhide(app) { set({ hidden: get().hidden.filter((a) => a !== app) }); },
@@ -200,7 +207,7 @@ export const useWM = create<WMState>()((set, get) => ({
   },
   showAll() { set({ hidden: [] }); },
   setScreen(w, h) { set({ screen: { w, h } }); },
-  closeAll() { set({ wins: [], running: ['seeker'], active: 'seeker', hidden: [], keyWin: null, launching: [] }); },
+  closeAll() { set({ wins: [], running: [baseApp], active: baseApp, hidden: [], keyWin: null, launching: [] }); },
 }));
 
 export const wm = () => useWM.getState();

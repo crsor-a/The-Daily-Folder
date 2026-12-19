@@ -10,6 +10,7 @@ import { store } from '../../../core/storage';
 import { quitApp, launchApp, openNode } from '../system/actions';
 import { showAlert } from '../system/alerts';
 import type { AppId } from '../../../core/fs';
+import { useOS } from '../../../core/os';
 
 export type Phase = 'power' | 'boot' | 'setup' | 'login' | 'desktop' | 'sleep' | 'off';
 interface SessionState {
@@ -124,7 +125,7 @@ export function confirmEnd(kind: EndKind, skipConfirm = false) {
 }
 
 export async function quitAllApps(): Promise<boolean> {
-  const running = [...useWM.getState().running].filter((a) => a !== 'seeker');
+  const running = [...useWM.getState().running].filter((a) => a !== 'seeker') as AppId[];
   for (const a of running) {
     // bring the app forward so its save sheets are visible
     useWM.getState().activate(a);
@@ -142,7 +143,8 @@ export async function endSession(kind: EndKind) {
   if (kind === 'logout') { useSession.getState().set({ phase: 'login' }); return; }
   if (kind === 'shutdown') { exitFullscreen(); useSession.getState().set({ phase: 'off', restarting: false }); return; }
   useSession.getState().set({ phase: 'off', restarting: true });
-  window.setTimeout(() => powerOn(), 900);
+  const next = useOS.getState().pending;
+  window.setTimeout(() => { if (next && next !== 'fruitx') { useSession.getState().set({ phase: 'power', restarting: false }); useOS.getState().switchTo(next); } else powerOn(); }, 900);
 }
 
 export function sleep() {

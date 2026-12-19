@@ -34,6 +34,8 @@ let waitTimer: number | null = null; let waitDepth = 0;
 export function busy(on: boolean) {
   waitDepth = Math.max(0, waitDepth + (on ? 1 : -1));
   const root = document.documentElement;
+  if (waitDepth > 0 && document.querySelector('.gp')) { root.classList.add('busy'); return; } // GlassPanes: static hourglass
+  if (waitDepth === 0 && waitTimer == null) { root.classList.remove('busy'); return; }
   if (waitDepth > 0 && waitTimer == null) {
     let f = 0; root.classList.add('busy');
     waitTimer = window.setInterval(() => { root.style.setProperty('--cur-wait', WAIT_FRAMES[f++ % WAIT_FRAMES.length]); }, 90);

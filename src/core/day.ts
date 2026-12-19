@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import { persistStorage } from './storage';
 import { dayKey } from './time';
 
-export interface Sticky { id: string; text: string; color?: 'yellow' | 'blue' | 'green' | 'pink' | 'purple' | 'gray'; x?: number; y?: number; w?: number; h?: number }
+export interface Sticky { id: string; text: string; os?: 'fruitx' | 'glasspanes'; color?: 'yellow' | 'blue' | 'green' | 'pink' | 'purple' | 'gray'; x?: number; y?: number; w?: number; h?: number }
 export interface DayWallpaper { id: string; name: string; src: string; credit?: string; thumb?: string }
 export interface DayContent {
   date: string;

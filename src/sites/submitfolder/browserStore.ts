@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { persistStorage } from '../../../../core/storage';
-import { uid } from '../../../../core/format';
-import { useSettings } from '../../../../core/settings';
+import { persistStorage } from '../../core/storage';
+import { uid } from '../../core/format';
+import { useSettings } from '../../core/settings';
 
 export const HOME = 'http://submitfolder.org/';
 export interface Bookmark { id: string; title: string; url: string }

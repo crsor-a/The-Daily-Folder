@@ -4,14 +4,15 @@ import { useFS, diskUsed, DISK_TOTAL, nodeSize, childrenOf } from '../../../../c
 import { useHistory, computeStats, type DayRecord } from '../../../../core/history';
 import { useDay } from '../../../../core/day';
 import { useUI } from '../../../../ui/ui';
-import { VERSION, OS_ALTERNATION_ENABLED } from '../../../../core/version';
+import { VERSION } from '../../../../core/version';
+import { useOS, otherAvailable } from '../../../../core/os';
 import { formatSize, plural } from '../../../../core/format';
 import { longDate, parseDayKey, msUntilMidnight, countdownText } from '../../../../core/time';
 import { previewAlert } from '../../../../core/sound';
 import { Icon, USER_PICTURES } from '../../icons/Icon';
 import { BUILT_IN, SOLIDS, dailyWallpapers, wallpaperUrl, findWallpaper, effectiveWallpaperId, type WallpaperDef } from '../../desktop/wallpapers';
 import { FONT_FAMILIES } from '../intext/rtf';
-import { useSahara, HOME } from '../sahara/saharaStore';
+import { useSahara, HOME } from '../../../../sites/submitfolder/browserStore';
 import { ask } from '../../system/alerts';
 import { confirmEnd, eraseEverything } from '../../session/session';
 import { HIGHLIGHT_ORDER } from './constants';
@@ -226,21 +227,24 @@ function PasswordSheet({ close }: { close: () => void }) {
 // ---------- Startup Disk ----------
 function StartupDisk() {
   const [ms, setMs] = useState(msUntilMidnight());
+  const pending = useOS((o) => o.pending);
   useEffect(() => { const t = window.setInterval(() => setMs(msUntilMidnight()), 1000); return () => window.clearInterval(t); }, []);
-  const glassAvailable = false; // GlassPanes RT isn't installed yet (and with alternation on, it'd be available only on its day)
+  // GlassPanes RT can start only on its own day (e.g. after midnight with Fruit X still open).
+  const glassAvailable = otherAvailable('fruitx');
+  const sel = pending === 'glasspanes' && glassAvailable ? 'glasspanes' : 'fruitx';
   return (
     <div className="pane startup-pane">
       <div className="small-text" style={{ marginBottom: 12 }}>Select the system you want to use to start up your computer</div>
       <div className="startup-disks">
-        <div className="startup-disk sel"><Icon name="fruithd" size={64} /><div className="sd-name">Fruit X Tabby<br />on Fruit HD</div></div>
-        <div className={`startup-disk ${glassAvailable ? '' : 'disabled'}`}>
+        <div className={`startup-disk ${sel === 'fruitx' ? 'sel' : ''}`} onClick={() => useOS.getState().setPending(null)}><Icon name="fruithd" size={64} /><div className="sd-name">Fruit X Tabby<br />on Fruit HD</div></div>
+        <div className={`startup-disk ${glassAvailable ? '' : 'disabled'} ${sel === 'glasspanes' ? 'sel' : ''}`} onClick={() => glassAvailable && useOS.getState().setPending('glasspanes')}>
           <Icon name="glasspanes" size={64} />
           <div className="sd-name">GlassPanes RT<br />on Local Disk (C:)</div>
-          <div className="sd-caption">{OS_ALTERNATION_ENABLED ? <>Available tomorrow<br /><span className="sd-count">{countdownText(ms)}</span></> : 'Not installed yet'}</div>
+          {!glassAvailable && <div className="sd-caption">Available tomorrow<br /><span className="sd-count">{countdownText(ms)}</span></div>}
         </div>
       </div>
       <div className="hr" />
-      <div className="row"><span className="small-text" style={{ flex: 1 }}>You have selected Fruit X Tabby on the volume “Fruit HD.”</span><button className="btn" onClick={() => confirmEnd('restart')}>Restart…</button></div>
+      <div className="row"><span className="small-text" style={{ flex: 1 }}>{sel === 'glasspanes' ? 'You have selected GlassPanes RT on the volume “Local Disk (C:).”' : 'You have selected Fruit X Tabby on the volume “Fruit HD.”'}</span><button className="btn" onClick={() => confirmEnd('restart')}>Restart…</button></div>
     </div>
   );
 }
@@ -421,7 +425,7 @@ function SaharaPane() {
               <Row label="Home page:" w={170}><input className="field" value={HOME} disabled style={{ width: 240 }} /></Row>
               <Row label="" w={170}><button className="btn" disabled title="submitfolder.org is the only site there is">Set to Current Page</button></Row>
               <div className="mini-text dim" style={{ marginLeft: 178 }}>Fruit X is only connected to submitfolder.org, so the home page can’t change.</div>
-              <Row label="Remove history items:" w={170}><Pop value={s.saharaHistoryLimit} options={[['day', 'After one day'], ['week', 'After one week'], ['month', 'After one month'], ['manual', 'Manually']]} onChange={(v) => { s.set('saharaHistoryLimit', v); import('../sahara/saharaStore').then((m) => m.pruneHistory()); }} width={160} /></Row>
+              <Row label="Remove history items:" w={170}><Pop value={s.saharaHistoryLimit} options={[['day', 'After one day'], ['week', 'After one week'], ['month', 'After one month'], ['manual', 'Manually']]} onChange={(v) => { s.set('saharaHistoryLimit', v); import('../../../../sites/submitfolder/browserStore').then((m) => m.pruneHistory()); }} width={160} /></Row>
               <Row label="Open links from applications:" w={170}>
                 <div className="col"><label className="radio"><input type="radio" checked={s.saharaLinksFromApps === 'window'} onChange={() => s.set('saharaLinksFromApps', 'window')} />in a new window</label>
                   <label className="radio"><input type="radio" checked={s.saharaLinksFromApps === 'tab'} onChange={() => s.set('saharaLinksFromApps', 'tab')} />in a new tab in the current window</label></div>

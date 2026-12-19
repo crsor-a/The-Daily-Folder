@@ -1,4 +1,4 @@
-// Visual regression: screenshots of every major Fruit X surface, compared with tests/visual/baseline.
+// Visual regression: screenshots of every major Fruit X and GlassPanes RT surface, compared with tests/visual/baseline.
 // Usage: start the dev server (npm run dev), then `npm run visual` (compare) or `npm run visual:update`.
 // Uses the Playwright that ships with your environment (`npx playwright install chromium` elsewhere).
 import fs from 'node:fs';
@@ -16,7 +16,7 @@ fs.mkdirSync(BASE, { recursive: true }); fs.mkdirSync(DIFF, { recursive: true })
 
 const FIXED = new Date(2026, 11, 18, 16, 12, 0).getTime();
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+let page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
 await page.addInitScript((t) => {
   const D = Date; const off = t - D.now();
   // eslint-disable-next-line no-global-assign
@@ -76,6 +76,43 @@ await page.click('.menubar-title.fruit'); await page.click('.menu-item:has-text(
 await page.click('.type-about-fruit .tl.close');
 await page.keyboard.press('Alt+Space'); await page.keyboard.type('read'); await page.waitForTimeout(300); await snap('15-spotlight');
 await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+
+// ---------- GlassPanes RT ----------
+const gpUrl = URL + (URL.includes('?') ? '&' : '?') + 'os=glasspanes';
+await page.goto(gpUrl);
+await page.evaluate(() => localStorage.clear());
+await page.reload();
+await page.waitForSelector('.power-button');
+await snap('gp-01-power');
+await page.click('.power-button'); await page.waitForTimeout(600); await snap('gp-02-boot');
+await page.waitForTimeout(3000); await snap('gp-03-setup');
+await page.click('.gp-btn.default'); await page.fill('.gp-window input.gp-field', 'Robin');
+await page.click('.gp-btn.default'); await page.click('.gp-btn.default'); await page.click('.gp-btn:text-is("Finish")');
+await page.waitForTimeout(2500);
+if (await page.$('.gp-user-tile')) { await page.click('.gp-user-tile'); }
+await page.waitForSelector('.gp-taskbar'); await page.waitForTimeout(1500);
+await page.addStyleTag({ content: '.gp-balloon{display:none!important}' });
+await snap('gp-04-desktop');
+await page.click('.gp-start'); await page.waitForTimeout(300); await snap('gp-05-start-menu');
+await page.hover('.gp-sm-allprog'); await page.waitForTimeout(900); await snap('gp-06-all-programs');
+await page.keyboard.press('Escape'); await page.click('.gp-desktop', { position: { x: 640, y: 500 } });
+await page.dblclick('.gp-icon:has-text("My Computer")'); await page.waitForTimeout(700); await snap('gp-07-my-computer');
+await page.dblclick('.gp-ex-item:has-text("Local Disk")'); await page.waitForTimeout(400);
+await page.dblclick('.gp-ex-item:has-text("Tasks")'); await page.waitForTimeout(400);
+await page.click('.gp-menubar-title:has-text("View")'); await page.click('.menu .menu-item:has-text("Details")'); await page.waitForTimeout(300); await snap('gp-08-explorer-details');
+await page.click('.gp-menubar-title:has-text("File")'); await page.waitForTimeout(250); await snap('gp-09-explorer-file-menu'); await page.keyboard.press('Escape');
+await page.dblclick('.gp-details tbody tr'); await page.waitForTimeout(900); await snap('gp-10-scratchpad');
+await page.keyboard.press('Control+f'); await page.waitForTimeout(300); await snap('gp-11-find'); await page.click('.gp-btn:has-text("Cancel")');
+await page.click('.gp-start'); await page.click('.gp-sm-item:has-text("Internet")'); await page.waitForTimeout(2200); await snap('gp-12-ruminator');
+await page.click('.gp-start'); await page.click('.gp-sm-item:has-text("Command Panel")'); await page.waitForTimeout(900); await snap('gp-13-command-panel');
+await page.click('.gp-cp-catlink:has-text("Appearance")'); await page.click('.gp-cp-icon:has-text("Display")'); await page.waitForTimeout(400);
+await page.click('.gp-tab:has-text("Appearance")'); await page.waitForTimeout(200); await snap('gp-14-display-properties'); await page.click('.gp-btn:has-text("Cancel")');
+await page.click('.gp-tp-link:has-text("Classic View")'); await page.dblclick('.gp-cp-classic .gp-ex-item:has-text("System")'); await page.waitForTimeout(300); await snap('gp-15-system-properties'); await page.click('.gp-btn:has-text("Cancel")');
+await page.keyboard.press('Control+Shift+Escape'); await page.waitForTimeout(700); await snap('gp-16-task-manager');
+await page.click('.gp-start'); await page.click('.gp-sm-foot button:has-text("Turn Off")'); await page.waitForTimeout(1600); await snap('gp-17-turn-off');
+await page.click('.gp-endbox-foot .gp-btn'); await page.waitForTimeout(300);
+await page.click('.gp-start'); await page.click('.gp-sm-foot button:has-text("Log Off")'); await page.waitForTimeout(1200);
+await page.click('.gp-endbox-body button'); await page.waitForTimeout(2600); await snap('gp-18-welcome');
 await browser.close();
 
 let failed = 0;
