@@ -1,3 +1,58 @@
 # The Daily Folder
 
-A daily puzzle game inside a parody computer.
+A daily puzzle game that happens inside a parody computer. Two operating systems take turns, one per local day:
+
+- **Fruit X Tabby**, the Snow Leopard–era desktop
+- **GlassPanes RT**, the early-2000s desktop with the blue taskbar and the green hill
+
+Both share one file system, one account and one history, so files you leave on one are waiting on the other.
+
+- Specs: [docs/fruitx-plan.md](docs/fruitx-plan.md), [docs/glasspanes-plan.md](docs/glasspanes-plan.md)
+- Decisions, status and how things are tested: [docs/decisions.md](docs/decisions.md)
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 and press the power button. Today's OS is chosen by date; add `?os=glasspanes` or `?os=fruitx` to the address to pick one.
+
+## Check it
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+With `npm run dev` running, `npm run visual` compares screenshots of both OSes against `tests/visual/baseline`.
+
+## Layout
+
+```
+src/
+├─ App.tsx          picks today's OS (core/os.ts) and loads its shell
+├─ core/            file system, settings, day loader, history, scoring, sounds, storage, OS choice
+├─ wm/              window manager shared by both shells (z-order, focus, programs)
+├─ menus/           menus as data, menu rendering, shortcut matching
+├─ ui/              transient UI state: alerts, context menus, drag
+├─ sites/           submitfolder.org, shared by Sahara and Internet Ruminator
+└─ shells/
+   ├─ fruitx/       theme, icons, session, menu bar, Dock, desktop, windows, dialogs, system, apps
+   └─ glasspanes/
+      ├─ theme/     Luna-era styles (scoped under .gp), cursors
+      ├─ icons/     original SVG icon set, including the see-through sash logo
+      ├─ session/   power, boot, setup, Welcome screen, log off, turn off, stand by
+      ├─ taskbar/   taskbar, notification area, clock
+      ├─ startmenu/ Start menu and All Programs
+      ├─ desktop/   desktop icons, wallpaper
+      ├─ windows/   window chrome, in-window menus, minimize/maximize, cascade/tile
+      ├─ dialogs/   Run, Open/Save As, Open With, Create Shortcut
+      ├─ system/    message boxes, balloons, file operations, drag and drop, keyboard
+      └─ apps/      explorer, scratchpad, ruminator, cmdpanel, taskmgr, help
+public/             fonts, sounds, wallpapers, daily content (days/), spelling dictionary
+```
+
+Everything in both systems (icons, sounds, copy) is original. They're parodies and aren't affiliated with any real computer or software company.

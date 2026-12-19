@@ -1,0 +1,126 @@
+import { useState } from 'react';
+import { useWM, type Win } from '../../../../wm/wm';
+import { useDay } from '../../../../core/day';
+import { useSettings } from '../../../../core/settings';
+import { GP_VERSION } from '../../../../core/version';
+import { registerGpWindow } from '../../windows/gpRegistry';
+import { gpOpen, gpClose } from '../../windows/gpWindows';
+import { useGpUI } from '../../gpUI';
+import { GpIcon } from '../../icons/GpIcon';
+import type { MenuDef } from '../../../../menus/types';
+
+type Topics = Record<string, string[]>;
+export const GP_HELP: Record<string, { title: string; icon: string; topics: Topics }> = {
+  desktop: { title: 'GlassPanes basics', icon: 'logo', topics: {
+    'Using the Start menu': ['Click start (or press the GlassPanes key, or Ctrl+Esc) to open the Start menu. Your most used programs appear on the left; My Documents, My Computer and Command Panel are on the right.', 'Point to All Programs to see everything installed on this computer.'],
+    'Using the taskbar': ['Each open window has a button on the taskbar. Click a button to switch to that window; click it again to minimize it.', 'Right-click an empty part of the taskbar to cascade or tile windows, show the desktop, or open Task Manager.'],
+    'Today’s files': ['Each day, new files arrive in the Tasks folder on Local Disk (C:). Click the balloon in the notification area, or open My Computer ▸ Local Disk (C:) ▸ Tasks.', 'When you’re done, put your answers in the Finished folder and submit it on submitfolder.org.'],
+    'Turning off the computer': ['Click start, then Turn Off Computer. Choose Stand By, Turn Off or Restart. Restart can switch to Fruit X Tabby on its day (see Command Panel ▸ Startup).'],
+  } },
+  explorer: { title: 'Pane Explorer', icon: 'explorer', topics: {
+    'Browsing your files': ['Pane Explorer shows the files on Local Disk (C:). Double-click a folder to open it. Use Back, Forward and Up on the toolbar to move around.', 'Type a path such as C:\\Tasks in the Address bar and click Go.'],
+    'Moving and copying files': ['Drag an item onto a folder to move it; hold Ctrl to copy. Drag with the right mouse button to choose Copy Here, Move Here or Create Shortcuts Here.', 'You can also use Edit ▸ Cut, Copy and Paste, or the File and Folder Tasks in the left pane.'],
+    'Renaming and deleting': ['Select an item and press F2 to rename it. Press Delete to send it to the Recycle Bin; Shift+Delete deletes it permanently.', 'To get an item back, open the Recycle Bin, select it and click Restore this item.'],
+    'Changing views': ['Use View ▸ Thumbnails, Tiles, Icons, List or Details. Details shows the size, type and date of each file. Click a column heading to sort.'],
+    'Hidden files and extensions': ['Some files are hidden. To see them, open Tools ▸ Folder Options ▸ View and choose Show hidden files and folders.', 'Clear Hide extensions for known file types to see names like notes.txt in full. Puzzles sometimes care.'],
+    'Searching': ['Click Search on the toolbar (or press Ctrl+E). Type part of a file name or a word inside the file, choose where to look, and click Search.'],
+  } },
+  scratchpad: { title: 'Scratchpad', icon: 'scratchpad', topics: {
+    'Writing and saving': ['Scratchpad edits plain text. Choose File ▸ Save (Ctrl+S). The first time, pick a folder and a name in the Save As dialog.', 'Rich text files open as their raw codes, because Scratchpad shows exactly what is in the file.'],
+    'Finding and replacing text': ['Choose Edit ▸ Find (Ctrl+F), then Find Next (F3) to keep going. Edit ▸ Replace (Ctrl+H) swaps one word for another.'],
+    'Word Wrap and the status bar': ['Format ▸ Word Wrap fits long lines to the window. While it is on, Go To and the status bar are unavailable.'],
+    'Encodings': ['In Save As, choose an Encoding. ANSI can’t store every character: anything it can’t hold is saved as a question mark.'],
+    'Time stamps': ['Edit ▸ Time/Date (F5) inserts the current time and date. A file whose first line is .LOG gets a time stamp every time it is opened.'],
+  } },
+  ruminator: { title: 'Internet Ruminator', icon: 'ruminator', topics: {
+    'Visiting submitfolder.org': ['Internet Ruminator opens submitfolder.org, where you submit your folder each day. It’s the only site GlassPanes can reach.'],
+    'Favorites and History': ['Choose Favorites ▸ Add to Favorites to save a page. Click History on the toolbar to see the pages you visited today, yesterday and last week.'],
+    'Text size and encoding': ['Use View ▸ Text Size to make pages easier to read. View ▸ Encoding changes how characters are decoded (the wrong choice garbles accented letters).'],
+  } },
+  cmdpanel: { title: 'Command Panel', icon: 'cmdpanel', topics: {
+    'Changing the desktop background': ['Open Command Panel ▸ Appearance and Themes ▸ Change the desktop background. Pick a picture, then click OK. Today’s wallpaper returns tomorrow unless you choose another.'],
+    'Your account': ['Open User Accounts to change your name, picture or password. Clear Use the Welcome screen to log on by typing your user name.'],
+    'Switching systems': ['GlassPanes RT and Fruit X Tabby take turns, one each day. Command Panel ▸ Startup shows when Fruit X Tabby is available; choose it and click Restart.'],
+    'Your stats and history': ['System Properties shows your days played, streaks and every day you’ve submitted. Double-click a day on the History tab to see its results.'],
+  } },
+  taskmgr: { title: 'Task Manager', icon: 'taskmgr', topics: {
+    'Ending a program': ['Open Task Manager (Ctrl+Shift+Esc, or right-click the taskbar). Select a task on the Applications tab and click End Task. Unsaved work is lost.'],
+    'Processes and performance': ['The Processes tab lists everything running. System processes can’t be ended. The Performance tab graphs CPU and page file use.'],
+  } },
+};
+
+export function openGpHelp(app = 'desktop') {
+  const ex = useWM.getState().wins.find((w) => w.type === 'gp-help');
+  if (ex) { useWM.getState().setProps(ex.id, { section: app, topic: null }); useWM.getState().focus(ex.id); return; }
+  gpOpen({ type: 'gp-help', app: 'system', title: 'Help and Support Center', w: 680, h: 480, minW: 420, minH: 300, props: { section: app, topic: null, q: '' }, remember: 'gp-help' });
+}
+
+function HelpWindow({ win }: { win: Win }) {
+  const section = GP_HELP[win.props.section] ?? GP_HELP.desktop;
+  const [q, setQ] = useState('');
+  const set = (p: Record<string, unknown>) => useWM.getState().setProps(win.id, p);
+  const results = win.props.q ? Object.entries(GP_HELP).flatMap(([k, s]) => Object.entries(s.topics).filter(([t, ps]) => (t + ps.join(' ')).toLowerCase().includes(win.props.q.toLowerCase())).map(([t]) => ({ k, t }))) : null;
+  const topic: string | null = win.props.topic;
+  return (
+    <div className="gp-help">
+      <div className="gp-help-head">
+        <GpIcon name="help" size={36} /><div className="gp-help-brand">Help and Support Center<span>GlassPanes RT</span></div>
+        <div className="gp-help-search" onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') set({ q, topic: null }); }}>
+          <span>Search</span><input className="gp-field" value={q} onChange={(e) => setQ(e.target.value)} /><button className="gp-go-btn" onClick={() => set({ q, topic: null })}>➜</button>
+        </div>
+      </div>
+      <div className="gp-help-main">
+        <div className="gp-help-nav gp-scroll">
+          <h3>Pick a Help topic</h3>
+          {Object.entries(GP_HELP).map(([k, s]) => <a key={k} className={`gp-tp-link gp-link ${win.props.section === k && !results ? 'on' : ''}`} onClick={() => set({ section: k, topic: null, q: '' })}><GpIcon name={s.icon} size={16} />{s.title}</a>)}
+        </div>
+        <div className="gp-help-body gp-scroll">
+          {results ? <>
+            <h2>Search Results</h2>
+            {!results.length && <p>No topics were found for “{win.props.q}”.</p>}
+            {results.map((r) => <a key={r.k + r.t} className="gp-help-topic gp-link" onClick={() => set({ section: r.k, topic: r.t, q: '' })}>▸ {r.t} <span className="gp-dim">({GP_HELP[r.k].title})</span></a>)}
+          </> : topic && section.topics[topic] ? <>
+            <div className="gp-help-crumb"><a className="gp-link" onClick={() => set({ topic: null })}>{section.title}</a> ▸ {topic}</div>
+            <h2>{topic}</h2>
+            {section.topics[topic].map((p, i) => <p key={i}>{p}</p>)}
+          </> : <>
+            <h2>{section.title}</h2>
+            {Object.keys(section.topics).map((t) => <a key={t} className="gp-help-topic gp-link" onClick={() => set({ topic: t })}>▸ {t}</a>)}
+          </>}
+        </div>
+      </div>
+    </div>
+  );
+}
+const helpMenus = (win: Win): MenuDef[] => [
+  { id: 'file', title: '&File', items: () => [{ label: '&Close', action: () => void gpClose(win.id) }] },
+  { id: 'view', title: '&View', items: () => [
+    { label: '&Home', action: () => useWM.getState().setProps(win.id, { section: 'desktop', topic: null, q: '' }) },
+    { label: '&Back', shortcut: 'Alt+Left', action: () => useWM.getState().setProps(win.id, { topic: null }), enabled: () => !!win.props.topic },
+  ] },
+  { id: 'help', title: '&Help', items: () => [{ label: '&About GlassPanes', action: () => openAboutGP() }] },
+];
+registerGpWindow('gp-help', { component: HelpWindow, chrome: 'main', icon: () => 'help', menus: helpMenus });
+
+/** "About GlassPanes" (winver) — also used for each program's About box. */
+export function openAboutGP(program?: string) {
+  useGpUI.getState().modal({ title: `About ${program ?? 'GlassPanes'}`, width: 420, render: (close) => <AboutBody program={program} close={close} /> });
+}
+function AboutBody({ program, close }: { program?: string; close: () => void }) {
+  const s = useSettings();
+  const upd = useDay((d) => d.content?.update);
+  return (
+    <div className="gp-about">
+      <div className="gp-about-banner"><GpIcon name="logo" size={54} /><div><span className="gp-about-name">GlassPanes<sup>RT</sup></span><span className="gp-about-ver">{GP_VERSION.label}</span></div></div>
+      <div className="gp-about-body">
+        {program && <p><b>{program}</b></p>}
+        <p>GlassPanes RT<br />{GP_VERSION.label} (Build {GP_VERSION.build})<br />Made for The Daily Folder.</p>
+        <p>This product is licensed to:<br />&nbsp;&nbsp;&nbsp;{s.fullName || s.username || 'User'}</p>
+        <p>Physical memory available to GlassPanes: 262,144 KB</p>
+        {upd && <fieldset className="gp-group"><legend>{upd.title}</legend><ul style={{ margin: 0, paddingLeft: 18 }}>{upd.notes.map((n, i) => <li key={i}>{n}</li>)}</ul></fieldset>}
+        <p className="gp-note">GlassPanes RT is a parody operating system. It is not affiliated with any real software company.</p>
+      </div>
+      <div className="gp-btnrow"><button className="gp-btn default" autoFocus onClick={close}>OK</button></div>
+    </div>
+  );
+}

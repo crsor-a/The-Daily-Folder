@@ -1,0 +1,31 @@
+{
+  "notification": "This day’s files are here.",
+  "stickies": [
+    {
+      "id": "welcome",
+      "os": "fruitx",
+      "color": "yellow",
+      "text": "Welcome to Fruit X Tabby!\n\nYour daily files land in Fruit HD ▸ Tasks. When you’re done, put your work in Finished and submit it at submitfolder.org (open Sahara)."
+    },
+    {
+      "id": "welcome-gp",
+      "os": "glasspanes",
+      "color": "yellow",
+      "text": "Welcome to GlassPanes RT!\n\nYour daily files land in Local Disk (C:) ▸ Tasks. When you’re done, put your work in Finished and submit it at submitfolder.org (open Internet Ruminator)."
+    }
+  ],
+  "update": {
+    "title": "Today",
+    "notes": [
+      "The Daily Folder is in alpha. Puzzle modes arrive in a future update."
+    ]
+  },
+  "aboutEgg": "No cats were harmed in the making of this operating system.",
+  "loginMessage": "",
+  "tasks": [
+    {
+      "name": "Read Me.txt",
+      "content": "Welcome to The Daily Folder.\n\nEvery day at midnight, new files show up here in Tasks.\n\n1. Open the files and solve them.\n2. Put what you make in the Finished folder.\n3. Open your web browser (Sahara on Fruit X, Internet Ruminator on GlassPanes) and submit your folder at submitfolder.org.\n\nThe Daily Folder is in alpha: puzzles arrive in a future update. You can still submit your folder to start your streak.\n"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+import { useWM, APP_NAMES, type Win } from '../../../../wm/wm';
+import { registerWindowType } from '../../windows/registry';
+import { Icon } from '../../icons/Icon';
+import type { AppId } from '../../../../core/fs';
+
+const HELP: Record<AppId, Record<string, string[]>> = {
+  seeker: {
+    'Getting around with Seeker': ['Seeker shows the files on Fruit HD. Click a folder in the sidebar to jump to it, or double-click a folder to open it.', 'Use the View buttons to switch between icons, a list and columns (⌘1, ⌘2, ⌘3).'],
+    'Moving and copying files': ['Drag an item onto a folder to move it. Hold Option while dragging to make a copy instead.', 'You can also choose Edit ▸ Copy and then Edit ▸ Paste. In Fruit X, files can’t be cut and pasted — drag them, or copy and paste.'],
+    'Using Quick Look': ['Select an item and press the Space bar to preview it. Press Space again to close the preview. Use the arrow keys to look at other files.'],
+    'Renaming items': ['Select an item and press Return, then type a new name. Press Return again to finish, or Escape to cancel.'],
+    'The Trash': ['Drag items to the Trash in the Dock, or press ⌘⌫. Choose Seeker ▸ Empty Trash to remove them for good.', 'To get something back, open the Trash, select it and choose File ▸ Put Back.'],
+    'Labels and comments': ['Choose a color from File ▸ Label to label an item. Choose File ▸ Get Info (⌘I) to add Spotlight comments. Puzzles sometimes hide clues in Get Info.'],
+  },
+  intext: {
+    'Writing a document': ['Choose File ▸ New to start a document. Use the Format menu to change fonts, sizes and alignment.'],
+    'Plain text and rich text': ['Rich text documents keep fonts and colors and are saved as .rtf. Plain text documents have no formatting and are saved as .txt — that’s what puzzles read.', 'Choose Format ▸ Make Plain Text (⇧⌘T) to switch.'],
+    'Saving documents': ['Choose File ▸ Save (⌘S). The first time, pick a name and a place. Click the triangle next to the name to browse folders.', 'InText doesn’t save automatically: a dot in the red close button means there are unsaved changes.'],
+    'Finding and replacing text': ['Choose Edit ▸ Find ▸ Find… (⌘F). Type what to look for, and optionally what to replace it with.'],
+    'Checking spelling': ['Words InText doesn’t know get a red underline. Right-click one for suggestions, or choose Edit ▸ Spelling and Grammar.'],
+  },
+  sahara: {
+    'Visiting submitfolder.org': ['Sahara opens submitfolder.org, where you submit your folder each day. It’s the only site Fruit X can reach.'],
+    'Using tabs': ['Choose File ▸ New Tab (⌘T) to open another page in the same window. ⌘-click a link to open it in a new tab.'],
+    'Bookmarks': ['Choose Bookmarks ▸ Add Bookmark (⌘D). Right-click a bookmark in the Bookmarks bar to rename or delete it.'],
+    'Private Browsing': ['Choose Sahara ▸ Private Browsing. While it’s on, pages aren’t added to History, and the toolbar shows PRIVATE.'],
+  },
+  sysprefs: {
+    'Changing your picture or name': ['Open User Accounts, click the lock, then click your picture or edit your name.'],
+    'Choosing a wallpaper': ['Open Wallpaper and click a picture. Turn off “Always use today’s wallpaper” to keep your choice on days with a daily wallpaper.'],
+    'Startup Disk': ['Fruit X Tabby and GlassPanes RT take turns as your computer. Startup Disk shows which one is available.'],
+    'Your stats and history': ['About System shows your days played, streaks and every day you’ve submitted. Click a day to see its results.'],
+  },
+};
+export function openHelp(app: AppId, topic?: string) {
+  const topics = Object.keys(HELP[app]);
+  const id = useWM.getState().open({ type: 'help', app, title: `${APP_NAMES[app]} Help`, w: 560, h: 420, minW: 420, minH: 260, singleton: `help-${app}`, props: { app, topic: topic ?? topics[0] } });
+  if (topic) useWM.getState().setProps(id, { topic });
+}
+function HelpWindow({ win }: { win: Win }) {
+  const app = win.props.app as AppId; const topics = HELP[app];
+  const topic = win.props.topic as string;
+  return (
+    <div className="win-content help-window">
+      <div className="help-side aqua-scroll">
+        <div className="help-head"><Icon name={app === 'sysprefs' ? 'sysprefs' : app} size={32} /><b>{APP_NAMES[app]} Help</b></div>
+        {Object.keys(topics).map((t) => <div key={t} className={`sidebar-item ${t === topic ? 'active' : ''}`} onClick={() => useWM.getState().setProps(win.id, { topic: t })}><span>{t}</span></div>)}
+      </div>
+      <div className="help-main aqua-scroll">
+        <h2>{topic}</h2>
+        {(topics[topic] ?? []).map((p, i) => <p key={i}>{p}</p>)}
+        <p className="dim small-text">More help lives on <a onClick={() => import('../sahara/saharaApp').then((m) => m.openLinkFromApp('http://submitfolder.org/how-to-play'))}>submitfolder.org/how-to-play</a>.</p>
+      </div>
+    </div>
+  );
+}
+registerWindowType('help', { component: HelpWindow, chrome: 'titled' });

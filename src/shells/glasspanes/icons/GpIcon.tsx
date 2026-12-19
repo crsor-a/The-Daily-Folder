@@ -1,0 +1,290 @@
+// Original GlassPanes RT icon set (48×48 grid): bright, rounded, soft shadow. Nothing here is copied.
+import { useId, type ReactElement } from 'react';
+
+type G = (n: string) => string;
+type Draw = (g: G) => ReactElement;
+const lin = (id: string, stops: [number, string][], x2 = 0, y2 = 1) => (
+  <linearGradient id={id} x1="0" y1="0" x2={x2} y2={y2}>{stops.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}</linearGradient>
+);
+const rad = (id: string, stops: [number, string][], cx = 0.4, cy = 0.35) => (
+  <radialGradient id={id} cx={cx} cy={cy} r="0.75">{stops.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}</radialGradient>
+);
+const shadow = (g: G) => (
+  <filter id={g('sh')} x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="1" dy="1.5" stdDeviation="1" floodOpacity=".35" /></filter>
+);
+
+// ---------- logo: a real sash window with four see-through panes ----------
+export const logo: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('fr'), [[0, '#ffffff'], [1, '#cdd6e2']])}
+      {lin(g('pane'), [[0, 'rgba(235,248,255,.55)'], [0.5, 'rgba(190,230,255,.12)'], [1, 'rgba(220,244,255,.45)']], 1, 1)}
+      {lin(g('gl'), [[0, 'rgba(255,255,255,.95)'], [1, 'rgba(255,255,255,0)']], 1, 1)}
+    </defs>
+    <path fillRule="evenodd" d="M7 4 h34 a3 3 0 0 1 3 3 v35 a3 3 0 0 1 -3 3 h-34 a3 3 0 0 1 -3 -3 v-35 a3 3 0 0 1 3 -3z M8 8 v33 h32 v-33z" fill={`url(#${g('fr')})`} stroke="#7d8a9c" strokeWidth=".8" />
+    <rect x="8" y="8" width="15" height="15.5" fill={`url(#${g('pane')})`} stroke="#6fd4c9" strokeOpacity=".9" strokeWidth=".6" />
+    <rect x="25" y="8" width="15" height="15.5" fill={`url(#${g('pane')})`} stroke="#ffcc66" strokeOpacity=".9" strokeWidth=".6" />
+    <rect x="8" y="25.5" width="15" height="15.5" fill={`url(#${g('pane')})`} stroke="#c3a0ff" strokeOpacity=".9" strokeWidth=".6" />
+    <rect x="25" y="25.5" width="15" height="15.5" fill={`url(#${g('pane')})`} stroke="#90c8ff" strokeOpacity=".9" strokeWidth=".6" />
+    <rect x="23" y="8" width="2" height="33" fill={`url(#${g('fr')})`} stroke="#8995a6" strokeWidth=".4" />
+    <rect x="8" y="23.5" width="32" height="2" fill={`url(#${g('fr')})`} stroke="#8995a6" strokeWidth=".4" />
+    <path d="M9.5 9.5 h6 l-6 6z M26.5 9.5 h5 l-5 5z M9.5 27 h4 l-4 4z" fill={`url(#${g('gl')})`} />
+    <circle cx="24" cy="24.5" r="1.2" fill="#d9a441" stroke="#8a6512" strokeWidth=".3" />
+    <rect x="21.5" y="42.6" width="5" height="1.6" rx=".8" fill="#9aa6b6" />
+  </>
+);
+export const logoMono: Draw = () => (
+  <g fill="none" stroke="currentColor" strokeWidth="3.2"><rect x="6" y="6" width="36" height="36" rx="3" /><path d="M24 6 V42 M6 24 H42" /></g>
+);
+
+// ---------- folders ----------
+function folder(glyph?: ReactElement, color: [string, string, string] = ['#ffe9a0', '#f6c94c', '#d9a222']): Draw {
+  return (g) => (
+    <>
+      <defs>{lin(g('b'), [[0, color[1]], [1, color[2]]])}{lin(g('f'), [[0, color[0]], [1, color[1]]])}{shadow(g)}</defs>
+      <g filter={`url(#${g('sh')})`}>
+        <path d="M4 12 q0-3 3-3 h11 l3 3 h20 q3 0 3 3 v24 q0 3-3 3 h-34 q-3 0-3-3z" fill={`url(#${g('b')})`} />
+        <rect x="7" y="14" width="34" height="16" fill="#fff" />
+        <path d="M3 19 q0-2 2-2 h38 q2 0 2 2 l-2 21 q0 2-3 2 h-32 q-3 0-3-2z" fill={`url(#${g('f')})`} stroke="#c8961e" strokeWidth=".6" />
+        {glyph}
+      </g>
+    </>
+  );
+}
+const docGlyph = <g><rect x="18" y="23" width="12" height="15" fill="#fff" stroke="#6b7c94" strokeWidth=".7" /><path d="M20 27 h8 M20 30 h8 M20 33 h6" stroke="#7d8da4" strokeWidth="1" /></g>;
+const tasksGlyph = <g stroke="#7a5310" strokeWidth="1.6" fill="none"><path d="M16 26 l2 2 3-3 M16 32 l2 2 3-3" /><path d="M24 27 h10 M24 33 h10" /></g>;
+const doneGlyph = <path d="M16 30 l5 5 l11 -11" stroke="#2f8a2f" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />;
+const lockGlyph = <g><rect x="19" y="28" width="10" height="9" rx="1" fill="#6f7c8d" /><path d="M21 28 v-3 a3 3 0 0 1 6 0 v3" stroke="#6f7c8d" strokeWidth="1.6" fill="none" /></g>;
+const appsGlyph = <g><rect x="17" y="24" width="6" height="6" fill="#4a7bd8" /><rect x="25" y="24" width="6" height="6" fill="#e0533b" /><rect x="17" y="32" width="6" height="6" fill="#3ea64a" /><rect x="25" y="32" width="6" height="6" fill="#f1b31c" /></g>;
+const userGlyph = <g fill="#4a7bd8"><circle cx="24" cy="27" r="3.5" /><path d="M17 38 q7 -10 14 0z" /></g>;
+const dlGlyph = <path d="M21 23 h6 v7 h4 l-7 7 l-7 -7 h4z" fill="#2f7fd8" />;
+const deskGlyph = <g><rect x="16" y="24" width="16" height="10" fill="#3a7bd5" stroke="#284f8a" strokeWidth=".6" /><rect x="22" y="34" width="4" height="3" fill="#7d8da4" /></g>;
+
+// ---------- documents ----------
+function doc(kind: 'txt' | 'rtf' | 'image' | 'generic' | 'html'): Draw {
+  return (g) => (
+    <>
+      <defs>{lin(g('p'), [[0, '#ffffff'], [1, '#e6eaf0']])}{shadow(g)}</defs>
+      <g filter={`url(#${g('sh')})`}>
+        <path d="M10 4 h20 l9 9 v31 h-29z" fill={`url(#${g('p')})`} stroke="#8a96a8" strokeWidth=".8" />
+        <path d="M30 4 v9 h9" fill="#dfe5ee" stroke="#8a96a8" strokeWidth=".8" />
+        {kind === 'txt' && [17, 21, 25, 29, 33, 37].map((y, i) => <path key={y} d={`M14 ${y} h${i % 3 === 2 ? 14 : 20}`} stroke="#8a96a8" strokeWidth="1.2" />)}
+        {kind === 'rtf' && <><path d="M14 17 h14" stroke="#2c5aa0" strokeWidth="2.4" />{[22, 26, 30, 34].map((y) => <path key={y} d={`M14 ${y} h20`} stroke="#8a96a8" strokeWidth="1.2" />)}<path d="M14 38 h10" stroke="#c0392b" strokeWidth="1.6" /></>}
+        {kind === 'image' && <><rect x="13" y="16" width="22" height="18" fill="#9fd3ff" /><path d="M13 34 l7 -8 5 5 4 -3 6 6z" fill="#3e9a3a" /><circle cx="30" cy="21" r="2.5" fill="#ffe680" /></>}
+        {kind === 'html' && <><circle cx="24" cy="27" r="9" fill="#3a8fe8" /><path d="M15 27 h18 M24 18 q-5 9 0 18 q5 -9 0 -18" stroke="#fff" strokeWidth="1" fill="none" /></>}
+        {kind === 'generic' && <path d="M15 22 h16 M15 27 h16 M15 32 h10" stroke="#b6bec9" strokeWidth="1.6" />}
+      </g>
+    </>
+  );
+}
+
+// ---------- programs and places ----------
+const explorer: Draw = (g) => (
+  <>
+    {folder(undefined)(g)}
+    <circle cx="30" cy="30" r="7" fill="rgba(200,230,255,.6)" stroke="#2c4f8a" strokeWidth="2.2" />
+    <path d="M35 35 l7 7" stroke="#2c4f8a" strokeWidth="3.4" strokeLinecap="round" />
+  </>
+);
+const scratchpad: Draw = (g) => (
+  <>
+    <defs>{lin(g('p'), [[0, '#fffbe0'], [1, '#f2e8a8']])}{lin(g('pen'), [[0, '#ffd54a'], [1, '#d99410']], 1, 0)}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <rect x="9" y="7" width="27" height="36" rx="1.5" fill={`url(#${g('p')})`} stroke="#9c8f4f" strokeWidth=".8" />
+      {[13, 18, 23, 28, 33, 38].map((y) => <path key={y} d={`M12 ${y} h21`} stroke="#8fb6d9" strokeWidth=".8" />)}
+      {[12, 17, 22, 27, 32].map((x) => <circle key={x} cx={x} cy="7" r="1.6" fill="none" stroke="#666" strokeWidth="1" />)}
+      <g transform="rotate(35 34 26)"><rect x="31" y="8" width="6" height="28" fill={`url(#${g('pen')})`} stroke="#a06d0c" strokeWidth=".5" /><path d="M31 36 l3 7 l3 -7z" fill="#f0d0a0" stroke="#a07a45" strokeWidth=".5" /><rect x="31" y="6" width="6" height="3" fill="#f19aa6" /></g>
+    </g>
+  </>
+);
+const ruminator: Draw = (g) => (
+  <>
+    <defs>{rad(g('s'), [[0, '#bfe6ff'], [0.55, '#3a8fe8'], [1, '#1a4fa8']])}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <circle cx="24" cy="24" r="17" fill={`url(#${g('s')})`} />
+      <path d="M10 22 q8 -6 14 -2 t14 -3" stroke="#bde9ff" strokeWidth="1.2" fill="none" opacity=".8" />
+      <path d="M12 30 q10 4 22 -2" stroke="#bde9ff" strokeWidth="1.2" fill="none" opacity=".8" />
+      <path d="M5 28 q6 -16 22 -18 q14 -1 17 8 q-5 -5 -15 -3 q-14 3 -20 16 q-3 0 -4 -3z" fill="#f3b72a" stroke="#b07a10" strokeWidth=".6" />
+      <path d="M34 16 q3 -1 5 2 q-2 1 -4 1z" fill="#f7d27a" />
+    </g>
+  </>
+);
+const cmdpanel: Draw = (g) => (
+  <>
+    <defs>{lin(g('b'), [[0, '#eef2f7'], [1, '#b8c3d1']])}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <rect x="5" y="9" width="38" height="30" rx="3" fill={`url(#${g('b')})`} stroke="#6f7d90" strokeWidth=".8" />
+      <circle cx="15" cy="20" r="5" fill="#fff" stroke="#6f7d90" /><path d="M15 20 l3 -3" stroke="#d33" strokeWidth="1.5" />
+      <rect x="25" y="15" width="13" height="4" rx="2" fill="#3ea64a" /><circle cx="35" cy="17" r="2.6" fill="#fff" stroke="#6f7d90" />
+      <rect x="25" y="23" width="13" height="4" rx="2" fill="#9aa6b6" /><circle cx="28" cy="25" r="2.6" fill="#fff" stroke="#6f7d90" />
+      <rect x="10" y="30" width="28" height="4" rx="2" fill="#3a7bd5" />
+    </g>
+  </>
+);
+const taskmgr: Draw = (g) => (
+  <>
+    <defs>{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <rect x="6" y="8" width="36" height="30" rx="2" fill="#0b1a0b" stroke="#5f6b7a" strokeWidth="1.2" />
+      {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M6 ${14 + i * 5} h36 M${12 + i * 6} 8 v30`} stroke="#0f4a0f" strokeWidth=".5" />)}
+      <path d="M8 32 l6 -6 l5 3 l6 -12 l5 8 l5 -4 l5 2" stroke="#3cff3c" strokeWidth="1.6" fill="none" />
+      <rect x="18" y="38" width="12" height="3" fill="#9aa6b6" />
+    </g>
+  </>
+);
+const run: Draw = (g) => (
+  <>
+    <defs>{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}><rect x="7" y="12" width="34" height="24" rx="2" fill="#fff" stroke="#6f7d90" /><rect x="7" y="12" width="34" height="5" fill="#3a7bd5" /><path d="M16 24 h12 l-4 -4 M28 24 l-4 4" stroke="#2f8a2f" strokeWidth="2.6" fill="none" strokeLinecap="round" /></g>
+  </>
+);
+const search: Draw = (g) => (
+  <>
+    {doc('generic')(g)}
+    <circle cx="27" cy="27" r="7" fill="rgba(255,255,255,.7)" stroke="#2c4f8a" strokeWidth="2.2" />
+    <path d="M32 32 l7 7" stroke="#2c4f8a" strokeWidth="3.4" strokeLinecap="round" />
+  </>
+);
+const help: Draw = (g) => (
+  <>
+    <defs>{rad(g('h'), [[0, '#d8ecff'], [0.6, '#3a7bd5'], [1, '#1b4c9a']])}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}><circle cx="24" cy="24" r="17" fill={`url(#${g('h')})`} /><text x="24" y="32" textAnchor="middle" fontSize="22" fontWeight="bold" fill="#fff" fontFamily="Tahoma, sans-serif">?</text></g>
+  </>
+);
+const mycomputer: Draw = (g) => (
+  <>
+    <defs>{lin(g('t'), [[0, '#f2efe2'], [1, '#cfc9b3']])}{lin(g('s'), [[0, '#3b7dd8'], [1, '#79c84a']])}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <rect x="30" y="10" width="13" height="30" rx="1.5" fill={`url(#${g('t')})`} stroke="#8c866f" />
+      <rect x="32" y="14" width="9" height="2" fill="#8c866f" /><circle cx="36.5" cy="34" r="1.2" fill="#3ea64a" />
+      <rect x="4" y="9" width="26" height="22" rx="2" fill={`url(#${g('t')})`} stroke="#8c866f" />
+      <rect x="7" y="12" width="20" height="15" fill={`url(#${g('s')})`} />
+      <rect x="12" y="31" width="10" height="4" fill="#cfc9b3" stroke="#8c866f" />
+      <rect x="6" y="35" width="22" height="4" rx="1" fill={`url(#${g('t')})`} stroke="#8c866f" />
+    </g>
+  </>
+);
+const drive: Draw = (g) => (
+  <>
+    <defs>{lin(g('d'), [[0, '#e9edf1'], [1, '#a9b2bc']])}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <path d="M6 22 l5 -8 h26 l5 8z" fill="#f4f6f8" stroke="#7d8794" strokeWidth=".8" />
+      <rect x="6" y="22" width="36" height="14" rx="2" fill={`url(#${g('d')})`} stroke="#7d8794" strokeWidth=".8" />
+      <circle cx="36" cy="29" r="1.6" fill="#3ea64a" />
+      <g transform="translate(10 24) scale(0.21)">{logo(g)}</g>
+    </g>
+  </>
+);
+function bin(full: boolean): Draw {
+  return (g) => (
+    <>
+      <defs>{lin(g('b'), [[0, '#dfe8f2'], [1, '#9aacbf']], 1, 0)}{shadow(g)}</defs>
+      <g filter={`url(#${g('sh')})`}>
+        {full && <><path d="M12 14 q4 -8 10 -3 q5 -6 12 0 q4 3 0 6z" fill="#fff" stroke="#a6a69a" /><rect x="20" y="9" width="8" height="8" fill="#f6e48a" stroke="#b8a64a" transform="rotate(-15 24 13)" /></>}
+        <path d="M11 15 h26 l-3 28 h-20z" fill={`url(#${g('b')})`} stroke="#5d6e82" strokeWidth=".9" />
+        <ellipse cx="24" cy="15" rx="13" ry="2.5" fill="#eef3f8" stroke="#5d6e82" strokeWidth=".9" />
+        <path d="M20 26 l4 -5 l4 5 M28 26 l-2 6 h-5" stroke="#2f8a4a" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M17 36 h8" stroke="#2f8a4a" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+    </>
+  );
+}
+
+// ---------- message box icons ----------
+const info: Draw = (g) => (
+  <><defs>{rad(g('i'), [[0, '#e8f3ff'], [0.7, '#4a8de0'], [1, '#2059b0']])}</defs>
+    <path d="M24 4 a19 17 0 1 1 -10 31 l-8 7 l3 -10 a19 17 0 0 1 15 -28z" fill={`url(#${g('i')})`} stroke="#1c4f9c" />
+    <circle cx="24" cy="13" r="2.6" fill="#fff" /><rect x="21.5" y="18" width="5" height="14" rx="1.5" fill="#fff" /></>
+);
+const warning: Draw = (g) => (
+  <><defs>{lin(g('w'), [[0, '#ffe680'], [1, '#f0b400']])}</defs>
+    <path d="M24 4 L45 42 H3z" fill={`url(#${g('w')})`} stroke="#8a6500" strokeWidth="1.4" strokeLinejoin="round" />
+    <rect x="21.5" y="16" width="5" height="15" rx="2" fill="#222" /><circle cx="24" cy="36" r="2.8" fill="#222" /></>
+);
+const error: Draw = (g) => (
+  <><defs>{rad(g('e'), [[0, '#ff9a8a'], [0.7, '#e0301e'], [1, '#9c160a']])}</defs>
+    <circle cx="24" cy="24" r="19" fill={`url(#${g('e')})`} stroke="#7a1006" />
+    <path d="M16 16 L32 32 M32 16 L16 32" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" /></>
+);
+const question: Draw = (g) => (
+  <><defs>{rad(g('q'), [[0, '#e8f3ff'], [0.7, '#4a8de0'], [1, '#2059b0']])}</defs>
+    <path d="M24 4 a19 17 0 1 1 -10 31 l-8 7 l3 -10 a19 17 0 0 1 15 -28z" fill={`url(#${g('q')})`} stroke="#1c4f9c" />
+    <text x="24" y="31" textAnchor="middle" fontSize="22" fontWeight="bold" fill="#fff" fontFamily="Tahoma, sans-serif">?</text></>
+);
+
+// ---------- Command Panel categories / pages ----------
+const display: Draw = (g) => (
+  <><defs>{lin(g('s'), [[0, '#5fa8ff'], [0.6, '#9fd3ff'], [0.61, '#56b348'], [1, '#2f7d2a']])}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}><rect x="5" y="7" width="38" height="28" rx="2" fill="#e8e5d8" stroke="#8c866f" /><rect x="8" y="10" width="32" height="21" fill={`url(#${g('s')})`} /><rect x="18" y="35" width="12" height="4" fill="#cfc9b3" /><rect x="12" y="39" width="24" height="3" rx="1" fill="#cfc9b3" stroke="#8c866f" /></g></>
+);
+const accounts: Draw = (g) => (
+  <><defs>{rad(g('a'), [[0, '#ffe7c6'], [1, '#e8a55a']])}{rad(g('b'), [[0, '#c8e0ff'], [1, '#3a7bd5']])}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}><circle cx="30" cy="16" r="6" fill={`url(#${g('a')})`} /><path d="M19 38 q11 -18 22 0z" fill={`url(#${g('b')})`} /><circle cx="17" cy="19" r="7" fill={`url(#${g('a')})`} /><path d="M5 42 q12 -20 24 0z" fill="#3ea64a" /></g></>
+);
+const startup: Draw = (g) => (
+  <><defs>{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>{drive(g)}<circle cx="34" cy="34" r="9" fill="#fff" stroke="#555" /><path d="M34 28 v6 M30 30.5 a6 6 0 1 0 8 0" stroke="#2f8a2f" strokeWidth="2.2" fill="none" strokeLinecap="round" /></g></>
+);
+const system: Draw = (g) => (
+  <><defs>{shadow(g)}</defs><g filter={`url(#${g('sh')})`}>{mycomputer(g)}<circle cx="36" cy="36" r="8" fill="#fff" stroke="#3a7bd5" strokeWidth="1.5" /><rect x="35" y="34" width="2.4" height="6" fill="#3a7bd5" /><circle cx="36.2" cy="31.6" r="1.3" fill="#3a7bd5" /></g></>
+);
+const taskbarIcon: Draw = (g) => (
+  <><defs>{lin(g('t'), [[0, '#3f8cf3'], [1, '#245edb']])}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}><rect x="4" y="10" width="40" height="28" fill="#fff" stroke="#8c866f" /><rect x="4" y="32" width="40" height="6" fill={`url(#${g('t')})`} /><rect x="4" y="32" width="10" height="6" rx="2" fill="#3c9a3c" /><rect x="6" y="14" width="14" height="16" fill="#d3e5fa" stroke="#3a7bd5" /></g></>
+);
+const folderOptions: Draw = (g) => (
+  <>{folder(<g><rect x="16" y="24" width="16" height="12" rx="1" fill="#fff" stroke="#6f7c8d" /><path d="M18 28 h12 M18 31 h8" stroke="#3a7bd5" /></g>)(g)}</>
+);
+const internetOptions: Draw = (g) => (<>{ruminator(g)}<g transform="translate(26 26) scale(.45)"><circle cx="20" cy="20" r="14" fill="#fff" stroke="#555" strokeWidth="3" /><path d="M20 10 v10 l7 5" stroke="#555" strokeWidth="3" fill="none" /></g></>);
+const appearance: Draw = (g) => (
+  <><defs>{shadow(g)}</defs><g filter={`url(#${g('sh')})`}>{['#e0533b', '#f1b31c', '#3ea64a', '#3a7bd5', '#8a5bd8'].map((c, i) => <rect key={c} x={8 + i * 2} y="6" width="10" height="34" rx="2" fill={c} stroke="#555" strokeWidth=".5" transform={`rotate(${-30 + i * 15} 14 40)`} />)}</g></>
+);
+const performance: Draw = (g) => (<><defs>{shadow(g)}</defs><g filter={`url(#${g('sh')})`}><rect x="6" y="8" width="36" height="32" rx="3" fill="#fff" stroke="#6f7d90" /><rect x="12" y="26" width="6" height="10" fill="#3a7bd5" /><rect x="21" y="18" width="6" height="18" fill="#3ea64a" /><rect x="30" y="12" width="6" height="24" fill="#f1b31c" /></g></>);
+const network: Draw = (g) => (<><defs>{shadow(g)}</defs><g filter={`url(#${g('sh')})`}>{ruminator(g)}<path d="M8 40 h32" stroke="#555" strokeWidth="2" /></g></>);
+const programs: Draw = (g) => (<><defs>{shadow(g)}</defs><g filter={`url(#${g('sh')})`}><rect x="6" y="10" width="36" height="28" rx="2" fill="#fff" stroke="#6f7d90" /><rect x="6" y="10" width="36" height="6" fill="#3a7bd5" />{appsGlyph}</g></>);
+const tray: Draw = (g) => (<>{folder(<circle cx="31" cy="34" r="7" fill="#fff" stroke="#2c4f8a" strokeWidth="1.6" />)(g)}<path d="M31 30 v4 l3 2" stroke="#2c4f8a" strokeWidth="1.6" fill="none" /></>);
+const key: Draw = (g) => (<><defs>{lin(g('k'), [[0, '#ffe680'], [1, '#d99c10']])}</defs><circle cx="15" cy="24" r="9" fill={`url(#${g('k')})`} stroke="#8a6500" /><circle cx="13" cy="24" r="3" fill="#fff" /><path d="M23 22 h20 v5 h-3 v4 h-4 v-4 h-3 v4 h-4 v-4 h-6z" fill={`url(#${g('k')})`} stroke="#8a6500" /></>);
+const power: Draw = (g) => (<><defs>{rad(g('p'), [[0, '#ff9a7a'], [0.7, '#e2401e'], [1, '#9c1e0a']])}</defs><rect x="5" y="5" width="38" height="38" rx="6" fill={`url(#${g('p')})`} stroke="#7a1006" /><path d="M24 12 v12 M16 17 a11 11 0 1 0 16 0" stroke="#fff" strokeWidth="3.6" fill="none" strokeLinecap="round" /></>);
+const standby: Draw = (g) => (<><defs>{rad(g('p'), [[0, '#fff1a0'], [0.7, '#f1b31c'], [1, '#a87400']])}</defs><circle cx="24" cy="24" r="19" fill={`url(#${g('p')})`} stroke="#7a5600" /><path d="M28 13 a12 12 0 1 0 6 18 a10 10 0 0 1 -6 -18z" fill="#fff" /></>);
+const restart: Draw = (g) => (<><defs>{rad(g('p'), [[0, '#b6f7a0'], [0.7, '#3ea64a'], [1, '#1d6a24']])}</defs><circle cx="24" cy="24" r="19" fill={`url(#${g('p')})`} stroke="#145018" /><path d="M32 17 a11 11 0 1 0 2 10" stroke="#fff" strokeWidth="3.6" fill="none" strokeLinecap="round" /><path d="M33 9 v9 h-9z" fill="#fff" /></>);
+const turnoff: Draw = (g) => (<><defs>{rad(g('p'), [[0, '#ff9a7a'], [0.7, '#e2401e'], [1, '#9c1e0a']])}</defs><circle cx="24" cy="24" r="19" fill={`url(#${g('p')})`} stroke="#7a1006" /><path d="M24 12 v12 M16 17 a11 11 0 1 0 16 0" stroke="#fff" strokeWidth="3.6" fill="none" strokeLinecap="round" /></>);
+const shortcut: Draw = () => (<g><rect x="2" y="31" width="15" height="15" fill="#fff" stroke="#555" /><path d="M5 43 q0 -8 7 -8 v-2.5 l4 4 l-4 4 v-2.5 q-4 0 -7 5z" fill="#2c6fd6" /></g>);
+const favorites: Draw = (g) => (<><defs>{lin(g('s'), [[0, '#fff1a0'], [1, '#f1b31c']])}</defs><path d="M24 5 l5.6 12 13 1.5 -9.7 8.8 2.8 12.9 -11.7 -6.7 -11.7 6.7 2.8 -12.9 -9.7 -8.8 13 -1.5z" fill={`url(#${g('s')})`} stroke="#a87400" /></>);
+const history: Draw = (g) => (<><defs>{rad(g('h'), [[0, '#fff'], [1, '#cfd8e2']])}</defs><circle cx="24" cy="24" r="18" fill={`url(#${g('h')})`} stroke="#3a7bd5" strokeWidth="2" /><path d="M24 12 v12 l8 5" stroke="#2c4f8a" strokeWidth="3" fill="none" strokeLinecap="round" /></>);
+const home: Draw = (g) => (<><defs>{shadow(g)}</defs><g filter={`url(#${g('sh')})`}><path d="M24 6 L42 22 H37 V40 H11 V22 H6z" fill="#f6d27a" stroke="#a87400" /><rect x="20" y="28" width="8" height="12" fill="#a8571c" /><path d="M4 23 L24 5 L44 23" stroke="#c0392b" strokeWidth="3" fill="none" /></g></>);
+const refresh: Draw = () => (<><path d="M36 16 a14 14 0 1 0 3 12" stroke="#2f8a2f" strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M38 6 v12 h-12z" fill="#2f8a2f" /></>);
+const stop: Draw = (g) => (<><defs>{rad(g('s'), [[0, '#ff9a8a'], [1, '#c0200e']])}</defs><path d="M16 4 h16 l12 12 v16 l-12 12 h-16 l-12 -12 v-16z" fill={`url(#${g('s')})`} stroke="#7a1006" /><path d="M17 17 L31 31 M31 17 L17 31" stroke="#fff" strokeWidth="4" strokeLinecap="round" /></>);
+const back: Draw = (g) => (<><defs>{rad(g('b'), [[0, '#c8f7b0'], [0.7, '#3ea64a'], [1, '#1d6a24']])}</defs><circle cx="24" cy="24" r="19" fill={`url(#${g('b')})`} stroke="#145018" /><path d="M28 13 L17 24 L28 35" stroke="#fff" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></>);
+const forward: Draw = (g) => (<><defs>{rad(g('b'), [[0, '#c8f7b0'], [0.7, '#3ea64a'], [1, '#1d6a24']])}</defs><circle cx="24" cy="24" r="19" fill={`url(#${g('b')})`} stroke="#145018" /><path d="M20 13 L31 24 L20 35" stroke="#fff" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></>);
+const up: Draw = (g) => (<>{folder(<path d="M24 23 l-7 7 h4 v7 h6 v-7 h4z" fill="#2f8a2f" />)(g)}</>);
+const views: Draw = () => (<g fill="#3a7bd5">{[8, 20, 32].map((x) => [8, 20, 32].map((y) => <rect key={`${x}${y}`} x={x} y={y} width="8" height="8" rx="1" />))}</g>);
+const folders: Draw = (g) => (<>{folder(<path d="M14 24 v12 h8 M14 30 h8" stroke="#7a5310" strokeWidth="1.6" fill="none" />)(g)}</>);
+const users: Draw = (g) => folder(userGlyph)(g);
+
+const PICTURES: [string, string, ReactElement][] = [];
+void PICTURES;
+
+const DRAWS: Record<string, Draw> = {
+  logo, 'logo-mono': logoMono,
+  folder: folder(), 'folder-docs': folder(docGlyph), 'folder-tasks': folder(tasksGlyph), 'folder-finished': folder(doneGlyph),
+  'folder-windows': folder(lockGlyph), 'folder-programs': folder(appsGlyph), 'folder-users': users, 'folder-downloads': folder(dlGlyph),
+  'folder-desktop': folder(deskGlyph), 'folder-user': folder(userGlyph), 'folder-open': explorer,
+  'doc-txt': doc('txt'), 'doc-rtf': doc('rtf'), 'doc-image': doc('image'), 'doc-generic': doc('generic'), 'doc-html': doc('html'),
+  explorer, scratchpad, ruminator, cmdpanel, taskmgr, run, search, help, mycomputer, drive, 'bin-empty': bin(false), 'bin-full': bin(true),
+  info, warning, error, question, display, accounts, startup, system, taskbar: taskbarIcon, 'folder-options': folderOptions,
+  'internet-options': internetOptions, appearance, performance, network, programs, tray, key, power, standby, restart, turnoff,
+  shortcut, favorites, history, home, refresh, stop, back, forward, up, views, folders,
+};
+
+export function GpIcon({ name, size = 32, badge, className, style }: { name: string; size?: number; badge?: 'shortcut'; className?: string; style?: React.CSSProperties }) {
+  const id = useId().replace(/:/g, '');
+  const g: G = (n) => `${id}-${n}`;
+  const d = DRAWS[name] ?? DRAWS['doc-generic'];
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" className={className} style={style} aria-hidden>
+      {d(g)}
+      {badge === 'shortcut' && shortcut(g)}
+    </svg>
+  );
+}
+export const GP_ICON_NAMES = Object.keys(DRAWS);
