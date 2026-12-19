@@ -2,7 +2,7 @@
 
 This is the source of truth for the *game*: the daily loop, the games, how they plug into the two OSes, and tone. The two OSes are the stage; this document is the play. If a decision here changes, log it in `docs/decisions.md` too.
 
-**Status (alpha):** the daily loop works end to end, and the first game, **Sorts**, is built and playable on both OSes. Scoring, rotation and the daily feed are not built yet (see "Not built yet" at the end).
+**Status (alpha):** the daily loop works end to end, and two games, **Sorts** and **Chesser**, are built and playable on both OSes. Scoring, rotation and the daily feed are not built yet (see "Not built yet" at the end).
 
 ## The idea in one breath
 
@@ -22,7 +22,7 @@ Inspired by Krillion (seven open-ended prompts a day, rarer answers score higher
 
 **Six games a day: 2 3D, 2 Graphical, 2 Puzzle**, drawn from a **rotating pool** (not the same six every day). Every day is a shared experience: everyone gets the same six games and the same puzzles.
 
-Rotation is not built yet. For now the day file lists which games appear (`games` field); today only Sorts exists.
+Rotation is not built yet. For now the day file lists which games appear (`games` field); Sorts and Chesser exist so far.
 
 ## The three classes (internal blueprint, never shown to players)
 
@@ -59,7 +59,7 @@ Minimalist, modern, sleek (Wordle is the reference).
 - **Game files are binary to everything else.** The file names its game and day in an encoded mark; text editors see gibberish (Fruit X's InText refuses the type; GlassPanes' Scratchpad shows the noise, as a 2002 editor would).
 - **State lives in the game, not the file.** Each game's state is saved per game per day (`src/games/state.ts`). Every copy of a day's file opens the same game, and leaving never loses progress (a race resumes with 3-2-1; a finished game still says it's finished). Duplicating files to cheat is pointless.
 - **The file's badge tells the truth about progress:** no badge (untouched), a grey ring filled to how far you've got (never how well), a green check (done). Each OS draws its own badge.
-- **Save Game:** games with an end state are saved with File ▸ Save into Finished before submitting (the website won't take an unsaved game). Sorts is the exception: its folder is the answer, so there is nothing to save.
+- **Save Game:** games with an end state are saved with File ▸ Save (greyed until the game is finished) or the game's own Save button. **Saving writes the result into the game file itself**, encoded, and never makes a new file (unless the original is gone, then it goes to Finished). The badge turns into a check only once *that* file holds the save. The player puts the saved file in Finished before submitting. Sorts is the exception: its folder is the answer, so there is nothing to save.
 - **No verdict until submission.** Games may show what physically happened (where the arrow landed) but never a score, grade, "correct" or ranking. They end with a neutral line ("You're done with all five chessboards. Save the game and exit."). Results are tallied dramatically only at submitfolder.org.
 - **Every drag has a non-drag way** (menus, Move To, cut/paste), so phone shells stay possible later.
 - **Reuses code; changes data.** Game code is written once; each day is only data. A game's puzzle data has a typed schema and a validator; `tests/days.test.ts` refuses a day file whose game data doesn't validate.
@@ -79,6 +79,8 @@ src/core/fs.ts    GameId, GAME_FILE_TYPES (name, extension, kind), the program n
 src/shells/fruitx/apps/games/gameApps.tsx       hosts every game as a Fruit X app
 src/shells/glasspanes/apps/games/gpGames.tsx    hosts every game as a GlassPanes program
 ```
+
+Games with a Save step also give `GAMES` a `save: { can(day), run(day, fileId) }`; both shells then add File ▸ Save (⌘S / Ctrl+S) with that enabled rule. Results go into the file with `withSaveData()` and come back with `readSaveData()` (`tickets.ts`).
 
 To add a game: add its id to `GameId`/`GAME_IDS`/`GAME_FILE_TYPES` and its program size in `fs.ts`; add it to `GAMES`; write `src/games/<id>/` (data, logic, view); add a validator to `seed.ts` and `tests/days.test.ts`; draw its icons in both icon sets (`sorts`, `doc-sorts` pattern); add Help topics in both shells. Both shells pick up the rest (programs, menus, Open dialog, file association, badges, Start menu ▸ Games).
 
@@ -111,11 +113,30 @@ The player opens each slip and moves it into a group folder. **Done means every 
 ] } }
 ```
 
+## Chesser (built)
+
+**Class:** Puzzle, with a dark theme. **File:** `Chesser.chsr`. **Icon:** a glassy black-and-white board in perspective, a dark metallic knight in side view, and a glossy amber "!" above it.
+
+**Signature:** amber, used for your move, the "!" and the buttons, against charcoal, porcelain squares and gunmetal pieces. The piece set is original (modern, geometric), drawn in `pieces.tsx`. The type is Instrument Serif and Inter.
+
+**How it plays.** The **start page** is the show: a glass board assembles tile by tile in 3D, a knight hops in along an L, and the "!" lands. Then **Begin** (or **Resume · Board 3 of 5**). Each of the **five boards** is quiet and minimal: "Find the best move." plus whose turn it is ("Black to move"), with the board turned to the side to move. Click a piece to see its legal squares (or drag it), with promotion handled. **Undo** is available until **Continue**, which locks the board in for good. The last one says **Finish**. The **finish page** deals the five boards in as a fan of mini boards, lists every move (each row expands to show the board with the move as an arrow), and says "Save this Chesser file to finish." **Save Chesser** (or File ▸ Save) writes the moves into the file. It never says whether a move was good.
+
+**Rules engine:** chess.js (BSD-2-Clause), for legal moves, check and notation.
+
+**Puzzle data** (day file, `games.chesser`): exactly five boards, each a position (FEN) and its one best move in UCI (`"e4f2"`, `"e7e8q"`). The validator checks every position is legal and every best move is playable. The sample boards in `default.json` are original mate-in-one positions, each checked to have exactly one mating move.
+
+```json
+"games": { "chesser": { "boards": [
+  { "fen": "r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1", "best": "a8a1" }, …
+] } }
+```
+
+The feed can later draw real positions from the public-domain (CC0) Lichess puzzle database.
+
 ## Planned games (named so far)
 
 | Game | Class | File | Idea |
 |---|---|---|---|
-| Chesser | Puzzle | `.chsr` | Five chessboards at random stages; find the best next move on each. Icon: a knight on a black-and-white board with an exclamation mark. Positions can come from the public-domain (CC0) Lichess puzzle database. |
 | Racer | 3D | | Best time on three short tracks. Pausing resumes with 3-2-1. Ends: "You are finished racing. Save the game and exit." |
 | Archery | 3D | `.arch` | Crosshair aiming; customizable bows, arrows and targets; weather matters. |
 | Rocketry | ? | `.rkt` | Not described yet. |

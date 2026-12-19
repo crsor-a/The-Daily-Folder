@@ -37,6 +37,11 @@ HELP.sorts = {
   'When you’re done': ['You’re done when every group folder holds four slips. There’s nothing to save: submit your folder at submitfolder.org.', 'Sorts never tells you whether a group is right. You find out when you submit.'],
   'Opening Sorts': ['Sorts only opens Sorts files. Opening the app by itself asks you to choose one; today’s is in Tasks.', 'Every copy of a day’s Sorts file opens the same puzzle, and your folder stays exactly as you left it.'],
 };
+HELP.chesser = {
+  'Playing Chesser': ['Chesser arrives as Chesser.chsr in Tasks on days it’s in the lineup. Double-click it and click Begin.', 'Each of the five boards asks for the best next move. Click a piece to see where it can go, then click a square (or drag the piece).'],
+  'Undo and Continue': ['Changed your mind? Click Undo and play a different move.', 'Continue locks the board in and moves to the next one. You can’t go back to a board after you continue.'],
+  'Saving your game': ['After the fifth board, choose File ▸ Save (or click Save Chesser). Your moves are saved inside the Chesser file itself.', 'Put the saved file in Finished and submit your folder at submitfolder.org. Chesser never tells you how you did until then.'],
+};
 export function openHelp(app: AppId, topic?: string) {
   const topics = Object.keys(HELP[app]);
   const id = useWM.getState().open({ type: 'help', app, title: `${APP_NAMES[app]} Help`, w: 560, h: 420, minW: 420, minH: 260, singleton: `help-${app}`, props: { app, topic: topic ?? topics[0] } });

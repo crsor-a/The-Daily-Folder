@@ -137,6 +137,57 @@ const sorts: Draw = (g) => (
     <path d="M18 60 L92 66 L90 80 L18 74 Z" fill={`url(#${g('sgloss')})`} opacity=".35" />
   </>
 );
+
+/** Chesser: a glassy black-and-white board in perspective, a dark metallic knight, a glossy "!". */
+function perspectiveBoard(back: [number, number, number], front: [number, number, number], n = 4) {
+  // back/front: [y, xLeft, xRight]; rows spaced a little wider toward the viewer
+  const row = (t: number) => { const k = Math.pow(t, 0.85); return { y: back[0] + (front[0] - back[0]) * k, l: back[1] + (front[1] - back[1]) * k, r: back[2] + (front[2] - back[2]) * k }; };
+  const cells: { d: string; dark: boolean }[] = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const a = row(i / n), b = row((i + 1) / n);
+    const x = (rw: { l: number; r: number }, u: number) => rw.l + (rw.r - rw.l) * u;
+    cells.push({ dark: (i + j) % 2 === 1, d: `M${x(a, j / n)} ${a.y} L${x(a, (j + 1) / n)} ${a.y} L${x(b, (j + 1) / n)} ${b.y} L${x(b, j / n)} ${b.y} Z` });
+  }
+  return cells;
+}
+const CHESS_CELLS = perspectiveBoard([70, 26, 102], [104, 6, 122]);
+const chesser: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('cl'), [[0, '#ffffff'], [1, '#c9ccd2']], 0, 0, 1, 1)}
+      {lin(g('cd'), [[0, '#4a515b'], [1, '#0d0f12']], 0, 0, 1, 1)}
+      {lin(g('ce'), [[0, '#2b3036'], [1, '#08090b']])}
+      {lin(g('kn'), [[0, '#9aa3ae'], [0.35, '#3a4048'], [1, '#08090b']], 0, 0, 1, 1)}
+      {lin(g('kr'), [[0, 'rgba(255,255,255,.7)'], [0.3, 'rgba(255,255,255,.05)'], [0.5, 'rgba(255,255,255,0)']], 0, 0, 1, 0)}
+      {lin(g('bang'), [[0, '#ffe3a8'], [0.4, '#ffbb4f'], [1, '#d97c0c']], 0, 0, 1, 1)}
+      {lin(g('gl'), [[0, 'rgba(255,255,255,.55)'], [0.4, 'rgba(255,255,255,.08)'], [0.5, 'rgba(255,255,255,0)']], 0, 0, 1, 1)}
+      {rad(g('csh'), [[0, 'rgba(0,0,0,.45)'], [1, 'rgba(0,0,0,0)']])}
+      <clipPath id={g('cb')}><path d="M26 70 L102 70 L122 104 L6 104 Z" /></clipPath>
+    </defs>
+    <ellipse cx="64" cy="114" rx="60" ry="7" fill={`url(#${g('csh')})`} />
+    <path d="M6 104 L122 104 L122 111 Q122 113 120 113 H8 Q6 113 6 111 Z" fill={`url(#${g('ce')})`} />
+    <g clipPath={`url(#${g('cb')})`}>
+      {CHESS_CELLS.map((c, i) => <path key={i} d={c.d} fill={c.dark ? `url(#${g('cd')})` : `url(#${g('cl')})`} />)}
+      <path d="M26 70 L102 70 L122 104 L6 104 Z" fill={`url(#${g('gl')})`} />
+    </g>
+    <path d="M26 70 L102 70 L122 104 L6 104 Z" fill="none" stroke="#1a1d22" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d="M7 104.6 H121" stroke="rgba(255,255,255,.55)" strokeWidth="1" />
+    <ellipse cx="62" cy="94" rx="26" ry="5" fill="rgba(0,0,0,.45)" />
+    <g transform="translate(20 18) scale(.8)">
+      <path d="M33 75 C33 63 39 55 46 49 C39 51 31 55 26 53 C21 51 20 45 24 42 L39 29 C41 22 46 16 52 14 L54 7 L59 14 C70 17 76 29 76 43 C76 57 69 67 67 75 Z" fill={`url(#${g('kn')})`} stroke="#030405" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M33 75 C33 63 39 55 46 49 C39 51 31 55 26 53 C21 51 20 45 24 42 L39 29 C41 22 46 16 52 14 L54 7 L59 14 C70 17 76 29 76 43 C76 57 69 67 67 75 Z" fill={`url(#${g('kr')})`} />
+      <path d="M21 89 Q21 82 28 81 H72 Q79 82 79 89 V91 H21 Z M29 81 Q29 76 35 75 H65 Q71 76 71 81 Z" fill={`url(#${g('kn')})`} stroke="#030405" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M58 17 C67 23 71 35 70 50" stroke="#a7b0bb" strokeWidth="2" fill="none" opacity=".7" strokeLinecap="round" />
+      <circle cx="46" cy="27" r="2.8" fill="#d4dbe3" />
+    </g>
+    <g transform="rotate(12 100 28)">
+      <rect x="93.5" y="4" width="14" height="30" rx="7" fill={`url(#${g('bang')})`} stroke="#8a4a00" strokeWidth="1.2" />
+      <circle cx="100.5" cy="42" r="7" fill={`url(#${g('bang')})`} stroke="#8a4a00" strokeWidth="1.2" />
+      <rect x="96.5" y="7" width="3.4" height="17" rx="1.7" fill="rgba(255,255,255,.75)" />
+      <circle cx="98" cy="39.5" r="2" fill="rgba(255,255,255,.75)" />
+    </g>
+  </>
+);
 /** A Fruit X document owned by an app: a dog-eared page with the app's icon on it. */
 function docWithApp(app: Draw): Draw {
   return (g, u) => (
@@ -572,7 +623,7 @@ const DRAWS: Record<string, Draw> = {
   cornucopia, 'cornucopia-mono': cornucopiaMono,
   accounts, appearance, wallpaper: wallpaperIcon, startupdisk: startupDisk, aboutsystem: aboutSystem,
   'downloads-stack': downloadsStack, 'lock-closed': lockClosed, 'lock-open': lockOpen, caution, glasspanes,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder,
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 USER_PICTURES.forEach((p, i) => { DRAWS[`user-${i}`] = p.draw; });

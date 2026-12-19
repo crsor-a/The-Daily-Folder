@@ -115,3 +115,50 @@ describe('game file contents', () => {
     expect(parseTicket('hello')).toBeNull();
   });
 });
+
+import { validateChesser, type ChesserPuzzle } from '../src/games/chesser/data';
+import { begin, play, undo, continueOn, finished, record, san, saveChesser, chesserBadge } from '../src/games/chesser/logic';
+import { readSaveData } from '../src/games/tickets';
+import fsNode from 'node:fs';
+import pathNode from 'node:path';
+
+const CHESS: ChesserPuzzle = JSON.parse(fsNode.readFileSync(pathNode.resolve(__dirname, '../public/days/default.json'), 'utf8')).games.chesser;
+
+describe('Chesser', () => {
+  it('checks that positions are legal and the best move is playable', () => {
+    expect(validateChesser(CHESS)).toEqual([]);
+    expect(validateChesser({ boards: CHESS.boards.slice(0, 4) })[0]).toMatch(/exactly 5/);
+    expect(validateChesser({ boards: [...CHESS.boards.slice(0, 4), { fen: CHESS.boards[4].fen, best: 'a1a8' }] })[0]).toMatch(/isn’t a legal move/);
+    expect(validateChesser({ boards: [...CHESS.boards.slice(0, 4), { fen: 'nonsense', best: 'a1a2' }] })[0]).toMatch(/isn’t valid/);
+  });
+  it('lets a move be undone until Continue locks the board in', () => {
+    begin(DAY);
+    play(DAY, 'a8a2'); undo(DAY);
+    expect(record(DAY).moves?.[0]).toBeNull();
+    continueOn(DAY); // nothing to lock in yet
+    expect(record(DAY).current).toBe(0);
+    play(DAY, 'a8a1'); continueOn(DAY);
+    expect(record(DAY).current).toBe(1);
+    play(DAY, 'a7a1'); // a new move on board 2 never touches board 1
+    expect(record(DAY).moves?.[0]).toBe('a8a1');
+    expect(san(CHESS.boards[0], 'a8a1')).toBe('Ra1#');
+  });
+  it('saves the five moves into the Chesser file itself, and only then shows the check', () => {
+    const r = fs().createFile('tasks', 'Chesser.chsr', ticketContent('chesser', DAY));
+    const id = r.ok ? r.ids![0] : '';
+    begin(DAY);
+    expect(chesserBadge(N()[id], DAY, N())).toEqual({ kind: 'progress', value: 0 });
+    expect(saveChesser(DAY, id)).toBeNull(); // not finished yet
+    CHESS.boards.forEach((b) => { play(DAY, b.best); continueOn(DAY); });
+    expect(finished(DAY)).toBe(true);
+    expect(chesserBadge(N()[id], DAY, N())).toEqual({ kind: 'progress', value: 1 });
+    const before = kids('tasks').length;
+    expect(saveChesser(DAY, id)).toBe(id);
+    expect(kids('tasks').length).toBe(before); // no new file
+    const saved = readSaveData<{ moves: string[] }>(N()[id].content);
+    expect(saved?.moves).toEqual(CHESS.boards.map((b) => b.best));
+    expect(N()[id].content).not.toContain('a8a1');
+    expect(ticketOf(N()[id])).toEqual({ game: 'chesser', day: DAY });
+    expect(chesserBadge(N()[id], DAY, N())).toEqual({ kind: 'done' });
+  });
+});

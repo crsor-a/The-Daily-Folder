@@ -4,11 +4,12 @@ import { persistStorage } from './storage';
 import { uid } from './format';
 
 /** Games are real programs on both computers (Sorts.app in Applications, Sorts.exe in C:\\Games). */
-export type GameId = 'sorts';
-export const GAME_IDS: GameId[] = ['sorts'];
+export type GameId = 'sorts' | 'chesser';
+export const GAME_IDS: GameId[] = ['sorts', 'chesser'];
 /** The file type each game owns. Double-clicking one opens the game; text editors see it as binary. */
 export const GAME_FILE_TYPES: Record<GameId, { name: string; ext: string; kind: string }> = {
   sorts: { name: 'Sorts', ext: 'sort', kind: 'Sorts Puzzle' },
+  chesser: { name: 'Chesser', ext: 'chsr', kind: 'Chesser Game' },
 };
 export function gameForExt(ext: string): GameId | null {
   const e = ext.toLowerCase();
@@ -121,9 +122,9 @@ const APPS: { id: string; name: string; app: AppId }[] = [
   { id: 'app-intext', name: 'InText', app: 'intext' },
   { id: 'app-sysprefs', name: 'System Configuration', app: 'sysprefs' },
 ];
-export const APP_NODE: Record<AppId, string> = { seeker: '', sahara: 'app-sahara', intext: 'app-intext', sysprefs: 'app-sysprefs', sorts: 'app-sorts' };
+export const APP_NODE: Record<AppId, string> = { seeker: '', sahara: 'app-sahara', intext: 'app-intext', sysprefs: 'app-sysprefs', sorts: 'app-sorts', chesser: 'app-chesser' };
 /** Game programs: Fruit X sees “Sorts” in /Applications, GlassPanes sees “Sorts.exe” in C:\\Games. */
-const GAME_PROGRAMS: { id: GameId; name: string; size: number }[] = [{ id: 'sorts', name: 'Sorts', size: 3_840_000 }];
+const GAME_PROGRAMS: { id: GameId; name: string; size: number }[] = [{ id: 'sorts', name: 'Sorts', size: 3_840_000 }, { id: 'chesser', name: 'Chesser', size: 5_260_000 }];
 export function gameProgramNodes(installed: number): FsNode[] {
   const out: FsNode[] = [
     { id: 'games', name: 'Games', kind: 'folder', parent: 'root', special: 'games', readonly: true, os: 'glasspanes', created: installed, modified: installed },

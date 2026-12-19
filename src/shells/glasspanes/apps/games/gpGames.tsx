@@ -70,7 +70,7 @@ function GameWindow({ win }: { win: Win }) {
   const host = useMemo(() => hostFor(win), [win.id]);
   return (
     <div className="gp-game-host" style={{ width: '100%', height: '100%', position: 'relative' }}>
-      <Suspense fallback={null}><View ticket={{ game: g.id, day: win.props.day }} host={host} winId={win.id} /></Suspense>
+      <Suspense fallback={null}><View ticket={{ game: g.id, day: win.props.day }} host={host} winId={win.id} fileId={win.docId} /></Suspense>
     </div>
   );
 }
@@ -85,6 +85,7 @@ for (const g of allGames()) {
   const menus = (win: Win): MenuDef[] => [
     { id: 'file', title: '&File', items: () => [
       { label: '&Open...', shortcut: 'Ctrl+O', action: () => chooseGameFile(id) },
+      ...(g.save ? [{ label: '&Save', shortcut: 'Ctrl+S', action: () => { g.save!.run(win.props.day, win.docId); }, enabled: () => g.save!.can(win.props.day) }] : []),
       { separator: true },
       { label: 'E&xit', action: () => void gpClose(win.id) },
     ] },

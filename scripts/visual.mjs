@@ -82,6 +82,14 @@ await page.evaluate(async () => { const m = await import('/src/shells/fruitx/sys
 await page.waitForTimeout(600);
 await page.dblclick('.type-seeker .file-icon:has-text("Sorts.sort")'); await page.waitForTimeout(1500); await snap('16-sorts');
 await page.click('.sx-btn'); await page.waitForTimeout(900); await snap('17-sorts-ready');
+await page.evaluate(async () => {
+  const { useFS, childrenOf } = await import('/src/core/fs.ts');
+  const t = childrenOf(useFS.getState().nodes, 'tasks').find((n) => n.name === 'Chesser.chsr');
+  (await import('/src/shells/fruitx/system/actions.ts')).openNode(t.id);
+});
+await page.waitForTimeout(1500); await snap('18-chesser-start');
+await page.click('.cz-btn-primary'); await page.waitForTimeout(700);
+await page.click('.cz-sq[data-sq="a8"]'); await page.waitForTimeout(300); await snap('19-chesser-board');
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 
 // ---------- GlassPanes RT ----------
@@ -108,7 +116,7 @@ await page.dblclick('.gp-ex-item:has-text("Local Disk")'); await page.waitForTim
 await page.dblclick('.gp-ex-item:has-text("Tasks")'); await page.waitForTimeout(400);
 await page.click('.gp-menubar-title:has-text("View")'); await page.click('.menu .menu-item:has-text("Details")'); await page.waitForTimeout(300); await snap('gp-08-explorer-details');
 await page.click('.gp-menubar-title:has-text("File")'); await page.waitForTimeout(250); await snap('gp-09-explorer-file-menu'); await page.keyboard.press('Escape');
-await page.dblclick('.gp-details tbody tr'); await page.waitForTimeout(900); await snap('gp-10-scratchpad');
+await page.dblclick('.gp-details tbody tr:has-text("Read Me")'); await page.waitForTimeout(900); await snap('gp-10-scratchpad');
 await page.keyboard.press('Control+f'); await page.waitForTimeout(300); await snap('gp-11-find'); await page.click('.gp-btn:has-text("Cancel")');
 await page.click('.gp-start'); await page.click('.gp-sm-item:has-text("Internet")'); await page.waitForTimeout(2200); await snap('gp-12-ruminator');
 await page.click('.gp-start'); await page.click('.gp-sm-item:has-text("Command Panel")'); await page.waitForTimeout(900); await snap('gp-13-command-panel');
@@ -121,7 +129,13 @@ await page.evaluate(async () => { const m = await import('/src/shells/glasspanes
 await page.waitForTimeout(600);
 await page.dblclick('.gp-ex-item:has-text("Sorts")'); await page.waitForTimeout(900);
 await page.dblclick('.gp-fl-name:has-text("Sorts")'); await page.waitForTimeout(1500); await snap('gp-16b-sorts');
-await page.evaluate(async () => { const { useWM } = await import('/src/wm/wm.ts'); const st = useWM.getState(); st.wins.filter((w) => w.type === 'gp-game-sorts' || (w.type === 'gp-explorer' && w.props.folder === 'games')).forEach((w) => st.destroy(w.id)); const tm = useWM.getState().wins.find((w) => w.type === 'gp-taskmgr'); if (tm) useWM.getState().focus(tm.id); });
+await page.evaluate(async () => {
+  const { useFS, childrenOf } = await import('/src/core/fs.ts');
+  const t = childrenOf(useFS.getState().nodes, 'tasks').find((n) => n.name === 'Chesser.chsr');
+  (await import('/src/shells/glasspanes/system/gpActions.ts')).gpOpenNode(t.id);
+});
+await page.waitForTimeout(1500); await snap('gp-16c-chesser');
+await page.evaluate(async () => { const { useWM } = await import('/src/wm/wm.ts'); const st = useWM.getState(); st.wins.filter((w) => w.type === 'gp-game-sorts' || w.type === 'gp-game-chesser' || (w.type === 'gp-explorer' && w.props.folder === 'games')).forEach((w) => st.destroy(w.id)); const tm = useWM.getState().wins.find((w) => w.type === 'gp-taskmgr'); if (tm) useWM.getState().focus(tm.id); });
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 await page.waitForTimeout(300);
 await page.click('.gp-start'); await page.click('.gp-sm-foot button:has-text("Turn Off")'); await page.waitForTimeout(1600); await snap('gp-17-turn-off');

@@ -53,7 +53,9 @@ This is the running log next to the plans ([Fruit X Tabby](fruitx-plan.md), [Gla
 | Game marks | Files a game makes carry a hidden `tag` (game, day, role, generation). Copies drop it (`cloneTree`), so only originals count wherever they're moved or renamed. |
 | Custom icons | Programs may give folders a custom icon (`icon` on the node), as era apps could (pasted icons, desktop.ini). Each shell draws its own version of the name. |
 | Sorts | Puzzle class. No Save: the folder is the answer, read wherever it is. Done when every group folder holds four slips. Slip order is seeded by the date so everyone's slips match. Day label uses `number` from the day file when present, otherwise the date ("Sorts for December 19"). |
-| Game fonts | Fraunces and Inter (both SIL Open Font License, via `@fontsource-variable`), loaded only inside games, never in the OS chrome. |
+| Saving | Games with an end state save into their own file (File ▸ Save, greyed until finished; also an in-game button). The result is encoded inside the file; no new file is made unless the original is gone (then it's created in Finished). The badge's check belongs to the file that holds the save. |
+| Chesser | Puzzle class, dark theme, amber signature. Five boards, one move each; Undo until Continue, which locks the board in. Board faces the side to move. Original piece set. Rules from chess.js (BSD-2-Clause). Day data: five `{ fen, best }` (UCI), validated for legality. |
+| Game fonts | Instrument Serif (Chesser), Fraunces and Inter (both SIL Open Font License, via `@fontsource-variable`), loaded only inside games, never in the OS chrome. |
 | Cheating | Not designed around beyond making in-world editing impossible. |
 
 ## Keyboard shortcuts in a browser

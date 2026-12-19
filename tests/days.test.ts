@@ -3,9 +3,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { GAME_IDS } from '../src/core/fs';
-import { validateSorts } from '../src/games/sorts/data';
-
-const VALIDATORS: Record<string, (p: unknown) => string[]> = { sorts: validateSorts };
+import { VALIDATE as VALIDATORS } from '../src/games/seed';
 
 const DIR = path.resolve(__dirname, '../public/days');
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json') && f !== 'index.json');

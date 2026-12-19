@@ -25,6 +25,11 @@ export const GP_HELP: Record<string, { title: string; icon: string; topics: Topi
     'Hidden files and extensions': ['Some files are hidden. To see them, open Tools ▸ Folder Options ▸ View and choose Show hidden files and folders.', 'Clear Hide extensions for known file types to see names like notes.txt in full. Puzzles sometimes care.'],
     'Searching': ['Click Search on the toolbar (or press Ctrl+E). Type part of a file name or a word inside the file, choose where to look, and click Search.'],
   } },
+  chesser: { title: 'Chesser', icon: 'chesser', topics: {
+    'Playing Chesser': ['Chesser arrives as a Chesser file in C:\\Tasks on days it’s in the lineup. Double-click it and click Begin.', 'Each of the five boards asks for the best next move. Click a piece to see where it can go, then click a square (or drag the piece).'],
+    'Undo and Continue': ['Changed your mind? Click Undo and play a different move.', 'Continue locks the board in and moves to the next one. You can’t go back to a board after you continue.'],
+    'Saving your game': ['After the fifth board, choose File ▸ Save (or click Save Chesser). Your moves are saved inside the Chesser file itself.', 'Put the saved file in Finished and submit your folder at submitfolder.org. Chesser never tells you how you did until then.'],
+  } },
   sorts: { title: 'Sorts', icon: 'sorts', topics: {
     'Playing Sorts': ['Sorts arrives as a Sorts file in C:\\Tasks on days it’s in the lineup. Double-click it, then click Unpack today’s Sorts.', 'A folder appears in Tasks with four group folders and sixteen slips. Open each slip to read it, then move it into the group where you think it belongs (drag it, or use Cut and Paste).'],
     'When you’re done': ['You’re done when every group folder holds four slips. There’s nothing to save: submit your folder at submitfolder.org.', 'Sorts never tells you whether a group is right. You find out when you submit.'],

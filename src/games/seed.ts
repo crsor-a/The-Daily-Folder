@@ -3,8 +3,9 @@ import { useFS, GAME_FILE_TYPES, GAME_IDS } from '../core/fs';
 import type { DayContent } from '../core/day';
 import { ticketContent } from './tickets';
 import { validateSorts } from './sorts/data';
+import { validateChesser } from './chesser/data';
 
-const VALIDATE: Record<string, (p: unknown) => string[]> = { sorts: validateSorts };
+export const VALIDATE: Record<string, (p: unknown) => string[]> = { sorts: validateSorts, chesser: validateChesser };
 
 export function seedGameFiles(content: DayContent, day: string) {
   const games = content.games ?? {};

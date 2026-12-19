@@ -10,6 +10,7 @@ import { registerWindowType } from '../../windows/registry';
 import { allGames } from '../../../../games/registry';
 import { ticketOf } from '../../../../games/tickets';
 import type { GameDef, GameHost, GameViewProps } from '../../../../games/types';
+import type { MenuItem } from '../../../../menus/types';
 import { openAboutApp } from '../about/aboutApp';
 import { quitApp, launchApp, openNode } from '../../system/actions';
 import { showAlert } from '../../system/alerts';
@@ -19,6 +20,7 @@ import { displayName } from '../../desktop/FileIcon';
 const TITLE_H = 22;
 const winType = (id: GameId) => `game-${id}`;
 const gameWins = (id: GameId) => useWM.getState().wins.filter((w) => w.type === winType(id));
+const frontGame = (id: GameId) => gameWins(id).filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0];
 
 /** The launch gate: pick one of the game's files. Starts in Tasks, where today's files arrive. */
 export function chooseGameFile(id: GameId) {
@@ -74,7 +76,7 @@ function GameWindow({ win }: { win: Win }) {
   return (
     <div className="game-host" style={{ width: '100%', height: '100%' }}>
       <Suspense fallback={<div className="game-loading" />}>
-        <View ticket={{ game: g.id, day: win.props.day }} host={host} winId={win.id} />
+        <View ticket={{ game: g.id, day: win.props.day }} host={host} winId={win.id} fileId={win.docId} />
       </Suspense>
     </div>
   );
@@ -96,6 +98,7 @@ for (const g of allGames()) {
     { id: 'file', title: 'File', items: () => [
       { label: 'Open…', shortcut: '⌘O', action: () => launchApp(id, () => chooseGameFile(id)) },
       { separator: true },
+      ...(g.save ? [{ label: 'Save', shortcut: '⌘S', action: () => { const w = frontGame(id); if (w) g.save!.run(w.props.day, w.docId); }, enabled: () => { const w = frontGame(id); return !!w && g.save!.can(w.props.day); } } as MenuItem] : []),
       { label: 'Close Window', shortcut: '⌘W', action: () => { const w = gameWins(id).sort((a, b) => b.z - a.z)[0]; if (w) void requestClose(w.id); }, enabled: () => gameWins(id).some((w) => !w.minimized) },
     ] },
     windowMenu(id),

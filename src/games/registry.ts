@@ -3,12 +3,19 @@ import { GAME_FILE_TYPES, type FsNode, type GameId, type Nodes } from '../core/f
 import type { GameDef, TicketBadge } from './types';
 import { ticketOf } from './tickets';
 import { sortsBadge } from './sorts/logic';
+import { chesserBadge, canSave, saveChesser } from './chesser/logic';
 
 export const GAMES: Record<GameId, GameDef> = {
   sorts: {
     id: 'sorts', name: GAME_FILE_TYPES.sorts.name, cls: 'puzzle', size: { w: 540, h: 640 },
-    badge: sortsBadge,
+    badge: (_f, day, nodes) => sortsBadge(day, nodes),
     view: () => import('./sorts/SortsView'),
+  },
+  chesser: {
+    id: 'chesser', name: GAME_FILE_TYPES.chesser.name, cls: 'puzzle', size: { w: 520, h: 680 },
+    badge: chesserBadge,
+    save: { can: canSave, run: saveChesser },
+    view: () => import('./chesser/ChesserView'),
   },
 };
 export const gameDef = (id: GameId) => GAMES[id];
@@ -17,5 +24,5 @@ export const allGames = () => Object.values(GAMES);
 /** The corner badge for a game file, or null if the node isn't one. */
 export function ticketBadge(n: FsNode | undefined, nodes: Nodes): TicketBadge | null {
   const t = ticketOf(n);
-  return t ? GAMES[t.game].badge(t.day, nodes) : null;
+  return t && n ? GAMES[t.game].badge(n, t.day, nodes) : null;
 }

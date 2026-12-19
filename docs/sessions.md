@@ -4,6 +4,14 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-19 — Chesser built on both OSes; Save Game in the game layer
+
+**Done:** Chesser end to end (3D glass-board start page, five minimal boards with click or drag, legal-move hints, promotion, Undo until Continue, finish page with a fan of mini boards and expandable moves, Save into the `.chsr` file itself, original piece set and sounds, expired/early/absent screens). Added Save to the shared game contract (`GameDef.save`, File ▸ Save in both shells, `withSaveData` / `readSaveData`), file-aware badges, and `src/games/audio.ts` shared synth helpers. Five verified sample positions in `default.json`. Tests: Chesser rules, undo/lock, saving, badges; Chesser in the no-dead-menus states. Visual: 3 new Chesser baselines; Tasks-listing baselines updated.
+
+**Next:** more games from the owner's roster; scoring and the reveal; rotation and the daily feed.
+
+**Watch out:** if you edit source files while `npm run dev` is running, restart it before `npm run visual`. Hot reload can hand the page new module copies, and scripts that `import('/src/...')` then talk to a different store from the one on screen. The visual script now opens Read Me by name (Tasks has more files).
+
 ## 2026-12-19 — Games blueprint; Sorts built on both OSes
 
 **Done:** agreed the game blueprint with the owner (three internal classes, six games a day 2/2/2 from a rotating pool, launch gate, one file type per game, state per game per day, progress badges, no verdict until submission, under 30 minutes a day): all in `docs/games.md` and `docs/decisions.md`. Built the shared game layer (`src/games/`) and both hosts (`apps/games/` in each shell): programs in `/Applications` and `C:\Games`, Open dialog gate, `.sort` association, document icons, Open With / Get Info / Properties, Start menu ▸ Games, Help topics, badges. Built **Sorts** end to end (intro ceremony, unpacking animation, ribbon group folders, live progress view, Trash/gone/expired screens, original synthesized sounds). Sample puzzle in `default.json`. New tests (`tests/games.test.ts`, day-file game validation, menu states); 3 new visual baselines; 9 baselines updated where Tasks now lists Sorts.sort or the update notes changed.

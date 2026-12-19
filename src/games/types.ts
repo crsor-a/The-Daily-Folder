@@ -3,12 +3,13 @@
 import type { ComponentType } from 'react';
 import type { FsNode, GameId, Nodes } from '../core/fs';
 import type { SortsPuzzle } from './sorts/data';
+import type { ChesserPuzzle } from './chesser/data';
 
 /** Internal blueprint the game was built to (never shown to players). */
 export type GameClass = '3d' | 'graphical' | 'puzzle';
 
 /** Puzzle data for each game in a day file (`games` field). */
-export interface DayGames { sorts?: SortsPuzzle }
+export interface DayGames { sorts?: SortsPuzzle; chesser?: ChesserPuzzle }
 
 /** What a game's file shows in the corner of its icon. Progress counts how far, never how well. */
 export type TicketBadge = { kind: 'none' } | { kind: 'progress'; value: number } | { kind: 'done' };
@@ -36,7 +37,8 @@ export interface GameHost {
   close(): void;
 }
 
-export interface GameViewProps { ticket: Ticket; host: GameHost; winId: string }
+/** `fileId` is the game file the window was opened from (where Save writes, for games that save). */
+export interface GameViewProps { ticket: Ticket; host: GameHost; winId: string; fileId?: string }
 
 export interface GameDef {
   id: GameId;
@@ -44,8 +46,15 @@ export interface GameDef {
   cls: GameClass;
   /** Inner size of the game area, in CSS pixels. */
   size: { w: number; h: number };
-  /** Badge for this game's file on a given day. */
-  badge(day: string, nodes: Nodes): TicketBadge;
+  /** Badge for one of this game's files (its day is `day`). */
+  badge(file: FsNode, day: string, nodes: Nodes): TicketBadge;
+  /** Games with an end state are saved into their own file (File ▸ Save). Sorts has no Save. */
+  save?: {
+    /** Whether File ▸ Save can run now (greyed otherwise). */
+    can(day: string): boolean;
+    /** Write the result into the game file. Returns the file's id. */
+    run(day: string, fileId: string | undefined): string | null;
+  };
   /** The game's window contents, loaded only when it's opened. */
   view: () => Promise<{ default: ComponentType<GameViewProps> }>;
 }

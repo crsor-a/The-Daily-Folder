@@ -106,6 +106,39 @@ const sorts: Draw = (g) => (
     </g>
   </>
 );
+
+const GP_CHESS = (() => {
+  const row = (t: number) => { const k = Math.pow(t, 0.85); return { y: 29 + 13 * k, l: 10 - 8 * k, r: 38 + 8 * k }; };
+  const out: { d: string; dark: boolean }[] = [];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const a = row(i / 4), b = row((i + 1) / 4); const x = (rw: { l: number; r: number }, u: number) => rw.l + (rw.r - rw.l) * u;
+    out.push({ dark: (i + j) % 2 === 1, d: `M${x(a, j / 4)} ${a.y} L${x(a, (j + 1) / 4)} ${a.y} L${x(b, (j + 1) / 4)} ${b.y} L${x(b, j / 4)} ${b.y} Z` });
+  }
+  return out;
+})();
+const chesser: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('kn'), [[0, '#a3acb7'], [0.4, '#3a4048'], [1, '#0a0b0d']], 1, 1)}{lin(g('bg'), [[0, '#ffe08a'], [1, '#e8860c']], 1, 1)}{shadow(g)}
+    </defs>
+    <g filter={`url(#${g('sh')})`}>
+      <path d="M2 42 L46 42 L46 45 L2 45 Z" fill="#1c1f24" stroke="#000" strokeWidth=".7" />
+      {GP_CHESS.map((c, i) => <path key={i} d={c.d} fill={c.dark ? '#22262c' : '#f4f4f2'} />)}
+      <path d="M10 29 L38 29 L46 42 L2 42 Z" fill="none" stroke="#111" strokeWidth="1" strokeLinejoin="round" />
+      <path d="M10 29 L24 29 L14 42 L2 42 Z" fill="rgba(255,255,255,.22)" />
+      <g transform="translate(7.5 5) scale(.31)">
+        <path d="M33 75 C33 63 39 55 46 49 C39 51 31 55 26 53 C21 51 20 45 24 42 L39 29 C41 22 46 16 52 14 L54 7 L59 14 C70 17 76 29 76 43 C76 57 69 67 67 75 Z" fill={`url(#${g('kn')})`} stroke="#000" strokeWidth="5" strokeLinejoin="round" />
+        <path d="M21 89 Q21 82 28 81 H72 Q79 82 79 89 V91 H21 Z M29 81 Q29 76 35 75 H65 Q71 76 71 81 Z" fill={`url(#${g('kn')})`} stroke="#000" strokeWidth="5" strokeLinejoin="round" />
+        <circle cx="46" cy="27" r="4" fill="#e6ecf2" />
+      </g>
+      <g transform="rotate(12 39 10)">
+        <rect x="36" y="1.5" width="6" height="12" rx="3" fill={`url(#${g('bg')})`} stroke="#7a3d00" strokeWidth=".9" />
+        <circle cx="39" cy="17" r="2.9" fill={`url(#${g('bg')})`} stroke="#7a3d00" strokeWidth=".9" />
+        <rect x="37.4" y="3" width="1.4" height="7" rx=".7" fill="rgba(255,255,255,.8)" />
+      </g>
+    </g>
+  </>
+);
 function docWithApp(app: Draw): Draw {
   return (g) => (
     <>
@@ -332,7 +365,7 @@ const DRAWS: Record<string, Draw> = {
   info, warning, error, question, display, accounts, startup, system, taskbar: taskbarIcon, 'folder-options': folderOptions,
   'internet-options': internetOptions, appearance, performance, network, programs, tray, key, power, standby, restart, turnoff,
   shortcut, favorites, history, home, refresh, stop, back, forward, up, views, folders,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph),
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph), chesser, 'doc-chesser': docWithApp(chesser),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 

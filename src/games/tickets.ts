@@ -47,3 +47,22 @@ export function ticketOf(n: FsNode | undefined): Ticket | null {
   if (!t || GAME_FILE_TYPES[t.game].ext !== extOf(n.name)) return null;
   return t;
 }
+
+// ---------- saved results ----------
+// A game with a Save step writes its result into its own file, encoded the same way as the mark.
+// Saving never makes a new file: the result rides along inside the game file.
+const SAVE = new RegExp(`\u0003([${HEX}]+)\u0004`);
+const utf8 = (s: string) => Array.from(new TextEncoder().encode(s), (b) => String.fromCharCode(b)).join('');
+const fromUtf8 = (s: string) => new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0)));
+
+export function withSaveData(content: string, data: unknown): string {
+  const clean = content.replace(SAVE, '');
+  const block = `\u0003${encode(utf8(JSON.stringify(data)))}\u0004`;
+  const i = clean.indexOf('\n');
+  return i < 0 ? clean + block : clean.slice(0, i) + block + clean.slice(i);
+}
+export function readSaveData<T>(content: string | undefined): T | null {
+  const m = content ? SAVE.exec(content) : null;
+  if (!m || m[1].length % 2) return null;
+  try { return JSON.parse(fromUtf8(decode(m[1]))) as T; } catch { return null; }
+}
