@@ -25,6 +25,11 @@ export const GP_HELP: Record<string, { title: string; icon: string; topics: Topi
     'Hidden files and extensions': ['Some files are hidden. To see them, open Tools ▸ Folder Options ▸ View and choose Show hidden files and folders.', 'Clear Hide extensions for known file types to see names like notes.txt in full. Puzzles sometimes care.'],
     'Searching': ['Click Search on the toolbar (or press Ctrl+E). Type part of a file name or a word inside the file, choose where to look, and click Search.'],
   } },
+  autocomplete: { title: 'Autocomplete', icon: 'autocomplete', topics: {
+    'Playing Autocomplete': ['Autocomplete arrives as an Autocomplete file in C:\\Tasks on days it’s in the lineup. Double-click it and click Start.', 'There are three chats. Each opens with thirty seconds to read the history before the other side starts texting.'],
+    'Choosing a reply': ['Three suggested replies appear while they’re still typing. Use the arrow keys and Enter, press 1, 2 or 3, or click one.', 'You have fifteen seconds. If time runs out, Autocomplete sends the highlighted middle suggestion for you.', 'Every suggestion means well. What works depends on who you’re talking to: how they text, the words they use, and what they told you earlier.'],
+    'Leaving and saving': ['The clock keeps running if you close the window. If a reply comes due while you’re away, Autocomplete sends one for you, then waits until you’re back.', 'After the third chat, choose File ▸ Save (or click Save Autocomplete). Put the file in Finished and submit your folder. Nobody tells you how the chats went until then.'],
+  } },
   chesser: { title: 'Chesser', icon: 'chesser', topics: {
     'Playing Chesser': ['Chesser arrives as a Chesser file in C:\\Tasks on days it’s in the lineup. Double-click it and click Begin.', 'Each of the five boards asks for the best next move. Click a piece to see where it can go, then click a square (or drag the piece).'],
     'Undo and Continue': ['Changed your mind? Click Undo and play a different move.', 'Continue locks the board in and moves to the next one. You can’t go back to a board after you continue.'],

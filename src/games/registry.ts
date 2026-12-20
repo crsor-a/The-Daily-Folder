@@ -4,6 +4,7 @@ import type { GameDef, TicketBadge } from './types';
 import { ticketOf } from './tickets';
 import { sortsBadge } from './sorts/logic';
 import { chesserBadge, canSave, saveChesser } from './chesser/logic';
+import { autocompleteBadge, canSave as acCanSave, saveAutocomplete } from './autocomplete/logic';
 
 export const GAMES: Record<GameId, GameDef> = {
   sorts: {
@@ -16,6 +17,12 @@ export const GAMES: Record<GameId, GameDef> = {
     badge: chesserBadge,
     save: { can: canSave, run: saveChesser },
     view: () => import('./chesser/ChesserView'),
+  },
+  autocomplete: {
+    id: 'autocomplete', name: GAME_FILE_TYPES.autocomplete.name, cls: 'puzzle', size: { w: 780, h: 560 },
+    badge: autocompleteBadge,
+    save: { can: acCanSave, run: saveAutocomplete },
+    view: () => import('./autocomplete/AutocompleteView'),
   },
 };
 export const gameDef = (id: GameId) => GAMES[id];

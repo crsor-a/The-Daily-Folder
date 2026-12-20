@@ -2,7 +2,7 @@
 
 This is the source of truth for the *game*: the daily loop, the games, how they plug into the two OSes, and tone. The two OSes are the stage; this document is the play. If a decision here changes, log it in `docs/decisions.md` too.
 
-**Status (alpha):** the daily loop works end to end, and two games, **Sorts** and **Chesser**, are built and playable on both OSes. Scoring, rotation and the daily feed are not built yet (see "Not built yet" at the end).
+**Status (alpha):** the daily loop works end to end, and three games, **Sorts**, **Chesser** and **Autocomplete**, are built and playable on both OSes. Scoring, rotation and the daily feed are not built yet (see "Not built yet" at the end).
 
 ## The idea in one breath
 
@@ -22,7 +22,7 @@ Inspired by Krillion (seven open-ended prompts a day, rarer answers score higher
 
 **Six games a day: 2 3D, 2 Graphical, 2 Puzzle**, drawn from a **rotating pool** (not the same six every day). Every day is a shared experience: everyone gets the same six games and the same puzzles.
 
-Rotation is not built yet. For now the day file lists which games appear (`games` field); Sorts and Chesser exist so far.
+Rotation is not built yet. For now the day file lists which games appear (`games` field); Sorts, Chesser and Autocomplete exist so far.
 
 ## The three classes (internal blueprint, never shown to players)
 
@@ -132,6 +132,28 @@ The player opens each slip and moves it into a group folder. **Done means every 
 ```
 
 The feed can later draw real positions from the public-domain (CC0) Lichess puzzle database.
+
+## Autocomplete (built)
+
+**Class:** Puzzle (the edgy one). **File:** `Autocomplete.acmp`. **Icon:** a black glass tile with a blue chat bubble holding a text cursor and the ghost of the rest of a word.
+
+**Signature:** three ghost bubbles waiting above the composer while a thin clock drains. The look is a modern dark desktop messenger of our own: true black, your bubbles blue, theirs graphite.
+
+**How it plays.** The start page types "Auto" and autocompletes the rest. Then come **three chats**, one after another, listed in a sidebar where later chats stay locked until you reach them:
+1. **Warmup (30 s):** the chat opens on about ten messages of history, with *"Angeline will start texting you in 30 seconds"* and the chat's goal. This is the time to learn how they text.
+2. **Turns (15 s each):** they send a burst of messages, and your three suggested replies appear as soon as they start. The message that sets up the question lands first, then about four more, the last one landing with about five seconds left. Pick with the arrow keys and Enter, 1/2/3, or a click. Scrolling back up is allowed while the clock runs.
+3. **Out of time:** autocomplete sends the highlighted middle suggestion ("Sent by Autocomplete" appears under it).
+4. **Ending:** "typing…" appears, vanishes, and leaves "Delivered". On to the next chat.
+
+After the third chat, the finish page lists the chats (each one rereadable) and asks you to save. **It never says how anything went.**
+
+**Reading people:** every suggestion means well, and they differ only in voice: caps, punctuation, emoji, slang, length, and whether they remember what was said. Characters never say you blew it. A pick's `mood` quietly switches later bursts to their `cool` versions (shorter, flatter, fewer emoji). Rare parody branches let someone lose it ("mf am i gay why are you responding like that"). The joke is always on the character, never on a group of people.
+
+**Time and leaving:** wall-clock. The clock keeps running while you're away (window closed, tab hidden, or the browser not in front). When a clock runs out while you're away it causes **one** thing (the warmup ends, or autocomplete sends one reply), and then everything waits until you're back.
+
+**Puzzle data** (day file, `games.autocomplete`): three chats. Each has `people` (id, name, colour), a `goal`, a `history`, a `start` turn and `turns`. A turn has a `burst`, an optional `cool` burst and exactly three `options`; each option has `text`, `next` (a turn id or `null` to end), `mood`, and an optional immediate `reply`. Paths may merge. The validator checks every branch exists, nothing loops, every path ends within 10 turns, and every burst (reply + burst) fits the clock (7 messages at most). `default.json` holds three original sample chats: Angeline (gushing), Marcus (dry), and a group chat (Priya, Jo, Sam).
+
+Later (not built): chats that overlap (a second thread pinging you mid-conversation).
 
 ## Planned games (named so far)
 

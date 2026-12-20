@@ -4,12 +4,13 @@ import type { ComponentType } from 'react';
 import type { FsNode, GameId, Nodes } from '../core/fs';
 import type { SortsPuzzle } from './sorts/data';
 import type { ChesserPuzzle } from './chesser/data';
+import type { AutocompletePuzzle } from './autocomplete/data';
 
 /** Internal blueprint the game was built to (never shown to players). */
 export type GameClass = '3d' | 'graphical' | 'puzzle';
 
 /** Puzzle data for each game in a day file (`games` field). */
-export interface DayGames { sorts?: SortsPuzzle; chesser?: ChesserPuzzle }
+export interface DayGames { sorts?: SortsPuzzle; chesser?: ChesserPuzzle; autocomplete?: AutocompletePuzzle }
 
 /** What a game's file shows in the corner of its icon. Progress counts how far, never how well. */
 export type TicketBadge = { kind: 'none' } | { kind: 'progress'; value: number } | { kind: 'done' };

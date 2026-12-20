@@ -4,8 +4,9 @@ import type { DayContent } from '../core/day';
 import { ticketContent } from './tickets';
 import { validateSorts } from './sorts/data';
 import { validateChesser } from './chesser/data';
+import { validateAutocomplete } from './autocomplete/data';
 
-export const VALIDATE: Record<string, (p: unknown) => string[]> = { sorts: validateSorts, chesser: validateChesser };
+export const VALIDATE: Record<string, (p: unknown) => string[]> = { sorts: validateSorts, chesser: validateChesser, autocomplete: validateAutocomplete };
 
 export function seedGameFiles(content: DayContent, day: string) {
   const games = content.games ?? {};

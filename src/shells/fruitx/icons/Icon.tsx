@@ -188,6 +188,29 @@ const chesser: Draw = (g) => (
     </g>
   </>
 );
+
+/** Autocomplete: a black glass tile, a blue chat bubble with a text cursor and the ghost of the rest of the word. */
+const autocomplete: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('at'), [[0, '#2e3036'], [0.5, '#111216'], [1, '#030304']])}
+      {lin(g('ab'), [[0, '#6fb0ff'], [0.55, '#2f7bff'], [1, '#1846d8']], 0, 0, 1, 1)}
+      {lin(g('ag'), [[0, 'rgba(255,255,255,.4)'], [1, 'rgba(255,255,255,0)']])}
+      {rad(g('ash'), [[0, 'rgba(0,0,0,.4)'], [1, 'rgba(0,0,0,0)']])}
+    </defs>
+    <ellipse cx="64" cy="118" rx="50" ry="6" fill={`url(#${g('ash')})`} />
+    <rect x="10" y="8" width="108" height="108" rx="26" fill={`url(#${g('at')})`} stroke="#000" strokeWidth="1.5" />
+    <rect x="12" y="10" width="104" height="104" rx="24" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="1.2" />
+    <rect x="62" y="24" width="40" height="12" rx="6" fill="#26282e" stroke="rgba(255,255,255,.1)" />
+    <rect x="68" y="28.5" width="22" height="3" rx="1.5" fill="#6d7079" />
+    <path d="M30 42 H98 Q108 42 108 52 V80 Q108 90 98 90 H56 L38 104 L40 90 H30 Q20 90 20 80 V52 Q20 42 30 42 Z" fill={`url(#${g('ab')})`} stroke="#0f2f9a" strokeWidth="1.2" />
+    <path d="M30 44 H98 Q106 44 106 52 V58 Q64 66 22 58 V52 Q22 44 30 44 Z" fill={`url(#${g('ag')})`} />
+    <rect x="31" y="58" width="24" height="7" rx="3.5" fill="#fff" />
+    <rect x="62" y="58" width="30" height="7" rx="3.5" fill="#fff" opacity=".38" />
+    <rect x="57" y="53" width="3.2" height="18" rx="1.6" fill="#fff" />
+    <rect x="31" y="72" width="38" height="7" rx="3.5" fill="#fff" opacity=".38" />
+  </>
+);
 /** A Fruit X document owned by an app: a dog-eared page with the app's icon on it. */
 function docWithApp(app: Draw): Draw {
   return (g, u) => (
@@ -623,7 +646,7 @@ const DRAWS: Record<string, Draw> = {
   cornucopia, 'cornucopia-mono': cornucopiaMono,
   accounts, appearance, wallpaper: wallpaperIcon, startupdisk: startupDisk, aboutsystem: aboutSystem,
   'downloads-stack': downloadsStack, 'lock-closed': lockClosed, 'lock-open': lockOpen, caution, glasspanes,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser),
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 USER_PICTURES.forEach((p, i) => { DRAWS[`user-${i}`] = p.draw; });

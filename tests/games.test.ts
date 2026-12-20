@@ -162,3 +162,71 @@ describe('Chesser', () => {
     expect(chesserBadge(N()[id], DAY, N())).toEqual({ kind: 'done' });
   });
 });
+
+import { validateAutocomplete, type AutocompletePuzzle } from '../src/games/autocomplete/data';
+import * as ac from '../src/games/autocomplete/logic';
+
+const AC: AutocompletePuzzle = JSON.parse(fsNode.readFileSync(pathNode.resolve(__dirname, '../public/days/default.json'), 'utf8')).games.autocomplete;
+
+describe('Autocomplete', () => {
+  const T0 = 1_000_000;
+  it('validates chats: three of them, every branch real, every path ends', () => {
+    expect(validateAutocomplete(AC)).toEqual([]);
+    const broken = JSON.parse(JSON.stringify(AC)) as AutocompletePuzzle;
+    broken.chats[0].turns.t5.options[0].next = 't1';
+    expect(validateAutocomplete(broken).join(' ')).toMatch(/loop/);
+    broken.chats[0].turns.t5.options[0].next = 'nowhere';
+    expect(validateAutocomplete(broken).join(' ')).toMatch(/doesn’t exist/);
+    expect(validateAutocomplete({ chats: AC.chats.slice(0, 2) })[0]).toMatch(/exactly 3/);
+  });
+  it('spreads a burst so the last message lands with about five seconds to spare', () => {
+    expect(ac.arrivals(5)[0]).toBe(500);
+    expect(ac.arrivals(5).at(-1)).toBe(10_000);
+  });
+  it('runs on the wall clock: warmup, turn, autocomplete’s pick, next turn', () => {
+    ac.begin(DAY, T0);
+    expect(ac.advance(DAY, AC, T0 + 29_000, false)).toBe(false);
+    ac.advance(DAY, AC, T0 + 30_000, false);
+    expect(ac.record(DAY).phase).toBe('turn');
+    ac.advance(DAY, AC, T0 + 45_000, false); // 15 s pass with no pick
+    expect(ac.record(DAY).picks?.[0]).toEqual([{ turn: 't1', pick: 1, auto: true }]);
+    ac.advance(DAY, AC, T0 + 46_000, false);
+    expect(ac.record(DAY).turn).toBe('t2');
+  });
+  it('while you’re away, sends one reply and then waits for you', () => {
+    ac.begin(DAY, T0);
+    ac.advance(DAY, AC, T0 + 30_000, false);
+    ac.advance(DAY, AC, T0 + 45_000, true);
+    expect(ac.record(DAY).waiting).toBe(true);
+    for (let t = 46_000; t < 400_000; t += 5_000) ac.advance(DAY, AC, T0 + t, true); // a long time away
+    expect(ac.record(DAY).picks?.[0].length).toBe(1);
+    ac.advance(DAY, AC, T0 + 400_000, false); // back: the clock starts again from now
+    expect(ac.record(DAY).waiting).toBe(false);
+    ac.advance(DAY, AC, T0 + 401_000, false);
+    expect(ac.record(DAY).phase).toBe('turn');
+    expect(ac.record(DAY).at).toBe(T0 + 401_000);
+  });
+  it('replays the chat from the picks, going cool after replies that don’t land', () => {
+    const chat = AC.chats[0];
+    const warm = ac.replay(chat, [{ turn: 't1', pick: 0 }], 't2');
+    expect(warm.live).toEqual(chat.turns.t2.burst);
+    const cool = ac.replay(chat, [{ turn: 't1', pick: 2 }], 't2');
+    expect(cool.live.slice(0, 2).map((m) => m.text)).toEqual(['10*', 'but ok']); // the reaction comes first
+    expect(cool.live.slice(2)).toEqual(chat.turns.t2.cool);
+  });
+  it('plays all three chats, then saves every pick into its own file', () => {
+    const r = fs().createFile('tasks', 'Autocomplete.acmp', ticketContent('autocomplete', DAY));
+    const id = r.ok ? r.ids![0] : '';
+    let t = T0; ac.begin(DAY, t);
+    expect(ac.autocompleteBadge(N()[id], DAY, N())).toEqual({ kind: 'progress', value: 0 });
+    for (let guard = 0; guard < 200 && ac.record(DAY).phase !== 'done'; guard++) {
+      if (ac.record(DAY).phase === 'turn') ac.pick(DAY, AC, 0, { now: t });
+      t += 31_000; ac.advance(DAY, AC, t, false);
+    }
+    expect(ac.record(DAY).phase).toBe('done');
+    expect(ac.record(DAY).picks?.map((p) => p.length)).toEqual([5, 5, 5]);
+    expect(ac.saveAutocomplete(DAY, id)).toBe(id);
+    expect(readSaveData<{ picks: unknown[][] }>(N()[id].content)?.picks.length).toBe(3);
+    expect(ac.autocompleteBadge(N()[id], DAY, N())).toEqual({ kind: 'done' });
+  });
+});

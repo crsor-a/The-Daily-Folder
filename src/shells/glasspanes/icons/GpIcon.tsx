@@ -139,6 +139,20 @@ const chesser: Draw = (g) => (
     </g>
   </>
 );
+
+const autocomplete: Draw = (g) => (
+  <>
+    <defs>{lin(g('at'), [[0, '#34363d'], [1, '#050506']])}{lin(g('ab'), [[0, '#7ab8ff'], [1, '#1d4fe0']], 1, 1)}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <rect x="4" y="4" width="40" height="40" rx="10" fill={`url(#${g('at')})`} stroke="#000" strokeWidth="1" />
+      <path d="M12 14 H36 Q40 14 40 18 V28 Q40 32 36 32 H21 L14 38 L15 32 H12 Q8 32 8 28 V18 Q8 14 12 14 Z" fill={`url(#${g('ab')})`} stroke="#0b2a8a" strokeWidth=".9" />
+      <rect x="12" y="20" width="9" height="3" rx="1.5" fill="#fff" />
+      <rect x="23.5" y="20" width="11" height="3" rx="1.5" fill="#fff" opacity=".45" />
+      <rect x="21.4" y="17.5" width="1.6" height="8" rx=".8" fill="#fff" />
+      <rect x="12" y="25.5" width="14" height="3" rx="1.5" fill="#fff" opacity=".45" />
+    </g>
+  </>
+);
 function docWithApp(app: Draw): Draw {
   return (g) => (
     <>
@@ -365,7 +379,7 @@ const DRAWS: Record<string, Draw> = {
   info, warning, error, question, display, accounts, startup, system, taskbar: taskbarIcon, 'folder-options': folderOptions,
   'internet-options': internetOptions, appearance, performance, network, programs, tray, key, power, standby, restart, turnoff,
   shortcut, favorites, history, home, refresh, stop, back, forward, up, views, folders,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph), chesser, 'doc-chesser': docWithApp(chesser),
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph), chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 

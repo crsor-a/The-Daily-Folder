@@ -4,6 +4,14 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-20 — Autocomplete designed with the owner and built on both OSes
+
+**Done:** workshopped Autocomplete (the owner's idea) and built it end to end: an autocompleting start page; a dark messenger with a sidebar of three chats; 30 s warmups with history and the goal; timed bursts with typing indicators; three ghost suggestions with a draining clock and keyboard or mouse picks; autocomplete's own pick on timeout; cool bursts and parody reactions; a "Delivered" ending; rereadable transcripts; Save into the `.acmp` file. Wall-clock timing with the away rule (one expiry, then wait). Three original sample chats in `default.json`. Tests for the validator, the clock, the away rule, the cool replay and saving; Autocomplete in the no-dead-menus states. Visual: 3 new baselines; Tasks-listing baselines updated.
+
+**Next:** more games from the owner's roster; scoring and the reveal (the owner's side); overlapping chats for Autocomplete later.
+
+**Watch out:** "away" means the window is closed, the tab is hidden or the browser isn't in front (`document.hasFocus()`). Scripted browser tests must pick before the clock runs out or fast-forward by patching the record's `at`. The suggestion highlight only follows real mouse movement (a still cursor under new options must not change what autocomplete sends).
+
 ## 2026-12-19 — Chesser built on both OSes; Save Game in the game layer
 
 **Done:** Chesser end to end (3D glass-board start page, five minimal boards with click or drag, legal-move hints, promotion, Undo until Continue, finish page with a fan of mini boards and expandable moves, Save into the `.chsr` file itself, original piece set and sounds, expired/early/absent screens). Added Save to the shared game contract (`GameDef.save`, File ▸ Save in both shells, `withSaveData` / `readSaveData`), file-aware badges, and `src/games/audio.ts` shared synth helpers. Five verified sample positions in `default.json`. Tests: Chesser rules, undo/lock, saving, badges; Chesser in the no-dead-menus states. Visual: 3 new Chesser baselines; Tasks-listing baselines updated.
