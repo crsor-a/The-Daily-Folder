@@ -1,7 +1,9 @@
 # The Daily Folder — game design
 
-This is the source of truth for the *game*: the daily loop, the three classes, the rules every game follows, each built game, and tone. The two OSes are the stage; this document is the play. If a decision here changes, log it in `docs/decisions.md` too.
+This is the source of truth for the *game*: the daily loop, the rules every game follows, each built game, and tone. The two OSes are the stage; this document is the play. If a decision here changes, log it in `docs/decisions.md` too.
 
+- Making a game from start to finish: [making-a-game.md](making-a-game.md)
+- What each class is and how to build it: [game-classes.md](game-classes.md)
 - Adding a game to the code: [building-games.md](building-games.md)
 - Writing a day's puzzles: [daily-content.md](daily-content.md)
 - The plan, and ideas for more games: [roadmap.md](roadmap.md)
@@ -28,31 +30,9 @@ Inspired by Krillion (seven open-ended prompts a day, rarer answers score higher
 
 Rotation is not built yet. For now the day file lists which games appear (`games` field); Sorts, Chesser and Autocomplete exist so far.
 
-## The three classes (internal blueprint, never shown to players)
+## The three classes
 
-These are how games are described internally so each new game doesn't need its vision re-explained. Players never see the class.
-
-**The tonal contrast is the point:** the OS around a game is from 2002 or 2009; the game inside is modern, as if from 2026. The window frame, title bar and menus belong to the OS; everything inside belongs to the game, and neither style leaks into the other.
-
-### 3D
-Scoped games with spatial, photorealistic, detailed graphics: the most ambitious class.
-- **Competitive and even.** No power-ups, upgrades or progression. Customization is cosmetic only (design your bow, your car's paint, your target) so the game represents the player.
-- **Spatial control comes first.** Easy, forgiving controls: arrow keys/WASD for driving, a trackpad crosshair that never frustrates for aiming.
-- **Detail that impresses for a web app:** realistic lighting, reflections, refraction, blown leaves, waving grass, smoke. Don't hold back on the player's computer resources more than necessary.
-- Usually a home screen and a customization menu.
-- **Weather** for outdoor worlds: snow, rain, sleet, hail, sun, cloud, thunderstorms, following realistic seasonal odds, visibly affecting the world and the ground. **Weather is seeded by the date, never the player's location**, so everyone gets the same conditions (fairness, and no real-world data).
-
-### Graphical
-2D games with exceptional attention to detail (Krillion is the reference).
-- Colour, animation, modern design, gamified interface.
-- **Animations are crucial:** dramatic transitions, light sequences, lively UI.
-- **Cohesive theme:** name, icon, game and interface all point at one world (Krillion is all deep sea: the boat, the depth meter, "rarer answers sink deeper", DIVE).
-- Modern, lived-in, refined, iconic. Hype fills in for the third dimension.
-
-### Puzzle
-Minimalist, modern, sleek (Wordle is the reference).
-- Upscale and unobtrusive: neutral cream, white, grey and black for most of the interface; **one signature element** (shapes, key colours, an animation) becomes the game's image. Take the idea, never another game's look: no copied colour sets or tiles.
-- **They lean on the OS more than the other classes.** Sorts is the model: the puzzle is played in Seeker / Pane Explorer and the text editor.
+Every game is **Puzzle** (think), **Graphical** (feel) or **3D** (do). It's an internal blueprint that players never see. What each one is and how to build it: [game-classes.md](game-classes.md).
 
 ## Rules for every game
 

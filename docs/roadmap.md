@@ -42,7 +42,7 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 
 **Done when:**
 - [ ] Every class has enough games for a rotation
-- [ ] Every game follows [the rules](games.md) and is built the [standard way](building-games.md)
+- [ ] Every game follows [the rules](games.md) and the [making-a-game process](making-a-game.md)
 - [ ] Each game fits its 3–5 minutes, and six together fit in 30
 - [ ] Every game saves what a scorer will need. Sorts does it by where its slips are; Chesser and Autocomplete store it in their files
 

@@ -9,7 +9,8 @@ Both share one file system, one account and one history, so files you leave on o
 
 - Specs: [docs/fruitx-plan.md](docs/fruitx-plan.md), [docs/glasspanes-plan.md](docs/glasspanes-plan.md)
 - The games and the rules they follow: [docs/games.md](docs/games.md)
-- Adding a game: [docs/building-games.md](docs/building-games.md)
+- Making a game: [docs/making-a-game.md](docs/making-a-game.md), and the [three classes](docs/game-classes.md)
+- The code side of adding one: [docs/building-games.md](docs/building-games.md)
 - Writing a day's puzzles: [docs/daily-content.md](docs/daily-content.md)
 - The plan from here to launch: [docs/roadmap.md](docs/roadmap.md)
 - Decisions, status and how things are tested: [docs/decisions.md](docs/decisions.md)

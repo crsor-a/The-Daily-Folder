@@ -8,7 +8,9 @@ A daily puzzle game that happens inside a parody computer. Two parody operating 
 
 | File | What it holds | When to read it |
 |---|---|---|
-| `docs/games.md` | The games: daily loop, the three classes, rules for every game, each built game, judging ideas, tone | Any game work or brainstorm |
+| `docs/making-a-game.md` | The whole process: the brief, defaults for everything unsaid, what "finished" means, what the owner wants | **Before making any game** |
+| `docs/game-classes.md` | What Puzzle, Graphical and 3D games are, and how to build each | Before making any game |
+| `docs/games.md` | Daily loop, rules for every game, each built game, judging ideas, tone | Any game work or brainstorm |
 | `docs/building-games.md` | How games plug in, the steps to add one, traps already hit | Before writing game code |
 | `docs/daily-content.md` | Day files, each game's data format, how to write good puzzles | Writing or checking daily puzzles |
 | `docs/roadmap.md` | The staged plan to launch, what each stage needs, ideas pitched and turned down | Choosing what to do; before pitching anything |
@@ -20,11 +22,12 @@ At the end of every chat that changed something, add an entry to the top of `doc
 
 ## How we work together
 
-- **Design first, then build.** The owner brainstorms in chat. Don't write code while an idea is being worked out; build when told to, or when given a full spec.
+- **Design first, then build.** The owner brainstorms in chat. Don't write code while an idea is being worked out; build when told to, or when given a full spec. Then don't ask setup questions: `docs/making-a-game.md` has a default for everything.
 - **The owner's ideas lead.** Sharpen them, plug the holes, and say plainly what won't work and why. When pitching, meet the bar in `docs/games.md` ▸ Judging an idea, and check the roadmap for what was already turned down.
 - **Quoted wording is a direction, not final copy.** "Something along the lines of" means write it better.
 - **Stay in the current stage.** Leave submitfolder.org alone until Stage 3, when it's completely rebuilt; scoring, rotation and the daily bot also have their own stages. Note ideas for later stages in the roadmap instead of building them.
 - **Aim to impress.** Each game should be memorable and look like nothing else in the lineup.
+- **Do the job that was asked.** Found a bug on the way? Note it in the roadmap and stay on task.
 - **Show it.** Send screenshots of finished visual work, taken from a real play-through.
 - **Say what you didn't check,** and own mistakes plainly.
 

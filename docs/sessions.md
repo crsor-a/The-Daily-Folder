@@ -6,11 +6,11 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ## 2026-12-21 — Project written down
 
-**Done:** added `docs/building-games.md` (contract, step-by-step, traps), `docs/daily-content.md` (day files and how to write each game's puzzles) and `docs/roadmap.md` (pool, next puzzle, pitched and turned-down ideas, unbuilt work, known gaps, owner's to-dos). Slimmed `docs/games.md` to design and added how to judge an idea. `CLAUDE.md` now covers how we work together. No code changed.
+**Done:** added `docs/building-games.md` (contract, step-by-step, traps), `docs/daily-content.md` (day files and how to write each game's puzzles) and `docs/roadmap.md` (pool, next puzzle, pitched and turned-down ideas, unbuilt work, known gaps, owner's to-dos). Slimmed `docs/games.md` to design and added how to judge an idea. `CLAUDE.md` now covers how we work together.
 
-Then rewrote the roadmap as a staged plan with the owner: games, OSes, submission, daily production, the big test, launch, later.
+Then rewrote the roadmap as a staged plan with the owner: games, OSes, submission, daily production, the big test, launch, later. Then added `docs/making-a-game.md` (process, brief with defaults, quality bar) and `docs/game-classes.md` (each class in full). One code fix: Chesser's board now shrinks on short screens, where Undo and Continue were cut off.
 
-**Next:** the owner picks the fourth puzzle. Then Graphical or 3D.
+**Next:** the owner picks the fourth puzzle. Then Graphical or 3D. Correct the Graphical and 3D guides after the first game of each; they're untested.
 
 **Watch out:** submitfolder.org is off limits until Stage 3. Checking the docs against the code turned up gaps that had been described as working; each is now listed under its stage in the roadmap.
 

@@ -1,4 +1,6 @@
-# Building a game
+# Building a game: the code
+
+Start with [making-a-game.md](making-a-game.md); this page is its code steps.
 
 How a game plugs into the two computers, and the steps to add one. What each game *is* lives in [games.md](games.md); how to write a day's puzzles lives in [daily-content.md](daily-content.md).
 
@@ -64,4 +66,7 @@ You get these for free from the hosts: the program in both OSes, the launch gate
 - **Fill the window safely.** Grid and flex children need `minmax(0, 1fr)` / `min-height: 0`, or tall content pushes the controls out of the window.
 - **Descendant selectors catch shared parts.** `.row span { flex: 1 }` also stretched the avatars.
 - **Adding a game file changes other screenshots**, because Tasks and submitfolder.org list it. Check each difference, keep the real ones, restore noise (Task Manager's CPU figure, Startup Disk's countdown).
+- **Short screens shrink the window.** A game's inside can be about 565 pixels tall. Chesser's buttons were cut off there until its board learned to shrink.
+- **Minimized windows stay loaded,** so loops and timers keep going. Pause them yourself.
+- **Global shortcuts listen on the window.** Call `stopPropagation` on keys your game uses.
 - **Pick files by name in scripts,** not by position.
