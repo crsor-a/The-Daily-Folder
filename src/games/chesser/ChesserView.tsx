@@ -6,7 +6,7 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/inter';
 import './chesser.css';
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Chess } from 'chess.js';
 import { useFS } from '../../core/fs';
 import { useDay } from '../../core/day';
@@ -102,6 +102,9 @@ function Start({ day, resume, onBegin }: { day: string; resume: number; onBegin:
 }
 
 // ---------- play: one board at a time ----------
+const BOARD_MAX = 416;
+/** Everything on the page that isn't the board: header, prompt, status, buttons, note. */
+const AROUND_BOARD = 264;
 function Play({ day, puzzle, host }: { day: string; puzzle: ChesserPuzzle; host: GameViewProps['host'] }) {
   const r = record(day);
   const i = r.current ?? 0;
@@ -109,9 +112,19 @@ function Play({ day, puzzle, host }: { day: string; puzzle: ChesserPuzzle; host:
   const played = r.moves?.[i] ?? null;
   const side = sideOf(board.fen);
   const last = i === BOARDS - 1;
+  // short screens get a shorter window: shrink the board so Undo and Continue always fit
+  const root = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState(BOARD_MAX);
+  useLayoutEffect(() => {
+    const el = root.current; if (!el) return;
+    const fit = () => { if (el.clientHeight) setSize(Math.max(256, Math.min(BOARD_MAX, Math.floor((el.clientHeight - AROUND_BOARD) / 8) * 8))); };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const lockIn = () => { continueOn(day); playChesser(last ? 'finish' : 'lock', host.sounds()); };
   return (
-    <div className="cz-play" tabIndex={-1} onKeyDown={(e) => { if (e.key === 'Enter' && played && !(e.target as HTMLElement).closest('button')) lockIn(); }}>
+    <div className="cz-play" ref={root} tabIndex={-1} onKeyDown={(e) => { if (e.key === 'Enter' && played && !(e.target as HTMLElement).closest('button')) lockIn(); }}>
       <header className="cz-bar">
         <span className="cz-mark">Chesser</span>
         <span className="cz-pips" aria-label={`Board ${i + 1} of ${BOARDS}`}>
@@ -124,7 +137,7 @@ function Play({ day, puzzle, host }: { day: string; puzzle: ChesserPuzzle; host:
         <span className={`cz-side is-${side.toLowerCase()}`}><i />{side} to move</span>
       </div>
       <div className="cz-board-wrap" key={`b${i}`}>
-        <ChessBoard fen={board.fen} played={played} size={416}
+        <ChessBoard fen={board.fen} played={played} size={size}
           onPick={() => playChesser('pick', host.sounds())}
           onMove={(m) => { const cap = !!new Chess(board.fen).get(m.slice(2, 4) as never); play(day, m); playChesser(cap ? 'capture' : 'place', host.sounds()); }} />
       </div>
