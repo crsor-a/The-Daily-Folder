@@ -39,6 +39,7 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 **Small fixes to make along the way:**
 - Autocomplete's sample chats give the best reply as option 1 in 13 of 15 turns, and never as option 3. Shuffle them, and consider having the game shuffle.
 - Chesser's sample boards are all mate in one and nearly empty. Use richer ones.
+- Chesser's finish page writes checkmate moves with a `#` ("Ra1#"), which tells the player they were right before they submit. Drop the sign there (`san()` in `src/games/chesser/logic.ts`).
 
 **Done when:**
 - [ ] Every class has enough games for a rotation
@@ -182,6 +183,8 @@ Nothing here should slow down the stages above.
 ## Ideas
 
 Keep this up to date, and check it before pitching anything.
+
+**[The game library](library/README.md)** holds researched candidates for all three classes, each with a full design brief. They're proposals: the owner hasn't approved any of them. It includes takes on Racer, Archery and Rocketry below.
 
 ### Waiting for the owner: the fourth puzzle
 

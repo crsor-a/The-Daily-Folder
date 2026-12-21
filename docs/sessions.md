@@ -4,6 +4,16 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-21 — Game library: 25 researched candidates
+
+**Done:** three researchers (one per class) looked at what's popular on social media now. The result is [`docs/library/`](library/README.md): 8 puzzle, 9 Graphical and 8 3D candidates, each with a design brief and a plain-English plan, plus a research page per class listing what was passed on. No code changed.
+
+**Checked:** every brief was read against the rules. The example answers in Vouch, Elbow Room, Cover Story and Small Grudges were worked out separately and hold. Vouch had an ambiguous claim ("folder" contains "older"), now reworded.
+
+**Unfinished / next:** the owner picks the fourth puzzle, then the first Graphical or 3D game. Nothing in the library is approved.
+
+**Watch out:** sources were read as search summaries only, so open a link before quoting it. Nothing has been prototyped or playtested. Playing Chesser turned up a small verdict leak, now in the roadmap's small fixes.
+
 ## 2026-12-21 — Project written down
 
 **Done:** added `docs/building-games.md` (contract, step-by-step, traps), `docs/daily-content.md` (day files and how to write each game's puzzles) and `docs/roadmap.md` (pool, next puzzle, pitched and turned-down ideas, unbuilt work, known gaps, owner's to-dos). Slimmed `docs/games.md` to design and added how to judge an idea. `CLAUDE.md` now covers how we work together.
