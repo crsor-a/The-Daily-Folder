@@ -11,6 +11,8 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const URL = process.env.FRUITX_URL ?? 'http://localhost:5173/';
 const UPDATE = process.argv.includes('--update');
+// ONLY=fruitx or ONLY=glasspanes runs one computer, so the two halves can run side by side.
+const ONLY = process.env.ONLY;
 const BASE = 'tests/visual/baseline', DIFF = 'tests/visual/__diff__';
 fs.mkdirSync(BASE, { recursive: true }); fs.mkdirSync(DIFF, { recursive: true });
 
@@ -46,6 +48,7 @@ const menu = async (title, ...items) => {
   await page.waitForTimeout(400);
 };
 
+if (ONLY !== 'glasspanes') {
 await page.goto(URL);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
@@ -97,9 +100,19 @@ await page.evaluate(async () => {
 });
 await page.waitForTimeout(1500); await snap('20-autocomplete-start');
 await page.click('.ac-btn-primary'); await page.waitForTimeout(600); await snap('21-autocomplete-warmup');
+await page.evaluate(async () => {
+  const { useFS, childrenOf } = await import('/src/core/fs.ts');
+  const t = childrenOf(useFS.getState().nodes, 'tasks').find((n) => n.name === 'Pretenses.prtn');
+  (await import('/src/shells/fruitx/system/actions.ts')).openNode(t.id);
+});
+await page.waitForTimeout(1500); await snap('22-pretenses-lobby');
+await page.click('.pt-card-label .pt-btn'); await page.waitForTimeout(500); await page.click('.pt-line:nth-child(3)'); await page.waitForTimeout(200); await snap('23-pretenses-round');
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 
+}
+
 // ---------- GlassPanes RT ----------
+if (ONLY !== 'fruitx') {
 const gpUrl = URL + (URL.includes('?') ? '&' : '?') + 'os=glasspanes';
 await page.goto(gpUrl);
 await page.evaluate(() => localStorage.clear());
@@ -148,13 +161,20 @@ await page.evaluate(async () => {
   (await import('/src/shells/glasspanes/system/gpActions.ts')).gpOpenNode(t.id);
 });
 await page.waitForTimeout(1500); await snap('gp-16d-autocomplete');
-await page.evaluate(async () => { const { useWM } = await import('/src/wm/wm.ts'); const st = useWM.getState(); st.wins.filter((w) => w.type === 'gp-game-sorts' || w.type === 'gp-game-chesser' || w.type === 'gp-game-autocomplete' || (w.type === 'gp-explorer' && w.props.folder === 'games')).forEach((w) => st.destroy(w.id)); const tm = useWM.getState().wins.find((w) => w.type === 'gp-taskmgr'); if (tm) useWM.getState().focus(tm.id); });
+await page.evaluate(async () => {
+  const { useFS, childrenOf } = await import('/src/core/fs.ts');
+  const t = childrenOf(useFS.getState().nodes, 'tasks').find((n) => n.name === 'Pretenses.prtn');
+  (await import('/src/shells/glasspanes/system/gpActions.ts')).gpOpenNode(t.id);
+});
+await page.waitForTimeout(1500); await snap('gp-16e-pretenses');
+await page.evaluate(async () => { const { useWM } = await import('/src/wm/wm.ts'); const st = useWM.getState(); st.wins.filter((w) => w.type === 'gp-game-sorts' || w.type === 'gp-game-chesser' || w.type === 'gp-game-autocomplete' || w.type === 'gp-game-pretenses' || (w.type === 'gp-explorer' && w.props.folder === 'games')).forEach((w) => st.destroy(w.id)); const tm = useWM.getState().wins.find((w) => w.type === 'gp-taskmgr'); if (tm) useWM.getState().focus(tm.id); });
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 await page.waitForTimeout(300);
 await page.click('.gp-start'); await page.click('.gp-sm-foot button:has-text("Turn Off")'); await page.waitForTimeout(1600); await snap('gp-17-turn-off');
 await page.click('.gp-endbox-foot .gp-btn'); await page.waitForTimeout(300);
 await page.click('.gp-start'); await page.click('.gp-sm-foot button:has-text("Log Off")'); await page.waitForTimeout(1200);
 await page.click('.gp-endbox-body button'); await page.waitForTimeout(2600); await snap('gp-18-welcome');
+}
 await browser.close();
 
 let failed = 0;

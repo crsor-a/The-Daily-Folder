@@ -18,7 +18,7 @@
     "title": "Today",
     "notes": [
       "The Daily Folder is in alpha.",
-      "New: Sorts, Chesser and Autocomplete. Look for their files in Tasks."
+      "New: Sorts, Chesser, Autocomplete and Pretenses. Look for their files in Tasks."
     ]
   },
   "aboutEgg": "No cats were harmed in the making of this operating system.",
@@ -1135,6 +1135,203 @@
             }
           }
         }
+      ]
+    },
+    "pretenses": {
+      "word": "elevator",
+      "same": [
+        "lift"
+      ],
+      "rounds": [
+        {
+          "clues": {
+            "ines": "My grandmother refused, her whole life.",
+            "theo": "I never know where to look.",
+            "bo": "It’s only honest when it stops."
+          },
+          "lines": [
+            {
+              "text": "And nobody ever talks.",
+              "score": 100
+            },
+            {
+              "text": "There’s always one person who won’t stand to the side.",
+              "score": 60
+            },
+            {
+              "text": "I’ve made real friends waiting for one.",
+              "score": 30
+            },
+            {
+              "text": "They always look bigger in the brochure.",
+              "score": 10
+            },
+            {
+              "text": "I cried at the last one.",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "clues": {
+            "ines": "The mirror is a kindness, I suppose.",
+            "theo": "One agrees to it long before one trusts it.",
+            "bo": "I ate a whole sandwich in one once. Everyone knew."
+          },
+          "lines": [
+            {
+              "text": "I ask for it twice, as if that helps.",
+              "score": 100
+            },
+            {
+              "text": "I hold the rail. You hear stories.",
+              "score": 60
+            },
+            {
+              "text": "Eight strangers and one window.",
+              "score": 30
+            },
+            {
+              "text": "The top is overrated. Stop halfway.",
+              "score": 10
+            },
+            {
+              "text": "Mine still has the training wheels on.",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "clues": {
+            "ines": "Brief. Although it can feel endless.",
+            "theo": "Everyone faces the same way. No one decided that.",
+            "bo": "I took one with a couch. Never again."
+          },
+          "lines": [
+            {
+              "text": "The music doesn’t help.",
+              "score": 100
+            },
+            {
+              "text": "My niece goes the wrong way on purpose.",
+              "score": 60
+            },
+            {
+              "text": "I’d still rather have the aisle.",
+              "score": 30
+            },
+            {
+              "text": "You should hear it in the rain.",
+              "score": 10
+            },
+            {
+              "text": "The secret is more butter.",
+              "score": 0
+            }
+          ]
+        }
+      ],
+      "words": [
+        "escalator",
+        "stairs",
+        "stairwell",
+        "ladder",
+        "ramp",
+        "shaft",
+        "dumbwaiter",
+        "cable car",
+        "funicular",
+        "chairlift",
+        "gondola",
+        "staircase",
+        "hoist",
+        "crane",
+        "pulley",
+        "floor",
+        "lobby",
+        "skyscraper",
+        "tower",
+        "building",
+        "hotel",
+        "penthouse",
+        "basement",
+        "button",
+        "door",
+        "hallway",
+        "corridor",
+        "foyer",
+        "landing",
+        "balcony",
+        "rooftop",
+        "apartment",
+        "office",
+        "hospital",
+        "mall",
+        "parking garage",
+        "subway",
+        "train",
+        "bus",
+        "tram",
+        "monorail",
+        "taxi",
+        "car",
+        "van",
+        "plane",
+        "airport",
+        "helicopter",
+        "ferry",
+        "ship",
+        "submarine",
+        "rocket",
+        "rollercoaster",
+        "ferris wheel",
+        "ride",
+        "trampoline",
+        "bridge",
+        "tunnel",
+        "cage",
+        "box",
+        "closet",
+        "phone booth",
+        "bathroom",
+        "fitting room",
+        "waiting room",
+        "sauna",
+        "cell",
+        "cubicle",
+        "tent",
+        "room",
+        "mirror",
+        "music",
+        "muzak",
+        "bell",
+        "alarm",
+        "emergency",
+        "cable",
+        "rope",
+        "chain",
+        "motor",
+        "engine",
+        "machine",
+        "robot",
+        "gravity",
+        "height",
+        "vertigo",
+        "claustrophobia",
+        "fear",
+        "silence",
+        "small talk",
+        "stranger",
+        "crowd",
+        "queue",
+        "etiquette",
+        "meeting",
+        "commute",
+        "journey",
+        "ascent",
+        "descent",
+        "ceiling",
+        "wall"
       ]
     }
   }

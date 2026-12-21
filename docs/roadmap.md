@@ -22,15 +22,15 @@ Items marked *(suggested)* were added while writing this plan and haven't been c
 
 | Class | Built | Target |
 |---|---|---|
-| Puzzle | Sorts, Chesser, Autocomplete | **4, before any other class** |
+| Puzzle | Sorts, Chesser, Autocomplete, Pretenses | **4. Done** |
 | Graphical | none | 3 or more *(suggested)* |
 | 3D | none | 3 or more *(suggested)* |
 
 A day uses 2 of each class, so 3 is the least that gives a real rotation.
 
 **Order:**
-1. The fourth puzzle (undecided; see [Ideas](#ideas)).
-2. The first Graphical and 3D games. The first of each also sets up shared groundwork:
+1. ~~The fourth puzzle~~ (Pretenses).
+2. **Next:** the first Graphical and 3D games. The first of each also sets up shared groundwork:
    - **3D:** choose the engine; build a shared base for lighting, controls, the date-seeded weather, cosmetic customization that carries over between days, and pausing with a 3-2-1. Check that download size and frame rate are acceptable before building a second one.
    - **Graphical:** shared animation and effects helpers, taken from the first game once it works rather than designed in advance.
 3. The rest of both classes.
@@ -38,13 +38,14 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 
 **Small fixes to make along the way:**
 - Autocomplete's sample chats give the best reply as option 1 in 13 of 15 turns, and never as option 3. Shuffle them, and consider having the game shuffle.
+- In Chesser and Autocomplete, deleting the file and then using File ▸ Save saves to a new file, but the window doesn't notice, and saving again makes another. Pretenses remembers the file it saved to; do the same.
 - Chesser's sample boards are all mate in one and nearly empty. Use richer ones.
 
 **Done when:**
 - [ ] Every class has enough games for a rotation
 - [ ] Every game follows [the rules](games.md) and the [making-a-game process](making-a-game.md)
 - [ ] Each game fits its 3–5 minutes, and six together fit in 30
-- [ ] Every game saves what a scorer will need. Sorts does it by where its slips are; Chesser and Autocomplete store it in their files
+- [ ] Every game saves what a scorer will need. Sorts does it by where its slips are; Chesser, Autocomplete and Pretenses store it in their files, and Pretenses already has its scoring function
 
 ## Stage 2: Finish the operating systems
 
@@ -183,11 +184,13 @@ Nothing here should slow down the stages above.
 
 Keep this up to date, and check it before pitching anything.
 
-### Waiting for the owner: the fourth puzzle
+### Puzzle pitches not used
+
+Pitched for the fourth slot, which went to the owner's own idea, Pretenses.
 
 | Idea | One sentence | Notes |
 |---|---|---|
-| **Disk Full** (recommended) | "Your disk is full. Free up exactly 1.00 GB." | Delete the right files by size without breaking the rules on a note ("keep the newest draft", "nothing from Mom"). A storage bar drains toward a line. |
+| **Disk Full** | "Your disk is full. Free up exactly 1.00 GB." | Delete the right files by size without breaking the rules on a note ("keep the newest draft", "nothing from Mom"). A storage bar drains toward a line. |
 | **Glitch** | "Five things on your computer changed overnight. Find them." | A file dated 1970, a lookalike letter, something in the Trash you never deleted. Hard to make fair: players have their own files too. |
 | **Emote** | "Five phrases, written only in emoji. Decode them." | Light and social; answers are typed. |
 

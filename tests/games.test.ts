@@ -230,3 +230,66 @@ describe('Autocomplete', () => {
     expect(ac.autocompleteBadge(N()[id], DAY, N())).toEqual({ kind: 'done' });
   });
 });
+
+import { validatePretenses, LINE_SCORES, type PretensesPuzzle } from '../src/games/pretenses/data';
+import * as pr from '../src/games/pretenses/logic';
+
+const PR: PretensesPuzzle = JSON.parse(fsNode.readFileSync(pathNode.resolve(__dirname, '../public/days/default.json'), 'utf8')).games.pretenses;
+const broken = (f: (p: PretensesPuzzle) => void) => { const p = JSON.parse(JSON.stringify(PR)) as PretensesPuzzle; f(p); return validatePretenses(p).join(' '); };
+
+describe('Pretenses', () => {
+  it('checks a day: one line of each worth, nobody says the word, no repeats', () => {
+    expect(validatePretenses(PR)).toEqual([]);
+    expect(broken((p) => { p.rounds[0].lines[0].score = 60; })).toMatch(/one line worth each/);
+    expect(broken((p) => { p.rounds[1].clues.bo = 'I love elevators.'; })).toMatch(/says the word/);
+    expect(broken((p) => { p.words[3] = 'Lift'; })).toMatch(/twice/);
+    expect(broken((p) => { p.words = p.words.slice(0, 5); })).toMatch(/other words/);
+  });
+  it('lays the cards out the same for everyone, in an order that says nothing', () => {
+    const o = pr.cardOrder(DAY, 0, PR.rounds[0]);
+    expect(pr.cardOrder(DAY, 0, PR.rounds[0])).toEqual(o);
+    expect([...o].sort()).toEqual([0, 1, 2, 3, 4]);
+    const best = Array.from({ length: 200 }, (_, i) => pr.cardOrder(`d${i}`, 0, PR.rounds[0]).indexOf(0));
+    for (let slot = 0; slot < 5; slot++) expect(best.filter((b) => b === slot).length).toBeGreaterThan(20);
+  });
+  it('scores words: synonyms in full, the next closest at 70, down to 1, and 0 off the list', () => {
+    const s = (w: string) => pr.scoreWord(PR, w).score;
+    expect([s('elevator'), s('Lift'), s('the elevators')]).toEqual([100, 100, 100]);
+    expect(s('escalator')).toBe(70);
+    expect(s(PR.words.at(-1)!)).toBe(1);
+    expect(s('banana')).toBe(0);
+  });
+  it('forgives one slip in longer words, but a real listed word is always itself', () => {
+    const w = (t: string) => pr.scoreWord(PR, t).word;
+    for (const t of ['elevater', 'elevtor', 'ellevator', 'elevaotr']) expect(w(t), t).toBe('elevator');
+    expect(w('elvatr')).toBeNull();
+    expect(w('lit')).toBeNull(); // too short to guess at
+    expect(w('escalators')).toBe('escalator');
+    expect(w('lobbies')).toBe('lobby');
+  });
+  it('weighs lines and word half and half', () => {
+    expect(pr.scorePretenses(PR, [0, 0, 0], 'elevator').total).toBe(100);
+    expect(pr.scorePretenses(PR, [0, 0, 0], 'banana').total).toBe(50);
+    expect(pr.scorePretenses(PR, [4, 4, 4], 'escalator').total).toBe(35);
+    expect(LINE_SCORES.length).toBe(5);
+  });
+  it('can’t take a line or the engraving back, and saves into its own file', () => {
+    const r = fs().createFile('tasks', 'Pretenses.prtn', ticketContent('pretenses', DAY)); const id = r.ok ? r.ids![0] : '';
+    pr.begin(DAY); pr.draft(DAY, 'too early'); pr.engrave(DAY);
+    expect(pr.finished(DAY)).toBe(false);
+    pr.say(DAY); expect(pr.record(DAY).picks).toEqual([]); // nothing held
+    for (const k of [2, 0, 4]) { pr.hold(DAY, 1); pr.hold(DAY, k); pr.say(DAY); }
+    expect(pr.record(DAY).picks).toEqual([2, 0, 4]);
+    expect(pr.pretensesBadge(N()[id], DAY, N())).toEqual({ kind: 'progress', value: 0.75 });
+    pr.draft(DAY, '  Phone   booth '); pr.engrave(DAY); pr.draft(DAY, 'x'); pr.engrave(DAY);
+    expect(pr.record(DAY).guess).toBe('Phone booth');
+    expect(pr.savePretenses(DAY, id)).toBe(id);
+    expect(readSaveData(N()[id].content)).toEqual({ v: 1, day: DAY, picks: [2, 0, 4], guess: 'Phone booth' });
+    expect(N()[id].content).not.toContain('booth');
+    fs().trash([id]); // the file is gone: one new one in Finished, and saving again reuses it
+    const made = pr.savePretenses(DAY, id)!; expect(N()[made].parent).toBe('finished');
+    expect(pr.savePretenses(DAY, id)).toBe(made); expect(kids('finished').length).toBe(1);
+    fs().putBack([id]);
+    expect(pr.pretensesBadge(N()[id], DAY, N())).toEqual({ kind: 'done' });
+  });
+});

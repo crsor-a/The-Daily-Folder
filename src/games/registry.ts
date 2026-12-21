@@ -5,6 +5,7 @@ import { ticketOf } from './tickets';
 import { sortsBadge } from './sorts/logic';
 import { chesserBadge, canSave, saveChesser } from './chesser/logic';
 import { autocompleteBadge, canSave as acCanSave, saveAutocomplete } from './autocomplete/logic';
+import { pretensesBadge, canSave as prCanSave, savePretenses } from './pretenses/logic';
 
 export const GAMES: Record<GameId, GameDef> = {
   sorts: {
@@ -23,6 +24,12 @@ export const GAMES: Record<GameId, GameDef> = {
     badge: autocompleteBadge,
     save: { can: acCanSave, run: saveAutocomplete },
     view: () => import('./autocomplete/AutocompleteView'),
+  },
+  pretenses: {
+    id: 'pretenses', name: GAME_FILE_TYPES.pretenses.name, cls: 'puzzle', size: { w: 920, h: 610 },
+    badge: pretensesBadge,
+    save: { can: prCanSave, run: savePretenses },
+    view: () => import('./pretenses/PretensesView'),
   },
 };
 export const gameDef = (id: GameId) => GAMES[id];

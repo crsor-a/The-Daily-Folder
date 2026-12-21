@@ -211,6 +211,25 @@ const autocomplete: Draw = (g) => (
     <rect x="31" y="72" width="38" height="7" rx="3.5" fill="#fff" opacity=".38" />
   </>
 );
+
+/** Pretenses: a red cloth draped over something on a white pedestal, with a brass plaque. */
+const pretenses: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('pr'), [[0, '#ee3a52'], [0.5, '#c4142e'], [1, '#6f0818']])}{lin(g('pp'), [[0, '#ffffff'], [0.7, '#eceae7'], [1, '#bdbbb7']], 0, 0, 1, 0)}{lin(g('pb'), [[0, '#f5dc9d'], [0.5, '#c79a45'], [1, '#8d6824']], 0, 0, 1, 1)}
+      {lin(g('pf'), [[0, 'rgba(70,3,14,.85)'], [0.5, 'rgba(255,120,140,.7)'], [1, 'rgba(80,4,18,.8)']], 0, 0, 1, 0)}{rad(g('ps'), [[0, 'rgba(255,215,222,.9)'], [1, 'rgba(255,120,140,0)']], 0.36, 0.2, 0.5)}{rad(g('pq'), [[0, 'rgba(0,0,0,.42)'], [1, 'rgba(0,0,0,0)']])}
+    </defs>
+    <ellipse cx="64" cy="118" rx="50" ry="8" fill={`url(#${g('pq')})`} />
+    <path d="M36 68 H92 L95 116 H33 Z" fill={`url(#${g('pp')})`} stroke="#a5a39f" strokeWidth="1" />
+    <rect x="46" y="93" width="36" height="13" rx="1.500" fill={`url(#${g('pb')})`} stroke="#6e5019" strokeWidth="1" /><path d="M52 98 h24 M56 101.500 h16" stroke="#6e5019" strokeWidth="1.400" />
+    <g transform="translate(-4 -3) scale(.62 .52)">
+      <path d="M99 14 C117 7 131 20 137 38 C148 45 160 54 163 76 C169 104 180 128 189 166 C184 174 178 166 171 171 C164 181 157 168 149 172 C142 184 133 170 125 174 C116 187 107 171 99 175 C90 185 82 170 73 173 C64 182 57 168 49 171 C42 176 34 169 29 168 C38 130 47 112 53 88 C57 66 68 58 76 50 C80 34 85 20 99 14 Z" fill={`url(#${g('pr')})`} stroke="#5a0613" strokeWidth="2" />
+      <path d="M94 38 C84 78 68 122 52 166 L68 168 C80 122 94 84 101 42 Z M116 34 C116 84 102 128 98 170 L116 170 C120 128 128 82 123 38 Z M138 46 C146 84 150 126 156 166 L170 166 C164 126 158 84 146 50 Z" fill={`url(#${g('pf')})`} />
+      <path d="M99 14 C117 7 131 20 137 38 C148 45 160 54 163 76 C169 104 180 128 189 166 C184 174 178 166 171 171 C164 181 157 168 149 172 C142 184 133 170 125 174 C116 187 107 171 99 175 C90 185 82 170 73 173 C64 182 57 168 49 171 C42 176 34 169 29 168 C38 130 47 112 53 88 C57 66 68 58 76 50 C80 34 85 20 99 14 Z" fill={`url(#${g('ps')})`} />
+      <path d="M88 32 C96 18 114 18 124 36" stroke="#ffd5db" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".8" />
+    </g>
+  </>
+);
 /** A Fruit X document owned by an app: a dog-eared page with the app's icon on it. */
 function docWithApp(app: Draw): Draw {
   return (g, u) => (
@@ -646,7 +665,7 @@ const DRAWS: Record<string, Draw> = {
   cornucopia, 'cornucopia-mono': cornucopiaMono,
   accounts, appearance, wallpaper: wallpaperIcon, startupdisk: startupDisk, aboutsystem: aboutSystem,
   'downloads-stack': downloadsStack, 'lock-closed': lockClosed, 'lock-open': lockOpen, caution, glasspanes,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete),
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 USER_PICTURES.forEach((p, i) => { DRAWS[`user-${i}`] = p.draw; });

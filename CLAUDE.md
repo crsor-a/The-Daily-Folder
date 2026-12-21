@@ -2,7 +2,7 @@
 
 A daily puzzle game that happens inside a parody computer. Two parody operating systems take turns, one per local day: **Fruit X Tabby** (Snow Leopard era) and **GlassPanes RT** (early-2000s era). Each day, files arrive in **Tasks**, including one file per game in the day's lineup; the player opens them, plays, puts the results in **Finished**, and submits the folder at **submitfolder.org** (the only site the in-game browsers can reach). The folder *is* the answer: the fake OS is part of the puzzle, not a skin.
 
-**Where it stands:** both OSes are built, and so are three puzzle games: **Sorts**, **Chesser** and **Autocomplete**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: a fourth puzzle, then the other classes.
+**Where it stands:** both OSes are built, and so are four puzzle games: **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: puzzles are done; Graphical and 3D are next.
 
 ## Where things are written down
 
@@ -47,7 +47,7 @@ At the end of every chat that changed something, add an entry to the top of `doc
 
 - `src/core/` — shared engine: virtual file system (`fs.ts`), settings, day loader (`day.ts`), history, scoring runner (`scoring.ts`), OS choice (`os.ts`), storage, version.
 - `src/wm/` — window manager shared by both shells. `src/menus/` — menus as data. `src/ui/` — alerts, context menus, drag.
-- `src/games/` — the games (OS-neutral): registry, game files, per-day state, and one folder per game (`sorts/`, `chesser/`, `autocomplete/`). Each shell hosts them from `apps/games/`.
+- `src/games/` — the games (OS-neutral): registry, game files, per-day state, and one folder per game (`sorts/`, `chesser/`, `autocomplete/`, `pretenses/`). Each shell hosts them from `apps/games/`.
 - `src/sites/submitfolder/` — submitfolder.org, shared by Sahara (Fruit X) and Internet Ruminator (GlassPanes).
 - `src/shells/fruitx/` and `src/shells/glasspanes/` — the two OSes. GlassPanes CSS is scoped under `.gp`; Fruit X CSS is global.
 - `public/days/` — daily content (`default.json`, optional `YYYY-MM-DD.json`, listed in `index.json`).
@@ -64,6 +64,7 @@ npm run visual      # screenshots of both OSes vs tests/visual/baseline
 ```
 
 - `npm run visual:update` rewrites **every** baseline. Afterwards, restore the ones you didn't mean to change with `git checkout -- <files>` so the diff only holds intended changes.
+- `ONLY=fruitx npm run visual` and `ONLY=glasspanes npm run visual` can run at the same time, which halves the wait.
 - Restart `npm run dev` before `npm run visual` or any scripted browser test if you edited source while it was running.
 - Also click through the change in a real browser (Playwright is preinstalled; `require('playwright')`). The dev build exposes `window.__fx` (Fruit X) and `window.__gp` (GlassPanes) for scripted menu smoke tests.
 - Report honestly: if something wasn't verified, say so.

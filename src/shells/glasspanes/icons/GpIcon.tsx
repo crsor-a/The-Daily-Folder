@@ -153,6 +153,19 @@ const autocomplete: Draw = (g) => (
     </g>
   </>
 );
+
+const pretenses: Draw = (g) => (
+  <>
+    <defs>{lin(g('pr'), [[0, '#ff5a6e'], [0.5, '#d81a35'], [1, '#8a0a1e']])}{lin(g('pp'), [[0, '#ffffff'], [1, '#c9ced8']], 1, 0)}{lin(g('pb'), [[0, '#ffe08a'], [1, '#c98a1c']], 1, 1)}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <path d="M13 26 H35 L36 45 H12 Z" fill={`url(#${g('pp')})`} stroke="#4d5563" strokeWidth="1" />
+      <rect x="17" y="35" width="14" height="6" fill={`url(#${g('pb')})`} stroke="#6e4a08" strokeWidth=".9" />
+      <g transform="translate(-1.500 0) scale(.234 .185)"><path d="M99 14 C117 7 131 20 137 38 C148 45 160 54 163 76 C169 104 180 128 189 166 C184 174 178 166 171 171 C164 181 157 168 149 172 C142 184 133 170 125 174 C116 187 107 171 99 175 C90 185 82 170 73 173 C64 182 57 168 49 171 C42 176 34 169 29 168 C38 130 47 112 53 88 C57 66 68 58 76 50 C80 34 85 20 99 14 Z" fill={`url(#${g('pr')})`} stroke="#4d0410" strokeWidth="5" strokeLinejoin="round" /></g>
+      <path d="M19 10 C17 18 14 25 11 30 M24.500 8 C25 17 23 25 22.500 31 M29 11 C31 18 33 25 35 30" stroke="#6d0717" strokeWidth="1.300" fill="none" strokeLinecap="round" />
+      <path d="M20 6.500 C22 3.500 25 3.500 27 6.500" stroke="#ffd0d6" strokeWidth="1.300" fill="none" strokeLinecap="round" />
+    </g>
+  </>
+);
 function docWithApp(app: Draw): Draw {
   return (g) => (
     <>
@@ -379,7 +392,7 @@ const DRAWS: Record<string, Draw> = {
   info, warning, error, question, display, accounts, startup, system, taskbar: taskbarIcon, 'folder-options': folderOptions,
   'internet-options': internetOptions, appearance, performance, network, programs, tray, key, power, standby, restart, turnoff,
   shortcut, favorites, history, home, refresh, stop, back, forward, up, views, folders,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph), chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete),
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph), chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 

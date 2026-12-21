@@ -4,6 +4,14 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-21 — Pretenses, the fourth puzzle
+
+**Done:** designed Pretenses with the owner (their idea) and built it on both OSes: the gallery, three guests, the cloth, three rounds of lines, the plaque, the lights-down ending, Save, scoring functions for later, a sample day (elevator), icons, Help and tests. The puzzle class now has its four games. `npm run visual` can run one computer at a time (`ONLY=fruitx` / `ONLY=glasspanes`), so the halves can run side by side.
+
+**Next:** the first Graphical or 3D game.
+
+**Watch out:** the piece under the cloth is never the word, and nobody in the gallery may react to a choice.
+
 ## 2026-12-21 — Project written down
 
 **Done:** added `docs/building-games.md` (contract, step-by-step, traps), `docs/daily-content.md` (day files and how to write each game's puzzles) and `docs/roadmap.md` (pool, next puzzle, pitched and turned-down ideas, unbuilt work, known gaps, owner's to-dos). Slimmed `docs/games.md` to design and added how to judge an idea. `CLAUDE.md` now covers how we work together.

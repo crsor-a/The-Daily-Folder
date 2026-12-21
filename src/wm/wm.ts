@@ -42,7 +42,7 @@ export interface OpenSpec {
 export const APP_NAMES: Record<OwnerApp, string> = {
   seeker: 'Seeker', intext: 'InText', sahara: 'Sahara', sysprefs: 'System Configuration', system: 'Seeker',
   explorer: 'Pane Explorer', scratchpad: 'Scratchpad', ruminator: 'Internet Ruminator', cmdpanel: 'Command Panel', taskmgr: 'Task Manager',
-  sorts: 'Sorts', chesser: 'Chesser', autocomplete: 'Autocomplete',
+  sorts: 'Sorts', chesser: 'Chesser', autocomplete: 'Autocomplete', pretenses: 'Pretenses',
 };
 
 interface WMState {

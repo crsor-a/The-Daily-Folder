@@ -8,7 +8,7 @@ This is the source of truth for the *game*: the daily loop, the rules every game
 - Writing a day's puzzles: [daily-content.md](daily-content.md)
 - The plan, and ideas for more games: [roadmap.md](roadmap.md)
 
-**Status (alpha):** the daily loop works end to end, and three games, **Sorts**, **Chesser** and **Autocomplete**, are built and playable on both OSes. Scoring, rotation and the daily feed are not built yet (see the roadmap).
+**Status (alpha):** the daily loop works end to end, and four games, **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**, are built and playable on both OSes. Scoring, rotation and the daily feed are not built yet (see the roadmap).
 
 ## The idea in one breath
 
@@ -28,7 +28,7 @@ Inspired by Krillion (seven open-ended prompts a day, rarer answers score higher
 
 **Six games a day: 2 3D, 2 Graphical, 2 Puzzle**, drawn from a **rotating pool** (not the same six every day). Every day is a shared experience: everyone gets the same six games and the same puzzles.
 
-Rotation is not built yet. For now the day file lists which games appear (`games` field); Sorts, Chesser and Autocomplete exist so far.
+Rotation is not built yet. For now the day file lists which games appear (`games` field); four puzzle games exist so far.
 
 ## The three classes
 
@@ -39,7 +39,7 @@ Every game is **Puzzle** (think), **Graphical** (feel) or **3D** (do). It's an i
 - **Original.** Mechanics can be familiar genres; names, art, colours and copy are our own.
 - **OS-independent.** A game uses only the shared file system, its saved state and the day's puzzle data. It never asks which OS is running. The shell hands it a `GameHost` (file browser name, Trash name, how to reveal or open a folder, whether sounds are on).
 - **Installed everywhere, playable only from today's file.** Every game is a program on both computers: `Sorts` in `/Applications` on Fruit X, `C:\Games\Sorts.exe` on GlassPanes (each computer sees only its own copy). **Opening the program never starts a game:** it shows an Open dialog filtered to the game's own files, starting in Tasks. Only today's file has anything to play. No practice rounds, no playing favourites.
-- **One file type per game.** Each game owns an extension (`.sort` for Sorts; `.chsr` Chesser, `.acmp` Autocomplete). The file shows the game's document icon (each OS's own style: a page with the app's icon on it). **Double-click opens the game.** Open With offers it, and GlassPanes' Properties says what opens it.
+- **One file type per game.** Each game owns an extension (`.sort` for Sorts; `.chsr` Chesser, `.acmp` Autocomplete, `.prtn` Pretenses). The file shows the game's document icon (each OS's own style: a page with the app's icon on it). **Double-click opens the game.** Open With offers it, and GlassPanes' Properties says what opens it.
 - **Game files are binary to everything else.** The file names its game and day in an encoded mark; text editors see gibberish (Fruit X's InText refuses the type; GlassPanes' Scratchpad shows the noise, as a 2002 editor would).
 - **State lives in the game, not the file.** Each game's state is saved per game per day (`src/games/state.ts`). Every copy of a day's file opens the same game, and leaving never loses progress (a race resumes with 3-2-1; a finished game still says it's finished). Duplicating files to cheat is pointless.
 - **The file's badge tells the truth about progress:** no badge (untouched), a grey ring filled to how far you've got (never how well), a green check (done). Each OS draws its own badge.
@@ -104,6 +104,27 @@ After the third chat, the finish page lists the chats (each one rereadable) and 
 **Reading people:** every suggestion means well, and they differ only in voice: caps, punctuation, emoji, slang, length, and whether they remember what was said. Characters never say you blew it. A pick's `mood` quietly switches later bursts to their `cool` versions (shorter, flatter, fewer emoji). Rare parody branches let someone lose it ("mf am i gay why are you responding like that"). The joke is always on the character, never on a group of people.
 
 **Time and leaving:** wall-clock. The clock keeps running while you're away (window closed, tab hidden, or the browser not in front). When a clock runs out while you're away it causes **one** thing (the warmup ends, or autocomplete sends one reply), and then everything waits until you're back.
+
+## Pretenses (built)
+
+**Class:** Puzzle (the lighthearted one). **File:** `Pretenses.prtn`. **Icon:** a red cloth draped over something on a white pedestal with a brass plaque.
+
+**The rule:** everyone knows the word except you, so act like you do.
+
+**Signature:** the red cloth, the only colour in a white, grey and black gallery (the brass plaque aside). Illustrated 2D guests seen straight on. The type is Bricolage Grotesque and Newsreader.
+
+**The guests** are the same every day, with fixed characters: **Ines** collects (severe, bored, enormous glasses), **Theo** reviews (whispers, means it), **Bo** came for the food.
+
+**How it plays.** The gallery lights clunk on one at a time over the title. **Walk in confidently.** In each of **three rounds** all three guests say something oblique about the word, and you say one of **five lines**. Everyone nods. All nine clues and your own lines stay on the wall. Then you type the word onto the plaque and **Engrave it**. Bo reaches for the cloth, it twitches, the lights go down, and "The cloth stays on." Save.
+
+**Rules it lives by**
+- **Nobody reacts to what you say.** The nod is identical for the best and worst line, and "Everyone agrees it's the perfect word" is said about any word.
+- **The cloth never comes off,** and its shape is the same every day. The piece is *about* the word; it isn't a sculpture *of* it. Never write anything that suggests otherwise.
+- Clues are the same whatever you pick, and equally vague in every round. It gets easier only because they add up.
+- No clock. You can change your mind until you say a line, or engrave the word. Never after.
+- The progress bar counts steps, never points.
+
+**Scoring** (`scorePretenses` in `logic.ts`; never shown in the game, for the submission stage): half for the three lines, averaged, and half for the word. Lines are worth 100, 60, 30, 10 or 0, one of each per round. The word and its synonyms are worth 100, the listed words 70 down to 1 in order, anything else 0. Plurals always count. One slip is forgiven in words of five letters or more, unless it spells another listed word.
 
 ## Sharing
 

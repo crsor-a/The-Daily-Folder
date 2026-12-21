@@ -105,3 +105,36 @@ Everything in `public/` can be read by anyone, tomorrow's answers included. That
 - **About ten history messages,** holding the clues to their voice and at least one fact that matters later.
 - **Edgy is fine, cruel isn't.** Swearing and bad decisions are fine. The joke is on the character, never on a group of people. Low stakes only: towed cars, crushes, deposits.
 - **Three different people a day,** usually including one group chat.
+
+## Pretenses
+
+```json
+"pretenses": {
+  "word": "elevator",
+  "same": ["lift"],
+  "rounds": [ {
+    "clues": { "ines": "My grandmother refused, her whole life.", "theo": "I never know where to look.", "bo": "It’s only honest when it stops." },
+    "lines": [
+      { "text": "And nobody ever talks.", "score": 100 },
+      { "text": "There’s always one person who won’t stand to the side.", "score": 60 },
+      { "text": "I’ve made real friends waiting for one.", "score": 30 },
+      { "text": "They always look bigger in the brochure.", "score": 10 },
+      { "text": "I cried at the last one.", "score": 0 }
+    ]
+  } ],
+  "words": ["escalator", "stairs", "stairwell"]
+}
+```
+
+(Shortened: a real day has three rounds and about 100 words.)
+
+**Checked:** three rounds; a clue from each guest; five lines per round worth exactly 100, 60, 30, 10 and 0; nothing over 72 characters, repeated, or containing the word or a synonym; 60 to 150 other words, none repeated. The game shuffles the lines, so their order in the file doesn't matter.
+
+**The craft:**
+- **Every round is equally hard.** Test each: a single round should fit at least five different words. All nine clues together should fit only one.
+- **Every line is perfect for some word.** Write each one honestly about something else (escalator, train, tower, wedding). None should sound silly or give the word away.
+- **What the scores mean:** 100 fits the word; 60 fits something very close; 30 is loosely related; 10 barely; 0 belongs to a completely different word that this round's clues still allow.
+- **Keep the guests in character.** Ines is cold and brief. Theo is precise and says "one". Bo is honest and usually eating.
+- **Talk around the word,** about feelings, habits and small embarrassments, never its parts or its definition.
+- **Pick everyday words** people have opinions about. Singular, correctly spelled.
+- **Rank the list by meaning,** closest first. The first entry is worth 70. Synonyms go in `same`, not here. No need for plurals or misspellings; the game handles them.

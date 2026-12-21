@@ -44,7 +44,7 @@ src/
 ├─ wm/              window manager shared by both shells (z-order, focus, programs)
 ├─ menus/           menus as data, menu rendering, shortcut matching
 ├─ ui/              transient UI state: alerts, context menus, drag
-├─ games/           the games (Sorts, Chesser, Autocomplete), shared by both shells
+├─ games/           the games (Sorts, Chesser, Autocomplete, Pretenses), shared by both shells
 ├─ sites/           submitfolder.org, shared by Sahara and Internet Ruminator
 └─ shells/
    ├─ fruitx/       theme, icons, session, menu bar, Dock, desktop, windows, dialogs, system, apps
