@@ -4,6 +4,14 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-21 — Project written down
+
+**Done:** added `docs/building-games.md` (contract, step-by-step, traps), `docs/daily-content.md` (day files and how to write each game's puzzles) and `docs/roadmap.md` (pool, next puzzle, pitched and turned-down ideas, unbuilt work, known gaps, owner's to-dos). Slimmed `docs/games.md` to design and added how to judge an idea. `CLAUDE.md` now covers how we work together. No code changed.
+
+**Next:** the owner picks the fourth puzzle. Then Graphical or 3D.
+
+**Watch out:** checking the docs against the code turned up gaps that had been described as working (see Known gaps in the roadmap).
+
 ## 2026-12-20 — Autocomplete designed with the owner and built on both OSes
 
 **Done:** workshopped Autocomplete (the owner's idea) and built it end to end: an autocompleting start page; a dark messenger with a sidebar of three chats; 30 s warmups with history and the goal; timed bursts with typing indicators; three ghost suggestions with a draining clock and keyboard or mouse picks; autocomplete's own pick on timeout; cool bursts and parody reactions; a "Delivered" ending; rereadable transcripts; Save into the `.acmp` file. Wall-clock timing with the away rule (one expiry, then wait). Three original sample chats in `default.json`. Tests for the validator, the clock, the away rule, the cool replay and saving; Autocomplete in the no-dead-menus states. Visual: 3 new baselines; Tasks-listing baselines updated.

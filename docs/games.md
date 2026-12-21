@@ -1,8 +1,12 @@
 # The Daily Folder — game design
 
-This is the source of truth for the *game*: the daily loop, the games, how they plug into the two OSes, and tone. The two OSes are the stage; this document is the play. If a decision here changes, log it in `docs/decisions.md` too.
+This is the source of truth for the *game*: the daily loop, the three classes, the rules every game follows, each built game, and tone. The two OSes are the stage; this document is the play. If a decision here changes, log it in `docs/decisions.md` too.
 
-**Status (alpha):** the daily loop works end to end, and three games, **Sorts**, **Chesser** and **Autocomplete**, are built and playable on both OSes. Scoring, rotation and the daily feed are not built yet (see "Not built yet" at the end).
+- Adding a game to the code: [building-games.md](building-games.md)
+- Writing a day's puzzles: [daily-content.md](daily-content.md)
+- What's next, ideas and known gaps: [roadmap.md](roadmap.md)
+
+**Status (alpha):** the daily loop works end to end, and three games, **Sorts**, **Chesser** and **Autocomplete**, are built and playable on both OSes. Scoring, rotation and the daily feed are not built yet (see the roadmap).
 
 ## The idea in one breath
 
@@ -55,34 +59,25 @@ Minimalist, modern, sleek (Wordle is the reference).
 - **Original.** Mechanics can be familiar genres; names, art, colours and copy are our own.
 - **OS-independent.** A game uses only the shared file system, its saved state and the day's puzzle data. It never asks which OS is running. The shell hands it a `GameHost` (file browser name, Trash name, how to reveal or open a folder, whether sounds are on).
 - **Installed everywhere, playable only from today's file.** Every game is a program on both computers: `Sorts` in `/Applications` on Fruit X, `C:\Games\Sorts.exe` on GlassPanes (each computer sees only its own copy). **Opening the program never starts a game:** it shows an Open dialog filtered to the game's own files, starting in Tasks. Only today's file has anything to play. No practice rounds, no playing favourites.
-- **One file type per game.** Each game owns an extension (`.sort` for Sorts; planned: `.chsr` Chesser, `.arch` Archery, `.rkt` Rocketry). The file shows the game's document icon (each OS's own style: a page with the app's icon on it). **Double-click opens the game.** Get Info / Properties say what opens it, and Open With offers it.
+- **One file type per game.** Each game owns an extension (`.sort` for Sorts; `.chsr` Chesser, `.acmp` Autocomplete). The file shows the game's document icon (each OS's own style: a page with the app's icon on it). **Double-click opens the game.** Open With offers it, and GlassPanes' Properties says what opens it.
 - **Game files are binary to everything else.** The file names its game and day in an encoded mark; text editors see gibberish (Fruit X's InText refuses the type; GlassPanes' Scratchpad shows the noise, as a 2002 editor would).
 - **State lives in the game, not the file.** Each game's state is saved per game per day (`src/games/state.ts`). Every copy of a day's file opens the same game, and leaving never loses progress (a race resumes with 3-2-1; a finished game still says it's finished). Duplicating files to cheat is pointless.
 - **The file's badge tells the truth about progress:** no badge (untouched), a grey ring filled to how far you've got (never how well), a green check (done). Each OS draws its own badge.
-- **Save Game:** games with an end state are saved with File ▸ Save (greyed until the game is finished) or the game's own Save button. **Saving writes the result into the game file itself**, encoded, and never makes a new file (unless the original is gone, then it goes to Finished). The badge turns into a check only once *that* file holds the save. The player puts the saved file in Finished before submitting. Sorts is the exception: its folder is the answer, so there is nothing to save.
+- **Save Game:** games with an end state are saved with File ▸ Save (greyed until the game is finished) or the game's own Save button. **Saving writes the result into the game file itself**, encoded, and never makes a new file (unless the original is gone, then it goes to Finished). The badge turns into a check only once *that* file holds the save. The player puts the saved file in Finished before submitting; the site is meant to refuse an unsaved game (not enforced yet). Sorts is the exception: its folder is the answer, so there is nothing to save.
 - **No verdict until submission.** Games may show what physically happened (where the arrow landed) but never a score, grade, "correct" or ranking. They end with a neutral line ("You're done with all five chessboards. Save the game and exit."). Results are tallied dramatically only at submitfolder.org.
 - **Every drag has a non-drag way** (menus, Move To, cut/paste), so phone shells stay possible later.
 - **Reuses code; changes data.** Game code is written once; each day is only data. A game's puzzle data has a typed schema and a validator; `tests/days.test.ts` refuses a day file whose game data doesn't validate.
 - **Cheating isn't designed around.** In-world editing is impossible; DevTools-level cheating exists in every web game and isn't worth fighting.
 
-## How a game plugs in (the contract)
+## Judging an idea for a game
 
-```
-src/games/
-  types.ts        GameDef, GameHost, Ticket, TicketBadge, DayGames
-  registry.ts     GAMES: every installed game (name, class, window size, badge(), lazy view)
-  tickets.ts      game files: ticketContent(), parseTicket(), ticketOf()
-  state.ts        per-game, per-day saved state (useGameState)
-  seed.ts         drops today's game files into Tasks
-  <game>/         data.ts (schema + validator), logic.ts (file system work), the view, art, sounds, CSS
-src/core/fs.ts    GameId, GAME_FILE_TYPES (name, extension, kind), the program nodes
-src/shells/fruitx/apps/games/gameApps.tsx       hosts every game as a Fruit X app
-src/shells/glasspanes/apps/games/gpGames.tsx    hosts every game as a GlassPanes program
-```
-
-Games with a Save step also give `GAMES` a `save: { can(day), run(day, fileId) }`; both shells then add File ▸ Save (⌘S / Ctrl+S) with that enabled rule. Results go into the file with `withSaveData()` and come back with `readSaveData()` (`tickets.ts`).
-
-To add a game: add its id to `GameId`/`GAME_IDS`/`GAME_FILE_TYPES` and its program size in `fs.ts`; add it to `GAMES`; write `src/games/<id>/` (data, logic, view); add a validator to `seed.ts` and `tests/days.test.ts`; draw its icons in both icon sets (`sorts`, `doc-sorts` pattern); add Help topics in both shells. Both shells pick up the rest (programs, menus, Open dialog, file association, badges, Start menu ▸ Games).
+- **One sentence.** A new player gets the rule from the first screen ("Here's a chat going sideways. Fix it.").
+- **One signature moment** worth a screenshot: the scroll unrolling, the knight landing, autocomplete replying for you.
+- **No homework.** No long reading, no chores dressed up as a puzzle.
+- **Works without feedback.** If guess-and-check *is* the game, it breaks the no-verdict rule.
+- **Something to argue about** with friends afterwards.
+- **Better if the computer matters,** but not at the cost of the rest.
+- **Not just a known genre with a new theme.**
 
 ## Sorts (built)
 
@@ -102,17 +97,6 @@ The player opens each slip and moves it into a group folder. **Done means every 
 
 **Edge cases.** Slips and groups carry a hidden mark that copies don't inherit, so they're found wherever they're moved or renamed, and copies never count. Folder in the Trash: "Put Back". Folder gone for good: "Unpack Again" (a fresh folder, all slips loose). A file from another day: "These Sorts expired at midnight." Reduced motion skips the animations.
 
-**Puzzle data** (day file, `games.sorts`): four groups, each with a name (shown only after submitting, later) and exactly four unique items.
-
-```json
-"games": { "sorts": { "groups": [
-  { "name": "Things with shells", "items": ["Turtle", "Taco", "Pistachio", "Snail"] },
-  { "name": "___cake", "items": ["Pan", "Cup", "Cheese", "Sponge"] },
-  { "name": "Keys on a keyboard", "items": ["Shift", "Escape", "Tab", "Enter"] },
-  { "name": "___board", "items": ["Snow", "Skate", "Dash", "Clip"] }
-] } }
-```
-
 ## Chesser (built)
 
 **Class:** Puzzle, with a dark theme. **File:** `Chesser.chsr`. **Icon:** a glassy black-and-white board in perspective, a dark metallic knight in side view, and a glossy amber "!" above it.
@@ -122,16 +106,6 @@ The player opens each slip and moves it into a group folder. **Done means every 
 **How it plays.** The **start page** is the show: a glass board assembles tile by tile in 3D, a knight hops in along an L, and the "!" lands. Then **Begin** (or **Resume · Board 3 of 5**). Each of the **five boards** is quiet and minimal: "Find the best move." plus whose turn it is ("Black to move"), with the board turned to the side to move. Click a piece to see its legal squares (or drag it), with promotion handled. **Undo** is available until **Continue**, which locks the board in for good. The last one says **Finish**. The **finish page** deals the five boards in as a fan of mini boards, lists every move (each row expands to show the board with the move as an arrow), and says "Save this Chesser file to finish." **Save Chesser** (or File ▸ Save) writes the moves into the file. It never says whether a move was good.
 
 **Rules engine:** chess.js (BSD-2-Clause), for legal moves, check and notation.
-
-**Puzzle data** (day file, `games.chesser`): exactly five boards, each a position (FEN) and its one best move in UCI (`"e4f2"`, `"e7e8q"`). The validator checks every position is legal and every best move is playable. The sample boards in `default.json` are original mate-in-one positions, each checked to have exactly one mating move.
-
-```json
-"games": { "chesser": { "boards": [
-  { "fen": "r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1", "best": "a8a1" }, …
-] } }
-```
-
-The feed can later draw real positions from the public-domain (CC0) Lichess puzzle database.
 
 ## Autocomplete (built)
 
@@ -151,20 +125,6 @@ After the third chat, the finish page lists the chats (each one rereadable) and 
 
 **Time and leaving:** wall-clock. The clock keeps running while you're away (window closed, tab hidden, or the browser not in front). When a clock runs out while you're away it causes **one** thing (the warmup ends, or autocomplete sends one reply), and then everything waits until you're back.
 
-**Puzzle data** (day file, `games.autocomplete`): three chats. Each has `people` (id, name, colour), a `goal`, a `history`, a `start` turn and `turns`. A turn has a `burst`, an optional `cool` burst and exactly three `options`; each option has `text`, `next` (a turn id or `null` to end), `mood`, and an optional immediate `reply`. Paths may merge. The validator checks every branch exists, nothing loops, every path ends within 10 turns, and every burst (reply + burst) fits the clock (7 messages at most). `default.json` holds three original sample chats: Angeline (gushing), Marcus (dry), and a group chat (Priya, Jo, Sam).
-
-Later (not built): chats that overlap (a second thread pinging you mid-conversation).
-
-## Planned games (named so far)
-
-| Game | Class | File | Idea |
-|---|---|---|---|
-| Racer | 3D | | Best time on three short tracks. Pausing resumes with 3-2-1. Ends: "You are finished racing. Save the game and exit." |
-| Archery | 3D | `.arch` | Crosshair aiming; customizable bows, arrows and targets; weather matters. |
-| Rocketry | ? | `.rkt` | Not described yet. |
-
-Older candidate ideas (Rare Name, Terminal Hunt, Icon Editor, Recycle Bin, Meta-puzzle) remain possible pool entries.
-
 ## Sharing
 
 Results copy as an emoji grid, Wordle style:
@@ -178,38 +138,9 @@ submitfolder.org
 
 `shareText()` in `src/sites/submitfolder/site.tsx` builds it; each game's scorer supplies its `emoji` and `label` (`registerMode()` in `src/core/scoring.ts`).
 
-## The daily surprise layer (the soul)
-
-Each day is a JSON file in `public/days/` (`YYYY-MM-DD.json`, listed in `public/days/index.json`; `default.json` otherwise). Both OSes read it:
-
-| Field | What it does |
-|---|---|
-| `notification` | The "files are here" text |
-| `tasks` | `[{ name, content, hideExt? }]` dropped into Tasks once per day |
-| `games` | Puzzle data per game in today's lineup (`{ sorts: {...} }`); each game seeds its own file into Tasks |
-| `number` | The day's number once there's a start date ("Sorts for Day 132"); until then games use the date |
-| `wallpaper` | `{ id, name, src, credit }` today's wallpaper (unlocked in the picker afterwards) |
-| `stickies` | `[{ id, text, color, x, y, os? }]`; `os` limits a note to `"fruitx"` or `"glasspanes"` |
-| `update` | `{ title, notes[] }` patch notes (Software Update / About GlassPanes / System Properties) |
-| `aboutEgg` | A joke line in About |
-| `loginMessage` | A line on the login / Welcome screen |
-| `seasonal` | `{ seekerHat, snowOnLogo }`; `seekerHat` also hats the GlassPanes Start logo |
-
-The idea is NYT Games plus Google Doodles: a new wallpaper, "Happy last day of finals" on a sticky note, a fake update with patch notes ("Bliss has been updated to Bliss Premium™").
-
 ## Tone
 
 - Affectionate parody of 2002 and 2009 computers: the details are the jokes (the balloon in the corner, the click when a page loads, the Turn Off dialog draining the colour). The games inside are deliberately modern.
 - Real behaviour, real reasons: an error or a greyed item always tells the truth in-world ("These Sorts expired at midnight.").
-- Funny, never mean; no real brands; nothing that dates badly.
+- Funny, never mean; no real brands; nothing that dates badly. Autocomplete may be crude, but the joke is always on the character, never on a group of people.
 - Puzzles should make a classroom laugh together; the reveal of what *others* answered is the payoff.
-
-## Not built yet
-
-- **Scoring and the reveal.** No game scores yet; submitfolder.org records the folder as before. The dramatic tally happens there later.
-- **Rotation and the daily feed.** An orchestrator will write each day's file (lineup + puzzle data) against each game's schema. Notes for then: a game that always lands every other day would only ever run on one OS (the OSes alternate daily); avoid repeats on consecutive days; each class needs 3+ games for a real rotation.
-- **The other games**, the Save dialog flow for games with an end state, and per-game authoring guides.
-- **Backend** for player comparisons (Supabase?) and how rarity works offline.
-- Day numbering: no inception date yet, so no "Daily Folder #N" until launch.
-- Phones: desktop-only for now; phone shells are a possible later surprise.
-- Anti-peeking: a static site can't hide tomorrow's puzzle; accepted for now (Wordle had the same problem).

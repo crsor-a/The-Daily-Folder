@@ -40,16 +40,16 @@ This is the running log next to the plans ([Fruit X Tabby](fruitx-plan.md), [Gla
 
 | Topic | Decision |
 |---|---|
-| Lineup | Six games a day, **2 3D, 2 Graphical, 2 Puzzle**, from a **rotating pool**. Rotation and the daily feed are built later, after the game skeletons. |
+| Lineup | Six games a day, **2 3D, 2 Graphical, 2 Puzzle**, from a **rotating pool**. Rotation and the daily feed are built later, after the games. **Four puzzle games come before any Graphical or 3D game.** |
 | Classes | 3D, Graphical and Puzzle are an internal blueprint only (never shown to players). Their rules are in `docs/games.md`. |
 | Day length | Under 30 minutes for the whole lineup (was 5–10 minutes, written for lighter prompts). |
 | Look | The OS frame is from 2002/2009; the game inside is modern (2026). Neither style leaks into the other. |
 | Programs | Every game is installed on both computers: `/Applications/Sorts` on Fruit X, `C:\Games\Sorts.exe` on GlassPanes. Program nodes carry `os` so each computer sees only its own (`setViewingOs`, `isVisibleNode`); names stay unique across both. Older saves get the nodes on load (`withSystemNodes`). |
 | Launch gate | Opening a game program shows an Open dialog filtered to its own file type, starting in Tasks. Only today's file is playable; older ones say they expired at midnight. |
-| Files | One extension per game (`.sort`). The document icon is a page with the app's icon, in each OS's style. Double-click opens the game; Open With and Get Info / Properties know it. Contents are binary-looking, with the game and day encoded (never readable as text). |
+| Files | One extension per game (`.sort`). The document icon is a page with the app's icon, in each OS's style. Double-click opens the game; Open With and GlassPanes' Properties know it. Contents are binary-looking, with the game and day encoded (never readable as text). |
 | State | Saved per game per day in `useGameState` (storage key `games`, last 40 days), not in the file. Every copy of a day's file opens the same game. |
 | Badge | Game files show no badge (untouched), a grey progress ring (how far, never how well), or a green check (done). |
-| Results | No verdict inside a game. Results appear only when submitted at submitfolder.org (not built yet). |
+| Results | No verdict inside a game. Results appear only when submitted at submitfolder.org. Scoring is handled separately by the owner. |
 | Game marks | Files a game makes carry a hidden `tag` (game, day, role, generation). Copies drop it (`cloneTree`), so only originals count wherever they're moved or renamed. |
 | Custom icons | Programs may give folders a custom icon (`icon` on the node), as era apps could (pasted icons, desktop.ini). Each shell draws its own version of the name. |
 | Sorts | Puzzle class. No Save: the folder is the answer, read wherever it is. Done when every group folder holds four slips. Slip order is seeded by the date so everyone's slips match. Day label uses `number` from the day file when present, otherwise the date ("Sorts for December 19"). |
@@ -80,7 +80,7 @@ Still to do: test on a real Mac in Chrome and Safari, windowed vs full screen, a
 |---|---|
 | `npm test` | Vitest: no-dead-menus for both OSes (every menu bar, context, Dock and clock menu; every GlassPanes window menu, window menu, Start menu cascade, taskbar, desktop and item menu, in several states), settings tests (each System Configuration control, and each GlassPanes setting, changes stored state that something else reads), virtual file system, RTF reader/writer, day files. |
 | `npm run visual` | Playwright screenshots of every major surface of both OSes compared with `tests/visual/baseline` (start `npm run dev` first). `npm run visual:update` accepts changes. Baselines are taken on Linux with the DejaVu fallback font. Game screenshots are taken with reduced motion so they're stable. Note: text-only changes can fall under the 0.2% threshold. |
-| `tests/games.test.ts` | Game files (encoding, extension), seeding, and Sorts' folder logic (unpack, progress, copies, Trash, unpack again). |
+| `tests/games.test.ts` | Game files (encoding, extension, saves), seeding, and each game's logic: Sorts' folder, Chesser's undo and lock-in, Autocomplete's clock and away rule. |
 | Overlay tool | Dev only: **Ctrl+Alt+O** lays a reference screenshot over the screen. Put screenshots in `reference/` (git-ignored) or pick a file. Alt-drag or arrow keys to align. |
 
 ## Deploying
@@ -89,4 +89,4 @@ Still to do: test on a real Mac in Chrome and Safari, windowed vs full screen, a
 
 ## Daily content
 
-Each day can have `public/days/YYYY-MM-DD.json`; otherwise `public/days/default.json` is used. Fields: `notification`, `wallpaper` `{id, name, src, credit}`, `stickies` `[{id, text, color, x, y}]`, `update` `{title, notes[]}`, `aboutEgg`, `loginMessage`, `seasonal` `{seekerHat, snowOnLogo}`, `tasks` `[{name, content}]` (dropped into /Tasks once per day), `number` (day number, once there's a start date), `games` (puzzle data per game; each game's file is dropped into Tasks). `default.json` carries a sample Sorts puzzle, so every day without its own file has the same Sorts during alpha.
+The day file's fields and each game's data format are in [daily-content.md](daily-content.md). `default.json` carries one sample puzzle for each game, so every day without its own file has the same games during alpha.
