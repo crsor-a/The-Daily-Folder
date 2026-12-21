@@ -41,6 +41,7 @@ This is the running log next to the plans ([Fruit X Tabby](fruitx-plan.md), [Gla
 | Topic | Decision |
 |---|---|
 | Lineup | Six games a day, **2 3D, 2 Graphical, 2 Puzzle**, from a **rotating pool**. Rotation and the daily feed are built later, after the games. **Four puzzle games come before any Graphical or 3D game.** |
+| Order of work | Games, then the OSes, then submission (submitfolder.org completely rebuilt), then the daily SDKs and difficulty standards, then one massive test of everything. The current submitfolder.org is a placeholder and isn't worked on before its stage. See [roadmap.md](roadmap.md). |
 | Classes | 3D, Graphical and Puzzle are an internal blueprint only (never shown to players). Their rules are in `docs/games.md`. |
 | Day length | Under 30 minutes for the whole lineup (was 5–10 minutes, written for lighter prompts). |
 | Look | The OS frame is from 2002/2009; the game inside is modern (2026). Neither style leaks into the other. |

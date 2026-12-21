@@ -11,7 +11,7 @@ Both share one file system, one account and one history, so files you leave on o
 - The games and the rules they follow: [docs/games.md](docs/games.md)
 - Adding a game: [docs/building-games.md](docs/building-games.md)
 - Writing a day's puzzles: [docs/daily-content.md](docs/daily-content.md)
-- What's next and known gaps: [docs/roadmap.md](docs/roadmap.md)
+- The plan from here to launch: [docs/roadmap.md](docs/roadmap.md)
 - Decisions, status and how things are tested: [docs/decisions.md](docs/decisions.md)
 - What each work session did and what's next: [docs/sessions.md](docs/sessions.md); contributor rules in [CLAUDE.md](CLAUDE.md)
 

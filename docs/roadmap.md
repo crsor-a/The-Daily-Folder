@@ -1,28 +1,197 @@
 # Roadmap
 
-What exists, what's next, and what's been considered. Move things as they change; decisions themselves go in [decisions.md](decisions.md).
+The plan from here to launch and beyond. Stages run in order; each one ends when its "Done when" list is true. Decisions themselves go in [decisions.md](decisions.md).
 
-## The pool
+Items marked *(suggested)* were added while writing this plan and haven't been confirmed by the owner. Everything else is the owner's plan or a fact about the code.
+
+| Stage | What it is | Status |
+|---|---|---|
+| 1 | [Games](#stage-1-games) | **Now** |
+| 2 | [Finish the operating systems](#stage-2-finish-the-operating-systems) | Built; needs finishing |
+| 3 | [Submission: rebuild submitfolder.org](#stage-3-submission) | Not started. **Don't touch the site before this** |
+| 4 | [Daily production: SDKs, the bot, difficulty standards](#stage-4-daily-production) | Not started |
+| 5 | [The big test](#stage-5-the-big-test) | Not started |
+| 6 | [Launch](#stage-6-launch) *(suggested)* | Not started |
+| 7 | [Later](#stage-7-later) | Ideas |
+
+---
+
+## Stage 1: Games
+
+**Goal:** a pool deep enough for six games a day (2 of each class) that still feels fresh.
 
 | Class | Built | Target |
 |---|---|---|
-| Puzzle | Sorts, Chesser, Autocomplete | **4 before moving on to another class** (owner's call) |
-| Graphical | none | 3 or more |
-| 3D | none | 3 or more |
+| Puzzle | Sorts, Chesser, Autocomplete | **4, before any other class** |
+| Graphical | none | 3 or more *(suggested)* |
+| 3D | none | 3 or more *(suggested)* |
 
 A day uses 2 of each class, so 3 is the least that gives a real rotation.
 
-## Next: the fourth puzzle (undecided)
+**Order:**
+1. The fourth puzzle (undecided; see [Ideas](#ideas)).
+2. The first Graphical and 3D games. The first of each also sets up shared groundwork:
+   - **3D:** choose the engine; build a shared base for lighting, controls, the date-seeded weather, cosmetic customization that carries over between days, and pausing with a 3-2-1. Check that download size and frame rate are acceptable before building a second one.
+   - **Graphical:** shared animation and effects helpers, taken from the first game once it works rather than designed in advance.
+3. The rest of both classes.
+4. A polish pass over the older games, once the newest ones have raised the bar *(suggested)*.
 
-Pitched and waiting for the owner's pick, or for an idea of the owner's own:
+**Small fixes to make along the way:**
+- Autocomplete's sample chats give the best reply as option 1 in 13 of 15 turns, and never as option 3. Shuffle them, and consider having the game shuffle.
+- Chesser's sample boards are all mate in one and nearly empty. Use richer ones.
+
+**Done when:**
+- [ ] Every class has enough games for a rotation
+- [ ] Every game follows [the rules](games.md) and is built the [standard way](building-games.md)
+- [ ] Each game fits its 3–5 minutes, and six together fit in 30
+- [ ] Every game saves what a scorer will need. Sorts does it by where its slips are; Chesser and Autocomplete store it in their files
+
+## Stage 2: Finish the operating systems
+
+**Goal:** both computers final, so nothing underneath the games moves again.
+
+- **Fruit X loose ends:** the "Choose Application…" window doesn't list games, and Get Info doesn't say what opens a file. (The right-click Open With menu works.)
+- **Welcome content:** the Read Me, welcome stickies and Help should explain games, saving and Finished to someone who has never seen this *(suggested)*.
+- **Wallpapers:** the three photos aren't in the repo. Run `node scripts/fetch-wallpapers.mjs` from a normal connection and commit them. Optional extras from the GlassPanes plan: the "Bliss (Sponsored)" daily wallpaper and more built-ins.
+- **Keyboard shortcuts:** try them on a real Mac in Chrome and Safari, windowed and full screen, and record which arrive.
+- **Whole lineup at once** *(suggested)*: six game files, their folders and several game windows open together, on both computers.
+- **Midnight** *(suggested)*: decide what happens to yesterday's files left in Tasks, and to a game being played as the day changes.
+- **Look over both computers against their plans** and list anything promised but missing *(suggested)*.
+
+**Done when:**
+- [ ] Nothing above is open
+- [ ] The owner has used both computers for a full day's lineup and signed off
+
+## Stage 3: Submission
+
+**Goal:** the payoff. submitfolder.org is **completely rebuilt**, and it's where players finally find out how they did.
+
+**Until this stage, leave the site alone.** Its current version is a placeholder. Don't fix it, extend it or plan around it.
+
+**What the rebuilt site has to handle:**
+- **Reading the folder:** collecting each game's result from Tasks and Finished.
+- **Refusing unsaved games.** This is a rule of the game; the placeholder accepts them.
+- **Scoring** for every game. The owner has said the scorer is handled separately, so agree on who builds what, and on the format between the two, at the start of this stage.
+- **The dramatic reveal:** points tallied one by one, then the stats. Every game gets its own moment. For Autocomplete, replaying a chat with the hidden mood drawn under it was suggested.
+- **Sharing:** the emoji grid people paste to friends.
+- **History:** streaks and past days, without losing what alpha players already have.
+- **Explaining itself:** How to Play, About, and what happens after you submit.
+- **Both browsers:** it has to work inside Sahara and Internet Ruminator.
+
+**Decide first:**
+- **Comparing with other players** ("only 9% got Marcus to come") needs a server. That conflicts with the standing rule that nothing leaves the player's browser, so either the rule changes, with anonymous results and a clear notice, or comparisons wait.
+- **How answers are kept.** Everything in `public/` can be read by anyone, tomorrow's included. A server could fix that at the same time.
+- **Skipped games:** can you submit with four of six done, and what does that score?
+
+**Done when:**
+- [ ] A full day can be played, saved, submitted, scored, revealed and shared on both computers
+- [ ] Every game has a scorer with tests, including empty, half-finished and damaged files
+- [ ] An unsaved game is refused, with a message that says how to fix it
+
+## Stage 4: Daily production
+
+**Goal:** a bot can draft every single day, and every day is as good as a hand-made one.
+
+**A standard SDK for each game.** Each game already has a data format and a validator, and [daily-content.md](daily-content.md) is the first draft of the guide. To build:
+- One consistent package per game: the format, a machine-readable schema, the validator, worked examples (good and bad), and a guide the bot can follow alone.
+- **Quality checks beyond "is it valid":** Sorts has exactly one solution; Chesser's move is proven best and unique by an engine; in Autocomplete the best reply isn't in a predictable slot and every path is reachable.
+- **Commands** to start a day, check it, and preview it. There's no way to play a future day yet.
+- **A repeat checker:** no reused groups, positions, names or jokes.
+- **Rotation rules:** 2 of each class; no game two days running; and because the computers alternate daily, no game may settle on every second day, or it would only ever run on one of them.
+
+**Difficulty standards, as new markdown files:**
+- `docs/difficulty.md`: what easy, medium and hard mean here, how a day's six games balance, and whether the week has a rhythm (say, gentle Mondays).
+- One page per game: what makes it harder or easier, target solve rate and time, and rated example puzzles.
+- Written as estimates here; corrected with real numbers in Stage 5.
+
+**The drafting bot:**
+- Drafts days well ahead and keeps a buffer *(suggested: two weeks)*.
+- Every draft passes the checks before anyone sees it.
+- **A person approves each day** *(suggested)*, at least at first. Autocomplete needs it most: it's the edgy one, and a machine can't be trusted to tell edgy from cruel.
+- **A safety net** *(suggested)*: spare days ready to go if a draft fails.
+- **Publish at least a day early.** Days start at local midnight, so somewhere in the world tomorrow begins up to 14 hours before UTC does.
+
+**Done when:**
+- [ ] The bot has drafted two weeks of days that pass every check with little editing
+- [ ] Someone new can write a good day using only the docs
+- [ ] Every game has a difficulty page
+
+## Stage 5: The big test
+
+**Goal:** the massive test of everything, after development is finished. No new features; only fixes and tuning.
+
+**What gets tested**
+
+| Area | Ease of use | Difficulty | Bugs |
+|---|---|---|---|
+| **The web page** | Does a stranger get from the power button to their first game? | – | Browsers, screen sizes, slow connections, returning after days away |
+| **Both computers** | Can people who never used a 2002 or 2009 desktop find things? | – | Every menu, setting, drag and dialog; midnight; switching computers |
+| **Every game** | Is the rule clear in one screen? | Solve rate, time, and the spread between players | Leaving and returning, copies, deletes, damaged files |
+| **The submission site** | Is the result clear, and exciting? | Do scores feel fair? | Unsaved, partial and repeated submissions |
+| **A whole day** | Is it fun for 30 minutes? | Is the six-game mix balanced? | All of it, end to end |
+
+**How:**
+1. **Automated:** every existing check, plus a scripted full day on both computers in Chrome, Safari, Firefox and Edge. Only Chromium has been tested so far.
+2. **By hand:** a written checklist for each area. Include listening to every sound, since none has ever been checked by ear.
+3. **Playtests:** watch people play without helping them. Include some who don't play chess, some who don't text much, and some who are too young to remember these computers.
+4. **A trial run:** a small group plays the bot's days for two weeks or more, for real.
+5. **Tune:** feed solve rates and times back into the difficulty pages.
+
+**Also check** *(suggested)*:
+- **Accessibility:** keyboard-only play, contrast, reduced motion, screen readers where possible. Autocomplete's 15-second clock is the hardest case; it may need an option for more time.
+- **Performance:** the 3D games on ordinary laptops, and the first load.
+- **Saves:** an alpha player's data still works.
+- **Originality:** one last look at every name, icon, sound and layout for anything too close to a real product.
+
+**Done when:**
+- [ ] No known bug loses progress, blocks a submission or scores wrongly
+- [ ] New players reach and finish their first game without help
+- [ ] Every game lands inside its difficulty target
+- [ ] The trial group finished it, and wanted to keep going
+
+## Stage 6: Launch
+
+*(suggested)*
+
+- **Pick the start date.** Turns on day numbers ("Day 132") and moves the version out of alpha.
+- **Hosting:** GitHub Pages is off (as of 2026-12-21); switch it on in Settings ▸ Pages ▸ Source: GitHub Actions, or move elsewhere if Stage 3 added a server. A real web address.
+- **Repository:** make `main` the default branch (it's still `claude/tender-edison-sb7jgk`), and merge the work in. `main` is what deploys.
+- **The page around the game:** title, description, and the picture people see when a link is shared.
+- **A way to report problems,** and to notice when a day is broken.
+- **A content note** for Autocomplete's swearing.
+- **Wipe test data,** or decide what alpha players keep.
+
+**Done when:**
+- [ ] Day 1 is live, with at least two approved weeks behind it
+
+## Stage 7: Later
+
+Nothing here should slow down the stages above.
+
+- **Phones.** Desktop only for now. Every drag already has another way to do it, so phone versions of both computers stay possible.
+- **Overlapping chats** in Autocomplete: a second thread pinging you mid-conversation. The owner likes it, but not for now.
+- **Themed days and events:** holidays, wallpapers, stickies, joke updates. The day file supports them already.
+- **Unlockables:** cosmetics for the 3D games, never advantages.
+- **Friends:** comparing with people you know instead of everyone.
+- **An archive** of past days. Careful: it would become the practice mode we deliberately don't have.
+- **More fake websites,** and a puzzle that runs through the whole computer.
+- **A third computer.**
+
+---
+
+## Ideas
+
+Keep this up to date, and check it before pitching anything.
+
+### Waiting for the owner: the fourth puzzle
 
 | Idea | One sentence | Notes |
 |---|---|---|
-| **Disk Full** (recommended) | "Your disk is full. Free up exactly 1.00 GB." | Delete the right files by size without breaking the rules on a note ("keep the newest draft", "nothing from Mom"). A storage bar drains toward a line. Uses Get Info, the Trash and Empty Trash. |
+| **Disk Full** (recommended) | "Your disk is full. Free up exactly 1.00 GB." | Delete the right files by size without breaking the rules on a note ("keep the newest draft", "nothing from Mom"). A storage bar drains toward a line. |
 | **Glitch** | "Five things on your computer changed overnight. Find them." | A file dated 1970, a lookalike letter, something in the Trash you never deleted. Hard to make fair: players have their own files too. |
 | **Emote** | "Five phrases, written only in emoji. Decode them." | Light and social; answers are typed. |
 
-## Named by the owner, not designed yet
+### Named by the owner, not designed yet
 
 | Game | Class | File | Known so far |
 |---|---|---|---|
@@ -30,42 +199,16 @@ Pitched and waiting for the owner's pick, or for an idea of the owner's own:
 | Archery | 3D | `.arch` | The trackpad is an intuitive crosshair that never frustrates. Customizable bows, arrows and targets. Weather matters. |
 | Rocketry | to decide | `.rkt` | Only the name. |
 
-## Graphical pitches (no reaction yet)
+### Graphical pitches (no reaction yet)
 
 - **Glimpse:** two seconds to look at a busy scene, then questions about it.
 - **Crumple:** throw crumpled paper into the Trash across the office, with a desk fan as the day's wind.
 - **Ballpark:** a carnival guessing booth: how many, how long, how heavy.
 
-## Turned down
+### Turned down
 
 The owner found none of these great for a puzzle game: Alibi (daily detective case), Redacted (fill a blacked-out memo), Restore (put back the right deleted files), Stitch (picture-logic grid), Lanterns (placement logic), Timeline (order events by renaming), Needle (find one file in 500).
 
 **Why, as far as we can tell:** they were premises, not hooks. Too much reading, chores dressed as puzzles, or an existing genre with a new coat of paint. The bar since then: **a rule you get in one sentence, one signature moment, and no homework.**
 
 Older ideas from before the blueprint, never revisited: Rare Name, Terminal Hunt, Icon Editor, Meta-puzzle.
-
-## Not built
-
-- **Scoring and the reveal.** The owner handles scoring separately; don't build it unless asked. Games already save what a scorer needs: Sorts by where its slips are, Chesser and Autocomplete inside their files (`readSaveData`).
-- **Rotation and the daily feed.** An orchestrator will write each day. Things to plan for: the computers alternate daily, so a game that appears every second day would only ever run on one of them; avoid repeating a game two days running.
-- **Previewing a future day** (a `?day=` switch).
-- **Player comparisons,** which need a backend. "1 in 214", "only 9% got Marcus to come".
-- **Overlapping chats** in Autocomplete: a second thread pinging mid-conversation. Liked, but not now.
-- **A start date,** and with it day numbers.
-- **Phones.** Desktop only for now.
-
-## Known gaps
-
-- **submitfolder.org accepts unsaved games.** The rule is that the site refuses them; nothing enforces it.
-- **submitfolder.org still says** puzzle modes "arrive in a future update" after you submit. Its How to Play page predates the games.
-- **Autocomplete's sample chats give the best reply as option 1 in 13 of 15 turns,** and never as option 3. Shuffle them, and consider having the game shuffle.
-- **Chesser's sample boards are all mate in one** and nearly empty.
-- **Fruit X's "Choose Application…" window doesn't list games.** The normal Open With menu does. Get Info doesn't say what opens a file (GlassPanes' Properties does).
-- **Sounds have never been checked by ear,** and only Chromium has been tested. Autocomplete hasn't been played at full speed by a person.
-
-## Needs the owner
-
-- Turn on GitHub Pages (Settings ▸ Pages ▸ Source: GitHub Actions). Off as of 2026-12-21.
-- Make `main` the default branch (still `claude/tender-edison-sb7jgk`).
-- The games are on `claude/wizardly-galileo-yofal7`, not `main`, so they won't deploy until that's merged.
-- Wallpaper photos: run `node scripts/fetch-wallpapers.mjs` from a normal connection and commit the three files.

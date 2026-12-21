@@ -2,7 +2,7 @@
 
 A daily puzzle game that happens inside a parody computer. Two parody operating systems take turns, one per local day: **Fruit X Tabby** (Snow Leopard era) and **GlassPanes RT** (early-2000s era). Each day, files arrive in **Tasks**, including one file per game in the day's lineup; the player opens them, plays, puts the results in **Finished**, and submits the folder at **submitfolder.org** (the only site the in-game browsers can reach). The folder *is* the answer: the fake OS is part of the puzzle, not a skin.
 
-**Where it stands:** both OSes are built, and so are three puzzle games: **Sorts**, **Chesser** and **Autocomplete**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. Next is a fourth puzzle, then the other classes. Scoring is the owner's side.
+**Where it stands:** both OSes are built, and so are three puzzle games: **Sorts**, **Chesser** and **Autocomplete**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: a fourth puzzle, then the other classes.
 
 ## Where things are written down
 
@@ -11,7 +11,7 @@ A daily puzzle game that happens inside a parody computer. Two parody operating 
 | `docs/games.md` | The games: daily loop, the three classes, rules for every game, each built game, judging ideas, tone | Any game work or brainstorm |
 | `docs/building-games.md` | How games plug in, the steps to add one, traps already hit | Before writing game code |
 | `docs/daily-content.md` | Day files, each game's data format, how to write good puzzles | Writing or checking daily puzzles |
-| `docs/roadmap.md` | What's next, ideas pitched and turned down, unbuilt work, known gaps | Choosing what to do; before pitching anything |
+| `docs/roadmap.md` | The staged plan to launch, what each stage needs, ideas pitched and turned down | Choosing what to do; before pitching anything |
 | `docs/decisions.md` | Every decision made so far; **wins over the plans** if they disagree | Before changing behaviour; add a line when you decide something |
 | `docs/sessions.md` | Handoff log: what each chat did, what's unfinished, what's next | First thing in a new chat (newest entry at the top) |
 | `docs/fruitx-plan.md`, `docs/glasspanes-plan.md` | The full OS specs | When touching either OS |
@@ -23,7 +23,7 @@ At the end of every chat that changed something, add an entry to the top of `doc
 - **Design first, then build.** The owner brainstorms in chat. Don't write code while an idea is being worked out; build when told to, or when given a full spec.
 - **The owner's ideas lead.** Sharpen them, plug the holes, and say plainly what won't work and why. When pitching, meet the bar in `docs/games.md` ▸ Judging an idea, and check the roadmap for what was already turned down.
 - **Quoted wording is a direction, not final copy.** "Something along the lines of" means write it better.
-- **Stay in scope.** Don't plan rotation, scoring or the daily feed unless asked.
+- **Stay in the current stage.** Leave submitfolder.org alone until Stage 3, when it's completely rebuilt; scoring, rotation and the daily bot also have their own stages. Note ideas for later stages in the roadmap instead of building them.
 - **Aim to impress.** Each game should be memorable and look like nothing else in the lineup.
 - **Show it.** Send screenshots of finished visual work, taken from a real play-through.
 - **Say what you didn't check,** and own mistakes plainly.

@@ -8,9 +8,11 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 **Done:** added `docs/building-games.md` (contract, step-by-step, traps), `docs/daily-content.md` (day files and how to write each game's puzzles) and `docs/roadmap.md` (pool, next puzzle, pitched and turned-down ideas, unbuilt work, known gaps, owner's to-dos). Slimmed `docs/games.md` to design and added how to judge an idea. `CLAUDE.md` now covers how we work together. No code changed.
 
+Then rewrote the roadmap as a staged plan with the owner: games, OSes, submission, daily production, the big test, launch, later.
+
 **Next:** the owner picks the fourth puzzle. Then Graphical or 3D.
 
-**Watch out:** checking the docs against the code turned up gaps that had been described as working (see Known gaps in the roadmap).
+**Watch out:** submitfolder.org is off limits until Stage 3. Checking the docs against the code turned up gaps that had been described as working; each is now listed under its stage in the roadmap.
 
 ## 2026-12-20 — Autocomplete designed with the owner and built on both OSes
 

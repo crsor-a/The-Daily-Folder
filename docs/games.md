@@ -4,7 +4,7 @@ This is the source of truth for the *game*: the daily loop, the three classes, t
 
 - Adding a game to the code: [building-games.md](building-games.md)
 - Writing a day's puzzles: [daily-content.md](daily-content.md)
-- What's next, ideas and known gaps: [roadmap.md](roadmap.md)
+- The plan, and ideas for more games: [roadmap.md](roadmap.md)
 
 **Status (alpha):** the daily loop works end to end, and three games, **Sorts**, **Chesser** and **Autocomplete**, are built and playable on both OSes. Scoring, rotation and the daily feed are not built yet (see the roadmap).
 
