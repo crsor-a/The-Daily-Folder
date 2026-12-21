@@ -141,7 +141,7 @@ describe('Chesser', () => {
     expect(record(DAY).current).toBe(1);
     play(DAY, 'a7a1'); // a new move on board 2 never touches board 1
     expect(record(DAY).moves?.[0]).toBe('a8a1');
-    expect(san(CHESS.boards[0], 'a8a1')).toBe('Ra1#');
+    expect(san(CHESS.boards[0], 'a8a1')).toBe('Ra1+'); // mate, but the game mustn't say so
   });
   it('saves the five moves into the Chesser file itself, and only then shows the check', () => {
     const r = fs().createFile('tasks', 'Chesser.chsr', ticketContent('chesser', DAY));

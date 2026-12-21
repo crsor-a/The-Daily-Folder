@@ -4,6 +4,12 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-21 — Branches combined for `main`
+
+**Done:** merged the game library chat's branch into the puzzle branch, keeping both sets of notes. Fixed Chesser's verdict leak: checkmates now read "Ra1+" like any other check, never "Ra1#".
+
+**Next:** once this is on `main`, start new chats from `main`. The library's suggested fourth puzzle is no longer needed (Pretenses took the slot), and its "Of Course" is very close to Pretenses.
+
 ## 2026-12-21 — Pretenses, the fourth puzzle
 
 **Done:** designed Pretenses with the owner (their idea) and built it on both OSes: the gallery, three guests, the cloth, three rounds of lines, the plaque, the lights-down ending, Save, scoring functions for later, a sample day (elevator), icons, Help and tests. The puzzle class now has its four games. `npm run visual` can run one computer at a time (`ONLY=fruitx` / `ONLY=glasspanes`), so the halves can run side by side.
@@ -11,6 +17,16 @@ Newest entry at the top. At the end of every chat that changed something, add an
 **Next:** the first Graphical or 3D game.
 
 **Watch out:** the piece under the cloth is never the word, and nobody in the gallery may react to a choice.
+
+## 2026-12-21 — Game library: 25 researched candidates
+
+**Done:** three researchers (one per class) looked at what's popular on social media now. The result is [`docs/library/`](library/README.md): 8 puzzle, 9 Graphical and 8 3D candidates, each with a design brief and a plain-English plan, plus a research page per class listing what was passed on. No code changed.
+
+**Checked:** every brief was read against the rules. The example answers in Vouch, Elbow Room, Cover Story and Small Grudges were worked out separately and hold. Vouch had an ambiguous claim ("folder" contains "older"), now reworded.
+
+**Unfinished / next:** the owner picks the fourth puzzle, then the first Graphical or 3D game. Nothing in the library is approved.
+
+**Watch out:** sources were read as search summaries only, so open a link before quoting it. Nothing has been prototyped or playtested. Playing Chesser turned up a small verdict leak, now in the roadmap's small fixes.
 
 ## 2026-12-21 — Project written down
 

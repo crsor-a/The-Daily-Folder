@@ -184,6 +184,8 @@ Nothing here should slow down the stages above.
 
 Keep this up to date, and check it before pitching anything.
 
+**[The game library](library/README.md)** holds researched candidates for all three classes, each with a full design brief. They're proposals: the owner hasn't approved any of them. It includes takes on Racer, Archery and Rocketry below.
+
 ### Puzzle pitches not used
 
 Pitched for the fourth slot, which went to the owner's own idea, Pretenses.

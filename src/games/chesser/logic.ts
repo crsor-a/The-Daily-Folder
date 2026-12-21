@@ -40,9 +40,9 @@ export function continueOn(day: string) {
 }
 export const finished = (day: string) => (record(day).current ?? 0) >= BOARDS;
 
-/** The move's standard notation ("Nf2", "Ra1#") for showing back to the player. */
+/** The move's notation for showing back to the player. Checkmate is written as plain check: "#" would say it was right. */
 export function san(board: ChesserBoard, uci: string): string {
-  try { const c = new Chess(board.fen); return c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san; } catch { return uci; }
+  try { const c = new Chess(board.fen); return c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san.replace('#', '+'); } catch { return uci; }
 }
 
 /** Writes the five moves into the Chesser file. Saving never makes another file unless the original is gone. */

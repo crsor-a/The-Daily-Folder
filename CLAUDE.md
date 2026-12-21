@@ -14,6 +14,7 @@ A daily puzzle game that happens inside a parody computer. Two parody operating 
 | `docs/building-games.md` | How games plug in, the steps to add one, traps already hit | Before writing game code |
 | `docs/daily-content.md` | Day files, each game's data format, how to write good puzzles | Writing or checking daily puzzles |
 | `docs/roadmap.md` | The staged plan to launch, what each stage needs, ideas pitched and turned down | Choosing what to do; before pitching anything |
+| `docs/library/README.md` | Researched game candidates for all three classes, one design brief each. Proposals, not approved | Choosing the next game; before building one that has a brief |
 | `docs/decisions.md` | Every decision made so far; **wins over the plans** if they disagree | Before changing behaviour; add a line when you decide something |
 | `docs/sessions.md` | Handoff log: what each chat did, what's unfinished, what's next | First thing in a new chat (newest entry at the top) |
 | `docs/fruitx-plan.md`, `docs/glasspanes-plan.md` | The full OS specs | When touching either OS |
