@@ -21,7 +21,8 @@ export function allRegisteredApps(): AppId[] { return Object.keys(registry) as A
 export interface AppMenuOpts {
   app: AppId;
   about: () => void;
-  prefs: () => void;
+  /** Omitted for apps with no preferences (the item is left out, never shown dead). */
+  prefs?: () => void;
   extra?: MenuItem[];
   quit?: () => void;  // omitted for Seeker
 }
@@ -31,8 +32,7 @@ export function appMenu(o: AppMenuOpts): MenuDef {
     id: 'app', title: name, bold: true,
     items: () => [
       { label: `About ${name}`, action: o.about },
-      { separator: true },
-      { label: 'Preferences…', shortcut: '⌘,', action: o.prefs },
+      ...(o.prefs ? [{ separator: true } as MenuItem, { label: 'Preferences…', shortcut: '⌘,', action: o.prefs } as MenuItem] : []),
       ...(o.extra?.length ? [{ separator: true } as MenuItem, ...o.extra] : []),
       { separator: true },
       { label: `Hide ${name}`, shortcut: '⌘H', action: () => useWM.getState().hide(o.app) },

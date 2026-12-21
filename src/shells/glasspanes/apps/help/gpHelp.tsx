@@ -25,6 +25,26 @@ export const GP_HELP: Record<string, { title: string; icon: string; topics: Topi
     'Hidden files and extensions': ['Some files are hidden. To see them, open Tools ▸ Folder Options ▸ View and choose Show hidden files and folders.', 'Clear Hide extensions for known file types to see names like notes.txt in full. Puzzles sometimes care.'],
     'Searching': ['Click Search on the toolbar (or press Ctrl+E). Type part of a file name or a word inside the file, choose where to look, and click Search.'],
   } },
+  pretenses: { title: 'Pretenses', icon: 'pretenses', topics: {
+  'Playing Pretenses': ['Pretenses arrives as a Pretenses file in C:\\Tasks on days it’s in the lineup. Double-click it and walk in.', 'Everyone at the gallery is talking about one word. You’re the only one who doesn’t know it. In each of three rounds they all say something about it, and you pick the line that fits best.', 'The word has nothing to do with the shape under the cloth.'],
+  'Naming the piece': ['After three rounds, type the word you think they mean and click Engrave it. Plurals and small typos are fine.', 'What you say and what you engrave can’t be taken back.'],
+  'Saving your answer': ['Choose File ▸ Save (or click Save Pretenses). Your answers are saved inside the Pretenses file itself.', 'Put the file in Finished and submit your folder. Everyone nods whatever you say, so don’t read anything into it.'],
+  } },
+  autocomplete: { title: 'Autocomplete', icon: 'autocomplete', topics: {
+    'Playing Autocomplete': ['Autocomplete arrives as an Autocomplete file in C:\\Tasks on days it’s in the lineup. Double-click it and click Start.', 'There are three chats. Each opens with thirty seconds to read the history before the other side starts texting.'],
+    'Choosing a reply': ['Three suggested replies appear while they’re still typing. Use the arrow keys and Enter, press 1, 2 or 3, or click one.', 'You have fifteen seconds. If time runs out, Autocomplete sends the highlighted middle suggestion for you.', 'Every suggestion means well. What works depends on who you’re talking to: how they text, the words they use, and what they told you earlier.'],
+    'Leaving and saving': ['The clock keeps running if you close the window. If a reply comes due while you’re away, Autocomplete sends one for you, then waits until you’re back.', 'After the third chat, choose File ▸ Save (or click Save Autocomplete). Put the file in Finished and submit your folder. Nobody tells you how the chats went until then.'],
+  } },
+  chesser: { title: 'Chesser', icon: 'chesser', topics: {
+    'Playing Chesser': ['Chesser arrives as a Chesser file in C:\\Tasks on days it’s in the lineup. Double-click it and click Begin.', 'Each of the five boards asks for the best next move. Click a piece to see where it can go, then click a square (or drag the piece).'],
+    'Undo and Continue': ['Changed your mind? Click Undo and play a different move.', 'Continue locks the board in and moves to the next one. You can’t go back to a board after you continue.'],
+    'Saving your game': ['After the fifth board, choose File ▸ Save (or click Save Chesser). Your moves are saved inside the Chesser file itself.', 'Put the saved file in Finished and submit your folder at submitfolder.org. Chesser never tells you how you did until then.'],
+  } },
+  sorts: { title: 'Sorts', icon: 'sorts', topics: {
+    'Playing Sorts': ['Sorts arrives as a Sorts file in C:\\Tasks on days it’s in the lineup. Double-click it, then click Unpack today’s Sorts.', 'A folder appears in Tasks with four group folders and sixteen slips. Open each slip to read it, then move it into the group where you think it belongs (drag it, or use Cut and Paste).'],
+    'When you’re done': ['You’re done when every group folder holds four slips. There’s nothing to save: submit your folder at submitfolder.org.', 'Sorts never tells you whether a group is right. You find out when you submit.'],
+    'Opening Sorts': ['Sorts only opens Sorts files. Running Sorts from C:\\Games or the Start menu asks you to choose one; today’s is in Tasks.', 'Every copy of a day’s Sorts file opens the same puzzle, and your folder stays exactly as you left it.'],
+  } },
   scratchpad: { title: 'Scratchpad', icon: 'scratchpad', topics: {
     'Writing and saving': ['Scratchpad edits plain text. Choose File ▸ Save (Ctrl+S). The first time, pick a folder and a name in the Save As dialog.', 'Rich text files open as their raw codes, because Scratchpad shows exactly what is in the file.'],
     'Finding and replacing text': ['Choose Edit ▸ Find (Ctrl+F), then Find Next (F3) to keep going. Edit ▸ Replace (Ctrl+H) swaps one word for another.'],

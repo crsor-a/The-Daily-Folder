@@ -8,7 +8,13 @@ A daily puzzle game that happens inside a parody computer. Two operating systems
 Both share one file system, one account and one history, so files you leave on one are waiting on the other.
 
 - Specs: [docs/fruitx-plan.md](docs/fruitx-plan.md), [docs/glasspanes-plan.md](docs/glasspanes-plan.md)
+- The games and the rules they follow: [docs/games.md](docs/games.md)
+- Making a game: [docs/making-a-game.md](docs/making-a-game.md), and the [three classes](docs/game-classes.md)
+- The code side of adding one: [docs/building-games.md](docs/building-games.md)
+- Writing a day's puzzles: [docs/daily-content.md](docs/daily-content.md)
+- The plan from here to launch: [docs/roadmap.md](docs/roadmap.md)
 - Decisions, status and how things are tested: [docs/decisions.md](docs/decisions.md)
+- What each work session did and what's next: [docs/sessions.md](docs/sessions.md); contributor rules in [CLAUDE.md](CLAUDE.md)
 
 ## Run it
 
@@ -38,6 +44,7 @@ src/
 ├─ wm/              window manager shared by both shells (z-order, focus, programs)
 ├─ menus/           menus as data, menu rendering, shortcut matching
 ├─ ui/              transient UI state: alerts, context menus, drag
+├─ games/           the games (Sorts, Chesser, Autocomplete, Pretenses), shared by both shells
 ├─ sites/           submitfolder.org, shared by Sahara and Internet Ruminator
 └─ shells/
    ├─ fruitx/       theme, icons, session, menu bar, Dock, desktop, windows, dialogs, system, apps
@@ -51,7 +58,7 @@ src/
       ├─ windows/   window chrome, in-window menus, minimize/maximize, cascade/tile
       ├─ dialogs/   Run, Open/Save As, Open With, Create Shortcut
       ├─ system/    message boxes, balloons, file operations, drag and drop, keyboard
-      └─ apps/      explorer, scratchpad, ruminator, cmdpanel, taskmgr, help
+      └─ apps/      explorer, scratchpad, ruminator, cmdpanel, taskmgr, help, games
 public/             fonts, sounds, wallpapers, daily content (days/), spelling dictionary
 ```
 

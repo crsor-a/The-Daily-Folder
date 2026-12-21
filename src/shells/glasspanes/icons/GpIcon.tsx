@@ -1,5 +1,6 @@
 // Original GlassPanes RT icon set (48×48 grid): bright, rounded, soft shadow. Nothing here is copied.
 import { useId, type ReactElement } from 'react';
+import type { TicketBadge } from '../../../games/types';
 
 type G = (n: string) => string;
 type Draw = (g: G) => ReactElement;
@@ -77,6 +78,123 @@ function doc(kind: 'txt' | 'rtf' | 'image' | 'generic' | 'html'): Draw {
     </>
   );
 }
+
+
+// ---------- games: chunkier, outlined, warmer than Fruit X's versions of the same pictures ----------
+const RIBBONS: [string, string, string][] = [['#ff8f6e', '#d9472a', '#8a2210'], ['#a9c25e', '#6f8a2c', '#3f5214'], ['#6f86c4', '#2f4787', '#17224a'], ['#ffd36a', '#d39b1c', '#7d5506']];
+const sorts: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('fr'), [[0, '#f2be78'], [1, '#c4853c']])}{lin(g('sd'), [[0, '#b0702c'], [1, '#86501a']])}
+      {lin(g('in'), [[0, '#6e4517'], [1, '#3a2208']])}{lin(g('fl'), [[0, '#ffd08c'], [1, '#d99a50']])}
+      {lin(g('ro'), [[0, '#d6c08c'], [0.35, '#fffbee'], [1, '#c2a76c']], 1, 0)}{lin(g('rb'), [[0, '#ff8f6e'], [1, '#b8361c']])}{shadow(g)}
+    </defs>
+    <g filter={`url(#${g('sh')})`}>
+      <path d="M16 20 L43 22 L44 13 L17 11 Z" fill={`url(#${g('fl')})`} stroke="#5a3510" strokeWidth=".9" strokeLinejoin="round" />
+      <path d="M5 25 L16 20 L43 22 L34 27 Z" fill={`url(#${g('in')})`} stroke="#3a2208" strokeWidth=".6" />
+      <g transform="translate(25 16) rotate(22)">
+        <rect x="-5" y="-13" width="10" height="25" rx="2" fill={`url(#${g('ro')})`} stroke="#5e4a20" strokeWidth=".9" />
+        <ellipse cx="0" cy="-13" rx="5" ry="1.8" fill="#fff6dc" stroke="#5e4a20" strokeWidth=".8" />
+        <ellipse cx="0" cy="-13" rx="2.2" ry=".8" fill="#b39a62" />
+        <rect x="-5.4" y="-3" width="10.8" height="4" fill={`url(#${g('rb')})`} stroke="#6e1a08" strokeWidth=".7" />
+      </g>
+      <path d="M34 27 L43 22 L42 37 L33 43 Z" fill={`url(#${g('sd')})`} stroke="#4a2a08" strokeWidth=".9" strokeLinejoin="round" />
+      <path d="M5 25 L34 27 L33 43 L6 41 Z" fill={`url(#${g('fr')})`} stroke="#4a2a08" strokeWidth=".9" strokeLinejoin="round" />
+      <path d="M5 25 L34 27 L34.5 32 L4.5 30 Z" fill={`url(#${g('fl')})`} stroke="#5a3510" strokeWidth=".8" strokeLinejoin="round" />
+      <rect x="11" y="34" width="15" height="5" rx="1" fill="none" stroke="#4a2a08" strokeWidth=".9" transform="skewY(4)" opacity=".8" />
+      <path d="M28 19 C30 25 31 29 29.5 34 C28.5 38 30 40 31 43 L28.6 41.6 L27 44.5 C26.5 40 25.5 37 26.6 33 C27.6 29 26 25 25.5 20 Z" fill="#d9472a" stroke="#6e1a08" strokeWidth=".7" />
+    </g>
+  </>
+);
+
+const GP_CHESS = (() => {
+  const row = (t: number) => { const k = Math.pow(t, 0.85); return { y: 29 + 13 * k, l: 10 - 8 * k, r: 38 + 8 * k }; };
+  const out: { d: string; dark: boolean }[] = [];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const a = row(i / 4), b = row((i + 1) / 4); const x = (rw: { l: number; r: number }, u: number) => rw.l + (rw.r - rw.l) * u;
+    out.push({ dark: (i + j) % 2 === 1, d: `M${x(a, j / 4)} ${a.y} L${x(a, (j + 1) / 4)} ${a.y} L${x(b, (j + 1) / 4)} ${b.y} L${x(b, j / 4)} ${b.y} Z` });
+  }
+  return out;
+})();
+const chesser: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('kn'), [[0, '#a3acb7'], [0.4, '#3a4048'], [1, '#0a0b0d']], 1, 1)}{lin(g('bg'), [[0, '#ffe08a'], [1, '#e8860c']], 1, 1)}{shadow(g)}
+    </defs>
+    <g filter={`url(#${g('sh')})`}>
+      <path d="M2 42 L46 42 L46 45 L2 45 Z" fill="#1c1f24" stroke="#000" strokeWidth=".7" />
+      {GP_CHESS.map((c, i) => <path key={i} d={c.d} fill={c.dark ? '#22262c' : '#f4f4f2'} />)}
+      <path d="M10 29 L38 29 L46 42 L2 42 Z" fill="none" stroke="#111" strokeWidth="1" strokeLinejoin="round" />
+      <path d="M10 29 L24 29 L14 42 L2 42 Z" fill="rgba(255,255,255,.22)" />
+      <g transform="translate(7.5 5) scale(.31)">
+        <path d="M33 75 C33 63 39 55 46 49 C39 51 31 55 26 53 C21 51 20 45 24 42 L39 29 C41 22 46 16 52 14 L54 7 L59 14 C70 17 76 29 76 43 C76 57 69 67 67 75 Z" fill={`url(#${g('kn')})`} stroke="#000" strokeWidth="5" strokeLinejoin="round" />
+        <path d="M21 89 Q21 82 28 81 H72 Q79 82 79 89 V91 H21 Z M29 81 Q29 76 35 75 H65 Q71 76 71 81 Z" fill={`url(#${g('kn')})`} stroke="#000" strokeWidth="5" strokeLinejoin="round" />
+        <circle cx="46" cy="27" r="4" fill="#e6ecf2" />
+      </g>
+      <g transform="rotate(12 39 10)">
+        <rect x="36" y="1.5" width="6" height="12" rx="3" fill={`url(#${g('bg')})`} stroke="#7a3d00" strokeWidth=".9" />
+        <circle cx="39" cy="17" r="2.9" fill={`url(#${g('bg')})`} stroke="#7a3d00" strokeWidth=".9" />
+        <rect x="37.4" y="3" width="1.4" height="7" rx=".7" fill="rgba(255,255,255,.8)" />
+      </g>
+    </g>
+  </>
+);
+
+const autocomplete: Draw = (g) => (
+  <>
+    <defs>{lin(g('at'), [[0, '#34363d'], [1, '#050506']])}{lin(g('ab'), [[0, '#7ab8ff'], [1, '#1d4fe0']], 1, 1)}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <rect x="4" y="4" width="40" height="40" rx="10" fill={`url(#${g('at')})`} stroke="#000" strokeWidth="1" />
+      <path d="M12 14 H36 Q40 14 40 18 V28 Q40 32 36 32 H21 L14 38 L15 32 H12 Q8 32 8 28 V18 Q8 14 12 14 Z" fill={`url(#${g('ab')})`} stroke="#0b2a8a" strokeWidth=".9" />
+      <rect x="12" y="20" width="9" height="3" rx="1.5" fill="#fff" />
+      <rect x="23.5" y="20" width="11" height="3" rx="1.5" fill="#fff" opacity=".45" />
+      <rect x="21.4" y="17.5" width="1.6" height="8" rx=".8" fill="#fff" />
+      <rect x="12" y="25.5" width="14" height="3" rx="1.5" fill="#fff" opacity=".45" />
+    </g>
+  </>
+);
+
+const pretenses: Draw = (g) => (
+  <>
+    <defs>{lin(g('pr'), [[0, '#ff5a6e'], [0.5, '#d81a35'], [1, '#8a0a1e']])}{lin(g('pp'), [[0, '#ffffff'], [1, '#c9ced8']], 1, 0)}{lin(g('pb'), [[0, '#ffe08a'], [1, '#c98a1c']], 1, 1)}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <path d="M13 26 H35 L36 45 H12 Z" fill={`url(#${g('pp')})`} stroke="#4d5563" strokeWidth="1" />
+      <rect x="17" y="35" width="14" height="6" fill={`url(#${g('pb')})`} stroke="#6e4a08" strokeWidth=".9" />
+      <g transform="translate(-1.500 0) scale(.234 .185)"><path d="M99 14 C117 7 131 20 137 38 C148 45 160 54 163 76 C169 104 180 128 189 166 C184 174 178 166 171 171 C164 181 157 168 149 172 C142 184 133 170 125 174 C116 187 107 171 99 175 C90 185 82 170 73 173 C64 182 57 168 49 171 C42 176 34 169 29 168 C38 130 47 112 53 88 C57 66 68 58 76 50 C80 34 85 20 99 14 Z" fill={`url(#${g('pr')})`} stroke="#4d0410" strokeWidth="5" strokeLinejoin="round" /></g>
+      <path d="M19 10 C17 18 14 25 11 30 M24.500 8 C25 17 23 25 22.500 31 M29 11 C31 18 33 25 35 30" stroke="#6d0717" strokeWidth="1.300" fill="none" strokeLinecap="round" />
+      <path d="M20 6.500 C22 3.500 25 3.500 27 6.500" stroke="#ffd0d6" strokeWidth="1.300" fill="none" strokeLinecap="round" />
+    </g>
+  </>
+);
+function docWithApp(app: Draw): Draw {
+  return (g) => (
+    <>
+      <defs>{lin(g('dp'), [[0, '#ffffff'], [1, '#e6eaf0']])}{shadow(g)}</defs>
+      <g filter={`url(#${g('sh')})`}>
+        <path d="M10 4 h20 l9 9 v31 h-29z" fill={`url(#${g('dp')})`} stroke="#8a96a8" strokeWidth=".8" />
+        <path d="M30 4 v9 h9" fill="#dfe5ee" stroke="#8a96a8" strokeWidth=".8" />
+      </g>
+      <g transform="translate(12 16) scale(.56)">{app(g)}</g>
+    </>
+  );
+}
+function ribbonFolder(i: number): Draw {
+  const [light, mid, dark] = RIBBONS[i];
+  return (g) => (
+    <>
+      {folder()(g)}
+      <rect x="21" y="17" width="6" height="25" fill={mid} stroke={dark} strokeWidth=".7" />
+      <path d="M22.3 18 v23" stroke={light} strokeWidth=".9" />
+      <g transform="translate(24 18)">
+        <path d="M-1 1 L-4 7 L-2.6 6.2 L-1.8 8 Z M1 1 L4 7 L2.6 6.2 L1.8 8 Z" fill={dark} />
+        <path d="M-1 -.5 C-5 -6 -10.5 -5 -9 -.5 C-8 2.5 -4 1.5 -1 .5 Z M1 -.5 C5 -6 10.5 -5 9 -.5 C8 2.5 4 1.5 1 .5 Z" fill={mid} stroke={dark} strokeWidth=".7" />
+        <rect x="-1.8" y="-1.8" width="3.6" height="3.6" rx="1" fill={mid} stroke={dark} strokeWidth=".6" />
+      </g>
+    </>
+  );
+}
+const sortsFolder: Draw = (g) => (<>{folder()(g)}<g transform="translate(13 17) scale(.5)">{sorts(g)}</g></>);
+const gamesGlyph = <g><rect x="15" y="24" width="18" height="12" rx="6" fill="#4a5568" stroke="#2a303b" strokeWidth=".7" /><path d="M19 28 v4 M17 30 h4" stroke="#fff" strokeWidth="1.4" /><circle cx="28" cy="29" r="1.2" fill="#ff6b5a" /><circle cx="30" cy="31.5" r="1.2" fill="#ffd34d" /></g>;
 
 // ---------- programs and places ----------
 const explorer: Draw = (g) => (
@@ -274,9 +392,31 @@ const DRAWS: Record<string, Draw> = {
   info, warning, error, question, display, accounts, startup, system, taskbar: taskbarIcon, 'folder-options': folderOptions,
   'internet-options': internetOptions, appearance, performance, network, programs, tray, key, power, standby, restart, turnoff,
   shortcut, favorites, history, home, refresh, stop, back, forward, up, views, folders,
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph), chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses),
+  'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 
-export function GpIcon({ name, size = 32, badge, className, style }: { name: string; size?: number; badge?: 'shortcut'; className?: string; style?: React.CSSProperties }) {
+/** A game file's corner badge: nothing, a grey progress ring (how far, not how well), or a green check. */
+function statusBadge(g: G, st: TicketBadge) {
+  if (st.kind === 'none') return null;
+  if (st.kind === 'done') return (
+    <g>
+      <defs>{rad(g('ok'), [[0, '#b6f7a0'], [0.6, '#3ea64a'], [1, '#1d6a24']])}</defs>
+      <circle cx="38" cy="38" r="8.6" fill={`url(#${g('ok')})`} stroke="#0f3d14" strokeWidth="1" />
+      <path d="M34 38 l3 3 l5 -6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  );
+  const C = 2 * Math.PI * 4.6;
+  return (
+    <g>
+      <circle cx="38" cy="38" r="8.6" fill="#f1f1ee" stroke="#4d4d4d" strokeWidth="1" />
+      <circle cx="38" cy="38" r="4.6" fill="none" stroke="#cfcfcf" strokeWidth="2.6" />
+      <circle cx="38" cy="38" r="4.6" fill="none" stroke="#6b6b6b" strokeWidth="2.6" strokeDasharray={`${Math.max(0.001, st.value) * C} ${C}`} transform="rotate(-90 38 38)" />
+    </g>
+  );
+}
+
+export function GpIcon({ name, size = 32, badge, className, style, status }: { name: string; size?: number; badge?: 'shortcut'; className?: string; style?: React.CSSProperties; status?: TicketBadge | null }) {
   const id = useId().replace(/:/g, '');
   const g: G = (n) => `${id}-${n}`;
   const d = DRAWS[name] ?? DRAWS['doc-generic'];
@@ -284,6 +424,7 @@ export function GpIcon({ name, size = 32, badge, className, style }: { name: str
     <svg width={size} height={size} viewBox="0 0 48 48" className={className} style={style} aria-hidden>
       {d(g)}
       {badge === 'shortcut' && shortcut(g)}
+      {status && statusBadge(g, status)}
     </svg>
   );
 }

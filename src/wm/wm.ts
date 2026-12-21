@@ -4,7 +4,8 @@ import { store } from '../core/storage';
 import { dayKey } from '../core/time';
 import { uid } from '../core/format';
 
-export type GpAppId = 'explorer' | 'scratchpad' | 'ruminator' | 'cmdpanel' | 'taskmgr';
+import type { GameId } from '../core/fs';
+export type GpAppId = 'explorer' | 'scratchpad' | 'ruminator' | 'cmdpanel' | 'taskmgr' | GameId;
 export type ProgId = AppId | GpAppId;
 export type OwnerApp = ProgId | 'system';
 export interface Rect { x: number; y: number; w: number; h: number }
@@ -41,6 +42,7 @@ export interface OpenSpec {
 export const APP_NAMES: Record<OwnerApp, string> = {
   seeker: 'Seeker', intext: 'InText', sahara: 'Sahara', sysprefs: 'System Configuration', system: 'Seeker',
   explorer: 'Pane Explorer', scratchpad: 'Scratchpad', ruminator: 'Internet Ruminator', cmdpanel: 'Command Panel', taskmgr: 'Task Manager',
+  sorts: 'Sorts', chesser: 'Chesser', autocomplete: 'Autocomplete', pretenses: 'Pretenses',
 };
 
 interface WMState {

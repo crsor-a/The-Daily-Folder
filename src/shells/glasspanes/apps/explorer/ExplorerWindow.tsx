@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFS, childrenOf, nodeSize, isAncestor, isTextNode, diskUsed, diskAvailable, DISK_TOTAL, canModifyFolder, fileTypeOf, inTrash, type FsNode } from '../../../../core/fs';
+import { useFS, childrenOf, nodeSize, isVisibleNode, isAncestor, isTextNode, diskUsed, diskAvailable, DISK_TOTAL, canModifyFolder, fileTypeOf, inTrash, type FsNode } from '../../../../core/fs';
 import { useWM, type Win } from '../../../../wm/wm';
 import { useUI } from '../../../../ui/ui';
 import { useGP, type GpView } from '../../gpSettings';
 import { useGpUI } from '../../gpUI';
 import { GpIcon } from '../../icons/GpIcon';
+import { ticketBadge } from '../../../../games/registry';
 import { gpName, gpIcon, gpKind, gpPath, gpTitle, resolveGpPath, VIRTUAL } from '../../gpNames';
 import { formatSize, plural } from '../../../../core/format';
 import { finderDate } from '../../../../core/time';
@@ -142,7 +143,7 @@ export function ExplorerWindow({ win }: { win: Win }) {
                     onPointerDown={onItemDown(n, items.map((x) => x.id))} onDoubleClick={() => openItem(n)} onContextMenu={itemContext(n)}
                     onMouseEnter={(e) => { if (g.foTips && n.kind === 'file') { const p = toScreen(e.clientX, e.clientY); useGpUI.getState().set({ tooltip: { x: p.x + 12, y: p.y + 16, text: `Type: ${gpKind(n)}\nSize: ${formatSize(nodeSize(nodes, n.id))}` } }); } }}
                     onMouseLeave={() => useGpUI.getState().set({ tooltip: null })}>
-                    <span className="gp-ex-img">{view === 'thumbnails' ? <Thumb n={n} /> : <GpIcon name={gpIcon(n, nodes)} size={view === 'list' ? 16 : view === 'icons' ? 32 : 48} badge={n.kind === 'alias' ? 'shortcut' : undefined} />}</span>
+                    <span className="gp-ex-img">{view === 'thumbnails' ? <Thumb n={n} /> : <GpIcon name={gpIcon(n, nodes)} size={view === 'list' ? 16 : view === 'icons' ? 32 : 48} badge={n.kind === 'alias' ? 'shortcut' : undefined} status={ticketBadge(n, nodes)} />}</span>
                     <span className="gp-ex-text">
                       {renaming?.id === n.id && renaming.scope === win.id ? <GpRename id={n.id} scope={win.id} /> : <span className="gp-ex-name">{gpName(n)}</span>}
                       {view === 'tiles' && <span className="gp-ex-sub">{gpKind(n)}</span>}
@@ -173,7 +174,7 @@ function Thumb({ n }: { n: FsNode }) {
   if (n.kind === 'file' && fileTypeOf(n) === 'image' && n.content?.startsWith('data:image')) return <span className="gp-thumb"><img src={n.content} alt="" /></span>;
   if (n.kind === 'file' && isTextNode(n)) return <span className="gp-thumb text">{(n.content ?? '').slice(0, 220)}</span>;
   if (n.kind === 'folder') { const kids = childrenOf(nodes, n.id).filter((k) => fileTypeOf(k) === 'image').slice(0, 4); return <span className="gp-thumb"><GpIcon name="folder" size={72} />{kids.length > 0 && <span className="gp-thumb-mini">{kids.map((k) => <img key={k.id} src={k.content} alt="" />)}</span>}</span>; }
-  return <span className="gp-thumb"><GpIcon name={gpIcon(n, nodes)} size={48} /></span>;
+  return <span className="gp-thumb"><GpIcon name={gpIcon(n, nodes)} size={48} status={ticketBadge(n, nodes)} /></span>;
 }
 
 function MyComputerTiles({ sel, onDown, onOpen, onMenu }: { sel: string[]; onDown: (n: FsNode) => (e: React.PointerEvent) => void; onOpen: (n: FsNode) => void; onMenu: (n: FsNode) => (e: React.MouseEvent) => void }) {
@@ -209,7 +210,7 @@ function DetailsView({ win, items, folder, sel, cut, renaming, onDown, onOpen, o
         const k = n.kind === 'folder' ? `folder:${n.id}` : undefined;
         return (
           <tr key={n.id} className={`${sel.includes(n.id) ? 'sel' : ''} ${cut.includes(n.id) ? 'cut' : ''} ${k && drag === k ? 'drop' : ''}`} data-drop={k} onPointerDown={onDown(n, ordered)} onDoubleClick={() => onOpen(n)} onContextMenu={onMenu(n)}>
-            {cols.map(([c]) => <td key={c}>{c === 'name' ? <span className="gp-dname"><GpIcon name={gpIcon(n, nodes)} size={16} badge={n.kind === 'alias' ? 'shortcut' : undefined} />{renaming?.id === n.id && renaming.scope === win.id ? <GpRename id={n.id} scope={win.id} /> : gpName(n)}</span>
+            {cols.map(([c]) => <td key={c}>{c === 'name' ? <span className="gp-dname"><GpIcon name={gpIcon(n, nodes)} size={16} badge={n.kind === 'alias' ? 'shortcut' : undefined} status={ticketBadge(n, nodes)} />{renaming?.id === n.id && renaming.scope === win.id ? <GpRename id={n.id} scope={win.id} /> : gpName(n)}</span>
               : c === 'size' ? (n.kind === 'file' ? formatSize(nodeSize(nodes, n.id)) : '') : c === 'type' ? gpKind(n) : c === 'modified' ? finderDate(n.modified, false)
               : c === 'orig' ? gpPath(n.trashedFrom ?? 'desktop', nodes) : c === 'infolder' ? gpPath(n.parent ?? 'root', nodes) : ''}</td>)}
             <td />
@@ -351,7 +352,7 @@ function SearchPane({ win }: { win: Win }) {
   const nodes = useFS((st) => st.nodes);
   const run = () => {
     const nl = name.trim().toLowerCase(); const tl = text.trim().toLowerCase();
-    const res = Object.values(nodes).filter((n) => n.parent && n.kind !== 'volume' && !inTrash(nodes, n.id) && !isAncestor(nodes, 'system', n.id) && (scope === 'root' || isAncestor(nodes, scope, n.id)) && n.id !== scope
+    const res = Object.values(nodes).filter((n) => n.parent && n.kind !== 'volume' && isVisibleNode(n) && !inTrash(nodes, n.id) && !isAncestor(nodes, 'system', n.id) && (scope === 'root' || isAncestor(nodes, scope, n.id)) && n.id !== scope
       && (!nl || n.name.toLowerCase().includes(nl) || gpName(n).toLowerCase().includes(nl))
       && (!tl || (isTextNode(n) && (n.content ?? '').toLowerCase().includes(tl)))).map((n) => n.id);
     useWM.getState().setProps(win.id, { search: { name, text, scope, results: res }, view: 'details', sel: [] });

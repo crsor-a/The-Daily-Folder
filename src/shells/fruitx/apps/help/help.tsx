@@ -3,7 +3,7 @@ import { registerWindowType } from '../../windows/registry';
 import { Icon } from '../../icons/Icon';
 import type { AppId } from '../../../../core/fs';
 
-const HELP: Record<AppId, Record<string, string[]>> = {
+const HELP: Record<string, Record<string, string[]>> = {
   seeker: {
     'Getting around with Seeker': ['Seeker shows the files on Fruit HD. Click a folder in the sidebar to jump to it, or double-click a folder to open it.', 'Use the View buttons to switch between icons, a list and columns (⌘1, ⌘2, ⌘3).'],
     'Moving and copying files': ['Drag an item onto a folder to move it. Hold Option while dragging to make a copy instead.', 'You can also choose Edit ▸ Copy and then Edit ▸ Paste. In Fruit X, files can’t be cut and pasted — drag them, or copy and paste.'],
@@ -31,6 +31,26 @@ const HELP: Record<AppId, Record<string, string[]>> = {
     'Startup Disk': ['Fruit X Tabby and GlassPanes RT take turns as your computer. Startup Disk shows which one is available.'],
     'Your stats and history': ['About System shows your days played, streaks and every day you’ve submitted. Click a day to see its results.'],
   },
+};
+HELP.sorts = {
+  'Playing Sorts': ['Sorts arrives as a file named Sorts.sort in Tasks on days it’s in the lineup. Double-click it, then click Unpack today’s Sorts.', 'A folder appears in Tasks with four group folders and sixteen slips. Open each slip to read it, then drag it into the group where you think it belongs.'],
+  'When you’re done': ['You’re done when every group folder holds four slips. There’s nothing to save: submit your folder at submitfolder.org.', 'Sorts never tells you whether a group is right. You find out when you submit.'],
+  'Opening Sorts': ['Sorts only opens Sorts files. Opening the app by itself asks you to choose one; today’s is in Tasks.', 'Every copy of a day’s Sorts file opens the same puzzle, and your folder stays exactly as you left it.'],
+};
+HELP.pretenses = {
+  'Playing Pretenses': ['Pretenses arrives as a Pretenses file in Tasks on days it’s in the lineup. Double-click it and walk in.', 'Everyone at the gallery is talking about one word. You’re the only one who doesn’t know it. In each of three rounds they all say something about it, and you pick the line that fits best.', 'The word has nothing to do with the shape under the cloth.'],
+  'Naming the piece': ['After three rounds, type the word you think they mean and click Engrave it. Plurals and small typos are fine.', 'What you say and what you engrave can’t be taken back.'],
+  'Saving your answer': ['Choose File ▸ Save (or click Save Pretenses). Your answers are saved inside the Pretenses file itself.', 'Put the file in Finished and submit your folder. Everyone nods whatever you say, so don’t read anything into it.'],
+};
+HELP.autocomplete = {
+  'Playing Autocomplete': ['Autocomplete arrives as an Autocomplete file in Tasks on days it’s in the lineup. Double-click it and click Start.', 'There are three chats. Each opens with thirty seconds to read the history before the other side starts texting.'],
+  'Choosing a reply': ['Three suggested replies appear while they’re still typing. Use the arrow keys and Enter, press 1, 2 or 3, or click one.', 'You have fifteen seconds. If time runs out, Autocomplete sends the highlighted middle suggestion for you.', 'Every suggestion means well. What works depends on who you’re talking to: how they text, the words they use, and what they told you earlier.'],
+  'Leaving and saving': ['The clock keeps running if you close the window. If a reply comes due while you’re away, Autocomplete sends one for you, then waits until you’re back.', 'After the third chat, choose File ▸ Save (or click Save Autocomplete). Put the file in Finished and submit your folder. Nobody tells you how the chats went until then.'],
+};
+HELP.chesser = {
+  'Playing Chesser': ['Chesser arrives as Chesser.chsr in Tasks on days it’s in the lineup. Double-click it and click Begin.', 'Each of the five boards asks for the best next move. Click a piece to see where it can go, then click a square (or drag the piece).'],
+  'Undo and Continue': ['Changed your mind? Click Undo and play a different move.', 'Continue locks the board in and moves to the next one. You can’t go back to a board after you continue.'],
+  'Saving your game': ['After the fifth board, choose File ▸ Save (or click Save Chesser). Your moves are saved inside the Chesser file itself.', 'Put the saved file in Finished and submit your folder at submitfolder.org. Chesser never tells you how you did until then.'],
 };
 export function openHelp(app: AppId, topic?: string) {
   const topics = Object.keys(HELP[app]);

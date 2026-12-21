@@ -1,5 +1,6 @@
 // Original Fruit X Tabby icon set, drawn as SVG on a 128×128 grid. Nothing here is copied from any real OS.
 import { useId, type ReactElement } from 'react';
+import type { TicketBadge } from '../../../games/types';
 
 type G = (name: string) => string;
 type Draw = (g: G, u: (name: string) => string) => ReactElement;
@@ -90,6 +91,177 @@ function doc(kind: 'txt' | 'rtf' | 'generic' | 'image' | 'zip'): Draw {
     </>
   );
 }
+
+
+// ---------- games ----------
+const RIBBON_COLORS: [string, string, string][] = [['#e2775c', '#c8452c', '#8f2b18'], ['#93a75a', '#6b7f35', '#46561f'], ['#52648f', '#2c3a5c', '#18223a'], ['#dcb45a', '#b98a2e', '#7f5c16']];
+/** Sorts: a kraft cardboard bin with a paper scroll leaning out of it, tied with a cinnabar ribbon. */
+const sorts: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('sfront'), [[0, '#e6b676'], [1, '#b37d42']])}
+      {lin(g('sside'), [[0, '#a8743c'], [1, '#7f5427']])}
+      {lin(g('sin'), [[0, '#7a5127'], [1, '#3b240e']])}
+      {lin(g('sflap'), [[0, '#d9a868'], [1, '#c08a4c']])}
+      {lin(g('sbflap'), [[0, '#d7a666'], [1, '#b9844a']])}
+      {lin(g('sroll'), [[0, '#cdb98d'], [0.3, '#fffaf0'], [0.62, '#f2e5c8'], [1, '#b9a273']], 0, 0, 1, 0)}
+      {lin(g('srib'), [[0, '#8f2b18'], [0.45, '#d4553a'], [1, '#e98a70']], 0, 0, 1, 0)}
+      {lin(g('stail'), [[0, '#e2775c'], [1, '#a2321c']])}
+      {rad(g('sshadow'), [[0, 'rgba(0,0,0,.38)'], [1, 'rgba(0,0,0,0)']])}
+      {lin(g('sgloss'), [[0, 'rgba(255,255,255,.55)'], [1, 'rgba(255,255,255,0)']])}
+    </defs>
+    <ellipse cx="64" cy="114" rx="54" ry="8" fill={`url(#${g('sshadow')})`} />
+    <path d="M42 50 L114 56 L117 32 Q117 29 114 29 L46 24 Q43 24 43 27 Z" fill={`url(#${g('sbflap')})`} stroke="#8a5a28" strokeWidth="1.2" strokeLinejoin="round" />
+    <path d="M18 60 L42 50 L114 56 L92 66 Z" fill={`url(#${g('sin')})`} />
+    <path d="M18 60 L42 50 L31 34 Q29 32 27 34 L6 45 Q4 47 6 48 Z" fill={`url(#${g('sflap')})`} stroke="#8a5a28" strokeWidth="1.2" strokeLinejoin="round" />
+    <g transform="translate(66 42) rotate(23)">
+      <rect x="-12" y="-38" width="24" height="70" rx="5" fill={`url(#${g('sroll')})`} stroke="#9c8659" strokeWidth="1.2" />
+      <ellipse cx="0" cy="-38" rx="12" ry="4.2" fill="#f7eed9" stroke="#9c8659" strokeWidth="1.2" />
+      <ellipse cx="0" cy="-38" rx="7.5" ry="2.6" fill="none" stroke="#c4ad7c" strokeWidth="1.1" />
+      <ellipse cx="0" cy="-38" rx="3.4" ry="1.2" fill="#c4ad7c" />
+      <rect x="-12.6" y="-8" width="25.2" height="9" fill={`url(#${g('srib')})`} stroke="#7a2412" strokeWidth=".8" />
+      <path d="M-11 -7 h22" stroke="#f3a48f" strokeWidth="1" opacity=".8" />
+      <path d="M12 -5 C20 -14 28 -10 25 -3 C23 2 16 0 12 -2 Z M12 -2 C20 4 24 12 18 13 C13 14 12 6 12 1 Z" fill="#c8452c" stroke="#7a2412" strokeWidth=".9" />
+      <rect x="9.5" y="-6.5" width="6" height="6" rx="1.6" fill="#d4553a" stroke="#7a2412" strokeWidth=".8" />
+    </g>
+    <path d="M92 66 L114 56 L111 102 L90 113 Z" fill={`url(#${g('sside')})`} stroke="#6f4820" strokeWidth="1.2" strokeLinejoin="round" />
+    <path d="M18 60 L92 66 L90 113 L20 108 Z" fill={`url(#${g('sfront')})`} stroke="#7d5124" strokeWidth="1.2" strokeLinejoin="round" />
+    <path d="M18 60 L92 66 L94 80 Q94 82 92 82 L18 76 Q16 76 16 74 Z" fill={`url(#${g('sflap')})`} stroke="#8a5a28" strokeWidth="1.2" strokeLinejoin="round" />
+    <path d={`M17 75 ${Array.from({ length: 19 }, (_, i) => `q2 ${i % 2 ? 1.6 : -1.6} 4 .33`).join(' ')}`} fill="none" stroke="#9c6a32" strokeWidth=".9" />
+    <path d="M20 62 L90 68" stroke="#f5d3a0" strokeWidth="1.4" opacity=".85" />
+    <g transform="translate(55 95) skewY(4.6)" opacity=".78">
+      <rect x="-21" y="-8" width="42" height="15" rx="2.2" fill="none" stroke="#3a2614" strokeWidth="1.6" />
+      <text x="0" y="3.6" textAnchor="middle" fontSize="9" fontWeight="800" fontFamily="Georgia, serif" fill="#3a2614" letterSpacing="1.6">SORTS</text>
+    </g>
+    <path d="M77 50 C80 62 84 70 80 84 C77 95 82 100 84 108 L79 104 L75 111 C74 101 71 94 73 84 C76 72 71 62 70 52 Z" fill={`url(#${g('stail')})`} stroke="#7a2412" strokeWidth=".9" />
+    <path d="M18 60 L92 66 L90 80 L18 74 Z" fill={`url(#${g('sgloss')})`} opacity=".35" />
+  </>
+);
+
+/** Chesser: a glassy black-and-white board in perspective, a dark metallic knight, a glossy "!". */
+function perspectiveBoard(back: [number, number, number], front: [number, number, number], n = 4) {
+  // back/front: [y, xLeft, xRight]; rows spaced a little wider toward the viewer
+  const row = (t: number) => { const k = Math.pow(t, 0.85); return { y: back[0] + (front[0] - back[0]) * k, l: back[1] + (front[1] - back[1]) * k, r: back[2] + (front[2] - back[2]) * k }; };
+  const cells: { d: string; dark: boolean }[] = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const a = row(i / n), b = row((i + 1) / n);
+    const x = (rw: { l: number; r: number }, u: number) => rw.l + (rw.r - rw.l) * u;
+    cells.push({ dark: (i + j) % 2 === 1, d: `M${x(a, j / n)} ${a.y} L${x(a, (j + 1) / n)} ${a.y} L${x(b, (j + 1) / n)} ${b.y} L${x(b, j / n)} ${b.y} Z` });
+  }
+  return cells;
+}
+const CHESS_CELLS = perspectiveBoard([70, 26, 102], [104, 6, 122]);
+const chesser: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('cl'), [[0, '#ffffff'], [1, '#c9ccd2']], 0, 0, 1, 1)}
+      {lin(g('cd'), [[0, '#4a515b'], [1, '#0d0f12']], 0, 0, 1, 1)}
+      {lin(g('ce'), [[0, '#2b3036'], [1, '#08090b']])}
+      {lin(g('kn'), [[0, '#9aa3ae'], [0.35, '#3a4048'], [1, '#08090b']], 0, 0, 1, 1)}
+      {lin(g('kr'), [[0, 'rgba(255,255,255,.7)'], [0.3, 'rgba(255,255,255,.05)'], [0.5, 'rgba(255,255,255,0)']], 0, 0, 1, 0)}
+      {lin(g('bang'), [[0, '#ffe3a8'], [0.4, '#ffbb4f'], [1, '#d97c0c']], 0, 0, 1, 1)}
+      {lin(g('gl'), [[0, 'rgba(255,255,255,.55)'], [0.4, 'rgba(255,255,255,.08)'], [0.5, 'rgba(255,255,255,0)']], 0, 0, 1, 1)}
+      {rad(g('csh'), [[0, 'rgba(0,0,0,.45)'], [1, 'rgba(0,0,0,0)']])}
+      <clipPath id={g('cb')}><path d="M26 70 L102 70 L122 104 L6 104 Z" /></clipPath>
+    </defs>
+    <ellipse cx="64" cy="114" rx="60" ry="7" fill={`url(#${g('csh')})`} />
+    <path d="M6 104 L122 104 L122 111 Q122 113 120 113 H8 Q6 113 6 111 Z" fill={`url(#${g('ce')})`} />
+    <g clipPath={`url(#${g('cb')})`}>
+      {CHESS_CELLS.map((c, i) => <path key={i} d={c.d} fill={c.dark ? `url(#${g('cd')})` : `url(#${g('cl')})`} />)}
+      <path d="M26 70 L102 70 L122 104 L6 104 Z" fill={`url(#${g('gl')})`} />
+    </g>
+    <path d="M26 70 L102 70 L122 104 L6 104 Z" fill="none" stroke="#1a1d22" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d="M7 104.6 H121" stroke="rgba(255,255,255,.55)" strokeWidth="1" />
+    <ellipse cx="62" cy="94" rx="26" ry="5" fill="rgba(0,0,0,.45)" />
+    <g transform="translate(20 18) scale(.8)">
+      <path d="M33 75 C33 63 39 55 46 49 C39 51 31 55 26 53 C21 51 20 45 24 42 L39 29 C41 22 46 16 52 14 L54 7 L59 14 C70 17 76 29 76 43 C76 57 69 67 67 75 Z" fill={`url(#${g('kn')})`} stroke="#030405" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M33 75 C33 63 39 55 46 49 C39 51 31 55 26 53 C21 51 20 45 24 42 L39 29 C41 22 46 16 52 14 L54 7 L59 14 C70 17 76 29 76 43 C76 57 69 67 67 75 Z" fill={`url(#${g('kr')})`} />
+      <path d="M21 89 Q21 82 28 81 H72 Q79 82 79 89 V91 H21 Z M29 81 Q29 76 35 75 H65 Q71 76 71 81 Z" fill={`url(#${g('kn')})`} stroke="#030405" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M58 17 C67 23 71 35 70 50" stroke="#a7b0bb" strokeWidth="2" fill="none" opacity=".7" strokeLinecap="round" />
+      <circle cx="46" cy="27" r="2.8" fill="#d4dbe3" />
+    </g>
+    <g transform="rotate(12 100 28)">
+      <rect x="93.5" y="4" width="14" height="30" rx="7" fill={`url(#${g('bang')})`} stroke="#8a4a00" strokeWidth="1.2" />
+      <circle cx="100.5" cy="42" r="7" fill={`url(#${g('bang')})`} stroke="#8a4a00" strokeWidth="1.2" />
+      <rect x="96.5" y="7" width="3.4" height="17" rx="1.7" fill="rgba(255,255,255,.75)" />
+      <circle cx="98" cy="39.5" r="2" fill="rgba(255,255,255,.75)" />
+    </g>
+  </>
+);
+
+/** Autocomplete: a black glass tile, a blue chat bubble with a text cursor and the ghost of the rest of the word. */
+const autocomplete: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('at'), [[0, '#2e3036'], [0.5, '#111216'], [1, '#030304']])}
+      {lin(g('ab'), [[0, '#6fb0ff'], [0.55, '#2f7bff'], [1, '#1846d8']], 0, 0, 1, 1)}
+      {lin(g('ag'), [[0, 'rgba(255,255,255,.4)'], [1, 'rgba(255,255,255,0)']])}
+      {rad(g('ash'), [[0, 'rgba(0,0,0,.4)'], [1, 'rgba(0,0,0,0)']])}
+    </defs>
+    <ellipse cx="64" cy="118" rx="50" ry="6" fill={`url(#${g('ash')})`} />
+    <rect x="10" y="8" width="108" height="108" rx="26" fill={`url(#${g('at')})`} stroke="#000" strokeWidth="1.5" />
+    <rect x="12" y="10" width="104" height="104" rx="24" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="1.2" />
+    <rect x="62" y="24" width="40" height="12" rx="6" fill="#26282e" stroke="rgba(255,255,255,.1)" />
+    <rect x="68" y="28.5" width="22" height="3" rx="1.5" fill="#6d7079" />
+    <path d="M30 42 H98 Q108 42 108 52 V80 Q108 90 98 90 H56 L38 104 L40 90 H30 Q20 90 20 80 V52 Q20 42 30 42 Z" fill={`url(#${g('ab')})`} stroke="#0f2f9a" strokeWidth="1.2" />
+    <path d="M30 44 H98 Q106 44 106 52 V58 Q64 66 22 58 V52 Q22 44 30 44 Z" fill={`url(#${g('ag')})`} />
+    <rect x="31" y="58" width="24" height="7" rx="3.5" fill="#fff" />
+    <rect x="62" y="58" width="30" height="7" rx="3.5" fill="#fff" opacity=".38" />
+    <rect x="57" y="53" width="3.2" height="18" rx="1.6" fill="#fff" />
+    <rect x="31" y="72" width="38" height="7" rx="3.5" fill="#fff" opacity=".38" />
+  </>
+);
+
+/** Pretenses: a red cloth draped over something on a white pedestal, with a brass plaque. */
+const pretenses: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('pr'), [[0, '#ee3a52'], [0.5, '#c4142e'], [1, '#6f0818']])}{lin(g('pp'), [[0, '#ffffff'], [0.7, '#eceae7'], [1, '#bdbbb7']], 0, 0, 1, 0)}{lin(g('pb'), [[0, '#f5dc9d'], [0.5, '#c79a45'], [1, '#8d6824']], 0, 0, 1, 1)}
+      {lin(g('pf'), [[0, 'rgba(70,3,14,.85)'], [0.5, 'rgba(255,120,140,.7)'], [1, 'rgba(80,4,18,.8)']], 0, 0, 1, 0)}{rad(g('ps'), [[0, 'rgba(255,215,222,.9)'], [1, 'rgba(255,120,140,0)']], 0.36, 0.2, 0.5)}{rad(g('pq'), [[0, 'rgba(0,0,0,.42)'], [1, 'rgba(0,0,0,0)']])}
+    </defs>
+    <ellipse cx="64" cy="118" rx="50" ry="8" fill={`url(#${g('pq')})`} />
+    <path d="M36 68 H92 L95 116 H33 Z" fill={`url(#${g('pp')})`} stroke="#a5a39f" strokeWidth="1" />
+    <rect x="46" y="93" width="36" height="13" rx="1.500" fill={`url(#${g('pb')})`} stroke="#6e5019" strokeWidth="1" /><path d="M52 98 h24 M56 101.500 h16" stroke="#6e5019" strokeWidth="1.400" />
+    <g transform="translate(-4 -3) scale(.62 .52)">
+      <path d="M99 14 C117 7 131 20 137 38 C148 45 160 54 163 76 C169 104 180 128 189 166 C184 174 178 166 171 171 C164 181 157 168 149 172 C142 184 133 170 125 174 C116 187 107 171 99 175 C90 185 82 170 73 173 C64 182 57 168 49 171 C42 176 34 169 29 168 C38 130 47 112 53 88 C57 66 68 58 76 50 C80 34 85 20 99 14 Z" fill={`url(#${g('pr')})`} stroke="#5a0613" strokeWidth="2" />
+      <path d="M94 38 C84 78 68 122 52 166 L68 168 C80 122 94 84 101 42 Z M116 34 C116 84 102 128 98 170 L116 170 C120 128 128 82 123 38 Z M138 46 C146 84 150 126 156 166 L170 166 C164 126 158 84 146 50 Z" fill={`url(#${g('pf')})`} />
+      <path d="M99 14 C117 7 131 20 137 38 C148 45 160 54 163 76 C169 104 180 128 189 166 C184 174 178 166 171 171 C164 181 157 168 149 172 C142 184 133 170 125 174 C116 187 107 171 99 175 C90 185 82 170 73 173 C64 182 57 168 49 171 C42 176 34 169 29 168 C38 130 47 112 53 88 C57 66 68 58 76 50 C80 34 85 20 99 14 Z" fill={`url(#${g('ps')})`} />
+      <path d="M88 32 C96 18 114 18 124 36" stroke="#ffd5db" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".8" />
+    </g>
+  </>
+);
+/** A Fruit X document owned by an app: a dog-eared page with the app's icon on it. */
+function docWithApp(app: Draw): Draw {
+  return (g, u) => (
+    <>
+      <defs>
+        {lin(g('pg'), [[0, '#ffffff'], [1, '#eef0f3']])}
+        {lin(g('fold'), [[0, '#ffffff'], [1, '#d5d9de']], 0, 0, 1, 1)}
+      </defs>
+      <path d="M26 8 h52 l26 26 v86 H26z" fill={`url(#${g('pg')})`} stroke="#9aa1a9" strokeWidth="1.5" />
+      <path d="M78 8 v26 h26" fill={`url(#${g('fold')})`} stroke="#9aa1a9" strokeWidth="1.5" strokeLinejoin="round" />
+      <g transform="translate(28 42) scale(.58)">{app(g, u)}</g>
+    </>
+  );
+}
+/** A folder a program decorated: a ribbon tied around it, or the program's emblem on the front. */
+function ribbonFolder(i: number): Draw {
+  const [light, mid, dark] = RIBBON_COLORS[i];
+  return (g, u) => (
+    <>
+      {folder()(g, u)}
+      <defs>{lin(g('rb'), [[0, dark], [0.35, mid], [0.7, light], [1, mid]], 0, 0, 1, 0)}</defs>
+      <rect x="57" y="40" width="14" height="69" fill={`url(#${g('rb')})`} stroke={dark} strokeWidth=".8" />
+      <g transform="translate(64 44) scale(1.35)">
+        <path d="M-2 2 L-8 14 L-5.5 12.5 L-4 16 Z M2 2 L8 14 L5.5 12.5 L4 16 Z" fill={dark} />
+        <path d="M-2 -1 C-10 -12 -21 -10 -18 -1 C-16 5 -8 3 -2 1 Z M2 -1 C10 -12 21 -10 18 -1 C16 5 8 3 2 1 Z" fill={mid} stroke={dark} strokeWidth=".8" />
+        <path d="M-14 -4 C-11 -8 -7 -6 -4 -2" stroke={light} strokeWidth="1.1" fill="none" />
+        <rect x="-3.5" y="-3.5" width="7" height="7" rx="2" fill={mid} stroke={dark} strokeWidth=".8" />
+      </g>
+    </>
+  );
+}
+const sortsFolder: Draw = (g, u) => (<>{folder()(g, u)}<g transform="translate(37 44) scale(.42)">{sorts(g, u)}</g></>);
 
 // ---------- app icons ----------
 const catFace = (g: G) => (
@@ -493,12 +665,37 @@ const DRAWS: Record<string, Draw> = {
   cornucopia, 'cornucopia-mono': cornucopiaMono,
   accounts, appearance, wallpaper: wallpaperIcon, startupdisk: startupDisk, aboutsystem: aboutSystem,
   'downloads-stack': downloadsStack, 'lock-closed': lockClosed, 'lock-open': lockOpen, caution, glasspanes,
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses),
+  'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 USER_PICTURES.forEach((p, i) => { DRAWS[`user-${i}`] = p.draw; });
 
 export type IconName = keyof typeof DRAWS | string;
 
-export function Icon({ name, size = 32, className, style, badge, title }: { name: IconName; size?: number; className?: string; style?: React.CSSProperties; badge?: 'alias'; title?: string }) {
+/** A game file's corner badge: nothing, a grey progress ring (how far, not how well), or a green check. */
+function statusBadge(g: G, st: TicketBadge) {
+  if (st.kind === 'none') return null;
+  if (st.kind === 'done') return (
+    <g>
+      <defs>{lin(g('ok'), [[0, '#8be07f'], [0.5, '#3fb23a'], [1, '#23861f']])}</defs>
+      <circle cx="100" cy="100" r="23" fill="rgba(0,0,0,.25)" transform="translate(0 2)" />
+      <circle cx="100" cy="100" r="22" fill={`url(#${g('ok')})`} stroke="#fff" strokeWidth="3.5" />
+      <path d="M89 100 l8 8 l14 -16" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M84 92 q16 -14 32 0" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+  const C = 2 * Math.PI * 13;
+  return (
+    <g>
+      <circle cx="100" cy="100" r="23" fill="rgba(0,0,0,.22)" transform="translate(0 2)" />
+      <circle cx="100" cy="100" r="22" fill="#f6f6f6" stroke="#fff" strokeWidth="3.5" />
+      <circle cx="100" cy="100" r="13" fill="none" stroke="#d3d3d3" strokeWidth="6" />
+      <circle cx="100" cy="100" r="13" fill="none" stroke="#7b7f86" strokeWidth="6" strokeDasharray={`${Math.max(0.001, st.value) * C} ${C}`} transform="rotate(-90 100 100)" />
+    </g>
+  );
+}
+
+export function Icon({ name, size = 32, className, style, badge, title, status }: { name: IconName; size?: number; className?: string; style?: React.CSSProperties; badge?: 'alias'; title?: string; status?: TicketBadge | null }) {
   const id = useId().replace(/:/g, '');
   const g: G = (n) => `${id}-${n}`;
   const draw = DRAWS[name] ?? DRAWS.generic;
@@ -507,6 +704,7 @@ export function Icon({ name, size = 32, className, style, badge, title }: { name
       {title && <title>{title}</title>}
       {draw(g, g)}
       {badge === 'alias' && alias(g, g)}
+      {status && statusBadge(g, status)}
     </svg>
   );
 }

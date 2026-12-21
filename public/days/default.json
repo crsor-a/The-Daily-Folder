@@ -17,7 +17,8 @@
   "update": {
     "title": "Today",
     "notes": [
-      "The Daily Folder is in alpha. Puzzle modes arrive in a future update."
+      "The Daily Folder is in alpha.",
+      "New: Sorts, Chesser, Autocomplete and Pretenses. Look for their files in Tasks."
     ]
   },
   "aboutEgg": "No cats were harmed in the making of this operating system.",
@@ -25,7 +26,1313 @@
   "tasks": [
     {
       "name": "Read Me.txt",
-      "content": "Welcome to The Daily Folder.\n\nEvery day at midnight, new files show up here in Tasks.\n\n1. Open the files and solve them.\n2. Put what you make in the Finished folder.\n3. Open your web browser (Sahara on Fruit X, Internet Ruminator on GlassPanes) and submit your folder at submitfolder.org.\n\nThe Daily Folder is in alpha: puzzles arrive in a future update. You can still submit your folder to start your streak.\n"
+      "content": "Welcome to The Daily Folder.\n\nEvery day at midnight, new files show up here in Tasks.\n\n1. Open the files and solve them. Game files (like Sorts.sort) open their game.\n2. Put what you make in the Finished folder.\n3. Open your web browser (Sahara on Fruit X, Internet Ruminator on GlassPanes) and submit your folder at submitfolder.org.\n\nThe Daily Folder is in alpha: more games arrive in future updates. You can still submit your folder to start your streak.\n"
     }
-  ]
+  ],
+  "games": {
+    "sorts": {
+      "groups": [
+        {
+          "name": "Things with shells",
+          "items": [
+            "Turtle",
+            "Taco",
+            "Pistachio",
+            "Snail"
+          ]
+        },
+        {
+          "name": "___cake",
+          "items": [
+            "Pan",
+            "Cup",
+            "Cheese",
+            "Sponge"
+          ]
+        },
+        {
+          "name": "Keys on a keyboard",
+          "items": [
+            "Shift",
+            "Escape",
+            "Tab",
+            "Enter"
+          ]
+        },
+        {
+          "name": "___board",
+          "items": [
+            "Snow",
+            "Skate",
+            "Dash",
+            "Clip"
+          ]
+        }
+      ]
+    },
+    "chesser": {
+      "boards": [
+        {
+          "fen": "r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1",
+          "best": "a8a1"
+        },
+        {
+          "fen": "7k/R7/5N2/8/8/8/8/2K5 w - - 0 1",
+          "best": "a7h7"
+        },
+        {
+          "fen": "6k1/8/8/8/4n3/8/6PP/6RK b - - 0 1",
+          "best": "e4f2"
+        },
+        {
+          "fen": "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
+          "best": "g5f7"
+        },
+        {
+          "fen": "6k1/5ppp/8/8/8/1q6/5PPP/2N3K1 b - - 0 1",
+          "best": "b3d1"
+        }
+      ]
+    },
+    "autocomplete": {
+      "chats": [
+        {
+          "id": "angeline",
+          "people": [
+            {
+              "id": "angeline",
+              "name": "Angeline",
+              "color": "#e0569b"
+            }
+          ],
+          "goal": "Talk Angeline out of texting Dev tonight.",
+          "history": [
+            {
+              "from": "angeline",
+              "text": "BESTIEEE",
+              "day": "Wednesday"
+            },
+            {
+              "from": "angeline",
+              "text": "the matcha place on 5th is closing 😭😭"
+            },
+            {
+              "from": "me",
+              "text": "noooo not the matcha place"
+            },
+            {
+              "from": "angeline",
+              "text": "LITERALLY my whole personality is gone"
+            },
+            {
+              "from": "angeline",
+              "text": "anyway i finally asked dev to dinner 🫣"
+            },
+            {
+              "from": "angeline",
+              "text": "friday at 7!!!"
+            },
+            {
+              "from": "me",
+              "text": "omg finally"
+            },
+            {
+              "from": "angeline",
+              "text": "im wearing the green dress dont let me chicken out"
+            },
+            {
+              "from": "me",
+              "text": "you’re gonna look insane (good)",
+              "day": "Friday"
+            },
+            {
+              "from": "angeline",
+              "text": "😭🫶"
+            }
+          ],
+          "start": "t1",
+          "turns": {
+            "t1": {
+              "burst": [
+                {
+                  "from": "angeline",
+                  "text": "girl are you up"
+                },
+                {
+                  "from": "angeline",
+                  "text": "ok dont be mad"
+                },
+                {
+                  "from": "angeline",
+                  "text": "i typed out a text to dev"
+                },
+                {
+                  "from": "angeline",
+                  "text": "its like a paragraph 😭"
+                },
+                {
+                  "from": "angeline",
+                  "text": "he walked me home at 10 and said “this was nice” and then NOTHING"
+                }
+              ],
+              "options": [
+                {
+                  "text": "omg girl i’m up 😭 read it to me",
+                  "next": "t2",
+                  "mood": 2
+                },
+                {
+                  "text": "I’m up. Before you send anything, how are you feeling?",
+                  "next": "t2",
+                  "mood": -1
+                },
+                {
+                  "text": "wait he walked you home at midnight?? thats kinda romantic",
+                  "next": "t2",
+                  "mood": -2,
+                  "reply": [
+                    {
+                      "from": "angeline",
+                      "text": "10*"
+                    },
+                    {
+                      "from": "angeline",
+                      "text": "but ok"
+                    }
+                  ]
+                }
+              ]
+            },
+            "t2": {
+              "burst": [
+                {
+                  "from": "angeline",
+                  "text": "ok ok here it goes"
+                },
+                {
+                  "from": "angeline",
+                  "text": "“hey!! i had the best time friday and i was wondering if you felt the same way bc i dont know where we stand”"
+                },
+                {
+                  "from": "angeline",
+                  "text": "AND THEN i put a little 🫶"
+                },
+                {
+                  "from": "angeline",
+                  "text": "is the 🫶 too much"
+                },
+                {
+                  "from": "angeline",
+                  "text": "be honest"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "angeline",
+                  "text": "here"
+                },
+                {
+                  "from": "angeline",
+                  "text": "“hey!! i had the best time friday and i was wondering if you felt the same way bc i dont know where we stand”"
+                },
+                {
+                  "from": "angeline",
+                  "text": "and a 🫶"
+                },
+                {
+                  "from": "angeline",
+                  "text": "too much?"
+                }
+              ],
+              "options": [
+                {
+                  "text": "the 🫶 is cute but its 2am bestie… thats a daylight text ✨",
+                  "next": "t3",
+                  "mood": 2
+                },
+                {
+                  "text": "Honestly it’s a sweet message. Maybe just sleep on it?",
+                  "next": "t3",
+                  "mood": 0
+                },
+                {
+                  "text": "LMAOOO the 🫶 is sending me 💀",
+                  "next": "t3",
+                  "mood": -1,
+                  "reply": [
+                    {
+                      "from": "angeline",
+                      "text": "ok rude"
+                    },
+                    {
+                      "from": "angeline",
+                      "text": "😭"
+                    }
+                  ]
+                }
+              ]
+            },
+            "t3": {
+              "burst": [
+                {
+                  "from": "angeline",
+                  "text": "ur right ur right"
+                },
+                {
+                  "from": "angeline",
+                  "text": "daylight text"
+                },
+                {
+                  "from": "angeline",
+                  "text": "but what if hes up rn thinking the same thing"
+                },
+                {
+                  "from": "angeline",
+                  "text": "like what if hes typing to ME"
+                },
+                {
+                  "from": "angeline",
+                  "text": "the universe could be aligning"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "angeline",
+                  "text": "idk"
+                },
+                {
+                  "from": "angeline",
+                  "text": "what if hes up thinking the same thing"
+                },
+                {
+                  "from": "angeline",
+                  "text": "what if hes typing to me"
+                }
+              ],
+              "options": [
+                {
+                  "text": "if he was typing to you he’d have sent it by now girl 😭",
+                  "next": "t4",
+                  "mood": 1
+                },
+                {
+                  "text": "then he can text YOU first ✨ you already asked him to dinner",
+                  "next": "t4",
+                  "mood": 2
+                },
+                {
+                  "text": "The universe might be aligning! You never know 🤞",
+                  "next": "t4",
+                  "mood": -2
+                }
+              ]
+            },
+            "t4": {
+              "burst": [
+                {
+                  "from": "angeline",
+                  "text": "ok youre right"
+                },
+                {
+                  "from": "angeline",
+                  "text": "I ASKED HIM"
+                },
+                {
+                  "from": "angeline",
+                  "text": "the ball is literally in his court"
+                },
+                {
+                  "from": "angeline",
+                  "text": "ugh"
+                },
+                {
+                  "from": "angeline",
+                  "text": "i just need to stop staring at my phone"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "angeline",
+                  "text": "ok"
+                },
+                {
+                  "from": "angeline",
+                  "text": "i guess"
+                },
+                {
+                  "from": "angeline",
+                  "text": "i just need to stop staring at my phone"
+                }
+              ],
+              "options": [
+                {
+                  "text": "phone face down and tell me about the green dress 😭 did he say anything",
+                  "next": "t5",
+                  "mood": 2
+                },
+                {
+                  "text": "phone across the room. matcha tomorrow to debrief? 🍵",
+                  "next": "t5",
+                  "mood": -1,
+                  "reply": [
+                    {
+                      "from": "angeline",
+                      "text": "the matcha place closed 😭😭"
+                    },
+                    {
+                      "from": "angeline",
+                      "text": "but yes"
+                    }
+                  ]
+                },
+                {
+                  "text": "Want to call instead? Might help to talk it out.",
+                  "next": "t5",
+                  "mood": 0,
+                  "reply": [
+                    {
+                      "from": "angeline",
+                      "text": "its 2am my roommate will kill me"
+                    }
+                  ]
+                }
+              ]
+            },
+            "t5": {
+              "burst": [
+                {
+                  "from": "angeline",
+                  "text": "he said i looked “really good” 😭"
+                },
+                {
+                  "from": "angeline",
+                  "text": "REALLY good"
+                },
+                {
+                  "from": "angeline",
+                  "text": "not just good"
+                },
+                {
+                  "from": "angeline",
+                  "text": "ok im deleting the paragraph"
+                },
+                {
+                  "from": "angeline",
+                  "text": "wait no im saving it to drafts"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "angeline",
+                  "text": "he said i looked good"
+                },
+                {
+                  "from": "angeline",
+                  "text": "ok im deleting it"
+                },
+                {
+                  "from": "angeline",
+                  "text": "actually drafts"
+                }
+              ],
+              "options": [
+                {
+                  "text": "drafts is valid 😭 future angeline can decide in the daylight ✨",
+                  "next": null,
+                  "mood": 2
+                },
+                {
+                  "text": "girl delete it delete it delete it 🔥",
+                  "next": null,
+                  "mood": 0
+                },
+                {
+                  "text": "Drafts are fine. Get some sleep, okay?",
+                  "next": null,
+                  "mood": -1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "marcus",
+          "people": [
+            {
+              "id": "marcus",
+              "name": "Marcus",
+              "color": "#3f9e6e"
+            }
+          ],
+          "goal": "Get Marcus to still come to your birthday dinner on Saturday.",
+          "history": [
+            {
+              "from": "me",
+              "text": "you still good for saturday",
+              "day": "Monday"
+            },
+            {
+              "from": "marcus",
+              "text": "yeah"
+            },
+            {
+              "from": "marcus",
+              "text": "shift ends at 6 so ill be there"
+            },
+            {
+              "from": "me",
+              "text": "rosas at 7:30"
+            },
+            {
+              "from": "marcus",
+              "text": "bet"
+            },
+            {
+              "from": "marcus",
+              "text": "dont make me sing happy birthday"
+            },
+            {
+              "from": "me",
+              "text": "no promises"
+            },
+            {
+              "from": "marcus",
+              "text": "💀"
+            },
+            {
+              "from": "marcus",
+              "text": "yo",
+              "day": "Thursday"
+            },
+            {
+              "from": "marcus",
+              "text": "nvm"
+            }
+          ],
+          "start": "t1",
+          "turns": {
+            "t1": {
+              "burst": [
+                {
+                  "from": "marcus",
+                  "text": "bro"
+                },
+                {
+                  "from": "marcus",
+                  "text": "they towed my car"
+                },
+                {
+                  "from": "marcus",
+                  "text": "outside the gym"
+                },
+                {
+                  "from": "marcus",
+                  "text": "i was in there 40 minutes"
+                },
+                {
+                  "from": "marcus",
+                  "text": "180 to get it back"
+                }
+              ],
+              "options": [
+                {
+                  "text": "nah thats crazy. 180?? where’d they take it",
+                  "next": "t2",
+                  "mood": 2
+                },
+                {
+                  "text": "omg noooo 😭 I’m so sorry, that’s literally the worst",
+                  "next": "t2",
+                  "mood": -2,
+                  "reply": [
+                    {
+                      "from": "marcus",
+                      "text": "yeah"
+                    }
+                  ]
+                },
+                {
+                  "text": "Ugh, that’s awful. Do you need a ride to get it?",
+                  "next": "t2",
+                  "mood": 0,
+                  "reply": [
+                    {
+                      "from": "marcus",
+                      "text": "nah its fine"
+                    }
+                  ]
+                }
+              ]
+            },
+            "t2": {
+              "burst": [
+                {
+                  "from": "marcus",
+                  "text": "some lot on 9th"
+                },
+                {
+                  "from": "marcus",
+                  "text": "they close at 7"
+                },
+                {
+                  "from": "marcus",
+                  "text": "and i got work tmrw at 2"
+                },
+                {
+                  "from": "marcus",
+                  "text": "lowkey might skip saturday"
+                },
+                {
+                  "from": "marcus",
+                  "text": "not feeling it ngl"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "marcus",
+                  "text": "lot on 9th"
+                },
+                {
+                  "from": "marcus",
+                  "text": "might skip saturday"
+                },
+                {
+                  "from": "marcus",
+                  "text": "not feeling it"
+                }
+              ],
+              "options": [
+                {
+                  "text": "nah you’re coming. rosas has the good garlic bread",
+                  "next": "t3",
+                  "mood": 1
+                },
+                {
+                  "text": "Totally understand if you need a break. No pressure at all!",
+                  "next": "t3",
+                  "mood": -2,
+                  "reply": [
+                    {
+                      "from": "marcus",
+                      "text": "ok"
+                    }
+                  ]
+                },
+                {
+                  "text": "i get it bro but it won’t be the same without you fr",
+                  "next": "t3",
+                  "mood": 0
+                }
+              ]
+            },
+            "t3": {
+              "burst": [
+                {
+                  "from": "marcus",
+                  "text": "idk man"
+                },
+                {
+                  "from": "marcus",
+                  "text": "im out 180"
+                },
+                {
+                  "from": "marcus",
+                  "text": "and now i gotta uber to the lot"
+                },
+                {
+                  "from": "marcus",
+                  "text": "this week is cooked"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "marcus",
+                  "text": "idk"
+                },
+                {
+                  "from": "marcus",
+                  "text": "out 180"
+                },
+                {
+                  "from": "marcus",
+                  "text": "week is cooked"
+                }
+              ],
+              "options": [
+                {
+                  "text": "omg I totally understand how you feel king 💛 your feelings are so valid",
+                  "next": "t4",
+                  "mood": -3,
+                  "reply": [
+                    {
+                      "from": "marcus",
+                      "text": "mf am i gay"
+                    },
+                    {
+                      "from": "marcus",
+                      "text": "why are you responding like that 💀"
+                    }
+                  ]
+                },
+                {
+                  "text": "say less. drinks on me saturday, you’re not paying for anything",
+                  "next": "t4",
+                  "mood": 2
+                },
+                {
+                  "text": "that sucks fr. want me to drive you to the lot after?",
+                  "next": "t4",
+                  "mood": 1
+                }
+              ]
+            },
+            "t4": {
+              "burst": [
+                {
+                  "from": "marcus",
+                  "text": "ok wait"
+                },
+                {
+                  "from": "marcus",
+                  "text": "free drinks"
+                },
+                {
+                  "from": "marcus",
+                  "text": "ok"
+                },
+                {
+                  "from": "marcus",
+                  "text": "what time again"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "marcus",
+                  "text": "ok"
+                },
+                {
+                  "from": "marcus",
+                  "text": "what time"
+                }
+              ],
+              "options": [
+                {
+                  "text": "7:30. come straight from your shift",
+                  "next": "t5",
+                  "mood": 2
+                },
+                {
+                  "text": "8. you get off at 7:30 right?",
+                  "next": "t5",
+                  "mood": -2,
+                  "reply": [
+                    {
+                      "from": "marcus",
+                      "text": "shift ends at 6"
+                    },
+                    {
+                      "from": "marcus",
+                      "text": "and you said 7:30"
+                    }
+                  ]
+                },
+                {
+                  "text": "7:30 at rosas! can’t wait 🎉",
+                  "next": "t5",
+                  "mood": 0
+                }
+              ]
+            },
+            "t5": {
+              "burst": [
+                {
+                  "from": "marcus",
+                  "text": "bet"
+                },
+                {
+                  "from": "marcus",
+                  "text": "still not singing tho"
+                },
+                {
+                  "from": "marcus",
+                  "text": "dont even try it"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "marcus",
+                  "text": "ok"
+                },
+                {
+                  "from": "marcus",
+                  "text": "not singing"
+                }
+              ],
+              "options": [
+                {
+                  "text": "no promises 💀",
+                  "next": null,
+                  "mood": 2
+                },
+                {
+                  "text": "haha fair enough! see you there",
+                  "next": null,
+                  "mood": -1
+                },
+                {
+                  "text": "we’ll see 😏",
+                  "next": null,
+                  "mood": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "lake",
+          "title": "lake trip 🛶",
+          "people": [
+            {
+              "id": "priya",
+              "name": "Priya",
+              "color": "#d98a2b"
+            },
+            {
+              "id": "jo",
+              "name": "Jo",
+              "color": "#7a5cff"
+            },
+            {
+              "id": "sam",
+              "name": "Sam",
+              "color": "#2fa6b8"
+            }
+          ],
+          "goal": "Get everyone to agree on the $480 cabin deposit before Friday, without steamrolling Sam.",
+          "history": [
+            {
+              "from": "priya",
+              "text": "Okay, I found the cabin. It’s $480 for the deposit, due Friday.",
+              "day": "Tuesday"
+            },
+            {
+              "from": "jo",
+              "text": "THE ONE WITH THE HOT TUB???"
+            },
+            {
+              "from": "priya",
+              "text": "Yes, the one with the hot tub."
+            },
+            {
+              "from": "sam",
+              "text": "oh nice"
+            },
+            {
+              "from": "jo",
+              "text": "im broke till the 15th btw 💀"
+            },
+            {
+              "from": "priya",
+              "text": "Noted."
+            },
+            {
+              "from": "me",
+              "text": "hot tub is non negotiable"
+            },
+            {
+              "from": "sam",
+              "text": "i might be a little tight this month but its fine"
+            },
+            {
+              "from": "jo",
+              "text": "WE RIDE AT DAWN"
+            },
+            {
+              "from": "priya",
+              "text": "We ride at 10am. Check-in is at 4."
+            }
+          ],
+          "start": "t1",
+          "turns": {
+            "t1": {
+              "burst": [
+                {
+                  "from": "priya",
+                  "text": "Okay, the host needs the deposit by Friday or we lose it."
+                },
+                {
+                  "from": "priya",
+                  "text": "How do we want to split it?"
+                },
+                {
+                  "from": "jo",
+                  "text": "WHOEVER LOSES MARIO KART PAYS"
+                },
+                {
+                  "from": "jo",
+                  "text": "jk"
+                },
+                {
+                  "from": "jo",
+                  "text": "unless"
+                }
+              ],
+              "options": [
+                {
+                  "text": "even split, $120 each? hot tub tax 😤",
+                  "next": "t2",
+                  "mood": 2
+                },
+                {
+                  "text": "$160 each and we’re done?",
+                  "next": "t2",
+                  "mood": -2,
+                  "reply": [
+                    {
+                      "from": "priya",
+                      "text": "There are four of us."
+                    },
+                    {
+                      "from": "priya",
+                      "text": "It’s $120 each."
+                    }
+                  ]
+                },
+                {
+                  "text": "mario kart is honestly the fairest system we’ve got 💀",
+                  "next": "t2",
+                  "mood": -1,
+                  "reply": [
+                    {
+                      "from": "priya",
+                      "text": "Please."
+                    }
+                  ]
+                }
+              ]
+            },
+            "t2": {
+              "burst": [
+                {
+                  "from": "jo",
+                  "text": "120 is fine but i literally cant till the 15th"
+                },
+                {
+                  "from": "jo",
+                  "text": "my bank account is a crime scene"
+                },
+                {
+                  "from": "priya",
+                  "text": "The host needs it Friday though."
+                },
+                {
+                  "from": "sam",
+                  "text": "i mean"
+                },
+                {
+                  "from": "sam",
+                  "text": "i can cover jo’s part i guess…"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "jo",
+                  "text": "cant pay till the 15th"
+                },
+                {
+                  "from": "priya",
+                  "text": "Friday though."
+                },
+                {
+                  "from": "sam",
+                  "text": "i can cover jo i guess…"
+                }
+              ],
+              "options": [
+                {
+                  "text": "sam you sure? you said you were tight this month",
+                  "next": "t3",
+                  "mood": 2
+                },
+                {
+                  "text": "omg sam you’re a legend 🙏 that solves it!",
+                  "next": "t3",
+                  "mood": -2,
+                  "reply": [
+                    {
+                      "from": "sam",
+                      "text": "yeah…"
+                    },
+                    {
+                      "from": "sam",
+                      "text": "np"
+                    }
+                  ]
+                },
+                {
+                  "text": "I can front Jo’s part and Jo pays me back on the 15th.",
+                  "next": "t3",
+                  "mood": 1
+                }
+              ]
+            },
+            "t3": {
+              "burst": [
+                {
+                  "from": "sam",
+                  "text": "honestly yeah"
+                },
+                {
+                  "from": "sam",
+                  "text": "i’d rather not if that’s ok"
+                },
+                {
+                  "from": "jo",
+                  "text": "nooo sam keep ur money"
+                },
+                {
+                  "from": "jo",
+                  "text": "ill venmo whoever on the 15th i swear on the hot tub"
+                },
+                {
+                  "from": "priya",
+                  "text": "Okay. So who fronts Jo’s share?"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "sam",
+                  "text": "its fine"
+                },
+                {
+                  "from": "jo",
+                  "text": "ill pay someone back on the 15th"
+                },
+                {
+                  "from": "priya",
+                  "text": "So who fronts Jo’s share?"
+                }
+              ],
+              "options": [
+                {
+                  "text": "i got it. jo you owe me 120 and a mario kart rematch",
+                  "next": "t4",
+                  "mood": 2
+                },
+                {
+                  "text": "Priya, can you front it since you’re booking?",
+                  "next": "t4",
+                  "mood": -1,
+                  "reply": [
+                    {
+                      "from": "priya",
+                      "text": "I’m already covering the cleaning fee, but fine."
+                    }
+                  ]
+                },
+                {
+                  "text": "let’s ask the host if we can pay on the 15th instead",
+                  "next": "t4",
+                  "mood": 0,
+                  "reply": [
+                    {
+                      "from": "priya",
+                      "text": "I already asked. Friday."
+                    }
+                  ]
+                }
+              ]
+            },
+            "t4": {
+              "burst": [
+                {
+                  "from": "priya",
+                  "text": "Perfect. I’ll send the payment request tonight."
+                },
+                {
+                  "from": "jo",
+                  "text": "HOT TUB SECURED"
+                },
+                {
+                  "from": "jo",
+                  "text": "🛁🛁🛁"
+                },
+                {
+                  "from": "sam",
+                  "text": "yay"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "priya",
+                  "text": "Fine. I’ll send the request tonight."
+                },
+                {
+                  "from": "jo",
+                  "text": "ok cool"
+                },
+                {
+                  "from": "sam",
+                  "text": "ok"
+                }
+              ],
+              "options": [
+                {
+                  "text": "sam you good with all this?",
+                  "next": "t5",
+                  "mood": 2
+                },
+                {
+                  "text": "LETS GOOO 🛁",
+                  "next": "t5",
+                  "mood": 0
+                },
+                {
+                  "text": "Great, thanks everyone!",
+                  "next": "t5",
+                  "mood": -1
+                }
+              ]
+            },
+            "t5": {
+              "burst": [
+                {
+                  "from": "sam",
+                  "text": "yeah actually"
+                },
+                {
+                  "from": "sam",
+                  "text": "thanks for asking"
+                },
+                {
+                  "from": "sam",
+                  "text": "🫶"
+                }
+              ],
+              "cool": [
+                {
+                  "from": "sam",
+                  "text": "yeah its fine"
+                }
+              ],
+              "options": [
+                {
+                  "text": "always 🫶 bring snacks",
+                  "next": null,
+                  "mood": 2
+                },
+                {
+                  "text": "of course! see you all friday",
+                  "next": null,
+                  "mood": -1
+                },
+                {
+                  "text": "ok good. priya send the link",
+                  "next": null,
+                  "mood": 0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "pretenses": {
+      "word": "elevator",
+      "same": [
+        "lift"
+      ],
+      "rounds": [
+        {
+          "clues": {
+            "ines": "My grandmother refused, her whole life.",
+            "theo": "I never know where to look.",
+            "bo": "It’s only honest when it stops."
+          },
+          "lines": [
+            {
+              "text": "And nobody ever talks.",
+              "score": 100
+            },
+            {
+              "text": "There’s always one person who won’t stand to the side.",
+              "score": 60
+            },
+            {
+              "text": "I’ve made real friends waiting for one.",
+              "score": 30
+            },
+            {
+              "text": "They always look bigger in the brochure.",
+              "score": 10
+            },
+            {
+              "text": "I cried at the last one.",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "clues": {
+            "ines": "The mirror is a kindness, I suppose.",
+            "theo": "One agrees to it long before one trusts it.",
+            "bo": "I ate a whole sandwich in one once. Everyone knew."
+          },
+          "lines": [
+            {
+              "text": "I ask for it twice, as if that helps.",
+              "score": 100
+            },
+            {
+              "text": "I hold the rail. You hear stories.",
+              "score": 60
+            },
+            {
+              "text": "Eight strangers and one window.",
+              "score": 30
+            },
+            {
+              "text": "The top is overrated. Stop halfway.",
+              "score": 10
+            },
+            {
+              "text": "Mine still has the training wheels on.",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "clues": {
+            "ines": "Brief. Although it can feel endless.",
+            "theo": "Everyone faces the same way. No one decided that.",
+            "bo": "I took one with a couch. Never again."
+          },
+          "lines": [
+            {
+              "text": "The music doesn’t help.",
+              "score": 100
+            },
+            {
+              "text": "My niece goes the wrong way on purpose.",
+              "score": 60
+            },
+            {
+              "text": "I’d still rather have the aisle.",
+              "score": 30
+            },
+            {
+              "text": "You should hear it in the rain.",
+              "score": 10
+            },
+            {
+              "text": "The secret is more butter.",
+              "score": 0
+            }
+          ]
+        }
+      ],
+      "words": [
+        "escalator",
+        "stairs",
+        "stairwell",
+        "ladder",
+        "ramp",
+        "shaft",
+        "dumbwaiter",
+        "cable car",
+        "funicular",
+        "chairlift",
+        "gondola",
+        "staircase",
+        "hoist",
+        "crane",
+        "pulley",
+        "floor",
+        "lobby",
+        "skyscraper",
+        "tower",
+        "building",
+        "hotel",
+        "penthouse",
+        "basement",
+        "button",
+        "door",
+        "hallway",
+        "corridor",
+        "foyer",
+        "landing",
+        "balcony",
+        "rooftop",
+        "apartment",
+        "office",
+        "hospital",
+        "mall",
+        "parking garage",
+        "subway",
+        "train",
+        "bus",
+        "tram",
+        "monorail",
+        "taxi",
+        "car",
+        "van",
+        "plane",
+        "airport",
+        "helicopter",
+        "ferry",
+        "ship",
+        "submarine",
+        "rocket",
+        "rollercoaster",
+        "ferris wheel",
+        "ride",
+        "trampoline",
+        "bridge",
+        "tunnel",
+        "cage",
+        "box",
+        "closet",
+        "phone booth",
+        "bathroom",
+        "fitting room",
+        "waiting room",
+        "sauna",
+        "cell",
+        "cubicle",
+        "tent",
+        "room",
+        "mirror",
+        "music",
+        "muzak",
+        "bell",
+        "alarm",
+        "emergency",
+        "cable",
+        "rope",
+        "chain",
+        "motor",
+        "engine",
+        "machine",
+        "robot",
+        "gravity",
+        "height",
+        "vertigo",
+        "claustrophobia",
+        "fear",
+        "silence",
+        "small talk",
+        "stranger",
+        "crowd",
+        "queue",
+        "etiquette",
+        "meeting",
+        "commute",
+        "journey",
+        "ascent",
+        "descent",
+        "ceiling",
+        "wall"
+      ]
+    }
+  }
 }

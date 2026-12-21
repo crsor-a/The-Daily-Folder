@@ -1,0 +1,140 @@
+# Writing a day
+
+For whoever (or whatever) writes the daily puzzles. Game code never changes from day to day: a day is one JSON file.
+
+## The file
+
+`public/days/YYYY-MM-DD.json`, with its date added to `public/days/index.json`. Days without a file use `default.json`. No comments, no unknown fields.
+
+| Field | What it does |
+|---|---|
+| `games` | Puzzle data per game in today's lineup. A game that isn't here isn't playable today |
+| `number` | The day's number, once there's a start date ("Sorts for Day 132"). Until then games use the date |
+| `notification` | The "files are here" text |
+| `tasks` | `[{ name, content, hideExt? }]`, plain files dropped into Tasks |
+| `wallpaper` | `{ id, name, src, credit }`, today's wallpaper (unlocked in the picker afterwards). `credit` is required |
+| `stickies` | `[{ id, text, color?, x?, y?, os? }]`; colours: yellow, blue, green, pink, purple, gray; `os` limits a note to `"fruitx"` or `"glasspanes"` |
+| `update` | `{ title, notes[] }`, joke patch notes |
+| `aboutEgg` | A joke line in About |
+| `loginMessage` | A line on the login / Welcome screen |
+| `seasonal` | `{ seekerHat, snowOnLogo }` |
+
+The spirit is NYT Games plus Google Doodles: a new wallpaper, "Happy last day of finals" on a sticky note, patch notes for something that didn't need patching.
+
+**Lineup goal:** six games, 2 of each class. Nothing enforces this yet, and only Puzzle games exist so far.
+
+## Checking and previewing
+
+```bash
+npx vitest run tests/days.test.ts
+```
+
+This refuses unknown fields and broken basics, and runs each game's validator. CI runs it too. At run time, a game with invalid data is skipped with a console warning.
+
+There is no "preview a future day" switch yet. To play a day, name the file with today's date, list it in `index.json`, clear the site's local storage (files are dropped in once per day), and open `?os=fruitx` or `?os=glasspanes`.
+
+Everything in `public/` can be read by anyone, tomorrow's answers included. That's accepted for now.
+
+## Sorts
+
+```json
+"sorts": { "groups": [
+  { "name": "Things with shells", "items": ["Turtle", "Taco", "Pistachio", "Snail"] },
+  { "name": "___cake", "items": ["Pan", "Cup", "Cheese", "Sponge"] },
+  { "name": "Keys on a keyboard", "items": ["Shift", "Escape", "Tab", "Enter"] },
+  { "name": "___board", "items": ["Snow", "Skate", "Dash", "Clip"] }
+] }
+```
+
+**Checked:** exactly four groups, each named, each with exactly four items, no repeats.
+
+**Up to you:** exactly one full solution. Plant items that seem to fit two groups, then make sure only one arrangement works. Mix kinds of groups (a category, a fill-in-the-blank, wordplay). The player gets no hints and never sees group names while playing, so keep the links fair.
+
+## Chesser
+
+```json
+"chesser": { "boards": [ { "fen": "6k1/8/8/8/4n3/8/6PP/6RK b - - 0 1", "best": "e4f2" } ] }
+```
+
+`best` is from-square then to-square, plus the piece for a promotion (`"e7e8q"`). The side to move comes from the position.
+
+**Checked:** exactly five boards, valid positions, game not already over, best move legal.
+
+**Up to you:** that the best move really is best, and is the only one. Confirm with an engine, or by listing every mating move. Two of our first drafts had two answers. Mix which side moves, and order the boards from easier to harder. The public-domain (CC0) Lichess puzzle database is a good source.
+
+## Autocomplete
+
+```json
+"autocomplete": { "chats": [ {
+  "id": "marcus",
+  "people": [{ "id": "marcus", "name": "Marcus", "color": "#3f9e6e" }],
+  "goal": "Get Marcus to still come to your birthday dinner on Saturday.",
+  "history": [
+    { "from": "me", "text": "you still good for saturday", "day": "Monday" },
+    { "from": "marcus", "text": "shift ends at 6 so ill be there" }
+  ],
+  "start": "t1",
+  "turns": { "t1": {
+    "burst": [{ "from": "marcus", "text": "bro" }, { "from": "marcus", "text": "they towed my car" }],
+    "cool": [{ "from": "marcus", "text": "they towed my car" }],
+    "options": [
+      { "text": "nah thats crazy. where’d they take it", "next": "t2", "mood": 2 },
+      { "text": "omg noooo 😭 I’m so sorry", "next": "t2", "mood": -2, "reply": [{ "from": "marcus", "text": "yeah" }] },
+      { "text": "Ugh, that’s awful. Need a ride?", "next": null, "mood": 0 }
+    ]
+  } }
+} ] }
+```
+
+(Shortened: a real chat has a longer history, and every `next` must exist or be `null`.)
+
+- `history` is what the player reads during the 30-second warmup. `day` starts a dated divider. A group chat has several `people` and a `title`. `"me"` is the player.
+- `next` is the following turn, or `null` to end the chat. Paths can merge, which keeps branching writable.
+- `mood` is hidden and adds up. Below zero, later turns use their `cool` burst. `reply` is what they say straight back.
+
+**Checked:** exactly three chats, at least 3 history messages, exactly three options per turn, every branch exists, no loops, at most 10 turns on a path, and at most 7 messages for a reply plus the next burst.
+
+**The craft (this is the whole game):**
+- **Every option means well.** None is rude, taboo or obviously wrong. What works depends entirely on who's reading it.
+- **Give each person a texting voice** and hold it: capitals, punctuation, emoji, slang, message length, pet words. Good options match it and reuse their words.
+- **Keep options close:** similar length, same intent, different in small ways ("lol" / "lmao", a full stop, "dude" / "babe").
+- **Vary where the best option sits.** Position 2 is what gets sent when time runs out, so it mustn't usually be best or worst.
+- **Plant details and punish not listening.** They say 7PM; one option assumes afternoon. Bury the detail among other times and names.
+- **Put the setup first in the burst,** then about four more messages, any of which might change the best answer.
+- **They never say you got it wrong.** They stay polite and go quieter: shorter, fewer emoji, "lol." with a full stop. Someone openly losing it is a rare punchline.
+- **About ten history messages,** holding the clues to their voice and at least one fact that matters later.
+- **Edgy is fine, cruel isn't.** Swearing and bad decisions are fine. The joke is on the character, never on a group of people. Low stakes only: towed cars, crushes, deposits.
+- **Three different people a day,** usually including one group chat.
+
+## Pretenses
+
+```json
+"pretenses": {
+  "word": "elevator",
+  "same": ["lift"],
+  "rounds": [ {
+    "clues": { "ines": "My grandmother refused, her whole life.", "theo": "I never know where to look.", "bo": "It’s only honest when it stops." },
+    "lines": [
+      { "text": "And nobody ever talks.", "score": 100 },
+      { "text": "There’s always one person who won’t stand to the side.", "score": 60 },
+      { "text": "I’ve made real friends waiting for one.", "score": 30 },
+      { "text": "They always look bigger in the brochure.", "score": 10 },
+      { "text": "I cried at the last one.", "score": 0 }
+    ]
+  } ],
+  "words": ["escalator", "stairs", "stairwell"]
+}
+```
+
+(Shortened: a real day has three rounds and about 100 words.)
+
+**Checked:** three rounds; a clue from each guest; five lines per round worth exactly 100, 60, 30, 10 and 0; nothing over 72 characters, repeated, or containing the word or a synonym; 60 to 150 other words, none repeated. The game shuffles the lines, so their order in the file doesn't matter.
+
+**The craft:**
+- **Every round is equally hard.** Test each: a single round should fit at least five different words. All nine clues together should fit only one.
+- **Every line is perfect for some word.** Write each one honestly about something else (escalator, train, tower, wedding). None should sound silly or give the word away.
+- **What the scores mean:** 100 fits the word; 60 fits something very close; 30 is loosely related; 10 barely; 0 belongs to a completely different word that this round's clues still allow.
+- **Keep the guests in character.** Ines is cold and brief. Theo is precise and says "one". Bo is honest and usually eating.
+- **Talk around the word,** about feelings, habits and small embarrassments, never its parts or its definition.
+- **Pick everyday words** people have opinions about. Singular, correctly spelled.
+- **Rank the list by meaning,** closest first. The first entry is worth 70. Synonyms go in `same`, not here. No need for plurals or misspellings; the game handles them.

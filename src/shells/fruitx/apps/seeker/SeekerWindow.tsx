@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFS, childrenOf, inTrash, isAncestor, isTextNode, diskAvailable, ancestry, canModifyFolder, type FsNode, type Nodes } from '../../../../core/fs';
+import { useFS, childrenOf, inTrash, isVisibleNode, isAncestor, isTextNode, diskAvailable, ancestry, canModifyFolder, type FsNode, type Nodes } from '../../../../core/fs';
 import { useWM, type Win } from '../../../../wm/wm';
 import { useUI } from '../../../../ui/ui';
 import { useSettings, DEFAULT_SIDEBAR_ORDER } from '../../../../core/settings';
@@ -22,7 +22,7 @@ export function searchNodes(nodes: Nodes, q: string, scope: 'mac' | string): FsN
   const out: FsNode[] = [];
   for (const k in nodes) {
     const n = nodes[k];
-    if (!n.parent || n.kind === 'volume' || inTrash(nodes, k) || isAncestor(nodes, 'system', k)) continue;
+    if (!n.parent || n.kind === 'volume' || !isVisibleNode(n) || inTrash(nodes, k) || isAncestor(nodes, 'system', k)) continue;
     if (scope !== 'mac' && !isAncestor(nodes, scope, k)) continue;
     if (k === scope) continue;
     if (n.name.toLowerCase().includes(s) || (isTextNode(n) && n.content?.toLowerCase().includes(s))) out.push(n);

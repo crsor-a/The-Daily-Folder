@@ -1,5 +1,5 @@
 // Item and background menus shared by the desktop and Pane Explorer.
-import { useFS, isTextNode, canModifyFolder, type FsNode } from '../../../core/fs';
+import { useFS, isTextNode, canModifyFolder, extOf, gameForExt, GAME_FILE_TYPES, type FsNode } from '../../../core/fs';
 import type { MenuItem } from '../../../menus/types';
 import { useGpUI } from '../gpUI';
 import { useGP } from '../gpSettings';
@@ -11,7 +11,9 @@ const N = () => useFS.getState().nodes;
 export interface SelCtx { folder: string; ids: string[]; scope: string; winId: string | null; select?: (ids: string[]) => void }
 
 export function openWithMenu(n: FsNode): MenuItem[] {
+  const game = gameForExt(extOf(n.name));
   return [
+    ...(game ? [{ label: GAME_FILE_TYPES[game].name, icon: <GpIcon name={game} size={16} />, action: () => gpOpenFile(n, game) } as MenuItem] : []),
     { label: 'Scratchpad', icon: <GpIcon name="scratchpad" size={16} />, action: () => gpOpenFile(n, 'scratchpad') },
     { label: 'Internet Ruminator', icon: <GpIcon name="ruminator" size={16} />, action: () => gpOpenFile(n, 'ruminator') },
     { separator: true },

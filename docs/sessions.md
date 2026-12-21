@@ -1,0 +1,85 @@
+# Session handoff log
+
+Newest entry at the top. At the end of every chat that changed something, add an entry: date, what got done, what's unfinished, what's next, and anything the next chat should watch out for. Keep each entry short; details belong in `docs/decisions.md` and the plans.
+
+---
+
+## 2026-12-21 — Branches combined for `main`
+
+**Done:** merged the game library chat's branch into the puzzle branch, keeping both sets of notes. Fixed Chesser's verdict leak: checkmates now read "Ra1+" like any other check, never "Ra1#".
+
+**Next:** once this is on `main`, start new chats from `main`. The library's suggested fourth puzzle is no longer needed (Pretenses took the slot), and its "Of Course" is very close to Pretenses.
+
+## 2026-12-21 — Pretenses, the fourth puzzle
+
+**Done:** designed Pretenses with the owner (their idea) and built it on both OSes: the gallery, three guests, the cloth, three rounds of lines, the plaque, the lights-down ending, Save, scoring functions for later, a sample day (elevator), icons, Help and tests. The puzzle class now has its four games. `npm run visual` can run one computer at a time (`ONLY=fruitx` / `ONLY=glasspanes`), so the halves can run side by side.
+
+**Next:** the first Graphical or 3D game.
+
+**Watch out:** the piece under the cloth is never the word, and nobody in the gallery may react to a choice.
+
+## 2026-12-21 — Game library: 25 researched candidates
+
+**Done:** three researchers (one per class) looked at what's popular on social media now. The result is [`docs/library/`](library/README.md): 8 puzzle, 9 Graphical and 8 3D candidates, each with a design brief and a plain-English plan, plus a research page per class listing what was passed on. No code changed.
+
+**Checked:** every brief was read against the rules. The example answers in Vouch, Elbow Room, Cover Story and Small Grudges were worked out separately and hold. Vouch had an ambiguous claim ("folder" contains "older"), now reworded.
+
+**Unfinished / next:** the owner picks the fourth puzzle, then the first Graphical or 3D game. Nothing in the library is approved.
+
+**Watch out:** sources were read as search summaries only, so open a link before quoting it. Nothing has been prototyped or playtested. Playing Chesser turned up a small verdict leak, now in the roadmap's small fixes.
+
+## 2026-12-21 — Project written down
+
+**Done:** added `docs/building-games.md` (contract, step-by-step, traps), `docs/daily-content.md` (day files and how to write each game's puzzles) and `docs/roadmap.md` (pool, next puzzle, pitched and turned-down ideas, unbuilt work, known gaps, owner's to-dos). Slimmed `docs/games.md` to design and added how to judge an idea. `CLAUDE.md` now covers how we work together.
+
+Then rewrote the roadmap as a staged plan with the owner: games, OSes, submission, daily production, the big test, launch, later. Then added `docs/making-a-game.md` (process, brief with defaults, quality bar) and `docs/game-classes.md` (each class in full). One code fix: Chesser's board now shrinks on short screens, where Undo and Continue were cut off.
+
+**Next:** the owner picks the fourth puzzle. Then Graphical or 3D. Correct the Graphical and 3D guides after the first game of each; they're untested.
+
+**Watch out:** submitfolder.org is off limits until Stage 3. Checking the docs against the code turned up gaps that had been described as working; each is now listed under its stage in the roadmap.
+
+## 2026-12-20 — Autocomplete designed with the owner and built on both OSes
+
+**Done:** workshopped Autocomplete (the owner's idea) and built it end to end: an autocompleting start page; a dark messenger with a sidebar of three chats; 30 s warmups with history and the goal; timed bursts with typing indicators; three ghost suggestions with a draining clock and keyboard or mouse picks; autocomplete's own pick on timeout; cool bursts and parody reactions; a "Delivered" ending; rereadable transcripts; Save into the `.acmp` file. Wall-clock timing with the away rule (one expiry, then wait). Three original sample chats in `default.json`. Tests for the validator, the clock, the away rule, the cool replay and saving; Autocomplete in the no-dead-menus states. Visual: 3 new baselines; Tasks-listing baselines updated.
+
+**Next:** more games from the owner's roster; scoring and the reveal (the owner's side); overlapping chats for Autocomplete later.
+
+**Watch out:** "away" means the window is closed, the tab is hidden or the browser isn't in front (`document.hasFocus()`). Scripted browser tests must pick before the clock runs out or fast-forward by patching the record's `at`. The suggestion highlight only follows real mouse movement (a still cursor under new options must not change what autocomplete sends).
+
+## 2026-12-19 — Chesser built on both OSes; Save Game in the game layer
+
+**Done:** Chesser end to end (3D glass-board start page, five minimal boards with click or drag, legal-move hints, promotion, Undo until Continue, finish page with a fan of mini boards and expandable moves, Save into the `.chsr` file itself, original piece set and sounds, expired/early/absent screens). Added Save to the shared game contract (`GameDef.save`, File ▸ Save in both shells, `withSaveData` / `readSaveData`), file-aware badges, and `src/games/audio.ts` shared synth helpers. Five verified sample positions in `default.json`. Tests: Chesser rules, undo/lock, saving, badges; Chesser in the no-dead-menus states. Visual: 3 new Chesser baselines; Tasks-listing baselines updated.
+
+**Next:** more games from the owner's roster; scoring and the reveal; rotation and the daily feed.
+
+**Watch out:** if you edit source files while `npm run dev` is running, restart it before `npm run visual`. Hot reload can hand the page new module copies, and scripts that `import('/src/...')` then talk to a different store from the one on screen. The visual script now opens Read Me by name (Tasks has more files).
+
+## 2026-12-19 — Games blueprint; Sorts built on both OSes
+
+**Done:** agreed the game blueprint with the owner (three internal classes, six games a day 2/2/2 from a rotating pool, launch gate, one file type per game, state per game per day, progress badges, no verdict until submission, under 30 minutes a day): all in `docs/games.md` and `docs/decisions.md`. Built the shared game layer (`src/games/`) and both hosts (`apps/games/` in each shell): programs in `/Applications` and `C:\Games`, Open dialog gate, `.sort` association, document icons, Open With / Get Info / Properties, Start menu ▸ Games, Help topics, badges. Built **Sorts** end to end (intro ceremony, unpacking animation, ribbon group folders, live progress view, Trash/gone/expired screens, original synthesized sounds). Sample puzzle in `default.json`. New tests (`tests/games.test.ts`, day-file game validation, menu states); 3 new visual baselines; 9 baselines updated where Tasks now lists Sorts.sort or the update notes changed.
+
+**Unfinished / next:** the other games (Chesser, Racer, Archery, Rocketry; the owner will send the roster); File ▸ Save flow for games with an end state; scoring and the reveal on submitfolder.org; rotation and the daily feed (after the skeletons). The GitHub Pages, default-branch and wallpaper items from 2026-12-18 are still open.
+
+**Watch out:** game programs exist twice in the file system (one per OS, `os` field); use `childrenOf` / `isVisibleNode`, not raw node loops, when listing things players see. Game-owned files are found by `tag`, never by name. Sorts' CSS is scoped under `.sx` with doubled selectors where a shell styles bare elements (`.gp h1`).
+
+## 2026-12-19 — Shared memory set up
+
+**Done:** added `CLAUDE.md` (front door: rules, layout, how to verify), `docs/games.md` (the game design: loop, mode contract, candidate modes, day files, tone, open questions) and this log.
+
+**Next:** start on puzzle modes (Sort and Rare Name were the planned first pair). See `docs/games.md` ▸ Modes.
+
+## 2026-12-18 — GlassPanes RT built; PR #1 merged
+
+**Done:** built GlassPanes RT completely (session, desktop, taskbar, Start menu, Pane Explorer, Scratchpad, Internet Ruminator, Command Panel, Task Manager, Run, Help). The OSes alternate by local day and share files, account and history. Tests: no-dead-menus and settings coverage for GlassPanes, 18 new visual baselines. Merged to `main` as `ff024c1`.
+
+**Unfinished:**
+- GitHub Pages isn't switched on yet, so the first deploy from `main` failed at the deploy step (the build passed). The owner switches it on in Settings ▸ Pages ▸ Source: GitHub Actions; then re-run the failed deploy.
+- The repo's default branch is still `claude/tender-edison-sb7jgk`; it should become `main`.
+- Wallpaper photos (`aurora.jpg`, `aurora-and-stars.jpg`, `bliss.jpg`) aren't committed: Wikimedia rate-limited the download (HTTP 429). Run `node scripts/fetch-wallpapers.mjs` from a normal connection and commit them. Gradient fallbacks show meanwhile.
+- Optional from the GlassPanes plan: the "Bliss (Sponsored)" daily wallpaper and 3–5 extra built-in wallpapers.
+
+**Watch out:** `npm run visual:update` rewrites every baseline; restore the ones you didn't mean to change. The sandbox's API proxy refuses GitHub's Pages settings endpoints.
+
+## Earlier — Fruit X Tabby built
+
+Fruit X Tabby was built completely first (see `docs/fruitx-plan.md` and `docs/decisions.md`), then the GlassPanes plan was written and its decisions settled (`docs/glasspanes-plan.md` §15).

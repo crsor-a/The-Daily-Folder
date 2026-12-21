@@ -1,5 +1,5 @@
 // Opening things: the glue between the file system, Seeker, the apps and the Dock.
-import { useFS, fileTypeOf, isTextNode, type AppId, type FsNode } from '../../../core/fs';
+import { useFS, fileTypeOf, isTextNode, extOf, gameForExt, GAME_FILE_TYPES, type AppId, type FsNode } from '../../../core/fs';
 import { useWM } from '../../../wm/wm';
 import { useUI } from '../../../ui/ui';
 import { useRecents } from '../../../core/recents';
@@ -58,7 +58,7 @@ export function openNode(id: string, opts: { fromWin?: string; newWindow?: boole
 }
 
 export function openFile(n: FsNode, app?: AppId) {
-  const target: AppId | null = app ?? (isTextNode(n) ? 'intext' : null);
+  const target: AppId | null = app ?? (isTextNode(n) ? 'intext' : gameForExt(extOf(n.name)));
   if (fileTypeOf(n) === 'image' && !app) {
     useUI.getState().set({ quickLook: { ids: [n.id], index: 0 } });
     useRecents.getState().addDoc(n.id);
@@ -85,7 +85,7 @@ export function openFile(n: FsNode, app?: AppId) {
   launchApp(target, () => def.openFile?.(n));
 }
 
-export function appName(a: AppId) { return { seeker: 'Seeker', intext: 'InText', sahara: 'Sahara', sysprefs: 'System Configuration' }[a]; }
+export function appName(a: AppId) { return ({ seeker: 'Seeker', intext: 'InText', sahara: 'Sahara', sysprefs: 'System Configuration' } as Record<string, string>)[a] ?? GAME_FILE_TYPES[a as keyof typeof GAME_FILE_TYPES]?.name ?? a; }
 
 export function quitApp(app: AppId) {
   const def = appDef(app);

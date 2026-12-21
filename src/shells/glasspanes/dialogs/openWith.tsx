@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useFS } from '../../../core/fs';
+import { useFS, extOf, gameForExt, GAME_FILE_TYPES } from '../../../core/fs';
 import { useGpUI } from '../gpUI';
 import { GpIcon } from '../icons/GpIcon';
 import { gpOpenFile } from '../system/gpActions';
@@ -13,9 +13,10 @@ export function openWithDialog(id: string) {
 }
 function Body({ id, close }: { id: string; close: () => void }) {
   const n = useFS((s) => s.nodes[id]);
-  const [sel, setSel] = useState<GpAppId>('scratchpad');
+  const [sel, setSel] = useState<GpAppId>(() => gameForExt(extOf(useFS.getState().nodes[id]?.name ?? '')) ?? 'scratchpad');
   if (!n) return null;
-  const progs: [GpAppId, string][] = [['scratchpad', 'Scratchpad'], ['ruminator', 'Internet Ruminator']];
+  const game = gameForExt(extOf(n.name));
+  const progs: [GpAppId, string][] = [...(game ? [[game, GAME_FILE_TYPES[game].name] as [GpAppId, string]] : []), ['scratchpad', 'Scratchpad'], ['ruminator', 'Internet Ruminator']];
   return (
     <div>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><GpIcon name="question" size={32} /><div>Choose the program you want to use to open this file:<br /><b>File:</b> {gpName(n, true)}</div></div>

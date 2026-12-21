@@ -17,7 +17,7 @@ This is the running log next to the plans ([Fruit X Tabby](fruitx-plan.md), [Gla
 | Dock Preferences | A small standalone window (Fruit menu ▸ Dock ▸ Dock Preferences…), not a System Configuration pane, so the pane list stays exactly as specified. |
 | Help arrow | Points from the right of the menu (flipped) so it never falls off the left edge of the screen. |
 | Clipboard text | Copy/Cut inside Fruit X are mirrored into an internal clipboard so Edit ▸ Paste knows when it can paste (browsers don't let pages read the clipboard freely). |
-| Game modes | Not built (parked). `src/core/scoring.ts` is the plugin point. Submitting at submitfolder.org records the day, files and streak, then empties Tasks and Finished. |
+| Game modes | Replaced by **games** (see the Games section below and `docs/games.md`). Scoring is still not built: `src/core/scoring.ts` is the plugin point, and submitting records the day, files and streak, then empties Tasks and Finished. |
 | Fonts | Lucida Grande / Lucida Sans Unicode when the computer has them; bundled DejaVu Sans fallback (Bitstream Vera licence). No free font is metric-compatible with Lucida Grande. |
 | Boot chime | Original E-flat major (add 9) chord, rendered by `scripts/make-sounds.mjs` to `public/sounds/boot-chime.mp3`, with a Web Audio fallback. Only the global "Play user interface sound effects" switch silences it. |
 | Alert sounds | Six originals: Meow, Seed, Rind, Pit, Peel, Zest (synthesised live). |
@@ -35,6 +35,32 @@ This is the running log next to the plans ([Fruit X Tabby](fruitx-plan.md), [Gla
 | Recycle Bin size | Recycle Bin Properties sets the maximum size; deleting more than that asks to delete permanently instead. |
 | Daily content | Sticky notes can carry `"os": "fruitx"` or `"os": "glasspanes"`. The update note appears in About GlassPanes and System Properties; `aboutEgg` under the joke hardware; `seasonal.seekerHat` also puts a hat on the Start logo; Bliss gets falling snow in December. |
 | Browser keys | Ctrl+Esc (Start), Ctrl+Shift+Esc (Task Manager), Alt+Tab, Alt+F4, F5 and Ctrl+R/W/N/T are taken where the browser allows; Ctrl+Alt+Del never reaches a page, so it isn't promised. The Win key opens Start on key-up. |
+
+## Games
+
+| Topic | Decision |
+|---|---|
+| Lineup | Six games a day, **2 3D, 2 Graphical, 2 Puzzle**, from a **rotating pool**. Rotation and the daily feed are built later, after the games. **Four puzzle games come before any Graphical or 3D game.** |
+| Order of work | Games, then the OSes, then submission (submitfolder.org completely rebuilt), then the daily SDKs and difficulty standards, then one massive test of everything. The current submitfolder.org is a placeholder and isn't worked on before its stage. See [roadmap.md](roadmap.md). |
+| Classes | 3D, Graphical and Puzzle are an internal blueprint only (never shown to players). Their rules are in `docs/games.md`. |
+| Day length | Under 30 minutes for the whole lineup (was 5–10 minutes, written for lighter prompts). |
+| Look | The OS frame is from 2002/2009; the game inside is modern (2026). Neither style leaks into the other. |
+| Programs | Every game is installed on both computers: `/Applications/Sorts` on Fruit X, `C:\Games\Sorts.exe` on GlassPanes. Program nodes carry `os` so each computer sees only its own (`setViewingOs`, `isVisibleNode`); names stay unique across both. Older saves get the nodes on load (`withSystemNodes`). |
+| Launch gate | Opening a game program shows an Open dialog filtered to its own file type, starting in Tasks. Only today's file is playable; older ones say they expired at midnight. |
+| Files | One extension per game (`.sort`). The document icon is a page with the app's icon, in each OS's style. Double-click opens the game; Open With and GlassPanes' Properties know it. Contents are binary-looking, with the game and day encoded (never readable as text). |
+| State | Saved per game per day in `useGameState` (storage key `games`, last 40 days), not in the file. Every copy of a day's file opens the same game. |
+| Badge | Game files show no badge (untouched), a grey progress ring (how far, never how well), or a green check (done). |
+| Results | No verdict inside a game. Results appear only when submitted at submitfolder.org. Scoring is handled separately by the owner. |
+| Game marks | Files a game makes carry a hidden `tag` (game, day, role, generation). Copies drop it (`cloneTree`), so only originals count wherever they're moved or renamed. |
+| Custom icons | Programs may give folders a custom icon (`icon` on the node), as era apps could (pasted icons, desktop.ini). Each shell draws its own version of the name. |
+| Sorts | Puzzle class. No Save: the folder is the answer, read wherever it is. Done when every group folder holds four slips. Slip order is seeded by the date so everyone's slips match. Day label uses `number` from the day file when present, otherwise the date ("Sorts for December 19"). |
+| Saving | Games with an end state save into their own file (File ▸ Save, greyed until finished; also an in-game button). The result is encoded inside the file; no new file is made unless the original is gone (then it's created in Finished). The badge's check belongs to the file that holds the save. |
+| Chesser | Puzzle class, dark theme, amber signature. Five boards, one move each; Undo until Continue, which locks the board in. Board faces the side to move. Original piece set. Rules from chess.js (BSD-2-Clause). Day data: five `{ fen, best }` (UCI), validated for legality. |
+| Autocomplete | Puzzle class, the edgy game. Three chats a day; a 30 s warmup with history, then 15 s per reply while their burst is still arriving (last message about 5 s before time). Three well-meaning suggestions; out of time sends the highlighted middle one. Characters stay polite: only quiet tells (cool bursts, short replies), plus rare parody blowups. Wall-clock timing; while you're away, one expiry happens and then the game waits (owner's choice over full autopilot). Our own dark messenger, not a copy of any real app. Overlapping chats are parked. |
+| Pretenses | Puzzle class, lighthearted, set at a gallery opening. One word a day, three rounds, five lines each, then a typed word. 50/50 between lines and word on a fixed point scale; synonyms in full; the game forgives plurals and one slip. Guests never react to a choice. The cloth is never removed in the game, and the piece isn't literally the word. |
+| Game library | Candidates live in `docs/library/`, one design brief per game: what it is and a plain-English plan. No feasibility, engineering or physics in them (the owner's call); that starts when a game is chosen. A brief is a proposal until the owner approves it. |
+| Game fonts | Instrument Serif (Chesser), Bricolage Grotesque and Newsreader (Pretenses), Fraunces and Inter (all SIL Open Font License, via `@fontsource-variable`), loaded only inside games, never in the OS chrome. |
+| Cheating | Not designed around beyond making in-world editing impossible. |
 
 ## Keyboard shortcuts in a browser
 
@@ -56,7 +82,8 @@ Still to do: test on a real Mac in Chrome and Safari, windowed vs full screen, a
 | Command | What it does |
 |---|---|
 | `npm test` | Vitest: no-dead-menus for both OSes (every menu bar, context, Dock and clock menu; every GlassPanes window menu, window menu, Start menu cascade, taskbar, desktop and item menu, in several states), settings tests (each System Configuration control, and each GlassPanes setting, changes stored state that something else reads), virtual file system, RTF reader/writer, day files. |
-| `npm run visual` | Playwright screenshots of every major surface of both OSes compared with `tests/visual/baseline` (start `npm run dev` first). `npm run visual:update` accepts changes. Baselines are taken on Linux with the DejaVu fallback font. |
+| `npm run visual` | Playwright screenshots of every major surface of both OSes compared with `tests/visual/baseline` (start `npm run dev` first). `npm run visual:update` accepts changes. Baselines are taken on Linux with the DejaVu fallback font. Game screenshots are taken with reduced motion so they're stable. Note: text-only changes can fall under the 0.2% threshold. |
+| `tests/games.test.ts` | Game files (encoding, extension, saves), seeding, and each game's logic: Sorts' folder, Chesser's undo and lock-in, Autocomplete's clock and away rule. |
 | Overlay tool | Dev only: **Ctrl+Alt+O** lays a reference screenshot over the screen. Put screenshots in `reference/` (git-ignored) or pick a file. Alt-drag or arrow keys to align. |
 
 ## Deploying
@@ -65,4 +92,4 @@ Still to do: test on a real Mac in Chrome and Safari, windowed vs full screen, a
 
 ## Daily content
 
-Each day can have `public/days/YYYY-MM-DD.json`; otherwise `public/days/default.json` is used. Fields: `notification`, `wallpaper` `{id, name, src, credit}`, `stickies` `[{id, text, color, x, y}]`, `update` `{title, notes[]}`, `aboutEgg`, `loginMessage`, `seasonal` `{seekerHat, snowOnLogo}`, `tasks` `[{name, content}]` (dropped into /Tasks once per day).
+The day file's fields and each game's data format are in [daily-content.md](daily-content.md). `default.json` carries one sample puzzle for each game, so every day without its own file has the same games during alpha.
