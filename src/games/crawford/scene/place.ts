@@ -27,8 +27,11 @@ export class Place {
   constructor(readonly world: World, readonly name: PlaceName, readonly room: Room, clear: [THREE.BufferGeometry | null, THREE.BufferGeometry | null], city: City) {
     const s = this.spec = SPEC[name], U = room.U, g = this.group; g.name = name; g.add(room.group); g.visible = false;
     const w = pane(world, { width: s.glass.w, height: s.glass.h, bay: s.glass.bay, first: s.glass.first, outside: OUTSIDE, inside: `${ROOM_READ}\nvec3 inside(vec3 p, vec3 r) { return roomSeen(p, r, .04); }`, uniforms: { ...city.uniforms, ...roomReads(U) }, mirror: name === 'dining' ? 0.85 : 0.8 }); w.position.set(0, s.glass.y, s.glass.z); g.add(w);
+    // Nothing behind the walls: without this, the sky shows through the gap under a door
+    const lo = s.box.min, hi = s.box.max, shell = new THREE.BoxGeometry(hi.x - lo.x + 0.7, hi.y - lo.y + 0.7, hi.z - s.glass.z + 0.35); shell.translate((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (hi.z + 0.35 + s.glass.z) / 2); shell.setIndex(Array.from(shell.index!.array).slice(0, 30));   // five sides: the last one is the glass
+    const dark = new THREE.Mesh(shell, new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, fog: false })); dark.userData.weather = false; g.add(dark);
     clear.forEach((geo, i) => { if (!geo) return; const m = new THREE.Mesh(geo, clearMaterial(world, U, i ? { tint: 0xffd9a8, body: 0.05, glow: this.cups } : { body: 0.012 })); m.renderOrder = 955 + i; m.userData.weather = { shelter: false }; g.add(m); });
-    for (const [k, l] of Object.entries(room.lamps)) if (k.startsWith('candle')) l.colour.setRGB(...CANDLE); else if (k === 'fire') l.colour.setRGB(1, 1, 1);
+    for (const [k, l] of Object.entries(room.lamps)) if (k.startsWith('candle')) l.colour.setRGB(...CANDLE); else if (k === 'fire') l.colour.setRGB(1, 1, 1); else if (k === 'lift' || k === 'door') l.colour.setRGB(0.82, 0.55, 0.3);
     for (const f of Object.values(room.flames)) (f.material as THREE.MeshBasicMaterial).color.copy(FLAME);
     if (room.head.fire) { const f = buildFire(world, room.head.fire as unknown as Parameters<typeof buildFire>[1]); g.add(f.group); this.stops.push(f.dispose); }
     if (s.floor !== null) { this.mirror = new Mirror(world.gl, new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, s.floor, 0), 0.5, ['weather']); U.uMirrorAt.value.set(0, s.floor, 0, 1); }

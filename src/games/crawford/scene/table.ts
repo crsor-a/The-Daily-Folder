@@ -51,7 +51,10 @@ export class Table {
   mark(kind: 'held' | 'over', n: number | null) { const r = this.rings[kind]; r.visible = n !== null; if (n !== null) { const c = this.chair(n); r.position.set(c.x - Math.sin(c.yaw) * FRONT * 0.5, 0.028, c.z - Math.cos(c.yaw) * FRONT * 0.5); } }
   tick(dt: number) {
     this.t += dt; const m = (k: 'held' | 'over') => this.rings[k].material as THREE.MeshBasicMaterial; m('held').opacity = 0.82 + 0.14 * Math.sin(this.t * 3); m('over').opacity = 0.75;
-    for (const [k, el] of this.marks) { const q = new THREE.Vector3(...Table.SIDES[k]).project(this.world.camera); el.style.transform = `translate(${((q.x * 0.5 + 0.5) * this.world.canvas.clientWidth).toFixed(1)}px, ${((0.5 - q.y * 0.5) * this.world.canvas.clientHeight).toFixed(1)}px) translate(-50%, -50%)`; }
+    for (const [k, el] of this.marks) {   // kept clear of the wish above and the buttons below
+      const q = new THREE.Vector3(...Table.SIDES[k]).project(this.world.camera), H = this.world.canvas.clientHeight, y = Math.max(98, Math.min(H - 88, (0.5 - q.y * 0.5) * H));
+      el.style.transform = `translate(${((q.x * 0.5 + 0.5) * this.world.canvas.clientWidth).toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+    }
     if (!this.labels.size || !this.place.group.visible) return; const cam = this.world.camera, W = this.world.canvas.clientWidth, H = this.world.canvas.clientHeight, v = new THREE.Vector3(), above = cam.position.y > 5;
     for (const [n, el] of this.labels) { const c = this.chair(n); v.set(c.x - Math.sin(c.yaw) * (above ? 0.1 : 0.12), above ? 0.5 : 1.02, c.z - Math.cos(c.yaw) * (above ? 0.1 : 0.12)); const d = v.distanceTo(cam.position); v.project(cam); const on = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05; el.style.visibility = on ? 'visible' : 'hidden'; if (on) { el.style.transform = `translate(${((v.x * 0.5 + 0.5) * W).toFixed(1)}px, ${((0.5 - v.y * 0.5) * H).toFixed(1)}px) translate(-50%, ${above ? '-50%' : '-100%'})`; el.style.zIndex = String(Math.round(1000 - d * 100)); } }
   }

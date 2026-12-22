@@ -8,6 +8,7 @@ import { gpOpen, gpClose } from '../../windows/gpWindows';
 import { useGpUI } from '../../gpUI';
 import { GpIcon } from '../../icons/GpIcon';
 import type { MenuDef } from '../../../../menus/types';
+import { HELD_BACK } from '../../../../games/release';
 
 type Topics = Record<string, string[]>;
 export const GP_HELP: Record<string, { title: string; icon: string; topics: Topics }> = {
@@ -74,6 +75,7 @@ export const GP_HELP: Record<string, { title: string; icon: string; topics: Topi
     'Processes and performance': ['The Processes tab lists everything running. System processes can’t be ended. The Performance tab graphs CPU and page file use.'],
   } },
 };
+for (const id of HELD_BACK) delete GP_HELP[id];   // no help for a game nobody can open yet
 
 export function openGpHelp(app = 'desktop') {
   const ex = useWM.getState().wins.find((w) => w.type === 'gp-help');

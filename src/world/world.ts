@@ -173,6 +173,10 @@ export class World {
   pause() { this.running = false; cancelAnimationFrame(this.raf); this.ambience.hush(); }
   /** Draws a finished still: enough frames for the clouds to come together. */
   settle(frames = 20, dt = 1 / 30) { for (let i = 0; i < frames; i++) this.step(dt); }
+  /** One frame at a size worth keeping, however modestly the game itself is running. Draw from the canvas inside `use`; the next frame is back to normal. */
+  picture(w: number, h: number, use: (canvas: HTMLCanvasElement) => void) {
+    const W = this.host.clientWidth, H = this.host.clientHeight; if (this.dead || !W || !H) return; this.big = Math.min(2400 / Math.max(W, H), Math.max(w / W, h / H)); this.size = [0, 0]; this.fit(); this.settle(6, 0); use(this.canvas); this.big = 0; this.size = [0, 0]; this.fit();
+  }
   set quality(l: Level | 'auto') { (this.governor as any).fixed = l !== 'auto'; if (l !== 'auto') this.governor.set(l); }
   dispose() {
     this.dead = true; this.pause(); this.sky.stop = true; document.removeEventListener('visibilitychange', this.away); this.watch.disconnect(); this.ambience.dispose(); this.sky.dispose(); this.falling.dispose(); this.lightning.dispose(); this.finish.dispose(); this.shelter.depthTexture?.dispose(); this.shelter.dispose(); this.shelterMat.dispose(); this.key.dispose();
@@ -192,9 +196,10 @@ export class World {
     for (const [m, n] of this.thin) m.count = Math.ceil(n * q.share);
     this.size = [0, 0]; if (!first) this.fit();
   }
+  private big = 0;
   private fit() {
     const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) { this.size = [0, 0]; return; }
-    const q = LEVELS[this.governor.level], ratio = Math.min(devicePixelRatio || 1, Math.sqrt(q.pixels / (w * h))) * this.governor.scale, pw = Math.max(16, Math.round(w * ratio)), ph = Math.max(16, Math.round(h * ratio));
+    const q = LEVELS[this.governor.level], ratio = this.big || Math.min(devicePixelRatio || 1, Math.sqrt(q.pixels / (w * h))) * this.governor.scale, pw = Math.max(16, Math.round(w * ratio)), ph = Math.max(16, Math.round(h * ratio));
     if (pw === this.size[0] && ph === this.size[1]) return; this.size = [pw, ph];
     this.gl.setSize(pw, ph, false); this.finish.resize(pw, ph); this.sky.resize(pw, ph); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.U.uRes.value.set(pw, ph); this.U.uDpr.value = ph / h; this.count = 0;
   }

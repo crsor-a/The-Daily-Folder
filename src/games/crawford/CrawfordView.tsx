@@ -124,6 +124,9 @@ function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, on
   };
   const setView = (up: boolean) => { if (up === above) return; sound('tap'); void fade(() => { const s = stage.current; if (up) s?.fromAbove(); else s?.lookRound(); setAbove(up); }); };
 
+  // A screen that goes away takes the keyboard with it. Bring it back to the game, unless the player is busy elsewhere
+  useEffect(() => { const el = root.current, f = document.activeElement; if (el && (ui === 'table' || ui === 'tablet') && away === false && (!f || f === document.body || (el.contains(f) && f.closest('[inert]')))) el.focus({ preventScroll: true }); }, [ui, away]);
+
   const clock = `0:${String(Math.min(59, Math.ceil((r.left ?? MINUTE) / 1000))).padStart(2, '0')}`, covered = timing && away !== false;
   const line: { who: string; text: string; reply: string; run: () => void } | null = ui !== 'desk' ? null
     : beat === 'greet' ? { who: 'Guest', text: guest.says.greeting, reply: 'Good evening. May I have your name?', run: ask }
@@ -133,7 +136,7 @@ function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, on
     : beat === 'photo' ? { who: p.waiters[0], text: 'They’d like a photograph. They asked for you, specifically. One of them did an impression.', reply: 'I’ll be right there.', run: () => void toPhoto() } : null;
 
   return (
-    <div className={`cf cf-is-${ui}${above ? ' cf-is-above' : ''}`} ref={root} onKeyDown={keys}>
+    <div className={`cf cf-is-${ui}${above ? ' cf-is-above' : ''}`} ref={root} tabIndex={-1} onKeyDown={keys}>
       <WorldView label={LABEL[ui]} facing={0} hour="21:30" sounds={host.sounds} paused={away === true} build={build}>
         <div className="cf-tablet" ref={(el) => { if (stage.current) stage.current.tablet = el; }} aria-hidden={ui !== 'tablet'} {...{ inert: ui !== 'tablet' || covered ? '' : undefined }}>
           <Tablet p={p} r={r} live={ui === 'tablet'} wrong={wrongPick} clock={clock} covered={covered} onName={(id) => void choose(id)} onLook={toTable} onSubmit={() => void send()} />

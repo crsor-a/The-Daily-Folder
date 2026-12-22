@@ -91,6 +91,7 @@ It reads the weather line and the seed once, when it opens. A game left open pas
 | `shader({ … })` | A shader of your own that sits in the same air and can read the sky's light |
 | `exposure` | Nudges brightness, in stops |
 | `now` | Time, weather, sun and moon, brightness in lux, quality, frame rate |
+| `picture(w, h, use)` | One frame drawn big enough to keep, whatever quality the game is running at. Copy it from the canvas inside `use` |
 | `setClock`, `setConditions`, `quality`, `settle(frames)` | For previews and tests, not games |
 
 `WorldView` calls `start`, `pause` and `dispose`; games shouldn't. `dispose` also frees every geometry, material and texture in the scene, so don't share those with another open game.

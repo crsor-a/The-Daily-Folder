@@ -4,6 +4,24 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-22: Crawford built, with everyone in it invisible
+
+**Done**
+- **Crawford plays from start to finish** on both computers: opening, ten arrivals, names, wishes, the one-minute seating, the walk to the table, the photograph, saving. How it works: [crawford-plan.md](crawford-plan.md).
+- **Nobody is drawn, on purpose.** Guests, waiters and other diners walk their real paths and doors open for them, but they have no body. One file, `src/games/crawford/people/index.ts`, plugs them in; [its guide](../src/games/crawford/people/README.md) says what it must provide.
+- **The look was sharpened by the owner mid-build:** far smaller blocks, more realistic, modern new money. [graphical-style.md](graphical-style.md) is rewritten to match.
+- **The block kit** ([tools/voxel](../tools/voxel/README.md)) and an **indoor mode** in the Environment Engine ([Looking out from indoors](environment-engine.md#looking-out-from-indoors)). Outdoor scenes draw exactly as before, checked pixel for pixel in sun, rain and snow.
+
+**Held back:** Crawford isn't in the released lineup until it has people (`src/games/release.ts`). Play it at `/crawford.html`.
+
+**Next:** the owner decides how people look. Then the next Graphical game.
+
+**Watch out**
+- Baking needs Blender's Python package and takes about half an hour a room. Moving furniture means baking again; changing colours doesn't.
+- After moving furniture, check the cutscene cameras. One ended up inside a sofa.
+
+---
+
 ## 2026-12-22: The Graphical look decided, Crawford planned, first attempt scrapped
 
 **Done**

@@ -134,10 +134,10 @@ One kit for every Graphical game. Don't build a second. How to use it: [`tools/v
 
 | | Most | Crawford |
 |---|---|---|
-| Triangles in view, reflections included | 500,000 | see its plan |
-| Draw calls, all passes | 120 indoors, 250 outdoors | |
-| Graphics memory for the scene | 80 MB | |
-| Download | 15 MB; aim for under 8 | |
+| Triangles in view, reflections included | 500,000 | 223,000 |
+| Draw calls, all passes | 120 indoors, 250 outdoors | 83 |
+| Graphics memory for the scene | 130 MB (80 was the guess before anything was built; two rooms at these block sizes need more) | about 128 MB |
+| Download | 15 MB; aim for under 8 | about 6 MB |
 
 ## Is it right? Check every scene
 

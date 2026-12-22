@@ -41,6 +41,12 @@ async function snap(name) {
   if (ratio > 0.002) { fs.writeFileSync(path.join(DIFF, `${name}.png`), n < 0 ? buf : PNG.sync.write(diff)); results.push([name, `CHANGED ${(ratio * 100).toFixed(2)}%`]); }
   else results.push([name, 'ok']);
 }
+// Crawford's picture is live 3D and never the same twice, so only what's laid over it is compared.
+const openCrawford = async (open) => {
+  const was = page.url(); await page.evaluate(() => { const u = new window.URL(location.href); u.searchParams.set('quality', 'low'); history.replaceState(null, '', u); });
+  await open(); await page.waitForSelector('.cf-title', { timeout: 180000 }); await page.evaluate((u) => history.replaceState(null, '', u), was);
+  await page.addStyleTag({ content: '.cf .world canvas{visibility:hidden!important}' });
+};
 const menu = async (title, ...items) => {
   await page.click(`.menubar-title:text-is("${title}")`);
   for (const it of items) { await page.hover(`.menu .menu-item:has(.menu-label:text-is("${it}"))`); await page.waitForTimeout(250); }
@@ -107,6 +113,14 @@ await page.evaluate(async () => {
 });
 await page.waitForTimeout(1500); await snap('22-pretenses-lobby');
 await page.click('.pt-card-label .pt-btn'); await page.waitForTimeout(500); await page.click('.pt-line:nth-child(3)'); await page.waitForTimeout(200); await snap('23-pretenses-round');
+await openCrawford(() => page.evaluate(async () => {
+  const { useFS, childrenOf } = await import('/src/core/fs.ts');
+  const t = childrenOf(useFS.getState().nodes, 'tasks').find((n) => n.name === 'Crawford.crfd');
+  (await import('/src/shells/fruitx/system/actions.ts')).openNode(t.id);
+}));
+await snap('24-crawford-title');
+await page.click('.cf-title .cf-btn'); const skipTo = (ui) => page.waitForFunction((k) => { if (document.querySelector(`.cf-is-${k}`)) return true; window.__stage?.reel.skip(); return false; }, ui, { timeout: 180000, polling: 400 });
+await skipTo('desk'); await snap('25-crawford-desk'); await page.click('.cf-reply'); await page.click('.cf-reply'); await skipTo('tablet'); await page.waitForTimeout(1500); await snap('26-crawford-tablet');
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 
 }
@@ -167,7 +181,13 @@ await page.evaluate(async () => {
   (await import('/src/shells/glasspanes/system/gpActions.ts')).gpOpenNode(t.id);
 });
 await page.waitForTimeout(1500); await snap('gp-16e-pretenses');
-await page.evaluate(async () => { const { useWM } = await import('/src/wm/wm.ts'); const st = useWM.getState(); st.wins.filter((w) => w.type === 'gp-game-sorts' || w.type === 'gp-game-chesser' || w.type === 'gp-game-autocomplete' || w.type === 'gp-game-pretenses' || (w.type === 'gp-explorer' && w.props.folder === 'games')).forEach((w) => st.destroy(w.id)); const tm = useWM.getState().wins.find((w) => w.type === 'gp-taskmgr'); if (tm) useWM.getState().focus(tm.id); });
+await openCrawford(() => page.evaluate(async () => {
+  const { useFS, childrenOf } = await import('/src/core/fs.ts');
+  const t = childrenOf(useFS.getState().nodes, 'tasks').find((n) => n.name === 'Crawford.crfd');
+  (await import('/src/shells/glasspanes/system/gpActions.ts')).gpOpenNode(t.id);
+}));
+await snap('gp-16f-crawford');
+await page.evaluate(async () => { const { useWM } = await import('/src/wm/wm.ts'); const st = useWM.getState(); st.wins.filter((w) => w.type === 'gp-game-sorts' || w.type === 'gp-game-chesser' || w.type === 'gp-game-autocomplete' || w.type === 'gp-game-pretenses' || w.type === 'gp-game-crawford' || (w.type === 'gp-explorer' && w.props.folder === 'games')).forEach((w) => st.destroy(w.id)); const tm = useWM.getState().wins.find((w) => w.type === 'gp-taskmgr'); if (tm) useWM.getState().focus(tm.id); });
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 await page.waitForTimeout(300);
 await page.click('.gp-start'); await page.click('.gp-sm-foot button:has-text("Turn Off")'); await page.waitForTimeout(1600); await snap('gp-17-turn-off');

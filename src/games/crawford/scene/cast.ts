@@ -21,14 +21,16 @@ export class Person {
   readonly at = new THREE.Vector3(); yaw = 0; readonly pose: Pose = { gait: 'stand', stride: 0, speed: 0, gaze: null, talk: 0, smile: 0 }; body: Body | null = null; private light = Array.from({ length: 6 }, () => new THREE.Vector3()); private shade: THREE.Mesh | null = null;
   constructor(readonly who: Who, private cast: Cast, public place: Place) {}
   async dress() { if (!maker || this.body) return; const b = this.body = await (await maker).makeBody(this.who, this.cast.world); this.place.group.add(b.object); this.shade = this.cast.shadow(); this.place.group.add(this.shade); }
-  put(x: number, y: number, z: number, yaw = this.yaw) { this.at.set(x, y, z); this.yaw = yaw; return this; }
+  private going = 0;   // the newest order wins: a walk still running from the last shot lets go
+  /** Stands them somewhere, whatever they were doing. */
+  put(x: number, y: number, z: number, yaw = this.yaw) { this.going++; if (this.pose.gait === 'walk') { this.pose.gait = 'stand'; this.pose.speed = 0; } this.at.set(x, y, z); this.yaw = yaw; return this; }
   /** Moves them to another room, or out of sight. */
   into(p: Place | null) { this.body?.object.removeFromParent(); this.shade?.removeFromParent(); if (p) { this.place = p; if (this.body) p.group.add(this.body.object); if (this.shade) p.group.add(this.shade); } }
   /** Walks along these points. Takes as long as it takes, with an easy start and stop. */
   async walk(reel: Reel, points: [number, number, number][], o: { pace?: number; each?: (k: number, p: Person) => void } = {}) {
-    const c = new THREE.CatmullRomCurve3([this.at.clone(), ...points.map((p) => new THREE.Vector3(...p))], false, 'centripetal'), len = c.getLength(), v = new THREE.Vector3(), was = this.at.clone(), from = this.pose.stride; this.pose.gait = 'walk'; this.pose.speed = o.pace ?? PACE; let foot = 0;
-    await reel.move(len / (o.pace ?? PACE), (k) => { c.getPointAt(Math.min(1, k), v); const t = c.getTangentAt(Math.min(1, k)); this.at.copy(v); if (this.at.distanceToSquared(was) > 1e-8) this.yaw = Math.atan2(t.x, t.z); was.copy(v); const s = from + (len * k) / STEP; this.pose.stride = s % 1; if (this.body && !reel.rushing && Math.floor(s * 2) !== foot) { foot = Math.floor(s * 2); this.cast.onStep(this.at); } o.each?.(k, this); }, (x) => { const a = 0.12; return x < a ? (x * x) / (2 * a * (1 - a)) : x > 1 - a ? 1 - ((1 - x) ** 2) / (2 * a * (1 - a)) : (x - a / 2) / (1 - a); });
-    this.pose.gait = 'stand'; this.pose.speed = 0;
+    const c = new THREE.CatmullRomCurve3([this.at.clone(), ...points.map((p) => new THREE.Vector3(...p))], false, 'centripetal'), len = c.getLength(), v = new THREE.Vector3(), was = this.at.clone(), from = this.pose.stride; this.pose.gait = 'walk'; this.pose.speed = o.pace ?? PACE; let foot = 0; const mine = ++this.going;
+    await reel.move(len / (o.pace ?? PACE), (k) => { if (mine !== this.going) return; c.getPointAt(Math.min(1, k), v); const t = c.getTangentAt(Math.min(1, k)); this.at.copy(v); if (this.at.distanceToSquared(was) > 1e-8) this.yaw = Math.atan2(t.x, t.z); was.copy(v); const s = from + (len * k) / STEP; this.pose.stride = s % 1; if (this.body && !reel.rushing && Math.floor(s * 2) !== foot) { foot = Math.floor(s * 2); this.cast.onStep(this.at); } o.each?.(k, this); }, (x) => { const a = 0.12; return x < a ? (x * x) / (2 * a * (1 - a)) : x > 1 - a ? 1 - ((1 - x) ** 2) / (2 * a * (1 - a)) : (x - a / 2) / (1 - a); });
+    if (mine === this.going) { this.pose.gait = 'stand'; this.pose.speed = 0; }
   }
   async face(reel: Reel, yaw: number, seconds = 0.5) { const a = this.yaw, d = Math.atan2(Math.sin(yaw - a), Math.cos(yaw - a)); await reel.move(seconds, (k) => { this.yaw = a + d * k; }); }
   look(p: THREE.Vector3 | null) { this.pose.gaze = p; }

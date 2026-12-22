@@ -12,7 +12,7 @@ for q in (-1, 1): e = s.vol((min(q * W, q * (W + .1)) - .1, F, WALL), (max(q * W
 t = s.vol((-W, F - .05, -4.75), (W, .02, -3.95), .01, shell=False)
 for i, (z, y) in enumerate(((-4.0, -.15), (-4.35, -.3))): t.box((-W, F, z - .35), (W, y, -3.95), M['floor']); t.box((-W, y - .05, z - .35), (W, y - .02, z - .31), M['strip'])
 t.box((-W, F, -4.0), (W, 0, -3.95), M['floor']); t.box((-W, -.05, -4.0), (W, -.02, -3.97), M['strip'])
-for y, z in ((-.035, -4.02), (-.185, -4.37), (-.335, -4.72)): s.lamp('base', 'area', (0, y - .02, z), (0, -.9, -1), (14, .02), 160, 2700)
+for y, z, dn, lm in ((-.035, -4.02, .9, 160), (-.185, -4.37, .9, 160), (-.335, -4.72, .2, 80)): s.lamp('base', 'area', (0, y - .02, z), (0, -dn, -1), (14, .02), lm, 2700)   # the lowest is a hand above the floor: aimed along it, or it burns a line into it
 
 # ——— left: smoked-oak slats round two bronze lifts ———
 LIFTS = {'A': -5.35, 'B': -6.75}; H = 2.5; v = s.vol((-W, F, WALL - 2.5), (-IN + .15, TOP + .3, WALL + .12), B, shell=True); v.box((-W, F, WALL - 2.5), (-IN, TOP + .3, WALL), M['dark']); f = Face(v, 'z', WALL, 1)
@@ -91,6 +91,7 @@ PX, PZ = 3.8, -12.3; s.smooth('bowl', lathe(vessel([(0, 0), (.2, 0), (.215, .012
 
 # ——— where you stand ———
 u = s.vol((-W, -.1, -4), (W, 3.2, 1.7), .025, shell=True, light=.1); u.box((-W, -.1, -4), (W, 0, 1.7), M['floor']); u.box((-W, 2.9, -4), (W, 3.2, 1.7), M['plaster']); u.box((-W, 0, 1.5), (W, 2.9, 1.7), M['walnut']); u.box((-W, 0, -4), (-4.6, 2.9, 1.7), M['plasterD']); u.box((4.6, 0, -4), (W, 2.9, 1.7), M['plasterD'])
+w = s.vol((-W, 0, -4.05), (W, 3.8, -4), .025, shell=True, light=.1); w.box((-W, 0, -4.025), (W, 3.8, -4), M['plasterD']); w.box((-4.6, 0, -4.05), (4.6, 2.9, -4), 0)   # the wall round the opening, seen from the lounge
 for x, z, cd, to in ((-.4, -.7, 85, (-.2, .76, -.62)), (.4, -.7, 85, (.2, .76, -.62)), (0, -2.6, 260, (0, 0, -2.6))): s.lamp('base', 'spot', (x, 2.85, z), tuple(np.array(to) - (x, 2.85, z)), .05, cd * 12.6, 2800, angle=46, blend=.95)
 # the desk: half-centimetre blocks
 Q = .005; d = s.vol((-1.3, .6, -1.45), (1.3, 1.1, -.2), Q, light=.02); d.box((-1.3, .7, -1.0), (1.3, .76, -.22), M['oakH']); d.box((-1.3, .7, -.23), (1.3, .76, -.22), M['bronze']); d.box((-1.3, .6, -1.42), (1.3, 1.03, -1.0), M['trav']); d.box((-1.3, 1.03, -1.45), (1.3, 1.07, -.97), M['counter']); d.box((-1.3, 1.015, -1.005), (1.3, 1.03, -.99), 0); d.box((-1.3, 1.02, -1.0), (1.3, 1.03, -.985), M['strip'])

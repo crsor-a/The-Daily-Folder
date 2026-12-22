@@ -48,6 +48,7 @@ At the end of every chat that changed something, add an entry to the top of `doc
 - **Games only open from today's file.** Opening a game program asks for a file; there is no practice mode.
 - **No real-world tracking or personal data** leaves the player's browser. Everything is saved locally (`localStorage`, prefix `fruitx:v1:`).
 - **Time of day in games is the player's real clock,** never sped up (one exception, by the owner: Crawford is always night), and the day's weather comes from the day file or the date, never the player's location.
+- **Desktop only, for now.** Don't design or test for phones; the smallest screen is 1024×700.
 - **Daily reset is local midnight** for each player, not coordinated. Version stays **Alpha** (no start date yet).
 
 ## How the code is laid out
