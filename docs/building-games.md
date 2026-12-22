@@ -58,6 +58,10 @@ You get these for free from the hosts: the program in both OSes, the launch gate
 - Sounds are synthesized, original, and only play when `host.sounds()` is true.
 - No dead UI: don't draw a control that does nothing.
 
+## The Graphical look
+
+Every Graphical game is drawn in tiny blocks under realistic light: **[graphical-style.md](graphical-style.md)**. The kit for it (`src/voxel/`, `tools/voxel/`) doesn't exist yet; [Crawford](crawford-plan.md) builds it, and later games reuse it. Don't write a second one.
+
 ## Using the shared world
 
 Every Graphical and 3D game gets its sky, weather, light and time of day from the **Environment Engine** (`src/world/`). Wrap the game in `WorldView`, add ordinary three.js objects, and never make a second sun, sky or fog.

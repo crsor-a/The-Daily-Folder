@@ -32,7 +32,7 @@ Rotation is not built yet. For now the day file lists which games appear (`games
 
 ## The three classes
 
-Every game is **Puzzle** (think), **Graphical** (feel) or **3D** (do). It's an internal blueprint that players never see. What each one is and how to build it: [game-classes.md](game-classes.md).
+Every game is **Puzzle** (think), **Graphical** (feel) or **3D** (do). It's an internal blueprint that players never see. What each one is and how to build it: [game-classes.md](game-classes.md). Graphical games share one look, [tiny blocks under realistic light](graphical-style.md); only 3D games are realistic.
 
 ## Rules for every game
 

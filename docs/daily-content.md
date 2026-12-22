@@ -52,7 +52,7 @@ And any amount can be adjusted (the full list is in [environment-engine.md](envi
 | Cold | `sleet` `flurries` `snow` `blizzard` |
 
 - **Leave it out most days.** The date then picks something that suits the season, the same for everyone. Write a line when the day wants a mood.
-- **Day and night aren't set here.** They follow each player's own clock.
+- **Day and night aren't set here.** They follow each player's own clock. (Crawford, once built, is always night; its weather still comes from this line.)
 - **Mind the season.** Snow in July is a joke you can make once.
 - **A typo fails the day-file test.** If one ever got through, the game would use the season's weather instead of breaking.
 

@@ -18,8 +18,6 @@ export interface WorldViewProps {
   label: string;
   /** Which way the camera starts facing: 0 north, 180 south (into the noon sun), 270 west (into the sunset). */
   facing?: number;
-  /** Only for a place where it is always the same time of day: takes the player's clock and gives back the one to use. Never to speed time up. */
-  clock?(real: () => Date): () => Date;
   /** Whether sounds are on: pass the game host's `sounds`. */
   sounds?: () => boolean;
   /** Holds the picture still, for a pause menu. */
@@ -43,9 +41,9 @@ const SAYS = {
   broken: ['The graphics stopped working.', 'Close this window and open the file again. If it keeps happening, restart your browser.'],
 } as const;
 
-export function WorldView({ build, label, facing, clock, sounds, paused = false, className, children }: WorldViewProps) {
+export function WorldView({ build, label, facing, sounds, paused = false, className, children }: WorldViewProps) {
   const host = useRef<HTMLDivElement>(null), world = useRef<World | null>(null), seen = useRef(true), held = useRef(paused);
-  const latest = useRef({ build, sounds, clock }); latest.current = { build, sounds, clock };
+  const latest = useRef({ build, sounds }); latest.current = { build, sounds };
   const [phase, setPhase] = useState<Phase>('loading'), [done, setDone] = useState(0), [attempt, setAttempt] = useState(0);
   const loaded = useDay((s) => s.loaded);
   held.current = paused;
@@ -59,7 +57,7 @@ export function WorldView({ build, label, facing, clock, sounds, paused = false,
       const kit = await import('./world'); if (gone) return;
       const t = trial();
       w = new kit.World(el, {
-        weather: t.weather ?? day.content?.weather, seed: day.today, facing, clock: latest.current.clock?.(t.clock ?? (() => new Date())) ?? t.clock, quality: t.quality,
+        weather: t.weather ?? day.content?.weather, seed: day.today, facing, clock: t.clock, quality: t.quality,
         gentle: matchMedia('(prefers-reduced-motion: reduce)').matches, sound: () => latest.current.sounds?.() ?? false,
         onProgress: (n) => { if (!gone) setDone(n); },
         onLost: () => { if (gone) return; if (attempt < 2) setAttempt(attempt + 1); else setPhase('broken'); },

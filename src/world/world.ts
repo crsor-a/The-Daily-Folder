@@ -38,14 +38,6 @@ export interface WorldOptions {
   onLost?(): void;
   onProgress?: (n: number) => void;
 }
-export interface Indoors {
-  /** How bright the night outside looks through the glass. The room's own brightness comes from its baked light. */
-  exposure: number;
-  /** Where the big window is, and how far (metres) light through it carries. */
-  window?: { at: [number, number, number]; reach: number };
-  /** A city under the clouds: how much its lights colour them. */
-  cityGlow?: [number, number, number];
-}
 export interface Lamp { light: THREE.PointLight; candela: number; auto: boolean; on: number }
 export interface Reading { weather: WeatherId; conditions: Conditions; time: Date; heavens: Heavens; lux: number; dark: number; level: Level; fps: number; gpuMs: number | null; pixels: [number, number] }
 
@@ -88,7 +80,6 @@ export class World {
   private thin: [THREE.InstancedMesh, number][] = []; private lamps: Lamp[] = []; private glows: { m: THREE.MeshStandardMaterial; nits: number; auto: boolean }[] = []; private frames = new Set<(t: number, dt: number) => void>();
   private spot = { x: 0, y: 0, z: 0, r: 34 }; private t = 0; private count = 0; private raf = 0; private last = 0; private running = false; private dead = false; private jumped = true; private size: [number, number] = [0, 0];
   private pre = 1; private rays = { now: new THREE.Matrix4(), was: new THREE.Matrix4(), vp: new THREE.Matrix4(), vpWas: new THREE.Matrix4() }; private clock: () => Date; private line: unknown; private override: Conditions | null = null; private felt: Conditions | null = null; private slide = 10;
-  private inside: Indoors | null = null;
   private windAim: number; private watch: ResizeObserver; private rand: () => number; private ridge = new Float32Array(180); private ridgePic = new THREE.DataTexture(this.ridge, 180, 1, THREE.RedFormat, THREE.FloatType); private sunG = V(); private sunKey = ''; private flashShadow = false; private facing: number; private lampOn = 0; private lampGlow = 0;
 
   constructor(private host: HTMLElement, private opts: WorldOptions) {
@@ -104,7 +95,7 @@ export class World {
     this.U = {
       uTime: n(), uPre: n(1), uDpr: n(1), uNightAmt: n(), uDusk: n(), uStarFog: n(1), uHaze: n(1), uDust: n(), uDustV: n(), uSteps: n(30),
       uSunDir: v3(), uSunE: v3(), uMoonDir: v3(), uMoonE: v3(), uGlow: v3(), uKeyDir: v3(), uKeyE: v3(), uKeyVis: n(1), uCloudDir: v3(), uCloudE: v3(),
-      uCloud: v4(), uCloudMore: v3(), uDrift: { value: new THREE.Vector3(drift[0], drift[1], 0) }, uAurora: n(), uCurl: n(rand() * 900), uFlash: v3(), uPane: v4(), uFlashIn: v3(), uRainbow: n(), uHeat: n(), uGrey: n(), uCloudy: n(1), uGate: n(1), uOpen: v3(), uWB: { value: new THREE.Vector3(1, 1, 1) }, uSkyline: { value: this.ridgePic },
+      uCloud: v4(), uCloudMore: v3(), uDrift: { value: new THREE.Vector3(drift[0], drift[1], 0) }, uAurora: n(), uCurl: n(rand() * 900), uFlash: v3(), uRainbow: n(), uHeat: n(), uGrey: n(), uCloudy: n(1), uGate: n(1), uOpen: v3(), uWB: { value: new THREE.Vector3(1, 1, 1) }, uSkyline: { value: this.ridgePic },
       uFog: { value: new THREE.Vector4(0, 50, 0, 0) }, uHazeB: v3(), uFogDrift: v2(), uDustTint: { value: new THREE.Vector3(1, 1, 1) }, uSH: { value: Array.from({ length: 9 }, V) }, uLampP: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uLampC: { value: Array.from({ length: 4 }, V) },
       uShelter: { value: null }, uShelterAt: v4(), uShelterDeep: n(70), uWet: n(), uPuddles: n(), uSettled: n(), uFrost: n(), uIce: n(), uRain: n(), uWindV: { value: new THREE.Vector4(1, 0, 0, 0) }, uBlown: v3(), uFallTime: n(), uSwayFree: n(1), uMotes: v2(), uLeafA: { value: new THREE.Vector3(0.42, 0.13, 0.03) }, uLeafB: { value: new THREE.Vector3(0.5, 0.33, 0.06) },
       uAO: { value: null }, uAOon: n(), uPrevVP: m4(), uPrevColor: { value: null }, uPrevDepth: { value: null }, uNearFar: v2(), uLens: v4(), uSkyView: m4(), uViewM: m4(), uProj: m4(), uCamPos: v3(),
@@ -135,8 +126,6 @@ export class World {
   /** Exact conditions, for previews. */
   setConditions(c: Conditions | null) { this.override = c; }
   setClock(clock: () => Date) { this.clock = clock; this.jump(); }
-  /** Puts the camera inside a building. Materials in the room need `userData.weather = { indoors: true }` or `{ baked: true }`. Null goes back out. */
-  indoors(o: Indoors | null) { this.inside = o; if (o?.window) this.U.uPane.value.set(...o.window.at, o.window.reach); this.jump(); }
   /** Call after moving the camera somewhere else in one go. */
   cut() { this.sky.cut(); this.count = 0; }
   strike(km?: number, bearing?: number) { this.lightning.strike(this.t, km, bearing); }
@@ -187,9 +176,8 @@ export class World {
     // How bright is it, measured from the sky itself? Expose for that, but let night stay darker than day.
     const useMoon = luma(this.sunG) * Math.max(sun.y, 0) < 1e-7 && h.sunAlt < -3, dir = useMoon ? moon : sun, keyG = useMoon ? sunThroughAir(moon.y, c.haze, c.dust).multiplyScalar(moonE) : this.sunG.clone(), over = sky.overhead, sink = 1 - smooth(-0.5, 7, useMoon ? h.moonAlt : h.sunAlt), warm1 = luma(keyG); keyG.lerp(new THREE.Vector3(warm1, warm1, warm1), 0.3 * sink).multiplyScalar(1 - 0.72 * sink * sink); keyG.multiplyScalar(Math.exp(-0.32 * Math.min(12, ((c.fog / 1000) * c.fogTop) / Math.max(dir.y, 0.15)))); // fog swallows direct light
     const skyE = Math.max(0, luma(sky.sh[0]) * 0.886 + luma(sky.sh[1]) * 1.023), total = Math.max(skyE, 1e-7) + luma(keyG) * Math.max(dir.y, 0.05) * over + FLOOR * 0.8, seen = total + this.lampGlow, want = Math.PI * 1.45 * Math.pow(seen, -0.885) * Math.min(1, seen / 4e-5) ** 0.42 * 2 ** this.exposure * (1 - 0.5 * smooth(0.6, 1, c.cover) * smooth(0.8, 3, c.deep * c.thick)) * (1 - 0.3 * c.settled) * (1 + 0.28 * smooth(8, 30, h.sunAlt) * smooth(0.7, 0.3, c.cover) + 0.22 * c.heat) * (1 - 0.58 * smooth(9, 0, h.sunAlt) * smooth(-13, -5, h.sunAlt));
-    if (this.inside) { this.pre = this.inside.exposure; }
-    else this.pre = this.jumped || !Number.isFinite(this.pre) ? want : this.pre * Math.pow(want / this.pre, 1 - Math.exp(-dt * 1.6)); const pre = U.uPre.value = this.pre;
-    U.uSunE.value.set(1, 0.97, 0.93).multiplyScalar(pre); U.uMoonE.value.set(0.78, 0.88, 1).multiplyScalar(moonE * pre); U.uGlow.value.set(0.55, 0.78, 1.15).multiplyScalar(FLOOR * night).add(new THREE.Vector3(...(this.inside?.cityGlow ?? [0, 0, 0])).multiplyScalar(FLOOR)).multiplyScalar(pre);
+    this.pre = this.jumped || !Number.isFinite(this.pre) ? want : this.pre * Math.pow(want / this.pre, 1 - Math.exp(-dt * 1.6)); const pre = U.uPre.value = this.pre;
+    U.uSunE.value.set(1, 0.97, 0.93).multiplyScalar(pre); U.uMoonE.value.set(0.78, 0.88, 1).multiplyScalar(moonE * pre); U.uGlow.value.set(0.55, 0.78, 1.15).multiplyScalar(FLOOR * night * pre);
     const cloudMoon = h.sunAlt < -5; U.uCloudDir.value.copy(cloudMoon ? moon : sun); if (cloudMoon) U.uCloudE.value.copy(U.uMoonE.value); else {
       // Light that has bounced around inside a cloud deck loses the sunset's red: a grey dusk is grey, only broken cloud blushes
       const low = 1 - smooth(1, 14, h.sunAlt), solid = smooth(0.55, 0.95, c.cover), t = sunThroughAir(Math.max(sun.y, 0.03), c.haze, c.dust), l = luma(t), k = low * (0.25 + 0.6 * solid), fix = (x: number) => Math.min(9 + 36 * solid, Math.max(0.2, (l / Math.max(x, 1e-9)) ** k));
@@ -198,7 +186,7 @@ export class World {
     U.uAmbTop.value.copy(sky.clearTop).multiplyScalar(pre); U.uAmbLow.value.copy(sky.clearLow).multiplyScalar(pre); const alb = 0.17 + 0.5 * c.settled; U.uGroundUp.value.set(0.96, 0.97, 0.94).lerp(new THREE.Vector3(1, 1, 1), c.settled).multiplyScalar((alb * total * pre) / Math.PI);
     // White balance, like a camera left on auto: grey days come out neutral and a little cool, sunsets keep their colour
     const lit = new THREE.Vector3(sky.sh[0].x * 0.886 + sky.sh[1].x * 1.023, sky.sh[0].y * 0.886 + sky.sh[1].y * 1.023, sky.sh[0].z * 0.886 + sky.sh[1].z * 1.023).addScaledVector(keyG, Math.max(dir.y, 0) * over), l1 = Math.max(luma(lit), 1e-9), grey = smooth(0.42, 0.95, c.cover), kw = (0.42 + 0.5 * grey) * smooth(-7, 4, h.sunAlt), cool = grey * 0.05 + c.settled * 0.03; U.uOpen.value.copy(lit).multiplyScalar(pre / Math.PI);
-    const bal = (x: number) => Math.min(1.6, Math.max(0.65, (l1 / Math.max(x, 1e-9)) ** kw)); U.uWB.value.set(bal(lit.x) * (1 - cool), bal(lit.y), bal(lit.z) * (1 + cool * 1.4)); if (c.dust > 0.3) U.uWB.value.lerp(new THREE.Vector3(1, 1, 1), c.dust); if (this.inside) U.uWB.value.set(1, 1, 1);
+    const bal = (x: number) => Math.min(1.6, Math.max(0.65, (l1 / Math.max(x, 1e-9)) ** kw)); U.uWB.value.set(bal(lit.x) * (1 - cool), bal(lit.y), bal(lit.z) * (1 + cool * 1.4)); if (c.dust > 0.3) U.uWB.value.lerp(new THREE.Vector3(1, 1, 1), c.dust);
     // Wind: one gust curve that the grass, rain, snow, water and sound all share
     const gust = 0.5 + 0.5 * Math.sin(this.t * 0.23) * Math.sin(this.t * 0.61 + 1.3) + 0.22 * Math.sin(this.t * 1.7), speed = Math.max(0, c.wind * (1 + (gust - 0.5) * c.gusts * 1.1)), aim = this.windAim + 0.25 * Math.sin(this.t * 0.07) * c.gusts, wx = Math.cos(aim), wz = Math.sin(aim);
     Object.assign(this.wind, { x: wx, z: wz, speed }); U.uWindV.value.set(wx, wz, speed, c.gusts); U.uBlown.value.x += wx * speed * dt; U.uBlown.value.z += wz * speed * dt; U.uFallTime.value += dt; U.uFogDrift.value.x += wx * (speed + 0.5) * dt * 0.0006; U.uFogDrift.value.y += wz * (speed + 0.5) * dt * 0.0006;
@@ -206,12 +194,11 @@ export class World {
     U.uCloud.value.set(c.base, c.deep, c.cover, c.build); U.uCloudMore.value.set(c.thick, c.wisps, 0); U.uHaze.value = c.haze; U.uDust.value = U.uDustV.value = c.dust; U.uGrey.value = smooth(0.6, 0.98, c.cover);
     U.uFog.value.set(c.fog / 1000, c.fogTop, this.spot.y, smooth(60, 12, c.fogTop) * 0.9 + c.dust * 0.5); U.uHazeB.value.set(5.8, 13.5, 33.1).multiplyScalar(1.5e-6).addScalar(4.4e-6 * 1.5 * c.haze); U.uDustTint.value.set(1, 1 - 0.3 * c.dust, 1 - 0.6 * c.dust);
     const dawn = 1 - smooth(0, 14, Math.abs(h.sunAlt)); U.uWet.value = Math.max(c.wet, c.frost < 0.1 && c.settled < 0.1 ? dawn * 0.08 : 0); U.uPuddles.value = c.puddles; U.uSettled.value = c.settled; U.uFrost.value = c.frost; U.uIce.value = Math.max(c.frost * 0.9, c.settled > 0.6 && c.rain < 0.05 ? (c.settled - 0.6) * 2.4 : 0); U.uRain.value = c.rain;
-    U.uNightAmt.value = night; U.uDusk.value = this.inside ? 0 : smooth(3e-3, 3e-5, total); U.uAurora.value = c.aurora * pre * 5e-5 * night; U.uHeat.value = this.inside ? 0 : c.heat * smooth(-2, 25, h.sunAlt); U.uStarFog.value = Math.exp(-c.fog * 0.35 * Math.min(1, c.fogTop / 60)) * (1 - 0.8 * c.dust);
+    U.uNightAmt.value = night; U.uDusk.value = smooth(3e-3, 3e-5, total); U.uAurora.value = c.aurora * pre * 5e-5 * night; U.uHeat.value = c.heat * smooth(-2, 25, h.sunAlt); U.uStarFog.value = Math.exp(-c.fog * 0.35 * Math.min(1, c.fogTop / 60)) * (1 - 0.8 * c.dust);
     U.uRainbow.value = c.rainbow * smooth(1, 6, h.sunAlt) * smooth(46, 34, h.sunAlt) * Math.max(over, 0.55); U.uSwayFree.value = this.opts.gentle ? 0.35 : 1;
     // Lightning borrows the main light for an instant, so it throws true shadows at no extra cost
     this.lightning.tick(this.t, c.lightning, !!this.opts.gentle); const L = this.lightning, s = L.current; let flash = 0;
     if (s && L.level > 0.002) { flash = Math.min(0.05 / (1 + s.km * 0.6), total * 7 + 1e-4) * L.level * (s.bolt ? 1 : 0.55); const a = (s.bearing * Math.PI) / 180; U.uFlash.value.set(flash * pre * 1.2, Math.sin(a), -Math.cos(a)); } else U.uFlash.value.set(0, 1, 0);
-    if (this.inside) { const k = flash * pre * 1.6; U.uFlashIn.value.set(0.72 * k, 0.84 * k, k); }
     const keyE = luma(keyG) * over; this.flashShadow = flash > keyE * 0.6 && !!s;
     if (this.flashShadow) { const a = (s!.bearing * Math.PI) / 180; U.uKeyDir.value.set(Math.sin(a), 0.75, -Math.cos(a)).normalize(); U.uKeyE.value.set(0.76, 0.84, 1).multiplyScalar(flash * pre * 1.5); U.uKeyVis.value = 1; U.uCloudy.value = 0; U.uGate.value = 1; }
     else { U.uKeyDir.value.copy(dir); U.uKeyE.value.copy(keyG).multiplyScalar(pre * (useMoon ? 1 : smooth(-0.6, 0.8, h.sunAlt))); const gate = U.uGate.value = smooth(-0.004, 0.012, dir.y - this.ridgeAt(dir)); U.uKeyVis.value = over * gate; U.uCloudy.value = c.cover > 0.01 ? 1 : 0; }
@@ -262,7 +249,7 @@ export class World {
     const was = this.pre; if (this.jumped) { for (let i = 0; i < 4; i++) { this.read(0); sky.cut(); sky.prepare(this.t, true); } this.jumped = false; this.count = 0; }
     this.read(dt); sky.prepare(this.t); sky.clouds(this.count ? this.rays.was : this.rays.now, this.count ? this.pre / was : 1);
     if (sky.environment) { this.scene.environment = sky.environment.texture; this.scene.environmentIntensity = this.pre / sky.envPre; }
-    this.aimLight(); if (this.count % 40 === 0) this.drawShelter(); if (!this.inside && (this.count % q.shadowEvery === 0 || this.flashShadow)) this.key.shadow.needsUpdate = true;
+    this.aimLight(); if (this.count % 40 === 0) this.drawShelter(); if (this.count % q.shadowEvery === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;
     if (this.finish.prev) { this.finish.swap(); U.uPrevColor.value = this.finish.prev.texture; U.uPrevDepth.value = this.finish.prev.depthTexture; }
     U.uPrevVP.value.copy(this.count ? this.rays.vpWas : this.rays.vp); U.uAO.value = this.finish.ao[0].texture; U.uAOon.value = q.ao && this.count > 0 ? 1 : 0;
     gl.setRenderTarget(this.finish.scene); gl.clear(); gl.render(this.scene, cam);

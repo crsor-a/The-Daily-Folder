@@ -2,7 +2,7 @@
 
 A daily puzzle game that happens inside a parody computer. Two parody operating systems take turns, one per local day: **Fruit X Tabby** (Snow Leopard era) and **GlassPanes RT** (early-2000s era). Each day, files arrive in **Tasks**, including one file per game in the day's lineup; the player opens them, plays, puts the results in **Finished**, and submits the folder at **submitfolder.org** (the only site the in-game browsers can reach). The folder *is* the answer: the fake OS is part of the puzzle, not a skin.
 
-**Where it stands:** both OSes are built, and so are four puzzle games: **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: puzzles are done, and so is the shared world (sky, weather, light, time of day) that every Graphical and 3D game plugs into. Those games are next.
+**Where it stands:** both OSes are built, and so are four puzzle games: **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: puzzles are done, and so is the shared world (sky, weather, light, time of day) that every Graphical and 3D game plugs into. Those games are next, starting with **Crawford** (planned in `docs/crawford-plan.md`, not started).
 
 ## Where things are written down
 
@@ -10,6 +10,8 @@ A daily puzzle game that happens inside a parody computer. Two parody operating 
 |---|---|---|
 | `docs/making-a-game.md` | The whole process: the brief, defaults for everything unsaid, what "finished" means, what the owner wants | **Before making any game** |
 | `docs/game-classes.md` | What Puzzle, Graphical and 3D games are, and how to build each | Before making any game |
+| `docs/graphical-style.md` | The one look every Graphical game uses: tiny blocks, realistic light | Before making anything visible in a Graphical game |
+| `docs/crawford-plan.md` | The full plan for Crawford, the first Graphical game | Building or changing Crawford |
 | `docs/games.md` | Daily loop, rules for every game, each built game, judging ideas, tone | Any game work or brainstorm |
 | `docs/building-games.md` | How games plug in, the steps to add one, traps already hit | Before writing game code |
 | `docs/environment-engine.md` | The Daily Folder Environment Engine: using, changing and testing the shared sky, weather, light and time | Before making a Graphical or 3D game, or touching `src/world/` |
@@ -40,10 +42,11 @@ At the end of every chat that changed something, add an entry to the top of `doc
 - **Everything is original.** No Apple or Microsoft logos, icons, wallpapers, sounds, fonts or copy. Parody names only. The GlassPanes logo is a see-through sash window and is **never** a waving four-pane flag or four floating tiles.
 - **Games don't know which OS they run on.** They work only with the shared file system, their saved state and the day file, through the `GameHost` each shell provides; each shell decides how the frame looks.
 - **The frame is old, the game is new.** Window frames and menus belong to 2002 or 2009; everything inside a game looks modern. Neither style leaks into the other.
+- **Only 3D games are realistic.** Every Graphical game uses the block look in `docs/graphical-style.md`; its sky and weather still come from the Environment Engine.
 - **No verdict inside a game.** Show progress and what physically happened, never whether it was right. Results come only after submitting.
 - **Games only open from today's file.** Opening a game program asks for a file; there is no practice mode.
 - **No real-world tracking or personal data** leaves the player's browser. Everything is saved locally (`localStorage`, prefix `fruitx:v1:`).
-- **Time of day in games is the player's real clock,** never sped up, and the day's weather comes from the day file or the date, never the player's location.
+- **Time of day in games is the player's real clock,** never sped up (one exception, by the owner: Crawford is always night), and the day's weather comes from the day file or the date, never the player's location.
 - **Daily reset is local midnight** for each player, not coordinated. Version stays **Alpha** (no start date yet).
 
 ## How the code is laid out

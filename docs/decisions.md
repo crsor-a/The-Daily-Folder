@@ -83,7 +83,7 @@ How it works: [The Daily Folder Environment Engine](environment-engine.md).
 
 | Topic | Decision |
 |---|---|
-| Classes redefined (owner) | **3D:** full photorealistic games where you control the character. **Graphical:** the same picture, with one action for the player; the rest is animation, cutscene and scenery. Before this, Graphical meant 2D. |
+| Classes redefined (owner) | **3D:** full photorealistic games where you control the character. **Graphical:** a 3D scene with one action for the player; the rest is animation, cutscene and scenery. Before this, Graphical meant 2D. *Its look was then changed the same day; see [The Graphical look](#the-graphical-look).* |
 | One environment for both (owner) | Built first, on its own, as `src/world/`. Every Graphical and 3D game uses it. One line in the day file sets the weather. |
 | Time of day (owner) | The player's own clock, moving at real speed. It never runs faster during play. |
 | Target computer (owner) | Smooth on ordinary laptops with built-in graphics. Extras (reflections of nearby things, light shafts, finer clouds) switch on only when there's measured time to spare. |
@@ -95,6 +95,22 @@ How it works: [The Daily Folder Environment Engine](environment-engine.md).
 | Engine | three.js 0.188 (MIT), used directly. Loaded only when a game opens. |
 | Northern lights | They hang ahead of the way the game faces, not always north, so nobody misses them. |
 | Stars | 5,080 real ones, from the Yale Bright Star Catalogue (public domain), packed by `scripts/make-stars.mjs`. Everything else in the sky is made in code. |
+
+## The Graphical look
+
+The style itself: [graphical-style.md](graphical-style.md).
+
+| Topic | Decision |
+|---|---|
+| Look (owner) | **Every Graphical game** uses Teardown's approach: tiny blocks, realistic light, rich surfaces. It covers ground, buildings, interiors and props. **Only 3D games are realistic.** |
+| Sky and weather (owner) | Still the Environment Engine's, unchanged, in both classes. |
+| First Crawford attempt (owner) | **Scrapped and deleted:** the realistic people, their assets and tools, and the indoor changes to `src/world/`. Don't restore them. |
+| People (owner) | Left out of Crawford completely for now. How they look is settled later, by the owner. |
+| Crawford is always night (owner) | The one exception to the real-clock rule. Date and weather stay real. |
+| Crawford's release | Not registered as a game or listed in a day until it has people, because its ending is a group photo. |
+| How it's drawn | Merged blocks with light baked in Blender, not rays traced through volumes. Chosen for ordinary laptops; not yet proven on one. |
+| Height of The Crawford | About 90 m above the river. Any higher and the floor hides the water from the desk. |
+| Originality | Nothing of Teardown's is used: no textures, models, palettes or names. |
 
 ## Testing
 

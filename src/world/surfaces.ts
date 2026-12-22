@@ -19,10 +19,6 @@ export interface SurfaceHints {
   water?: boolean;
   /** Not touched by weather at all: things indoors, screens. Still gets the light and the air. */
   dry?: boolean;
-  /** Inside a building: no weather, no haze, and light only from the room (its own envMap and spot lights), never the sky. */
-  indoors?: boolean;
-  /** Indoors, and its lightMap already holds all the light there is. Spot lights then only take light away where someone stands in it. */
-  baked?: boolean;
   /** On an object, not a material: false means rain and snow pass straight through it. */
   shelter?: boolean;
   /** On an InstancedMesh, not a material: slower computers may draw fewer of them (grass, pebbles). Never on anything that matters to play. */
@@ -78,7 +74,6 @@ uniform vec4 uShelterAt;      // centre x, centre z, half-width, top
 uniform float uShelterDeep, uTime, uWet, uPuddles, uSettled, uFrost, uRain, uAOon, uCloudy, uIce, uGate;
 uniform vec3 uCloudShadowAt;
 uniform vec4 uWindV;
-uniform vec4 uPane; uniform vec3 uFlashIn;   // the big window: where it is, how far its light carries; lightning coming through it
 uniform vec2 uRes;
 uniform mat4 uPrevVP;
 #ifdef WX_SSR
@@ -144,7 +139,7 @@ float wxGlint(vec3 p, vec3 n, vec3 v, float scale) {
 const SURFACE = /* glsl */`
 vec3 wxV = normalize(cameraPosition - vWxP), wxN = normalize((vec4(normal, 0.) * viewMatrix).xyz), wxG = normalize((vec4(nonPerturbedNormal, 0.) * viewMatrix).xyz);
 float wxSee = 1., wxPool = 0., wxGlitter = 0., wxSnowed = 0.;
-#if !defined( WX_FAR ) && !defined( WX_INDOORS )
+#ifndef WX_FAR
 wxSee = wxSkySeen(vWxP, wxG);
 #ifdef WX_LEAF
 wxSee = mix(1., wxSee, .3);
@@ -205,11 +200,7 @@ wxSee = mix(1., wxSee, .3);
 }
 #endif
 normal = normalize((viewMatrix * vec4(wxN, 0.)).xyz);
-#ifdef WX_INDOORS
-float wxLit = 0.;
-#else
 float wxLit = wxSun(vWxP);
-#endif
 `;
 
 const AFTER_LIGHT = /* glsl */`
@@ -220,9 +211,6 @@ const AFTER_LIGHT = /* glsl */`
   #endif
   ao *= wxSee;
   float nv = saturate(dot(geometryNormal, geometryViewDir));
-  #ifdef WX_INDOORS
-  if (uFlashIn.g > 0.) { vec3 w = uPane.xyz - vWxP; float d = length(w); reflectedLight.indirectDiffuse += material.diffuseContribution * uFlashIn * (.25 + .75 * sat(dot(wxN, w / d))) / (1. + d * d / (uPane.w * uPane.w)); }
-  #endif
   reflectedLight.indirectDiffuse *= computeMultiBounceOcclusion(ao, material.diffuseContribution);
   #ifndef WX_WATER
   float so = saturate(pow(nv + ao, exp2(-16. * material.roughness - 1.)) - 1. + ao);
@@ -245,15 +233,6 @@ const lightsBegin = THREE.ShaderChunk.lights_fragment_begin
 		#ifdef WX_LEAF
 		{ vec3 lk = directLight.direction; float th = saturate(dot(-geometryNormal, lk) * .6 + .4) * (.35 + .65 * pow(saturate(dot(-geometryViewDir, lk)), 3.)); reflectedLight.directDiffuse += BRDF_Lambert(material.diffuseColor * vec3(1.25, 1.3, .55)) * directLight.color * th * 1.7 * (1. - wxSnowed); }
 		#endif`);
-// Baked rooms already hold each spot light's glow, so a spot light only gives its highlight and takes away what a shadow hides
-const spotShadow = /(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( spotShadowMap[^\n]*)(\n\s*#endif\s*)(RE_Direct\([^\n]*)/;
-const lightsBaked = lightsBegin.replace(spotShadow, `wxAll = directLight.color; $1$2
-		#ifdef WX_BAKED
-		{ vec3 keep = reflectedLight.directDiffuse; $3 reflectedLight.directDiffuse = keep + ( directLight.color - wxAll ) * saturate( dot( geometryNormal, directLight.direction ) ) * BRDF_Lambert( material.diffuseContribution ); }
-		#else
-		$3
-		#endif`).replace('SpotLight spotLight;', 'SpotLight spotLight; vec3 wxAll = vec3(0.);');
-if (!lightsBaked.includes('wxAll')) console.warn('weather: three.js changed its spot lights; baked rooms have no shadows');
 if (!lightsBegin.includes('wxLit') || !lightsBegin.includes('WX_LEAF')) console.warn('weather: three.js changed its light loop; cloud shadows are off');
 
 const done = new WeakSet<THREE.Material>();
@@ -269,26 +248,24 @@ export function weatherize(mat: THREE.Material, mesh: THREE.Mesh, U: Uniforms, s
   if (done.has(mat)) return; done.add(mat);
   if (!(mat instanceof THREE.MeshStandardMaterial)) return;
   const h: SurfaceHints = { ...(mat.userData.weather ?? {}) };
-  const inside = !!(h.indoors || h.baked);
   let tall = 1;
   if (h.sway) { mesh.geometry.computeBoundingBox(); tall = Math.max(0.01, mesh.geometry.boundingBox!.max.y); }
   const f = (n: number) => n.toFixed(3);
   const defs = () => swayDefs(h, tall) + `#define WX_TAPS ${state.taps}\n#define WX_SOAK ${f(h.soak ?? -1)}\n#define WX_PUDDLES ${f(h.puddles ?? 1)}\n#define WX_SNOW ${f(h.snow ?? 1)}\n`
-    + (inside ? '#define WX_INDOORS\n#define WX_DRY\n' : '') + (h.baked ? '#define WX_BAKED\n' : '')
-    + (h.leaf ? '#define WX_LEAF\n' : '') + (h.water ? '#define WX_WATER\n' : '') + (h.dry && !inside ? '#define WX_DRY\n' : '') + (mat.userData.far ? '#define WX_FAR\n' : '') + (state.ssr && !mat.userData.far && !inside ? '#define WX_SSR\n' : '');
+    + (h.leaf ? '#define WX_LEAF\n' : '') + (h.water ? '#define WX_WATER\n' : '') + (h.dry ? '#define WX_DRY\n' : '') + (mat.userData.far ? '#define WX_FAR\n' : '') + (state.ssr && !mat.userData.far ? '#define WX_SSR\n' : '');
   const own = mat.onBeforeCompile;
   mat.onBeforeCompile = (s, r) => {
     own.call(mat, s, r); const d = defs();
     Object.assign(s.uniforms, U);
     s.vertexShader = vertex(s.vertexShader, d);
     s.fragmentShader = d + s.fragmentShader
-      .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/vec4 envMapColor = textureLod\( envMap, envMapRotation \* worldNormal, ENVMAP_MAX_LOD \);\s*return PI \* envMapColor\.rgb \* envMapIntensity;/, h.baked ? 'return vec3(0.);' : inside ? '$&' : 'return shIrradiance(worldNormal);'))
+      .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/vec4 envMapColor = textureLod\( envMap, envMapRotation \* worldNormal, ENVMAP_MAX_LOD \);\s*return PI \* envMapColor\.rgb \* envMapIntensity;/, 'return shIrradiance(worldNormal);'))
       .replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n')
       .replace('#include <envmap_common_pars_fragment>', `${FRAG_HEAD}\n#include <envmap_common_pars_fragment>`)
       .replace('#include <clearcoat_normal_fragment_begin>', `${SURFACE}\n#include <clearcoat_normal_fragment_begin>`)
-      .replace('#include <lights_fragment_begin>', inside ? lightsBaked : lightsBegin)
+      .replace('#include <lights_fragment_begin>', lightsBegin)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${AFTER_LIGHT}`)
-      .replace('#include <opaque_fragment>', inside ? '#include <opaque_fragment>\ngl_FragColor.rgb = clamp(gl_FragColor.rgb, 0., 30000.);' : '#include <opaque_fragment>\ngl_FragColor.rgb = min(throughAir(gl_FragColor.rgb, cameraPosition, vWxP), vec3(30000.));');
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = min(throughAir(gl_FragColor.rgb, cameraPosition, vWxP), vec3(30000.));');
   };
   const key = mat.customProgramCacheKey();
   mat.customProgramCacheKey = () => `${key}|wx|${defs()}`;

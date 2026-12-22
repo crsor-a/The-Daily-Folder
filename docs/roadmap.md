@@ -31,7 +31,9 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 **Order:**
 1. ~~The fourth puzzle~~ (Pretenses).
 2. ~~The shared world~~: sky, light, weather and day and night for every Graphical and 3D game ([Environment Engine](environment-engine.md), 2026-12-22). The owner ran the weather range on their own computer and got 60 frames a second in every view. Which computer that was isn't written down yet, so the slowest laptop it suits is still unknown *(ask, or test one with built-in graphics)*.
-3. **Next:** four Graphical games, one chat each. The owner hasn't picked which. The first one proves the shared world inside a real game window on both computers.
+3. **Next:** four Graphical games, one chat each, all in [the Graphical look](graphical-style.md).
+   1. **Crawford** ([plan](crawford-plan.md)): planned, not started. It also builds the shared block kit and teaches the engine to work indoors. It's built **without people** first; the owner settles those later, and it isn't released until then.
+   2. The other three: not picked yet.
 4. The first 3D game. It also sets up controls, cosmetic customization that carries over between days, and pausing with a 3-2-1.
 5. The rest of both classes.
 6. A polish pass over the older games, once the newest ones have raised the bar *(suggested)*.
@@ -197,10 +199,11 @@ Pitched for the fourth slot, which went to the owner's own idea, Pretenses.
 | **Glitch** | "Five things on your computer changed overnight. Find them." | A file dated 1970, a lookalike letter, something in the Trash you never deleted. Hard to make fair: players have their own files too. |
 | **Emote** | "Five phrases, written only in emoji. Decode them." | Light and social; answers are typed. |
 
-### Named by the owner, not designed yet
+### Named by the owner
 
 | Game | Class | File | Known so far |
 |---|---|---|---|
+| Crawford | Graphical | `.crfd` | Fully planned: [crawford-plan.md](crawford-plan.md). You seat ten very rich guests at a steak restaurant, one at a time. |
 | Racer | 3D | to decide | Best times on three tracks; arrow keys or WASD; easy to control. Resumes with 3-2-1. Ends "You are finished racing. Save the game and exit." |
 | Archery | 3D | `.arch` | The trackpad is an intuitive crosshair that never frustrates. Customizable bows, arrows and targets. Weather matters. |
 | Rocketry | to decide | `.rkt` | Only the name. |

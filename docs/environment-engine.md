@@ -6,18 +6,21 @@ The master reference for the sky, weather, light and time of day in every Graphi
 |---|---|
 | Use it in a game | [Plugging in](#plugging-in-a-game) |
 | Set a day's weather | [daily-content.md](daily-content.md#the-weather) |
+| Know how a Graphical game's own objects look | [graphical-style.md](graphical-style.md) |
 | Know what it demands of a game's design | [game-classes.md](game-classes.md#the-shared-world) |
 | Know why it is the way it is | [decisions.md](decisions.md#the-shared-world) |
 | Change the engine itself | [How it works](#how-it-works) onward |
 
 **Status (2026-12-22):** built and tried in a game window on both computers. No game uses it yet. See [Limits and what's untested](#limits-and-whats-untested).
 
+**The sky and weather look the same in both classes.** Graphical games are made of blocks and 3D games are realistic, but both stand under this sky, and its rain, puddles and snow land on either.
+
 ## The promises
 
 Don't break these when changing it.
 
 1. **One line in the day file sets the weather.** No line, and the date picks. Never the player's location.
-2. **Time of day is the player's own clock,** at real speed.
+2. **Time of day is the player's own clock,** at real speed. Crawford is the one exception: always night, by the owner's choice.
 3. **Same weather for everyone.** Quality settings change how finely things are drawn, never what is there.
 4. **Smooth on an ordinary laptop with built-in graphics.** Extras wait for measured spare time.
 5. **Games never add their own sun, sky, fog or ambient light.**
@@ -276,6 +279,7 @@ Our test browser draws in software at a few frames a second. It proves things wo
 
 ## Limits and what's untested
 
+- **Outdoors only.** There's no indoor camera, no support for baked light, no rain on window glass and no fixed hour. [Crawford's plan](crawford-plan.md#what-the-environment-engine-needs-first) lists what to add. An early attempt was scrapped.
 - Puddles don't reflect a lightning flash; the sky reflection updates too slowly.
 - Only the four nearest lamps make fog glow. Lamps reach 45 m.
 - Shadows and shelter exist only inside the `focus` area.

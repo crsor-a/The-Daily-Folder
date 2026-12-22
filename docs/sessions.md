@@ -4,23 +4,17 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
-## 2026-12-22: Teardown look researched for Crawford (no plan yet)
+## 2026-12-22: The Graphical look decided, Crawford planned, first attempt scrapped
 
-- **Done:** four research reports in [library/research/teardown-look](library/research/teardown-look/README.md). No code changed.
-- **Owner's direction:** likes Teardown's realistic light, rich ground textures and playful buildings. When Crawford is planned, **leave people out completely for now**; they get settled later.
-- **Next:** wait for the owner to ask for the reproduction plan. They asked to hold it.
-- **Not checked:** no test image or speed test exists in this style.
+**Done**
+- **The owner set one look for every Graphical game:** tiny blocks under realistic light, after Teardown. Sky and weather stay with the Environment Engine. Only 3D games are realistic. Written up in [graphical-style.md](graphical-style.md); every guide updated to match.
+- **Crawford's full plan:** [crawford-plan.md](crawford-plan.md).
+- **Four research reports** behind both: [the research](library/research/teardown-look/README.md).
+- **Scrapped, on the owner's word:** the realistic people (`src/people/`, `public/people/`, `tools/people/`, `people.html`) and the indoor changes to `src/world/`, which is back to exactly what it was. No game code exists for Crawford.
 
-## 2026-12-22: Crawford started, then paused (people kit, indoors mode)
+**Next:** build Crawford from its plan. **Leave people out completely;** the owner settles those later. Step 1 is a single test picture for the owner to judge before anything else is built.
 
-**Paused by the owner to look at Teardown; the visual direction (realistic or voxel guests) is undecided. Crawford is not playable and not registered as a game.**
-
-- **Built, unfinished:** `src/people/` (guests assembled from a description: body, clothes, hair, accessories, motion), its assets in `public/people/`, its packers in `tools/people/`, and a dev-only test page, `/people.html`.
-- **Built, barely tried:** an indoors mode in `src/world/` (`world.indoors()`, `indoors`/`baked` surface hints, a `clock` prop on `WorldView`). Only used on the people page; baked rooms, lightning through a window and the outdoor views were not checked afterwards.
-- **Not looked at:** the last change (ten body builds, standing poses, tights) typechecks but was never rendered.
-- **Checks:** typecheck and unit tests pass. Production build and `npm run visual` not run since these changes.
-- **Agreed for Crawford:** always night; modern names, not Victorian ones; varied body types; lively background people.
-- **Not started:** the restaurant, skyline, seating puzzle, tablet, cutscenes.
+**Watch out:** nothing in this look has been rendered or timed. Most research came from search extracts because websites were blocked, and interior colours are guesses. The room layout was worked out on paper.
 
 ## 2026-12-22 — The shared world: sky, weather, light and time for every Graphical and 3D game
 

@@ -1,6 +1,6 @@
-# The Teardown look: research for Crawford
+# The Teardown look: the research
 
-Four research reports from 2026-12-22 on getting the look of the game Teardown (blocky shapes, realistic light and materials) in a browser. **Research, not a plan:** the owner asked for no Crawford plan yet.
+Four research reports from 2026-12-22 on getting the look of the game Teardown (blocky shapes, realistic light and materials) in a browser. This is the evidence. What we do with it is in [the Graphical look](../../../graphical-style.md) and [Crawford's plan](../../../crawford-plan.md); **they win where they differ** (for example, the reference report puts the restaurant 200 m up, which would hide the river from the desk).
 
 | Report | Covers |
 |---|---|

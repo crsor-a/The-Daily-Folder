@@ -3,7 +3,7 @@
 The whole process for one game. Follow it and you shouldn't need to ask the owner anything before building.
 
 1. This page: the process, the brief, the defaults, and what "finished" means
-2. [game-classes.md](game-classes.md): how to build each kind of game
+2. [game-classes.md](game-classes.md): how to build each kind of game. Graphical games also follow [graphical-style.md](graphical-style.md)
 3. [games.md](games.md): the rules every game follows
 4. [building-games.md](building-games.md): the code steps
 5. [daily-content.md](daily-content.md): the puzzle data
@@ -66,7 +66,7 @@ Do this before any code, and post it in chat as you start, so the owner can redi
 7. **Icons, Help, sample puzzle.**
 8. **Play it from start to finish on both computers.**
 
-(3D starts with controls; see its own order.)
+(3D starts with controls; see its own order. **Graphical starts with one test picture,** shown to the owner before anything is built on it.)
 
 **Size limits.** The computers run on anything from 1024 × 700 up. At that size a game's inside is as short as about **565 pixels tall**, whatever height it asked for. Every button the player needs must still fit, so let the main area shrink or scroll. Test at 1280 × 700, not only 1280 × 800.
 
@@ -130,6 +130,8 @@ Taken from what they've actually said, not guessed.
 - **Difficulty from subtlety.** The worry about Autocomplete was that the right answers would be too obvious.
 - **Modern above all.** The old computer is the joke; the game isn't.
 - **Personality.** Edgy and funny is welcome where it fits.
+- **No uncanny people.** Realistic guests for Crawford came out "scary" and were scrapped, after a lot of work. Show the riskiest visual early, as one picture.
+- **Realistic light, playful shapes.** They love how Teardown pairs rich ground textures and believable buildings with a toy-like world. That's now [the Graphical look](graphical-style.md).
 - **Do the job that was asked.** If you find a bug while doing something else, note it in the roadmap and stay on task.
 
 **What we don't know yet:** the owner hasn't given detailed reactions to the finished games, so no guide can promise they'll love the next one. Showing work early and writing down each reaction is how this page gets better.

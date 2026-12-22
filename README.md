@@ -10,6 +10,7 @@ Both share one file system, one account and one history, so files you leave on o
 - Specs: [docs/fruitx-plan.md](docs/fruitx-plan.md), [docs/glasspanes-plan.md](docs/glasspanes-plan.md)
 - The games and the rules they follow: [docs/games.md](docs/games.md)
 - Making a game: [docs/making-a-game.md](docs/making-a-game.md), and the [three classes](docs/game-classes.md)
+- The look of every Graphical game: [docs/graphical-style.md](docs/graphical-style.md), and the plan for the first, [Crawford](docs/crawford-plan.md)
 - The code side of adding one: [docs/building-games.md](docs/building-games.md)
 - The sky, weather and light in Graphical and 3D games: [docs/environment-engine.md](docs/environment-engine.md)
 - Writing a day's puzzles: [docs/daily-content.md](docs/daily-content.md)
