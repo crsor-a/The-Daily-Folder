@@ -60,56 +60,9 @@ You get these for free from the hosts: the program in both OSes, the launch gate
 
 ## Using the shared world
 
-For every Graphical and 3D game. What it is and the design rules that come with it: [game-classes.md](game-classes.md#the-shared-world). The code is `src/world/`; start at `WorldView.tsx`.
+Every Graphical and 3D game gets its sky, weather, light and time of day from the **Environment Engine** (`src/world/`). Wrap the game in `WorldView`, add ordinary three.js objects, and never make a second sun, sky or fog.
 
-```tsx
-import { WorldView } from '../../world/WorldView';
-
-<WorldView label="A frozen lake at the edge of a village" facing={200} sounds={host.sounds} paused={paused}
-  build={(world) => import('./scene').then((m) => m.build(world))}>
-  {/* buttons and words, as ordinary HTML on top */}
-</WorldView>
-```
-
-```ts
-// scene.ts: plain three.js. Loaded only when the game opens.
-import * as THREE from 'three';
-import type { World } from '../../world';
-
-export function build(world: World) {
-  const ground = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap }));
-  ground.receiveShadow = true;
-  world.add(ground);
-  world.focus(0, 0, 25);                          // shadows and rain shelter cover 25 m around here
-  world.lamp({ x: 2, y: 4.5, z: 0 }, 2000);       // a street lamp: on at dusk, and in dark weather
-  world.camera.position.set(0, 1.6, 6);
-  return world.onFrame((t, dt) => { /* move things */ });   // whatever build returns is called on close
-}
-```
-
-That's all of it. Today's weather, the player's clock, sky, light, wet ground, puddles, snow, fog, wind and weather sounds arrive by themselves, on every `MeshStandardMaterial` and `MeshPhysicalMaterial` you add. **Never add a sun, a sky, fog or an ambient light.**
-
-**Work in real units:** metres, up is +y, the camera looks along −z. Colours should be believable (fresh snow is about 0.85, asphalt 0.08, nothing is pure black or white), or the light will look wrong and it'll seem like the kit's fault.
-
-**Hints,** when a material needs one: `material.userData.weather = { puddles: 0 }`.
-
-| Hint | What it does |
-|---|---|
-| `soak` | 0–1, how much rain darkens it. Guessed from roughness if left out |
-| `puddles`, `snow` | 0–1, how readily water stands or snow lies on it |
-| `sway` | Metres the top moves in strong wind: grass, leaves, cloth |
-| `leaf` | Sunlight glows through it |
-| `water` | It's a lake or sea: waves, rings from the rain, ice in the cold |
-| `dry` | Weather never touches it: indoors, screens |
-| `userData.far = true` (on the material, not inside `weather`) | Distant hills: cheaper, and the sun sets behind their outline |
-| `shelter: false` (on the object) | Rain falls straight through it. Roofs and trees keep rain off by default |
-| `thin: true` (on an `InstancedMesh`) | Slow computers may draw fewer of them. Never on anything that matters to play |
-
-**Also on `world`:** `glow(material, nits)` for windows and bulbs, `cut()` after jumping the camera, `strike(km, bearing)` for lightning on cue, `setWeather(line, seconds)` for a cutscene, `wind` for blowing your own things about (looks only), `exposure`, and `now` (time, weather, sun height, brightness).
-
-**While developing,** put any game in any conditions with the address bar: `?weather=snow&clock=21:30&quality=low`. It's ignored on the real site. `/weather.html` is a page for looking at the weather by itself, and `npm run weather` packs it into one file to try on another computer.
-
-**Checks before calling a scene done:** noon, dusk and midnight; clear, heavy rain, fog and snow; `quality=low`; minimize and restore; open and close it five times and watch the memory.
+The example to copy, every hint and method, and what to check are in **[environment-engine.md](environment-engine.md#plugging-in-a-game)**. The design rules that come with it are in [game-classes.md](game-classes.md#the-shared-world).
 
 ## Traps we already hit
 

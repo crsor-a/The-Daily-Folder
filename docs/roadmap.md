@@ -30,7 +30,7 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 
 **Order:**
 1. ~~The fourth puzzle~~ (Pretenses).
-2. ~~The shared world~~: sky, light, weather and day and night for every Graphical and 3D game (`src/world/`, 2026-12-22). The owner ran the weather range on their own computer and got 60 frames a second in every view. Which computer that was isn't written down yet, so the slowest laptop it suits is still unknown *(ask, or test one with built-in graphics)*.
+2. ~~The shared world~~: sky, light, weather and day and night for every Graphical and 3D game ([Environment Engine](environment-engine.md), 2026-12-22). The owner ran the weather range on their own computer and got 60 frames a second in every view. Which computer that was isn't written down yet, so the slowest laptop it suits is still unknown *(ask, or test one with built-in graphics)*.
 3. **Next:** four Graphical games, one chat each. The owner hasn't picked which. The first one proves the shared world inside a real game window on both computers.
 4. The first 3D game. It also sets up controls, cosmetic customization that carries over between days, and pausing with a 3-2-1.
 5. The rest of both classes.

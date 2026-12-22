@@ -150,7 +150,7 @@ This tests the process: can a whole brief be filled in from one line? The owner 
 | Clock and undo | Neither; an arrow can't be taken back* |
 | On leaving | Pauses; 3-2-1 on return* |
 | Customize | Bow, arrows and target; looks only |
-| Changes daily | Weather, wind and distances, from the date |
+| Changes daily | Weather (from the [Environment Engine](environment-engine.md)), wind and distances, from the date |
 | Saved | Where each arrow landed, the distance and the wind* |
 | Closing line | "That's all six arrows. Save this Archery file to finish."* |
 | Holes closed | Leaving can't retry an arrow; no points shown on the target; the wind is the same for everyone* |

@@ -72,7 +72,7 @@ Graphical and 3D games don't make their own sky, light or weather. **`src/world/
 - **The same weather for everyone, not the same light.** Someone playing at noon sees further than someone at midnight, so light must never decide who does better. If wind or grip affects play, take it from the day file or a seeded roll, never from `world.wind`, which is for looks: it depends on the moment you happen to be playing.
 - **It has to run on an ordinary laptop with built-in graphics.** The kit watches the frame rate and draws less finely when it must, but it can't rescue a heavy scene. Budget per view, all in: about 250 draw calls and 500,000 triangles.
 
-How to use it: [building-games.md](building-games.md#using-the-shared-world). To look at it: `npm run dev`, then `/weather.html`.
+How to use it and how it works: **[The Daily Folder Environment Engine](environment-engine.md)**. To look at it: `npm run dev`, then `/weather.html`.
 
 ---
 

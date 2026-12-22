@@ -79,6 +79,8 @@ Still to do: test on a real Mac in Chrome and Safari, windowed vs full screen, a
 
 ## The shared world
 
+How it works: [The Daily Folder Environment Engine](environment-engine.md).
+
 | Topic | Decision |
 |---|---|
 | Classes redefined (owner) | **3D:** full photorealistic games where you control the character. **Graphical:** the same picture, with one action for the player; the rest is animation, cutscene and scenery. Before this, Graphical meant 2D. |

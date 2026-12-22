@@ -38,7 +38,7 @@ It can change as the day goes on. Each time is the player's own clock, and a cha
 "weather": ["fog", "10:00 fair", "17:00 thunderstorm"]
 ```
 
-And any amount can be adjusted (the full list, with units, is `Conditions` in `src/world/conditions.ts`):
+And any amount can be adjusted (the full list is in [environment-engine.md](environment-engine.md#the-amounts)):
 
 ```json
 "weather": "rain wind=14 fog=3"
@@ -56,7 +56,7 @@ And any amount can be adjusted (the full list, with units, is `Conditions` in `s
 - **Mind the season.** Snow in July is a joke you can make once.
 - **A typo fails the day-file test.** If one ever got through, the game would use the season's weather instead of breaking.
 
-To see a line before using it: `npm run dev`, open `/weather.html`, and type it in.
+To see a line before using it: `npm run dev`, open `/weather.html`, and type it in. The exact rules are in [environment-engine.md](environment-engine.md#the-weather-line).
 
 ## Checking and previewing
 

@@ -8,6 +8,8 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 **Done:** the owner redefined Graphical and 3D, and asked for one environment both rely on before any game. Built `src/world/`: real sun, moon and stars, moving clouds, 21 kinds of weather, wet ground, puddles, snow, frost, lightning, northern lights, live weather sounds, and quality that adapts to the computer. Plugged into day files as one `weather` line. `WorldView` is the only component a game needs. The weather range (`/weather.html`) shows it all on a lakeside road. Classes, guides and the roadmap rewritten to match.
 
+**Written down:** [The Daily Folder Environment Engine](environment-engine.md) is the master developer reference. Its how-to moved there from `building-games.md`.
+
 **Speed:** the owner ran the weather range on their own computer: 60 frames a second in every view. Which computer isn't noted yet.
 
 **Not checked:** a laptop known to have built-in graphics, Safari, Firefox and Windows' slower shader loading, and the sounds by ear. No game uses it yet, but it was tried inside a real game window on both computers: it draws, stops when minimized, comes back, and frees the graphics memory on close, even when closed mid-load.

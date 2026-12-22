@@ -30,7 +30,7 @@ Research: [puzzle/RESEARCH.md](puzzle/RESEARCH.md)
 
 ## Graphical
 
-**Written before the class was redefined** (2026-12-22): these briefs describe 2D games. Graphical now means a photorealistic 3D scene with one action for the player ([game-classes.md](../game-classes.md#graphical)). The rules, rounds and sample days still hold. The looks and plans need redoing for whichever is picked, and anything with more than one action needs cutting down to one.
+**Written before the class was redefined** (2026-12-22): these briefs describe 2D games. Graphical now means a photorealistic 3D scene with one action for the player ([game-classes.md](../game-classes.md#graphical)), set in the shared [Environment Engine](../environment-engine.md). The rules, rounds and sample days still hold. The looks and plans need redoing for whichever is picked, and anything with more than one action needs cutting down to one.
 
 | Game | The rule | Inspired by | Evidence | Size | Status |
 |---|---|---|---|---|---|

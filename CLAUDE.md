@@ -12,6 +12,7 @@ A daily puzzle game that happens inside a parody computer. Two parody operating 
 | `docs/game-classes.md` | What Puzzle, Graphical and 3D games are, and how to build each | Before making any game |
 | `docs/games.md` | Daily loop, rules for every game, each built game, judging ideas, tone | Any game work or brainstorm |
 | `docs/building-games.md` | How games plug in, the steps to add one, traps already hit | Before writing game code |
+| `docs/environment-engine.md` | The Daily Folder Environment Engine: using, changing and testing the shared sky, weather, light and time | Before making a Graphical or 3D game, or touching `src/world/` |
 | `docs/daily-content.md` | Day files, each game's data format, how to write good puzzles | Writing or checking daily puzzles |
 | `docs/roadmap.md` | The staged plan to launch, what each stage needs, ideas pitched and turned down | Choosing what to do; before pitching anything |
 | `docs/library/README.md` | Researched game candidates for all three classes, one design brief each. Proposals, not approved | Choosing the next game; before building one that has a brief |
@@ -50,7 +51,7 @@ At the end of every chat that changed something, add an entry to the top of `doc
 - `src/core/` — shared engine: virtual file system (`fs.ts`), settings, day loader (`day.ts`), history, scoring runner (`scoring.ts`), OS choice (`os.ts`), storage, version.
 - `src/wm/` — window manager shared by both shells. `src/menus/` — menus as data. `src/ui/` — alerts, context menus, drag.
 - `src/games/` — the games (OS-neutral): registry, game files, per-day state, and one folder per game (`sorts/`, `chesser/`, `autocomplete/`, `pretenses/`). Each shell hosts them from `apps/games/`.
-- `src/world/` — the shared world for Graphical and 3D games: `WorldView.tsx` is what a game uses; `forecast.ts` reads the day file's `weather` line. Never build a second sky, sun or weather. `range/` and `weather.html` are its test page.
+- `src/world/` — the Environment Engine, the shared world for Graphical and 3D games: `WorldView.tsx` is what a game uses; `forecast.ts` reads the day file's `weather` line. Never build a second sky, sun or weather. `range/` and `weather.html` are its test page.
 - `src/sites/submitfolder/` — submitfolder.org, shared by Sahara (Fruit X) and Internet Ruminator (GlassPanes).
 - `src/shells/fruitx/` and `src/shells/glasspanes/` — the two OSes. GlassPanes CSS is scoped under `.gp`; Fruit X CSS is global.
 - `public/days/` — daily content (`default.json`, optional `YYYY-MM-DD.json`, listed in `index.json`).
