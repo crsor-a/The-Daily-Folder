@@ -1,24 +1,26 @@
 // How a block looks: its own flat colour, light from the baked picture, and a reflection of the room it stands in.
 // An ordinary MeshStandardMaterial with our additions, so the Environment Engine can still teach it about the weather.
+// Four kinds share this code: a room (its light is all in the picture), a room with sun (daylight still falls through the windows), an open place
+// (the picture says how much sky each spot sees; the Environment Engine brings the sky), and a loose object (carries its own small picture into any of those).
 import * as THREE from 'three';
 
 export interface RoomUniforms {
   uPaint: { value: THREE.Texture | null }; uPaintSize: { value: THREE.Vector2 }; uLight: { value: THREE.Texture | null }; uLamps: { value: THREE.Texture | null }; uTops: { value: number[] }; uGroupC: { value: THREE.Vector3[] };
-  uPalette: { value: THREE.Texture | null }; uRoomK: { value: number }; uProbe: { value: THREE.Texture | null }; uProbeAt: { value: THREE.Vector3 }; uBoxLo: { value: THREE.Vector3 }; uBoxHi: { value: THREE.Vector3 }; uOpenSide: { value: number }; uProbeLod: { value: number };
-  uMirror: { value: THREE.Texture | null }; uMirrorM: { value: THREE.Matrix4 }; uMirrorAt: { value: THREE.Vector4 }; uShow: { value: number }; /** How much of the reflections to keep: less when looking down through a hidden ceiling. */ uShine: { value: number }; /** A camera flash from where the camera is. */ uBurst: { value: number }; uMu: { value: number }; uGlowK: { value: number };
+  uPalette: { value: THREE.Texture | null }; uRoomK: { value: number }; uProbe: { value: THREE.Texture | null }; uProbeAt: { value: THREE.Vector3 }; uBoxLo: { value: THREE.Vector3 }; uBoxHi: { value: THREE.Vector3 }; /** Walls that are all glass: −z, +z, −x, +x. */ uOpenSide: { value: THREE.Vector4 }; uProbeLod: { value: number };
+  uMirror: { value: THREE.Texture | null }; uMirrorM: { value: THREE.Matrix4 }; uMirrorAt: { value: THREE.Vector4 }; uShow: { value: number }; /** How much of the reflections to keep: less when looking down through a hidden ceiling. */ uShine: { value: number }; /** A camera flash from where the camera is. */ uBurst: { value: number }; uMu: { value: number }; /** How bright glowing things look; 0 is switched off. */ uGlowK: { value: number }; /** Lamps one lux of whose light looks like this. Outdoors only. */ uLampK: { value: number }; /** For a loose object: light from six sides, and how much sky is over it. */ uCube: { value: THREE.Vector3[] }; uHere: { value: THREE.Vector3 };
 }
 export const roomUniforms = (): RoomUniforms => ({
   uPaint: { value: null }, uPaintSize: { value: new THREE.Vector2(1, 1) }, uLight: { value: null }, uLamps: { value: null }, uTops: { value: [1, 1, 1, 1, 1] }, uGroupC: { value: Array.from({ length: 4 }, () => new THREE.Vector3()) },
-  uPalette: { value: null }, uRoomK: { value: 1 }, uProbe: { value: null }, uProbeAt: { value: new THREE.Vector3() }, uBoxLo: { value: new THREE.Vector3(-1e3, -1e3, -1e3) }, uBoxHi: { value: new THREE.Vector3(1e3, 1e3, 1e3) }, uOpenSide: { value: 0 }, uProbeLod: { value: 0 },
-  uMirror: { value: null }, uMirrorM: { value: new THREE.Matrix4() }, uMirrorAt: { value: new THREE.Vector4(0, 0, 0, 0) }, uShow: { value: 0 }, uShine: { value: 1 }, uBurst: { value: 0 }, uMu: { value: 400 }, uGlowK: { value: 1 },
+  uPalette: { value: null }, uRoomK: { value: 1 }, uProbe: { value: null }, uProbeAt: { value: new THREE.Vector3() }, uBoxLo: { value: new THREE.Vector3(-1e3, -1e3, -1e3) }, uBoxHi: { value: new THREE.Vector3(1e3, 1e3, 1e3) }, uOpenSide: { value: new THREE.Vector4(0, 0, 0, 0) }, uProbeLod: { value: 0 },
+  uMirror: { value: null }, uMirrorM: { value: new THREE.Matrix4() }, uMirrorAt: { value: new THREE.Vector4(0, 0, 0, 0) }, uShow: { value: 0 }, uShine: { value: 1 }, uBurst: { value: 0 }, uMu: { value: 400 }, uGlowK: { value: 1 }, uLampK: { value: 1 }, uCube: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uHere: { value: new THREE.Vector3(1, 1, 1) },
 });
 
 /** Reading the room: its reflection, corrected for where the walls really are. */
 export const ROOM_READ = /* glsl */`
-uniform samplerCube uProbe; uniform vec3 uProbeAt, uBoxLo, uBoxHi; uniform float uOpenSide, uRoomK, uProbeLod;
+uniform samplerCube uProbe; uniform vec3 uProbeAt, uBoxLo, uBoxHi; uniform vec4 uOpenSide; uniform float uRoomK, uProbeLod;
 vec3 roomSeen(vec3 p, vec3 r, float rough) {
   vec3 a = (uBoxLo - p) / r, b = (uBoxHi - p) / r, f = max(a, b); float t = max(min(min(f.x, f.y), f.z), .3); vec3 d = p + r * t - uProbeAt;
-  if (uOpenSide > .5 && t == f.z && r.z < 0.) d = mix(r, normalize(d), .15);   // out through the window: far away
+  if ((t == f.z ? (r.z < 0. ? uOpenSide.x : uOpenSide.y) : t == f.x ? (r.x < 0. ? uOpenSide.z : uOpenSide.w) : 0.) > .5) d = mix(r, normalize(d), .15);   // out through the window: far away
   return textureLod(uProbe, d, uProbeLod * rough * (2. - rough)).rgb;
 }`;
 
@@ -36,14 +38,16 @@ varying vec3 vLa; varying vec4 vLb;
 #else
 varying vec2 vCu, vLu; varying vec4 vRect; varying vec3 vSlope;
 #endif
-flat varying int vMat; flat varying int vEdge; varying vec3 vWP; varying vec3 vWN;
+flat varying int vMat; flat varying int vEdge; varying vec3 vWP; varying vec3 vWN; float vxSeed;
 uniform sampler2D uPaint, uLight, uLamps, uPalette, uMirror; uniform vec2 uPaintSize; uniform float uTops[5]; uniform vec3 uGroupC[4]; uniform mat4 uMirrorM; uniform vec4 uMirrorAt; uniform float uShow, uShine, uBurst, uGlowK;
 ${ROOM_READ}
 vec4 sharp(sampler2D t, vec2 uv, vec2 size) {  // crisp blocks, soft only across the one pixel where two meet
   vec2 p = uv * size, dx = dFdx(p), dy = dFdy(p), w = max(sqrt(dx * dx + dy * dy), 1e-4), s = floor(p + .5); p = s + clamp((p - s) / w, -.5, .5); return textureGrad(t, p / size, dx / size, dy / size);
 }
 uniform float uMu; vec3 lit(vec3 e) { return (exp(e * log(1. + uMu)) - 1.) / uMu; } vec4 lit(vec4 e) { return (exp(e * log(1. + uMu)) - 1.) / uMu; }
-vec3 vxBaked; float vxHair, vxRelief; vec4 vxTint;
+vec3 vxBaked, vxSky; float vxHair, vxRelief; vec4 vxTint;
+uniform float uLampK; uniform vec3 uCube[6], uHere;
+vec3 vxAround(vec3 n) { vec3 k = n * n; return k.x * uCube[n.x > 0. ? 1 : 0] + k.y * uCube[n.y > 0. ? 3 : 2] + k.z * uCube[n.z > 0. ? 5 : 4]; }
 `;
 const COLOUR = /* glsl */`
   vec4 vxM = texelFetch(uPalette, ivec2(2, vMat), 0); vxTint = texelFetch(uPalette, ivec2(5, vMat), 0); vxHair = 0.;
@@ -51,17 +55,32 @@ const COLOUR = /* glsl */`
     vec4 vxC = texelFetch(uPalette, ivec2(0, vMat), 0); vec3 vxB = lit(clamp(vLa, 0., 1.)) * uTops[0]; vec4 vxG = lit(clamp(vLb, 0., 1.));   // clamped: at the rim of a tiny triangle the blend overshoots, and this curve turns that into a spark
     vxRelief = 0.;
   #else
-    vec4 vxC = sharp(uPaint, vCu, uPaintSize); vxC.rgb *= vxC.rgb; vec4 vxL = texture2D(uLight, vLu); vec3 vxB = lit(vxL.rgb) * uTops[0]; vec4 vxG = lit(vec4(vxL.a, texture2D(uLamps, vLu).rgb)); vxRelief = texelFetch(uPalette, ivec2(6, vMat), 0).z;
+    vec4 vxC = sharp(uPaint, vCu, uPaintSize); vxC.rgb *= vxC.rgb; vec4 vxL = texture2D(uLight, vLu); vec3 vxB = lit(vxL.rgb) * uTops[0]; vec4 vxG = lit(vec4(vxL.a, texture2D(uLamps, vLu).rgb)); vxRelief = texelFetch(uPalette, ivec2(6, vMat), 0).z; vxSeed = texelFetch(uPalette, ivec2(7, vMat), 0).x;
     { vec2 a = vRect.xy, b = vRect.zw - vRect.xy, px = fwidth(vRect.xy); vec4 d = vec4(a.x, b.x, a.y, b.y); vec4 on = vec4(vEdge & 1, (vEdge >> 1) & 1, (vEdge >> 2) & 1, (vEdge >> 3) & 1); float w = .13, fade = smoothstep(.34, .16, max(px.x, px.y));   // the hairline of light on an outside edge
       vec4 h = on * (1. - smoothstep(vec4(w * .4), vec4(w), d)); vxHair = max(max(h.x, h.y), max(h.z, h.w)) * fade * smoothstep(2.5, 14., min(b.x + a.x, b.y + a.y)) * smoothstep(.88, .7, vxC.a); }   // not on the little steps of a curve, nor on cloth
   #endif
-  vxBaked = (vxB + vxG.x * uTops[1] * uGroupC[0] + vxG.y * uTops[2] * uGroupC[1] + vxG.z * uTops[3] * uGroupC[2] + vxG.w * uTops[4] * uGroupC[3]) * uRoomK;
+  vec3 vxOwn = vxG.x * uTops[1] * uGroupC[0] + vxG.y * uTops[2] * uGroupC[1] + vxG.z * uTops[3] * uGroupC[2] + vxG.w * uTops[4] * uGroupC[3];
+  #ifdef VX_LOOSE
+    vxBaked = vxOwn * uRoomK;
+  #else
+    vxBaked = (vxB + vxOwn) * uRoomK;
+  #endif
+  #ifdef VX_WEATHER
+    vxSky = vxB; vxBaked = vxOwn * uLampK;
+    if (vxTint.a > 0.) { vxC.rgb *= mix(.07, 1., min(1., uGlowK)); vxC.a = mix(.1, vxC.a, min(1., uGlowK)); }   // a window with nobody home is dark glass
+  #endif
+  #ifdef VX_LOOSE
+    vxBaked += vxAround(normalize(vWN)) * vxB; vxSky *= uHere;
+  #endif
   diffuseColor.rgb = vxC.rgb;
 `;
 const LIGHT = /* glsl */`
   #ifndef VX_WEATHER
   { vec3 N = normalize(vWN), Vv = normalize(cameraPosition - vWP), wn = normalize((vec4(normal, 0.) * viewMatrix).xyz); float ro = material.roughness;
-    #ifndef VX_SMOOTH
+    #ifdef VX_SMOOTH
+    #elif defined(VX_SUNNY)
+    N = normalize(vSlope);
+    #else
     wn = normalize(wn + vSlope - N); N = normalize(vSlope);   // a step on a curve shines the way the whole curve does
     #endif
     vec3 R = reflect(-Vv, wn);
@@ -74,9 +93,19 @@ const LIGHT = /* glsl */`
   }
   #endif
 `;
+/** Outdoors: the sky's soft light reaches as far into a corner as the picture says, and lamps add theirs, shadows and all. Wet ground mirrors the nearest lamps. */
+const OUTSIDE = /* glsl */`#include <lights_fragment_maps>
+  { float see = dot(vxSky, vec3(.2126, .7152, .0722)); irradiance *= vxSky; iblIrradiance *= vxSky; radiance *= smoothstep(-.05, .55, see); reflectedLight.directDiffuse += BRDF_Lambert(material.diffuseColor) * vxBaked * PI * (1. + .4 * vxHair);
+    if (uBurst > 0.) { vec3 dl = cameraPosition - vWP; reflectedLight.directDiffuse += BRDF_Lambert(material.diffuseColor) * vec3(1., .97, .92) * uBurst * PI * max(dot(normalize(vWN), normalize(dl)), 0.) / max(dot(dl, dl), .5); }
+    float got = dot(vxBaked, vec3(.333)) * PI; if (got > 1e-5) for (int i = 0; i < 4; i++) { if (uLampP[i].w < .5) continue; vec3 L = uLampP[i].xyz - vWP; float d2 = max(dot(L, L), .04); L /= sqrt(d2); vec3 l = normalize((viewMatrix * vec4(L, 0.)).xyz), I = uLampC[i] / (4.02 * d2); float nl = saturate(dot(geometryNormal, l)); if (nl <= 0.) continue; float vis = saturate(got / (dot(I, vec3(.333)) * max(dot(normalize(vWN), L), .02) + 1e-6) * 1.4 - .25); reflectedLight.directSpecular += I * nl * vis * BRDF_GGX(l, geometryViewDir, geometryNormal, material); }
+  }
+`;
 const RELIEF = /* glsl */`#include <normal_fragment_maps>
   #ifndef VX_SMOOTH
-  if (vxRelief > 0.) { vec2 b = floor(vRect.xy), px = fwidth(vRect.xy); vec3 h = fract(sin(vec3(dot(b, vec2(12.9898, 78.233)), dot(b, vec2(39.346, 11.135)), dot(b, vec2(73.156, 52.235))) + float(vMat)) * 43758.5453) - .5; float f = smoothstep(1.2, .3, max(px.x, px.y)); normal = normalize(normal + h * vxRelief * f); vxBaked *= 1. + h.x * vxRelief * .35 * f; }
+  if (vxRelief > 0.) { vec2 b = floor(vRect.xy), px = fwidth(vRect.xy); vec3 h = fract(sin(vec3(dot(b, vec2(12.9898, 78.233)), dot(b, vec2(39.346, 11.135)), dot(b, vec2(73.156, 52.235))) + vxSeed) * 43758.5453) - .5; float f = smoothstep(1.2, .3, max(px.x, px.y)); normal = normalize(normal + h * vxRelief * f); vxBaked *= 1. + h.x * vxRelief * .35 * f; }
+  #endif
+  #if (defined(VX_WEATHER) || defined(VX_SUNNY)) && !defined(VX_SMOOTH)
+  normal = normalize(normal + (viewMatrix * vec4(normalize(vSlope) - normalize(vWN), 0.)).xyz * .85);   // sunlight falls on the curve, not on its steps
   #endif
 `;
 const GLOW = /* glsl */`
@@ -85,10 +114,10 @@ const GLOW = /* glsl */`
   if (uShow > .5 && uShow < 3.5) { totalEmissiveRadiance = uShow < 1.5 ? vxC.rgb : uShow < 2.5 ? vxBaked * .5 : vec3(vxC.a); diffuseColor.rgb = vec3(0.); roughnessFactor = 1.; metalnessFactor = 0.; }
   #endif
 `;
-/** smooth: a triangle mesh lit at its points, not blocks. weather: stands outdoors and takes its light from the sky. */
-export function blockMaterial(U: RoomUniforms, o: { smooth?: boolean; weather?: boolean } = {}): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ name: o.smooth ? 'smooth' : 'blocks' }); if (!o.weather) m.userData.weather = { dry: true, baked: true };
-  const defs = (o.smooth ? '#define VX_SMOOTH\n' : '') + (o.weather ? '#define VX_WEATHER\n' : '');
+export interface BlockLook { /** A triangle mesh lit at its points, not blocks. */ smooth?: boolean; /** Stands outdoors: light from the sky, wet, snow, fog. */ weather?: boolean; /** In a room the sun can reach. */ sunny?: boolean; /** Carried about: lit from wherever it is. */ loose?: boolean }
+export function blockMaterial(U: RoomUniforms, o: BlockLook = {}): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ name: o.smooth ? 'smooth' : 'blocks' }); m.userData.weather = o.weather ? { known: true } : { dry: true, baked: true, sunny: o.sunny };
+  const defs = (o.smooth ? '#define VX_SMOOTH\n' : '') + (o.weather ? '#define VX_WEATHER\n' : '') + (o.loose ? '#define VX_LOOSE\n' : '') + (o.sunny && !o.weather ? '#define VX_SUNNY\n' : '');
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = defs + s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_PARS}`).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -100,7 +129,7 @@ export function blockMaterial(U: RoomUniforms, o: { smooth?: boolean; weather?: 
       #endif`);
     s.fragmentShader = defs + s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_PARS}`).replace('#include <map_fragment>', COLOUR)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vxC.a - .06 * vxHair;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vxM.a;')
-      .replace('#include <normal_fragment_maps>', RELIEF).replace('#include <emissivemap_fragment>', GLOW).replace('#include <lights_fragment_maps>', o.weather ? '#include <lights_fragment_maps>' : LIGHT);
+      .replace('#include <normal_fragment_maps>', RELIEF).replace('#include <emissivemap_fragment>', GLOW).replace('#include <lights_fragment_maps>', o.weather ? OUTSIDE : LIGHT);
   };
   m.customProgramCacheKey = () => `voxel|${defs}`; return m;
 }

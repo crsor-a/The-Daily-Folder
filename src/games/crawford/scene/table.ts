@@ -6,8 +6,8 @@ import type { World } from '../../../world';
 import type { CrawfordGuest, CrawfordPuzzle } from '../data';
 import type { CrawfordSound } from '../sound';
 import type { Cast, Person } from './cast';
-import type { Place } from './place';
-import { ease, type Reel } from './reel';
+import type { Place } from '../../../voxel/place';
+import { ease, type Reel } from '../../../voxel/film';
 
 interface Setting { at: [number, number, number]; turn: number; wine: [number, number, number]; card: [number, number, number] }
 export interface Chair { n: number; x: number; z: number; /** Which way someone sitting in it faces, in radians. */ yaw: number }

@@ -2,7 +2,17 @@
 import * as THREE from 'three';
 
 export interface PackedVol { vx: number; L: number; lo: number[]; n: number[]; turn: number; at: number[]; part: string }
-export interface Packed { name: string; atlas: [number, number]; light: [number, number]; mu: number; top: number[]; groups: string[]; vols: PackedVol[]; meshes: [number, string, number, number, number, number][]; probes?: { lo: number[]; step: number[]; n: number[] }; [extra: string]: unknown }
+/** What the baking tools say about a place besides its shape. Written by tools/voxel/scene.py; see the methods of the same names there. */
+export interface Look { exposure?: number | 'auto'; box?: [number[], number[]]; eye?: number[]; mirror?: number; roof?: { x: [number, number]; z: [number, number]; y: number }; above?: number; view?: number; city?: [number, number, number]; focus?: [number, number, number]; pictures?: number }
+export interface Glass { w: number; h: number; at: number[]; turn: number; bay?: number; first?: number; mirror?: number; spill?: boolean }
+export type Like = 'steady' | 'candle' | 'fire' | 'flash' | 'day' | 'dusk' | 'broken';
+export interface How { like: Like; colour: [number, number, number]; level: number; phase: number }
+export interface Screen { at: number[]; turn: number; tilt: number; size: [number, number] }
+export interface PackedShot { at: number[]; to?: number[]; turn?: [number, number]; fov: number; wide: number }
+export interface Packed {
+  kind: 'room' | 'open' | 'prop'; draft?: boolean; /** The materials' names; a block's number is its place in this list, from 1. */ mats: string[]; place?: Look; windows?: Glass[]; panes?: Glass[]; how?: Record<string, How>; fires?: { a: number[]; b: number[]; h: number }[]; screens?: Record<string, Screen>; shots?: Record<string, PackedShot>;
+  grown?: { kind: string; tall: number; at: number[][] }[]; beacons?: { at: number[]; cd: number; colour: number[]; group: string }[];
+  name: string; atlas: [number, number]; light: [number, number]; mu: number; top: number[]; groups: string[]; vols: PackedVol[]; meshes: [number, string, number, number, number, number][]; probes?: { lo: number[]; step: number[]; n: number[] }; [extra: string]: unknown }
 export interface Raw { head: Packed; rects: Int16Array; count: number; get<T>(name: string): T | null }
 
 /** Fields of one rectangle: volume, direction, layer, u, v, w, h, material, convex sides, its corner in the colour picture, and its corner in the light picture. */

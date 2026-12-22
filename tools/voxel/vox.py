@@ -22,12 +22,17 @@ class Vol:
     soft: for curved, upholstered things. Light is shared round corners within this many metres, so a curve made of steps is lit like a curve."""
     def __init__(s, lo, hi, vx, shell=False, turn=0.0, at=(0, 0, 0), part='', bottom=False, light=.04, soft=0.0):
         s.lo = np.round(np.array(lo, float) / vx).astype(int); hi = np.round(np.array(hi, float) / vx).astype(int)
-        s.n = hi - s.lo; s.vx = vx; s.shell = shell; s.turn = turn; s.at = np.array(at, float); s.part = part; s.bottom = bottom; s.soft = soft; s.L = max(1, round(light / vx))
-        s.a = np.zeros((s.n[2], s.n[1], s.n[0]), np.uint8)
+        s.n = hi - s.lo; s.vx = vx; s.shell = shell; s.turn = turn; s.at = np.array(at, float); s.part = part; s.bottom = bottom; s.soft = soft; s.L = max(1, round(light / vx)); s.coarse = False
+        s.a = np.zeros((s.n[2], s.n[1], s.n[0]), np.uint8); s.id = {}
+    def _m(s, mat):
+        """Materials go by name. None or 0 is air."""
+        if isinstance(mat, str) and mat not in s.id: raise KeyError(f'no material called "{mat}"')
+        return s.id[mat] if isinstance(mat, str) else mat or 0
     def _r(s, lo, hi):
         a = np.clip(np.round(np.array(lo, float) / s.vx - s.lo + 1e-6).astype(int), 0, s.n); b = np.clip(np.round(np.array(hi, float) / s.vx - s.lo + 1e-6).astype(int), 0, s.n); return np.minimum(a, b), np.maximum(a, b)
     def box(s, lo, hi, mat):
-        a, b = s._r(lo, hi); s.a[a[2]:b[2], a[1]:b[1], a[0]:b[0]] = mat; return s
+        a, b = s._r(lo, hi); s.a[a[2]:b[2], a[1]:b[1], a[0]:b[0]] = s._m(mat); return s
+    def fill(s, mat): s.a[:] = s._m(mat); return s
     def cut(s, lo, hi): return s.box(lo, hi, 0)
     def fn(s, lo, hi, f, mat, only=None):
         """Fills blocks whose centre satisfies f(x, y, z). only: just those already this material."""
@@ -35,8 +40,8 @@ class Vol:
         if (b <= a).any(): return s
         z, y, x = np.ogrid[a[2]:b[2], a[1]:b[1], a[0]:b[0]]; c = [(q + .5 + o) * s.vx for q, o in ((x, s.lo[0]), (y, s.lo[1]), (z, s.lo[2]))]
         m = np.broadcast_to(f(*c), tuple(b[::-1] - a[::-1])); t = s.a[a[2]:b[2], a[1]:b[1], a[0]:b[0]]
-        if only is not None: m = m & (t == only)
-        t[m] = mat; return s
+        if only is not None: m = m & (t == s._m(only))
+        t[m] = s._m(mat); return s
     def cyl(s, c, r, y0, y1, mat, r1=None):
         r1 = r if r1 is None else r1; R = max(r, r1) + s.vx
         return s.fn((c[0] - R, y0, c[1] - R), (c[0] + R, y1, c[1] + R), lambda x, y, z: (x - c[0]) ** 2 + (z - c[1]) ** 2 < (r + (r1 - r) * (y - y0) / max(y1 - y0, 1e-6)) ** 2, mat)

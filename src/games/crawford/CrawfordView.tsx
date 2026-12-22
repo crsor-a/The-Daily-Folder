@@ -15,12 +15,13 @@ import { arrived, begin, gone, heard, hold, MINUTE, name as pickName, photoIn, r
 import { unpackPhoto } from './photo';
 import { describe, SEATS } from './seats';
 import { Evening, playCrawford } from './sound';
-import { Curtain } from './scene/reel';
+import { Curtain } from '../../voxel/film';
+import { Skip } from '../../voxel/Skip';
+import { calm, useScreens } from '../../voxel/useScreens';
 import type { Stage } from './scene/stage';
 import { Tablet } from './Tablet';
 
 const shortDay = (day: string) => { const d = parseDayKey(day); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
-const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function CrawfordView({ ticket, host, fileId }: GameViewProps) {
   const today = useDay((s) => s.today), loaded = useDay((s) => s.loaded), content = useDay((s) => s.content); useGameState((s) => s.records);
@@ -46,14 +47,13 @@ const OPENING = ['The Crawford. Forty-one floors up, eleven months’ wait.', 'T
 interface NightProps { day: string; puzzle: CrawfordPuzzle; r: Partial<CrawfordRecord>; host: GameHost; saved: boolean; photo: string | null; fileName: string; inFinished: boolean; onSave: () => void }
 function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, onSave }: NightProps) {
   const root = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), run = useRef(0), music = useRef<Evening | null>(null);
-  const [ui, setShown] = useState<Ui>('title'), [beat, setBeat] = useState<Beat>('greet'), [caption, setCaption] = useState<{ who?: string; text: string } | null>(null), [dark, setDark] = useState(false), [white, setWhite] = useState(false), [away, setAway] = useState<false | true | number>(false), [wrongPick, setWrongPick] = useState<string | null>(null), [above, setAbove] = useState(false), [over, setOver] = useState<number | null>(null), [busy, setBusy] = useState(false);
+  const { shown: ui, show: setUi, on: here } = useScreens<Ui>('title'), [beat, setBeat] = useState<Beat>('greet'), [caption, setCaption] = useState<{ who?: string; text: string } | null>(null), [dark, setDark] = useState(false), [white, setWhite] = useState(false), [away, setAway] = useState<false | true | number>(false), [wrongPick, setWrongPick] = useState<string | null>(null), [above, setAbove] = useState(false), [over, setOver] = useState<number | null>(null), [busy, setBusy] = useState(false);
   const step = r.step, i = turn(r), guest = p.guests[Math.min(GUESTS - 1, step === 'send' ? i - 1 : i)], waiter = p.waiters[(step === 'send' ? i - 1 : i) % p.waiters.length], sound = useCallback((n: Parameters<typeof playCrawford>[0]) => playCrawford(n, host.sounds()), [host]);
-  const screen = useRef<Ui>('title'), setUi = useCallback((k: Ui) => { screen.current = k; setShown(k); }, []);   // the ref is where we are; the state is what's been drawn so far
   const held = r.held ?? null, timing = step === 'seat' && (ui === 'tablet' || ui === 'table');
 
   // ————— the world —————
   const build = useCallback(async (world: import('../../world').World) => {
-    const { Stage } = await import('./scene/stage'), s = new Stage(world, { base: `${import.meta.env.BASE_URL}crawford/`, calm: still(), sounds: host.sounds }); await s.load(p); stage.current = s; run.current++; const rec = record(day);
+    const { Stage } = await import('./scene/stage'), s = new Stage(world, { base: `${import.meta.env.BASE_URL}crawford/`, calm: calm(), sounds: host.sounds }); await s.load(p); stage.current = s; run.current++; const rec = record(day);
     s.restore(p, rec.step === 'send' ? (rec.placed ?? []).slice(0, -1) : rec.placed ?? []); if (import.meta.env.DEV) (window as any).__stage = s;
     if (rec.step === 'done') { s.atPhoto(); void s.dim(); setUi('paper'); } else { s.title(); setUi('title'); } setCaption(null); setAway(false); setDark(false);
     return () => { run.current++; stage.current = null; s.dispose(); };
@@ -63,9 +63,9 @@ function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, on
   useEffect(() => { const m = music.current; if (!m) return; m.level(away === true ? 0 : ui === 'desk' ? 0.34 : ui === 'film' ? 0.6 : ui === 'paper' ? 0.42 : 0.46); m.hearth(ui === 'table' || ui === 'finder' || ui === 'paper'); }, [ui, away]);
 
   // ————— moving through the night —————
-  const curtain = useRef(new Curtain()), fade = (f: () => void) => { const me = run.current; return curtain.current.draw(f, setDark, still() ? 60 : 240, () => me === run.current); };
+  const curtain = useRef(new Curtain()), fade = (f: () => void) => { const me = run.current; return curtain.current.draw(f, setDark, calm() ? 60 : 240, () => me === run.current); };
   /** Whether a click on a view still means anything. The old buttons stay up for a moment after the screen has moved on, longer on a slow computer. */
-  const on = (k: Ui) => screen.current === k && record(day).step === 'seat';
+  const on = (k: Ui) => here(k) && record(day).step === 'seat';
   /** Picks up wherever the record says the night is. */
   const go = async (fresh = false) => {
     const s = stage.current; if (!s) return; const me = run.current, ok = () => me === run.current && !!stage.current, rec = record(day), n = turn(rec), g = p.guests[n]; setCaption(null); setWrongPick(null);
@@ -163,7 +163,7 @@ function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, on
           {line.text && <div className="cf-said" aria-live="polite"><b>{line.who}</b><p>{line.text}</p></div>}
           <button className="cf-reply" data-autofocus autoFocus onClick={line.run}>{line.reply}</button>
         </div>}
-        {ui === 'film' && <>{caption && <div className="cf-caption" key={caption.text} aria-live="polite">{caption.who && <b>{caption.who}</b>}<p>{caption.text}</p></div>}<Skip onSkip={() => stage.current?.reel.skip()} /></>}
+        {ui === 'film' && <>{caption && <div className="cf-caption" key={caption.text} aria-live="polite">{caption.who && <b>{caption.who}</b>}<p>{caption.text}</p></div>}<Skip className="cf-skip" onSkip={() => stage.current?.reel.skip()} /></>}
         {ui === 'finder' && <Finder onPress={() => void press()} />}
         {ui === 'paper' && <div className="cf-paper">
           <figure className={photo ? '' : 'is-blank'}>{photo && <img src={photo} alt="Tonight’s table at the Crawford" draggable={false} />}</figure>
@@ -179,10 +179,6 @@ function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, on
 const LABEL: Record<Ui, string> = { title: 'The Crawford’s lounge at night, with Manhattan beyond the glass', film: 'The Crawford, a restaurant above the river at night', desk: 'The reception desk, looking across the lounge to the elevators', tablet: 'The reservations tablet on the desk', table: 'The private dining room, with a table for ten', finder: 'The full table, through a camera', paper: 'The dining room with the lights down' };
 const pause = (ms: number) => new Promise<void>((f) => window.setTimeout(f, ms));
 
-function Skip({ onSkip }: { onSkip: () => void }) {
-  const [on, setOn] = useState(false); useEffect(() => { const t = window.setTimeout(() => setOn(true), 1200); return () => window.clearTimeout(t); }, []);
-  return on ? <button className="cf-skip" onClick={onSkip}>Skip</button> : null;
-}
 function Seats({ stage, held, over, above, whoIn, onTake, onOver }: { stage: React.RefObject<Stage | null>; held: number | null; over: number | null; above: boolean; whoIn: (n: number) => CrawfordGuest | undefined; onTake: (n: number) => void; onOver: (n: number | null) => void }) {
   const put = (n: number) => (el: HTMLElement | null) => { const m = stage.current?.table.labels; if (!m) return; if (el) m.set(n, el); else m.delete(n); }, mark = (k: string) => (el: HTMLElement | null) => { const m = stage.current?.table.marks; if (!m) return; if (el) m.set(k, el); else m.delete(k); };
   return <div className="cf-seats">{SEATS.map(({ n }) => { const g = whoIn(n); return <button key={n} ref={put(n)} className={`${g ? 'is-taken' : ''}${n === held ? ' is-held' : ''}${n === over ? ' is-over' : ''}`} disabled={!!g} aria-pressed={n === held} aria-label={g ? `Seat ${n}, ${fullName(g)}` : `Seat ${n}. ${describe(n)}`} onClick={() => onTake(n)} onFocus={(e) => { if (!g && e.currentTarget.matches(':focus-visible')) { onOver(n); if (!above) stage.current?.turnTo(n); } }} onPointerEnter={() => { if (!g) onOver(n); }} onPointerLeave={() => onOver(null)}>{g ? g.first : n}</button>; })}

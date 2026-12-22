@@ -1,7 +1,7 @@
 // The rest of the evening, which has nothing to do with you. Other diners sit in the lounge, a waiter does the rounds, the second elevator
 // comes and goes. It runs on its own reel, so skipping a scene never disturbs it.
 import * as THREE from 'three';
-import { Reel, ease } from './reel';
+import { ease, Reel } from '../../../voxel/film';
 import type { Stage } from './stage';
 
 const F = -0.45, IN: [number, number, number] = [-6.75, F, -11.5], OUT: [number, number, number] = [-6.4, F, -9.7];

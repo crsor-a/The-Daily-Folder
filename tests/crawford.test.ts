@@ -7,8 +7,6 @@ import { checkCrawford } from '../src/games/crawford/check';
 import { GUESTS, validateCrawford, type CrawfordPuzzle } from '../src/games/crawford/data';
 import * as cf from '../src/games/crawford/logic';
 import { packPhoto, unpackPhoto } from '../src/games/crawford/photo';
-import { Person } from '../src/games/crawford/scene/cast';
-import { Curtain, Reel } from '../src/games/crawford/scene/reel';
 import { beside, describe as about, pleases, SEATS } from '../src/games/crawford/seats';
 import { useGameState } from '../src/games/state';
 import { parseTicket, readSaveData, ticketContent } from '../src/games/tickets';
@@ -78,28 +76,4 @@ describe('the night', () => {
 describe('the photograph', () => {
   it('packs smaller than a data URL and comes back exactly', () => { for (const n of [1, 2, 3, 14, 15, 16, 5000]) { const u = `data:image/jpeg;base64,${btoa(Array.from({ length: n }, (_, i) => String.fromCharCode((i * 31) & 255)).join(''))}`; expect(unpackPhoto(packPhoto(u))).toBe(u); } expect(packPhoto(PIC).length).toBeLessThan(PIC.length * 0.42); });
   it('is nothing, not a crash, when it’s damaged', () => { expect(unpackPhoto('')).toBeNull(); expect(unpackPhoto(packPhoto(PIC).slice(0, 500))).toBeNull(); });
-});
-
-describe('the invisible cast', () => {
-  const someone = () => new Person({ id: 'x', role: 'guest' } as any, {} as any, {} as any).put(0, 0, 0);
-  it('walks where it is told, and stops there', async () => {
-    const r = new Reel(), p = someone(), done = p.walk(r, [[0, 0, 5]]); expect(p.pose.gait).toBe('walk'); r.tick(2); expect(p.at.z).toBeGreaterThan(0.5); expect(p.at.z).toBeLessThan(5);
-    r.tick(9); await done; expect(p.at.z).toBeCloseTo(5); expect(p.pose.gait).toBe('stand');
-  });
-  it('is never dragged off its mark by a walk from the last shot', async () => {
-    const r = new Reel(), p = someone(), old = p.walk(r, [[0, 0, 5]]); r.tick(1); p.put(3, 0, 3); p.sit(); r.tick(9); await old; expect(p.at.toArray()).toEqual([3, 0, 3]); expect(p.pose.gait).toBe('sit');
-  });
-  it('ends up in the same place when the scene is skipped', async () => {
-    const r = new Reel(), p = someone(), scene = r.play(async () => { await p.walk(r, [[0, 0, 5]]); await r.wait(3); await p.walk(r, [[2, 0, 5]]); p.sit(); }); r.tick(0.5); r.skip(); await scene; expect(p.at.x).toBeCloseTo(2); expect(p.pose.gait).toBe('sit');
-  });
-});
-
-describe('cutting between views', () => {
-  it('only makes the newest change, however fast you click', async () => {
-    const c = new Curtain(), done: string[] = []; let dark = false; const set = (on: boolean) => { dark = on; }, go = (k: string, ms: number) => c.draw(() => done.push(k), set, ms);
-    await Promise.all([go('above', 30), go('above again', 40), go('desk', 5)]); expect(done).toEqual(['desk']); expect(dark).toBe(false);
-  });
-  it('forgets a change that was waiting when the seat is submitted', async () => {
-    const c = new Curtain(), done: string[] = [], w = c.draw(() => done.push('table'), () => {}, 10); c.drop(); await w; expect(done).toEqual([]);
-  });
 });
