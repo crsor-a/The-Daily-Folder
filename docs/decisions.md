@@ -102,13 +102,17 @@ The style itself: [graphical-style.md](graphical-style.md).
 
 | Topic | Decision |
 |---|---|
-| Look (owner) | **Every Graphical game** uses Teardown's approach: tiny blocks, realistic light, rich surfaces. It covers ground, buildings, interiors and props. **Only 3D games are realistic.** |
+| Look (owner) | **Every Graphical game** uses Teardown's approach: small blocks, realistic light, rich surfaces. It covers ground, buildings, interiors and props. **Only 3D games are fully realistic.** |
+| Look, sharpened (owner) | After seeing the first render: "way smaller blocks and a far more realistic look, based off the same core… realistic, modern, fresh-looking, passes as a 2026 game." Blocks are now 5 mm to 1 cm indoors. |
+| Crawford's style (owner) | Modern, minimalist new money. The panelled walnut, gilt and leather version was turned down as "more 2000s". |
 | Sky and weather (owner) | Still the Environment Engine's, unchanged, in both classes. |
-| First Crawford attempt (owner) | **Scrapped and deleted:** the realistic people, their assets and tools, and the indoor changes to `src/world/`. Don't restore them. |
-| People (owner) | Left out of Crawford completely for now. How they look is settled later, by the owner. |
-| Crawford is always night (owner) | The one exception to the real-clock rule. Date and weather stay real. |
-| Crawford's release | Not registered as a game or listed in a day until it has people, because its ending is a group photo. |
-| How it's drawn | Merged blocks with light baked in Blender, not rays traced through volumes. Chosen for ordinary laptops; not yet proven on one. |
+| First Crawford attempt (owner) | **Scrapped and deleted:** the realistic people, their assets and tools, and the indoor changes to `src/world/`. Don't restore them. (The engine's indoor mode today was written fresh.) |
+| People (owner) | Left out of Crawford for now. How they look is settled later, by the owner. **Everything around them is built:** they arrive, talk, walk off and sit, but have no body, so "all that is needed is an import to plug them in". |
+| Crawford is always night (owner) | The one exception to the real-clock rule. Always 21:30. Date, moon and weather stay real. |
+| Crawford's release | Registered as a game and in the sample day, but held out of the released site by `src/games/release.ts` until it has people, because its ending is a group photo. It then joins by itself. Until then it plays at `/crawford.html`. This replaces "not registered at all", so both computers could be tested. |
+| Crawford's seats | 5, 6 and 7 are near the doors; 1, 2 and 10 near the fire; 5 under the vent. |
+| How it's drawn | Merged blocks with light baked in Blender, not rays traced through volumes. Chosen for ordinary laptops; not yet proven on one. Colour is one dot per block, painted in the browser while loading; only light is downloaded. |
+| Light files | Lossless. Compressed ones banded in the dark, and saved little. |
 | Height of The Crawford | About 90 m above the river. Any higher and the floor hides the water from the desk. |
 | Originality | Nothing of Teardown's is used: no textures, models, palettes or names. |
 

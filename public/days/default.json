@@ -1333,6 +1333,186 @@
         "ceiling",
         "wall"
       ]
+    },
+    "crawford": {
+      "party": "Hale",
+      "notes": [
+        "Two of this party are suing each other. Both asked for the good wine.",
+        "At least three of them have told us they always sit at the head.",
+        "Please do not mention which state we are in."
+      ],
+      "groups": [
+        {
+          "name": "Marchetti",
+          "size": 4,
+          "state": "seated"
+        },
+        {
+          "name": "Okafor",
+          "size": 2,
+          "state": "seated"
+        },
+        {
+          "name": "Lindqvist",
+          "size": 6,
+          "state": "seated"
+        },
+        {
+          "name": "Aldridge",
+          "size": 2,
+          "state": "late"
+        }
+      ],
+      "waiters": [
+        "Julian",
+        "Odessa",
+        "Marcel"
+      ],
+      "guests": [
+        {
+          "id": "preston",
+          "first": "Preston",
+          "last": "Hale",
+          "wants": {
+            "faces": "window"
+          },
+          "says": {
+            "greeting": "Good evening. There are ten of us tonight. I’m the first nine.",
+            "name": "Hale. Preston Hale. It’s on the building. Not this one, a better one.",
+            "wrong": "No. Preston Hale. I’ll wait while you’re embarrassed.",
+            "wish": "The view. I want to be looking right at it. I paid for part of it.",
+            "parting": "You’ve been very brave about all this."
+          }
+        },
+        {
+          "id": "cosima",
+          "first": "Cosima",
+          "last": "Vance",
+          "wants": {
+            "head": true
+          },
+          "says": {
+            "greeting": "Is this still the city? My driver went very quiet after the tunnel.",
+            "name": "Cosima Vance. One S, one M, no interviews.",
+            "wish": "The head of the table. Either end. I’m not difficult, I’m expensive.",
+            "parting": "If anyone asks, I came by helicopter."
+          }
+        },
+        {
+          "id": "graham",
+          "first": "Graham",
+          "last": "Whitlock",
+          "wants": {
+            "near": "fire"
+          },
+          "says": {
+            "greeting": "I was promised a fireplace. I have it in writing, and I have the writing with me.",
+            "name": "Graham Whitlock. The last one was my father. So was the one before.",
+            "wish": "Near the fire, please. This is vicuña. It’s for being seen in, not for being warm in.",
+            "parting": "Do ask the fire to crackle a little less. Or more. Surprise me."
+          }
+        },
+        {
+          "id": "sloane",
+          "first": "Sloane",
+          "last": "Abernathy",
+          "wants": {
+            "head": true
+          },
+          "says": {
+            "greeting": "You’re new. I can tell, because I had the last one promoted. Out of the building.",
+            "name": "Sloane Abernathy. You’ll have heard it read aloud in court.",
+            "wish": "The head of the table, please. If someone’s in it, I’ll wait while they aren’t.",
+            "parting": "Everyone else may sit down now."
+          }
+        },
+        {
+          "id": "beckett",
+          "first": "Beckett",
+          "last": "Thorne",
+          "wants": {
+            "not": {
+              "beside": "cosima"
+            }
+          },
+          "says": {
+            "greeting": "That’s an excellent elevator. How much is it?",
+            "name": "Beckett Thorne. I think I own the elevator now. We’re just waiting on a signature.",
+            "wish": "Not next to Cosima. Last time she pitched me a candle company. Now I have a candle company.",
+            "parting": "Have the elevator wrapped, would you?"
+          }
+        },
+        {
+          "id": "blair",
+          "first": "Blair",
+          "last": "Lockwood",
+          "wants": {
+            "opposite": "preston"
+          },
+          "says": {
+            "greeting": "Is Preston here yet? Don’t tell him I asked. Tell him I looked well.",
+            "name": "Blair Lockwood. In the papers it’s usually “the plaintiff”.",
+            "wish": "Directly across from Preston. We’re in litigation, and I’d like to watch him chew.",
+            "parting": "If he asks for the salt, I object."
+          }
+        },
+        {
+          "id": "hollis",
+          "first": "Hollis",
+          "last": "Crane",
+          "wants": {
+            "head": true
+          },
+          "says": {
+            "greeting": "I only ever eat in Manhattan. So, well done, everyone. Very convincing.",
+            "name": "Hollis Crane. Like the museum wing. Exactly like the museum wing.",
+            "wish": "I’ll take the head of the table. I assume you keep several.",
+            "parting": "I’ve never been happier. Please write that down somewhere."
+          }
+        },
+        {
+          "id": "margaux",
+          "first": "Margaux",
+          "last": "Sinclair",
+          "wants": {
+            "beside": "graham"
+          },
+          "says": {
+            "greeting": "What a darling view of Manhattan. From Manhattan. Where we are.",
+            "name": "Margaux Sinclair, with an X. The X was a gift.",
+            "wish": "Next to Graham. He’s been divorced twice and got richer both times. I have questions.",
+            "parting": "I’ll be taking notes. He’ll be taking cover."
+          }
+        },
+        {
+          "id": "anders",
+          "first": "Anders",
+          "last": "Whitmore",
+          "wants": {
+            "faces": "bull"
+          },
+          "says": {
+            "greeting": "Don’t get up. Oh, you’re standing. Then carry on.",
+            "name": "Anders Whitmore. I stopped saying “Doctor” when I bought the hospital.",
+            "wish": "I’d like to face the bull. I was outbid on that painting, and I want it to see I’m fine.",
+            "parting": "The coat will have a sparkling water."
+          }
+        },
+        {
+          "id": "juniper",
+          "first": "Juniper",
+          "last": "Ashby",
+          "wants": {
+            "any": true
+          },
+          "says": {
+            "greeting": "Am I the last one? Good. I paid extra for that.",
+            "name": "Juniper Ashby. Of the parking garages.",
+            "wish": "Oh, surprise me. Nobody has since the yacht.",
+            "parting": "See? That wasn’t so hard. For me."
+          }
+        }
+      ]
     }
   }
 }

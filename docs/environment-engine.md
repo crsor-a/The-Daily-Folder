@@ -11,7 +11,7 @@ The master reference for the sky, weather, light and time of day in every Graphi
 | Know why it is the way it is | [decisions.md](decisions.md#the-shared-world) |
 | Change the engine itself | [How it works](#how-it-works) onward |
 
-**Status (2026-12-22):** built and tried in a game window on both computers. No game uses it yet. See [Limits and what's untested](#limits-and-whats-untested).
+**Status (2026-12-22):** built, and used by its first game, [Crawford](crawford-plan.md), which looks out at it from indoors. See [Limits and what's untested](#limits-and-whats-untested).
 
 **The sky and weather look the same in both classes.** Graphical games are made of blocks and 3D games are realistic, but both stand under this sky, and its rain, puddles and snow land on either.
 
@@ -20,7 +20,7 @@ The master reference for the sky, weather, light and time of day in every Graphi
 Don't break these when changing it.
 
 1. **One line in the day file sets the weather.** No line, and the date picks. Never the player's location.
-2. **Time of day is the player's own clock,** at real speed. Crawford is the one exception: always night, by the owner's choice.
+2. **Time of day is the player's own clock,** at real speed. Crawford is the one exception: always half past nine at night, by the owner's choice.
 3. **Same weather for everyone.** Quality settings change how finely things are drawn, never what is there.
 4. **Smooth on an ordinary laptop with built-in graphics.** Extras wait for measured spare time.
 5. **Games never add their own sun, sky, fog or ambient light.**
@@ -64,6 +64,7 @@ export function build(world: World) {
 | `build(world)` | Adds the game's objects and aims the camera. May be async. May return a clean-up function |
 | `label` | What the picture shows, for screen readers |
 | `facing` | Which way −z points: 0 north, 180 south (the noon sun), 270 west (the sunset) |
+| `hour` | Holds the clock at one time, `"21:30"`. The date, moon and weather stay real. Needs the owner's say-so; only Crawford has it |
 | `sounds` | Pass `host.sounds`. Left out, it's silent |
 | `paused` | Holds the picture still and quiet |
 | `className`, `children` | Styling, and anything drawn on top once it's ready |
@@ -85,6 +86,9 @@ It reads the weather line and the seed once, when it opens. A game left open pas
 | `strike(km, bearing)` | Lightning on cue. Bearing is clockwise from −z |
 | `setWeather(line, seconds)` | For cutscenes. Without `seconds` it changes at once |
 | `wind` | Direction and speed right now, **for looks only** |
+| `indoors(room)` | Puts the camera inside a building. See [Looking out from indoors](#looking-out-from-indoors) |
+| `flash` | How strongly lightning is lighting things right now (0–1), and from where |
+| `shader({ … })` | A shader of your own that sits in the same air and can read the sky's light |
 | `exposure` | Nudges brightness, in stops |
 | `now` | Time, weather, sun and moon, brightness in lux, quality, frame rate |
 | `setClock`, `setConditions`, `quality`, `settle(frames)` | For previews and tests, not games |
@@ -105,6 +109,7 @@ Set a hint **before the first frame** with `material.userData.weather = { puddle
 | `leaf` | Sunlight glows through it |
 | `water` | A lake or sea: waves, rings from the rain, ice in the cold |
 | `dry` | Weather never touches it: indoors, screens |
+| `baked` | Lit beforehand. Takes no sun, sky, fog or contact shadow; the material brings its own light |
 
 Three more go elsewhere:
 
@@ -113,6 +118,31 @@ Three more go elsewhere:
 | `userData.far = true` | The material | Distant hills: cheaper, and the sun sets behind their outline. The outline is measured from the `focus` point when they first appear, so call `focus` first. Instanced meshes don't count towards it |
 | `userData.weather = { shelter: false }` | The object | Rain falls straight through it. By default anything that casts or receives shadows keeps rain off |
 | `userData.weather = { thin: true }` | An `InstancedMesh` | Slower computers may draw fewer. Never on anything that matters to play |
+
+### Looking out from indoors
+
+Call this once from `build`, and again when moving to another room of the same building:
+
+```ts
+world.indoors({
+  roof: { x: [-8, 8], z: [-15, 3], y: 5 },     // the building's footprint: nothing falls inside it
+  above: 90,                                   // how far below this floor the real ground is, so fog lies down there
+  view: -1.6,                                  // darkens everything outside, in stops
+  city: [.012, .0085, .0058],                  // a city's glow on low cloud and in the fog
+  spill: [{ at: [0, 2, -16], colour: [3.4, 2.5, 1.5] }],   // the room's light falling on rain and snow outside
+});
+```
+
+From then on there's no sun, sky light or fog in the room, exposure stops following the sky, and the weather's sounds are muffled. **The room must light itself,** with materials marked `baked`. [The block kit](../tools/voxel/README.md) makes those.
+
+**Windows:** `pane(world, options)` makes a sheet of glass that reads the day's weather by itself: drops that sit, gather and run in rain, frost creeping in from the edges in the cold, and a faint mirror of the room at night. You give it two small shader functions:
+
+| Function | Returns |
+|---|---|
+| `vec4 outside(vec3 eye, vec3 dir, float blur)` | What stands out there, and how solid it is. 0 lets the engine's sky through |
+| `vec3 inside(vec3 at, vec3 dir)` | What the glass reflects |
+
+The example is `src/games/crawford/scene/`: `place.ts` for the room and its glass, `city.ts` for a skyline that sits in the engine's own air.
 
 ### Rules for scenes
 
@@ -279,7 +309,8 @@ Our test browser draws in software at a few frames a second. It proves things wo
 
 ## Limits and what's untested
 
-- **Outdoors only.** There's no indoor camera, no support for baked light, no rain on window glass and no fixed hour. [Crawford's plan](crawford-plan.md#what-the-environment-engine-needs-first) lists what to add. An early attempt was scrapped.
+- **Indoors has only been tried at night.** A daytime room needs sunlight through its windows, which baked light can't follow.
+- Hail and blown leaves aren't drawn past a window.
 - Puddles don't reflect a lightning flash; the sky reflection updates too slowly.
 - Only the four nearest lamps make fog glow. Lamps reach 45 m.
 - Shadows and shelter exist only inside the `focus` area.

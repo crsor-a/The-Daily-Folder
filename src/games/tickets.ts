@@ -1,6 +1,6 @@
 // Game files ("tickets"). A ticket is a small binary-looking file that names its game and day.
 // Text editors show it as gibberish, like opening a program's own file format in a 2002 text editor.
-import { GAME_FILE_TYPES, GAME_IDS, extOf, type FsNode, type GameId } from '../core/fs';
+import { GAME_FILE_TYPES, extOf, type FsNode, type GameId } from '../core/fs';
 import type { Ticket } from './types';
 
 /** Small seeded random generator, so everyone's files for a day are identical. */
@@ -36,7 +36,7 @@ export function ticketContent(game: GameId, day: string): string {
 export function parseTicket(content: string | undefined): Ticket | null {
   const m = content ? MARK.exec(content) : null;
   const p = m && m[1].length % 2 === 0 ? PAYLOAD.exec(decode(m[1])) : null;
-  if (!p || !GAME_IDS.includes(p[1] as GameId)) return null;
+  if (!p || !(p[1] in GAME_FILE_TYPES)) return null;
   return { game: p[1] as GameId, day: p[2] };
 }
 

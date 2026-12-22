@@ -131,7 +131,8 @@ Taken from what they've actually said, not guessed.
 - **Modern above all.** The old computer is the joke; the game isn't.
 - **Personality.** Edgy and funny is welcome where it fits.
 - **No uncanny people.** Realistic guests for Crawford came out "scary" and were scrapped, after a lot of work. Show the riskiest visual early, as one picture.
-- **Realistic light, playful shapes.** They love how Teardown pairs rich ground textures and believable buildings with a toy-like world. That's now [the Graphical look](graphical-style.md).
+- **Realistic, modern, fresh.** They love how Teardown's blocks take realistic light, but turned down a version with big blocks, wood panelling and gilt: "it's more 2000s than a 2026 game." They want "way smaller blocks and a far more realistic look". That's now [the Graphical look](graphical-style.md).
+- **Clean light.** They spotted patchy, spotted lighting at once in a rough preview. Say when a picture is a preview, and never ship one.
 - **Do the job that was asked.** If you find a bug while doing something else, note it in the roadmap and stay on task.
 
 **What we don't know yet:** the owner hasn't given detailed reactions to the finished games, so no guide can promise they'll love the next one. Showing work early and writing down each reaction is how this page gets better.

@@ -30,6 +30,12 @@ export const GP_HELP: Record<string, { title: string; icon: string; topics: Topi
   'Naming the piece': ['After three rounds, type the word you think they mean and click Engrave it. Plurals and small typos are fine.', 'What you say and what you engrave can’t be taken back.'],
   'Saving your answer': ['Choose File ▸ Save (or click Save Pretenses). Your answers are saved inside the Pretenses file itself.', 'Put the file in Finished and submit your folder. Everyone nods whatever you say, so don’t read anything into it.'],
   } },
+  crawford: { title: 'Crawford', icon: 'crawford', topics: {
+  'Playing Crawford': ['Crawford arrives as a Crawford file in C:\\Tasks on days it’s in the lineup. Double-click it and start the evening.', 'You run the desk at a very expensive restaurant. Ten guests come up in the elevator, one at a time. Ask each one’s name, find it on the tablet, and listen to where they’d like to sit.', 'It is always night at the Crawford, but the weather is today’s.'],
+  'Seating a guest': ['Once you’ve heard what a guest wants, you have a minute. Click Look at the table, then look around the room or see it from above. Pick a free chair, go back to the desk and click Submit.', 'The name on a chair is who already sits there. Everything guests care about is in the room: the window, the fire, the doors, the air vent, the painting and each other.', 'A chair can’t be changed once it’s submitted. Not everyone can be happy.'],
+  'Pausing': ['The minute stops whenever you switch to another window. The table is hidden until you come back.'],
+  'Saving the photograph': ['After the tenth guest you take a photograph. Choose File ▸ Save (or click Save the photograph) to keep it inside the Crawford file.', 'Put the file in Finished and submit your folder.'],
+  } },
   autocomplete: { title: 'Autocomplete', icon: 'autocomplete', topics: {
     'Playing Autocomplete': ['Autocomplete arrives as an Autocomplete file in C:\\Tasks on days it’s in the lineup. Double-click it and click Start.', 'There are three chats. Each opens with thirty seconds to read the history before the other side starts texting.'],
     'Choosing a reply': ['Three suggested replies appear while they’re still typing. Use the arrow keys and Enter, press 1, 2 or 3, or click one.', 'You have fifteen seconds. If time runs out, Autocomplete sends the highlighted middle suggestion for you.', 'Every suggestion means well. What works depends on who you’re talking to: how they text, the words they use, and what they told you earlier.'],

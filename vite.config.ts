@@ -31,6 +31,7 @@ function referenceScreenshots(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), referenceScreenshots()],
+  build: { rollupOptions: { input: { main: path.resolve(import.meta.dirname, 'index.html'), crawford: path.resolve(import.meta.dirname, 'crawford.html') } } },   // Crawford also has a page of its own while it waits for its people
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.ts'],

@@ -5,3 +5,4 @@ reference/
 tests/visual/__diff__
 *.log
 .DS_Store
+__pycache__

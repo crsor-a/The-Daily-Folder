@@ -5,7 +5,7 @@ import { noiseBuffer } from '../games/audio';
 import type { Conditions } from './conditions';
 
 export class Ambience {
-  private c: AudioContext | null = null; private out!: GainNode; private lines: Record<string, { gain: GainNode; filter: BiquadFilterNode }> = {}; private stop: AudioScheduledSourceNode[] = []; private next = 0; volume = 0.5;
+  private c: AudioContext | null = null; private out!: GainNode; private lines: Record<string, { gain: GainNode; filter: BiquadFilterNode }> = {}; private stop: AudioScheduledSourceNode[] = []; private next = 0; volume = 0.5; /** Behind glass: the wind and rain are there, but muffled. */ inside = false;
   constructor(private allowed: () => boolean) {}
   private start() {
     const c = audio(); if (!c || c.state !== 'running') return false; this.c = c;
@@ -18,12 +18,12 @@ export class Ambience {
   tick(w: Conditions, gust: number, night: number, dt: number) {
     if (!this.allowed()) { if (this.c) this.out.gain.setTargetAtTime(0, this.c.currentTime, 0.1); return; }
     if (!this.c && !this.start()) return; const c = this.c!, t = c.currentTime, to = (k: string, v: number, f?: number) => { this.lines[k].gain.gain.setTargetAtTime(v, t, 0.4); if (f) this.lines[k].filter.frequency.setTargetAtTime(f, t, 0.5); };
-    this.out.gain.setTargetAtTime(this.volume, t, 0.6); const blow = Math.min(1, (w.wind * (0.6 + gust * 0.8)) / 16);
-    to('hiss', w.rain ** 0.8 * 0.2 + w.hail * 0.09 + w.dust * 0.03); to('body', w.rain ** 1.3 * 0.2); to('low', blow ** 1.4 * 0.75 + w.rain * 0.12); to('air', blow * 0.16, 260 + blow * 420); to('whistle', Math.max(0, blow - 0.35) ** 1.5 * 0.13, 380 + gust * 420);
+    this.out.gain.setTargetAtTime(this.volume, t, 0.6); const calm = this.inside ? 0.3 : 1; const blow = calm * Math.min(1, (w.wind * (0.6 + gust * 0.8)) / 16);
+    to('hiss', (w.rain ** 0.8 * 0.2 + w.hail * 0.09 + w.dust * 0.03) * calm * calm); to('body', w.rain ** 1.3 * 0.2 * (this.inside ? 0.6 : 1)); to('low', blow ** 1.4 * 0.75 + w.rain * 0.12); to('air', blow * 0.16, 260 + blow * 420); to('whistle', Math.max(0, blow - 0.35) ** 1.5 * 0.13, 380 + gust * 420);
     this.next -= dt; if (this.next > 0) return; this.next = 0.09;
     if (w.hail > 0.05) for (let i = 0; i < 3; i++) if (Math.random() < w.hail) this.tick1(t + Math.random() * 0.09, 2200 + Math.random() * 3600, 0.012, 0.05);
     if (w.rain > 0.08 && Math.random() < 0.5) this.tick1(t + Math.random() * 0.09, 700 + Math.random() * 1500, 0.03, 0.012 + 0.012 * w.rain);
-    const warm = night * (1 - w.rain * 3) * (1 - w.settled * 4) * (1 - w.frost * 4) * (1 - blow * 1.5); if (warm > 0.1 && Math.random() < 0.13) { const f = 4100 + Math.random() * 350; for (let i = 0; i < 3; i++) this.tick1(t + i * 0.045, f, 0.028, 0.028 * warm); }
+    const warm = (this.inside ? 0 : 1) * night * (1 - w.rain * 3) * (1 - w.settled * 4) * (1 - w.frost * 4) * (1 - blow * 1.5); if (warm > 0.1 && Math.random() < 0.13) { const f = 4100 + Math.random() * 350; for (let i = 0; i < 3; i++) this.tick1(t + i * 0.045, f, 0.028, 0.028 * warm); }
   }
   private tick1(t: number, f: number, len: number, peak: number) { const c = this.c!, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.7, t + len); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(this.out); o.start(t); o.stop(t + len + 0.02); }
   /** Goes quiet at once: paused, minimized or another tab. */

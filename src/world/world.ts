@@ -12,6 +12,7 @@ import { mixConditions, type Conditions, type WeatherId } from './conditions';
 import { Falling } from './falling';
 import { Finish } from './finish';
 import { weatherAt } from './forecast';
+import { AIR, AMBIENT, NOISE, SKY_READ } from './glsl';
 import { Lightning } from './lightning';
 import type { Uniforms } from './pass';
 import { Governor, LEVELS, guessLevel, type Level } from './quality';
@@ -28,6 +29,8 @@ export interface WorldOptions {
   facing?: number;
   /** Where "now" comes from. The player's own clock unless a test or preview says otherwise. */
   clock?: () => Date;
+  /** Holds the clock at one time of day, "21:30". The date, moon and weather stay real. Only for a game whose theme needs it. */
+  hour?: string;
   /** Fixed picture quality, for tests. Left out, it adapts to the computer. */
   quality?: Level;
   /** Softer lightning, no flicker, calmer swaying. */
@@ -37,6 +40,19 @@ export interface WorldOptions {
   /** The graphics driver restarted and everything drawn is gone: throw this world away and make another. */
   onLost?(): void;
   onProgress?: (n: number) => void;
+}
+/** A room to look out from. The sky, clouds and weather carry on outside; none of them come in. */
+export interface Room {
+  /** What keeps the rain off: the building's own footprint, in metres. */
+  roof: { x: [number, number]; z: [number, number]; y: number };
+  /** How far the real ground is below this floor, in metres: fog and haze lie on the ground, not on the carpet. */
+  above?: number;
+  /** Brightens (+) or darkens (−) everything seen through the glass, in stops. */
+  view?: number;
+  /** A city's light on the clouds and in the fog: a colour, in the same units the room is drawn in. */
+  city?: [number, number, number];
+  /** The room's own light falling out through the windows, up to four places: rain and snow passing there light up. */
+  spill?: { at: [number, number, number]; colour: [number, number, number] }[];
 }
 export interface Lamp { light: THREE.PointLight; candela: number; auto: boolean; on: number }
 export interface Reading { weather: WeatherId; conditions: Conditions; time: Date; heavens: Heavens; lux: number; dark: number; level: Level; fps: number; gpuMs: number | null; pixels: [number, number] }
@@ -60,6 +76,10 @@ function sunThroughAir(sinAlt: number, haze: number, dust: number): THREE.Vector
   return new THREE.Vector3(...(od.map((x) => Math.exp(-x)) as [number, number, number])).multiplyScalar(smooth(-0.0047, 0.0047, sinAlt - hor));
 }
 
+/** "21:30" → today at half past nine, always. */
+/** For a game that is always the same time of day: tonight's date, moon and weather, at that hour. */
+export function fixed(hour?: string) { const m = /^(\d{1,2}):(\d\d)$/.exec(hour ?? ''); if (!m) return; const d = new Date(); d.setHours(+m[1], +m[2], 0, 0); return () => d; }
+
 export async function createWorld(host: HTMLElement, opts: WorldOptions = {}): Promise<World> {
   const w = new World(host, opts); await w.build(); return w;
 }
@@ -80,7 +100,7 @@ export class World {
   private thin: [THREE.InstancedMesh, number][] = []; private lamps: Lamp[] = []; private glows: { m: THREE.MeshStandardMaterial; nits: number; auto: boolean }[] = []; private frames = new Set<(t: number, dt: number) => void>();
   private spot = { x: 0, y: 0, z: 0, r: 34 }; private t = 0; private count = 0; private raf = 0; private last = 0; private running = false; private dead = false; private jumped = true; private size: [number, number] = [0, 0];
   private pre = 1; private rays = { now: new THREE.Matrix4(), was: new THREE.Matrix4(), vp: new THREE.Matrix4(), vpWas: new THREE.Matrix4() }; private clock: () => Date; private line: unknown; private override: Conditions | null = null; private felt: Conditions | null = null; private slide = 10;
-  private windAim: number; private watch: ResizeObserver; private rand: () => number; private ridge = new Float32Array(180); private ridgePic = new THREE.DataTexture(this.ridge, 180, 1, THREE.RedFormat, THREE.FloatType); private sunG = V(); private sunKey = ''; private flashShadow = false; private facing: number; private lampOn = 0; private lampGlow = 0;
+  private windAim: number; private watch: ResizeObserver; private rand: () => number; private ridge = new Float32Array(180); private ridgePic = new THREE.DataTexture(this.ridge, 180, 1, THREE.RedFormat, THREE.FloatType); private sunG = V(); private sunKey = ''; private flashShadow = false; private facing: number; private lampOn = 0; private lampGlow = 0; private room: Room | null = null; private roof: THREE.Mesh | null = null;
 
   constructor(private host: HTMLElement, private opts: WorldOptions) {
     const canvas = this.canvas = document.createElement('canvas'); canvas.style.cssText = 'display:block;width:100%;height:100%;outline:none'; canvas.setAttribute('aria-hidden', 'true');
@@ -89,14 +109,14 @@ export class World {
     ctx.getExtension('OES_texture_float_linear');
     const gl = this.gl = new THREE.WebGLRenderer({ canvas, context: ctx }); gl.autoClear = false; gl.toneMapping = THREE.NoToneMapping; gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.info.autoReset = false;
     host.append(canvas); this.ridgePic.wrapS = THREE.RepeatWrapping; this.ridgePic.needsUpdate = true;
-    this.camera = new THREE.PerspectiveCamera(50, 1.5, 0.15, 9000); this.clock = opts.clock ?? (() => new Date()); this.line = opts.weather; this.facing = ((opts.facing ?? 0) * Math.PI) / 180;
+    this.camera = new THREE.PerspectiveCamera(50, 1.5, 0.15, 9000); this.clock = opts.clock ?? fixed(opts.hour) ?? (() => new Date()); this.line = opts.weather; this.facing = ((opts.facing ?? 0) * Math.PI) / 180;
     const rand = this.rand = seeded(`world:${opts.seed ?? 'any'}`); this.windAim = rand() * Math.PI * 2; const drift = [rand() * 46, rand() * 46];
     const level = opts.quality ?? guessLevel(ctx), v2 = () => ({ value: new THREE.Vector2() }), v3 = () => ({ value: V() }), v4 = () => ({ value: new THREE.Vector4() }), n = (value = 0) => ({ value }), m4 = () => ({ value: new THREE.Matrix4() });
     this.U = {
       uTime: n(), uPre: n(1), uDpr: n(1), uNightAmt: n(), uDusk: n(), uStarFog: n(1), uHaze: n(1), uDust: n(), uDustV: n(), uSteps: n(30),
       uSunDir: v3(), uSunE: v3(), uMoonDir: v3(), uMoonE: v3(), uGlow: v3(), uKeyDir: v3(), uKeyE: v3(), uKeyVis: n(1), uCloudDir: v3(), uCloudE: v3(),
       uCloud: v4(), uCloudMore: v3(), uDrift: { value: new THREE.Vector3(drift[0], drift[1], 0) }, uAurora: n(), uCurl: n(rand() * 900), uFlash: v3(), uRainbow: n(), uHeat: n(), uGrey: n(), uCloudy: n(1), uGate: n(1), uOpen: v3(), uWB: { value: new THREE.Vector3(1, 1, 1) }, uSkyline: { value: this.ridgePic },
-      uFog: { value: new THREE.Vector4(0, 50, 0, 0) }, uHazeB: v3(), uFogDrift: v2(), uDustTint: { value: new THREE.Vector3(1, 1, 1) }, uSH: { value: Array.from({ length: 9 }, V) }, uLampP: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uLampC: { value: Array.from({ length: 4 }, V) },
+      uFog: { value: new THREE.Vector4(0, 50, 0, 0) }, uHazeB: v3(), uFogDrift: v2(), uDustTint: { value: new THREE.Vector3(1, 1, 1) }, uCity: v4(), uSH: { value: Array.from({ length: 9 }, V) }, uLampP: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uLampC: { value: Array.from({ length: 4 }, V) },
       uShelter: { value: null }, uShelterAt: v4(), uShelterDeep: n(70), uWet: n(), uPuddles: n(), uSettled: n(), uFrost: n(), uIce: n(), uRain: n(), uWindV: { value: new THREE.Vector4(1, 0, 0, 0) }, uBlown: v3(), uFallTime: n(), uSwayFree: n(1), uMotes: v2(), uLeafA: { value: new THREE.Vector3(0.42, 0.13, 0.03) }, uLeafB: { value: new THREE.Vector3(0.5, 0.33, 0.06) },
       uAO: { value: null }, uAOon: n(), uPrevVP: m4(), uPrevColor: { value: null }, uPrevDepth: { value: null }, uNearFar: v2(), uLens: v4(), uSkyView: m4(), uViewM: m4(), uProj: m4(), uCamPos: v3(),
     };
@@ -121,6 +141,19 @@ export class World {
   onFrame(fn: (t: number, dt: number) => void) { this.frames.add(fn); return () => { this.frames.delete(fn); }; }
   /** The part of the scene that gets shadows and shelter from rain: usually around the player. */
   focus(x: number, z: number, radius = this.spot.r, ground = this.spot.y) { this.spot = { x, y: ground, z, r: radius }; }
+  /** Puts the camera indoors. The room must bring its own light (materials marked `baked`): see docs/environment-engine.md. Call it from `build`. */
+  indoors(room: Room) {
+    this.room = room; this.key.castShadow = false; const { x, z, y } = room.roof, c = room.city ?? [0, 0, 0]; this.U.uCity.value.set(c[0], c[1], c[2], 0.5);
+    if (this.roof) { this.scene.remove(this.roof); this.roof.geometry.dispose(); }   // moving to another room of the same building
+    const roof = this.roof = new THREE.Mesh(new THREE.BoxGeometry(x[1] - x[0], 0.5, z[1] - z[0]), new THREE.MeshBasicMaterial()); roof.position.set((x[0] + x[1]) / 2, y, (z[0] + z[1]) / 2); roof.layers.set(9); roof.userData.wx = true; this.scene.add(roof); this.ambience.inside = true;
+    if (this.spot.r < 30) this.focus((x[0] + x[1]) / 2, (z[0] + z[1]) / 2, 30, y - 3);
+  }
+  /** How strongly lightning is lighting things right now, 0–1, and where from (degrees clockwise from −z). For a room's own window light. */
+  get flash(): { level: number; bearing: number } { const s = this.lightning.current; return { level: s ? Math.min(1, this.lightning.level * (s.bolt ? 1 : 0.6) * (1.6 / (1 + s.km * 0.3))) : 0, bearing: s?.bearing ?? 0 }; }
+  /** A shader of your own that sits in the same air: it can call skyLight, shRadiance, shIrradiance, throughAir and the noise functions, and read every world uniform it declares. Write `outColor`. */
+  shader(o: { uniforms?: Uniforms; vertex: string; fragment: string } & Omit<THREE.ShaderMaterialParameters, 'uniforms' | 'vertexShader' | 'fragmentShader'>): THREE.ShaderMaterial {
+    const { uniforms, vertex, fragment, ...rest } = o; return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...this.U, ...uniforms }, vertexShader: vertex, fragmentShader: `precision highp sampler2D;\n${NOISE}${SKY_READ}${AMBIENT}${AIR}\nlayout(location = 0) out vec4 outColor;\n${fragment}`, ...rest });
+  }
   /** Changes the weather. The day file does this normally; a cutscene might too. `seconds` lets it roll in instead of cutting to it. */
   setWeather(line: unknown, seconds = 0) { this.line = line; this.override = null; if (seconds > 0) this.slide = seconds / 3; else this.jump(); }
   /** Exact conditions, for previews. */
@@ -175,7 +208,7 @@ export class World {
     const moonE = MOON * (0.06 + 0.94 * h.moonLit ** 1.4) * smooth(-4, -9, h.sunAlt) * smooth(-1, 6, h.moonAlt), sky = this.sky;
     // How bright is it, measured from the sky itself? Expose for that, but let night stay darker than day.
     const useMoon = luma(this.sunG) * Math.max(sun.y, 0) < 1e-7 && h.sunAlt < -3, dir = useMoon ? moon : sun, keyG = useMoon ? sunThroughAir(moon.y, c.haze, c.dust).multiplyScalar(moonE) : this.sunG.clone(), over = sky.overhead, sink = 1 - smooth(-0.5, 7, useMoon ? h.moonAlt : h.sunAlt), warm1 = luma(keyG); keyG.lerp(new THREE.Vector3(warm1, warm1, warm1), 0.3 * sink).multiplyScalar(1 - 0.72 * sink * sink); keyG.multiplyScalar(Math.exp(-0.32 * Math.min(12, ((c.fog / 1000) * c.fogTop) / Math.max(dir.y, 0.15)))); // fog swallows direct light
-    const skyE = Math.max(0, luma(sky.sh[0]) * 0.886 + luma(sky.sh[1]) * 1.023), total = Math.max(skyE, 1e-7) + luma(keyG) * Math.max(dir.y, 0.05) * over + FLOOR * 0.8, seen = total + this.lampGlow, want = Math.PI * 1.45 * Math.pow(seen, -0.885) * Math.min(1, seen / 4e-5) ** 0.42 * 2 ** this.exposure * (1 - 0.5 * smooth(0.6, 1, c.cover) * smooth(0.8, 3, c.deep * c.thick)) * (1 - 0.3 * c.settled) * (1 + 0.28 * smooth(8, 30, h.sunAlt) * smooth(0.7, 0.3, c.cover) + 0.22 * c.heat) * (1 - 0.58 * smooth(9, 0, h.sunAlt) * smooth(-13, -5, h.sunAlt));
+    const skyE = Math.max(0, luma(sky.sh[0]) * 0.886 + luma(sky.sh[1]) * 1.023), total = Math.max(skyE, 1e-7) + luma(keyG) * Math.max(dir.y, 0.05) * over + FLOOR * 0.8, seen = total + this.lampGlow, want = Math.PI * 1.45 * Math.pow(seen, -0.885) * Math.min(1, seen / 4e-5) ** 0.42 * 2 ** (this.exposure + (this.room?.view ?? 0)) * (1 - 0.5 * smooth(0.6, 1, c.cover) * smooth(0.8, 3, c.deep * c.thick)) * (1 - 0.3 * c.settled) * (1 + 0.28 * smooth(8, 30, h.sunAlt) * smooth(0.7, 0.3, c.cover) + 0.22 * c.heat) * (1 - 0.58 * smooth(9, 0, h.sunAlt) * smooth(-13, -5, h.sunAlt));
     this.pre = this.jumped || !Number.isFinite(this.pre) ? want : this.pre * Math.pow(want / this.pre, 1 - Math.exp(-dt * 1.6)); const pre = U.uPre.value = this.pre;
     U.uSunE.value.set(1, 0.97, 0.93).multiplyScalar(pre); U.uMoonE.value.set(0.78, 0.88, 1).multiplyScalar(moonE * pre); U.uGlow.value.set(0.55, 0.78, 1.15).multiplyScalar(FLOOR * night * pre);
     const cloudMoon = h.sunAlt < -5; U.uCloudDir.value.copy(cloudMoon ? moon : sun); if (cloudMoon) U.uCloudE.value.copy(U.uMoonE.value); else {
@@ -187,14 +220,15 @@ export class World {
     // White balance, like a camera left on auto: grey days come out neutral and a little cool, sunsets keep their colour
     const lit = new THREE.Vector3(sky.sh[0].x * 0.886 + sky.sh[1].x * 1.023, sky.sh[0].y * 0.886 + sky.sh[1].y * 1.023, sky.sh[0].z * 0.886 + sky.sh[1].z * 1.023).addScaledVector(keyG, Math.max(dir.y, 0) * over), l1 = Math.max(luma(lit), 1e-9), grey = smooth(0.42, 0.95, c.cover), kw = (0.42 + 0.5 * grey) * smooth(-7, 4, h.sunAlt), cool = grey * 0.05 + c.settled * 0.03; U.uOpen.value.copy(lit).multiplyScalar(pre / Math.PI);
     const bal = (x: number) => Math.min(1.6, Math.max(0.65, (l1 / Math.max(x, 1e-9)) ** kw)); U.uWB.value.set(bal(lit.x) * (1 - cool), bal(lit.y), bal(lit.z) * (1 + cool * 1.4)); if (c.dust > 0.3) U.uWB.value.lerp(new THREE.Vector3(1, 1, 1), c.dust);
+    if (this.room) U.uWB.value.set(1, 1, 1);
     // Wind: one gust curve that the grass, rain, snow, water and sound all share
     const gust = 0.5 + 0.5 * Math.sin(this.t * 0.23) * Math.sin(this.t * 0.61 + 1.3) + 0.22 * Math.sin(this.t * 1.7), speed = Math.max(0, c.wind * (1 + (gust - 0.5) * c.gusts * 1.1)), aim = this.windAim + 0.25 * Math.sin(this.t * 0.07) * c.gusts, wx = Math.cos(aim), wz = Math.sin(aim);
     Object.assign(this.wind, { x: wx, z: wz, speed }); U.uWindV.value.set(wx, wz, speed, c.gusts); U.uBlown.value.x += wx * speed * dt; U.uBlown.value.z += wz * speed * dt; U.uFallTime.value += dt; U.uFogDrift.value.x += wx * (speed + 0.5) * dt * 0.0006; U.uFogDrift.value.y += wz * (speed + 0.5) * dt * 0.0006;
     const drift = (0.006 + c.wind * 0.0022) * dt; U.uDrift.value.x -= wx * drift; U.uDrift.value.y -= wz * drift; U.uDrift.value.z += dt * (0.0009 + c.build * 0.0016 + c.wind * 0.0001);
     U.uCloud.value.set(c.base, c.deep, c.cover, c.build); U.uCloudMore.value.set(c.thick, c.wisps, 0); U.uHaze.value = c.haze; U.uDust.value = U.uDustV.value = c.dust; U.uGrey.value = smooth(0.6, 0.98, c.cover);
-    U.uFog.value.set(c.fog / 1000, c.fogTop, this.spot.y, smooth(60, 12, c.fogTop) * 0.9 + c.dust * 0.5); U.uHazeB.value.set(5.8, 13.5, 33.1).multiplyScalar(1.5e-6).addScalar(4.4e-6 * 1.5 * c.haze); U.uDustTint.value.set(1, 1 - 0.3 * c.dust, 1 - 0.6 * c.dust);
+    U.uFog.value.set(c.fog / 1000, c.fogTop, this.spot.y - (this.room?.above ?? 0), smooth(60, 12, c.fogTop) * 0.9 + c.dust * 0.5); U.uHazeB.value.set(5.8, 13.5, 33.1).multiplyScalar(1.5e-6).addScalar(4.4e-6 * 1.5 * c.haze); U.uDustTint.value.set(1, 1 - 0.3 * c.dust, 1 - 0.6 * c.dust);
     const dawn = 1 - smooth(0, 14, Math.abs(h.sunAlt)); U.uWet.value = Math.max(c.wet, c.frost < 0.1 && c.settled < 0.1 ? dawn * 0.08 : 0); U.uPuddles.value = c.puddles; U.uSettled.value = c.settled; U.uFrost.value = c.frost; U.uIce.value = Math.max(c.frost * 0.9, c.settled > 0.6 && c.rain < 0.05 ? (c.settled - 0.6) * 2.4 : 0); U.uRain.value = c.rain;
-    U.uNightAmt.value = night; U.uDusk.value = smooth(3e-3, 3e-5, total); U.uAurora.value = c.aurora * pre * 5e-5 * night; U.uHeat.value = c.heat * smooth(-2, 25, h.sunAlt); U.uStarFog.value = Math.exp(-c.fog * 0.35 * Math.min(1, c.fogTop / 60)) * (1 - 0.8 * c.dust);
+    U.uNightAmt.value = night; U.uDusk.value = this.room ? 0 : smooth(3e-3, 3e-5, total); U.uAurora.value = c.aurora * pre * 5e-5 * night; U.uHeat.value = c.heat * smooth(-2, 25, h.sunAlt); U.uStarFog.value = Math.exp(-c.fog * 0.35 * Math.min(1, c.fogTop / 60)) * (1 - 0.8 * c.dust);
     U.uRainbow.value = c.rainbow * smooth(1, 6, h.sunAlt) * smooth(46, 34, h.sunAlt) * Math.max(over, 0.55); U.uSwayFree.value = this.opts.gentle ? 0.35 : 1;
     // Lightning borrows the main light for an instant, so it throws true shadows at no extra cost
     this.lightning.tick(this.t, c.lightning, !!this.opts.gentle); const L = this.lightning, s = L.current; let flash = 0;
@@ -208,12 +242,14 @@ export class World {
     const wantOn = total < 0.011 ? 1 : total > 0.02 ? 0 : this.lampOn; this.lampOn = wantOn; const near = [...this.lamps].filter((l) => l.light.visible).sort((a, b) => a.light.position.distanceToSquared(this.camera.position) - b.light.position.distanceToSquared(this.camera.position));
     for (const l of this.lamps) { const goal = l.auto ? wantOn : 1; l.on = this.jumped ? goal : l.on + (goal - l.on) * Math.min(1, dt * 2.5); const flick = l.on > 0.05 && l.on < 0.9 ? 0.6 + 0.4 * Math.sin(this.t * 41) : 1; l.light.intensity = (l.candela / LUX) * pre * l.on * flick; }
     const ahead = this.camera.getWorldDirection(V()); // a lamp you're looking at fools the camera more than one behind you
-    this.lampGlow = near.slice(0, 4).reduce((n, l) => { const q = l.light.getWorldPosition(V()).sub(this.camera.position), d2 = q.lengthSq(); return n + ((l.on * l.candela) / LUX / (d2 + 16)) * (0.25 + 0.75 * smooth(-0.1, 0.75, q.dot(ahead) / Math.sqrt(d2 + 1e-6))); }, 0) * 0.4;
+    this.lampGlow = near.slice(0, 4).reduce((n, l) => { const q = l.light.getWorldPosition(V()).sub(this.camera.position), d2 = q.lengthSq(); return n + ((l.on * l.candela) / LUX / (d2 + 16)) * (0.25 + 0.75 * smooth(-0.1, 0.75, q.dot(ahead) / Math.sqrt(d2 + 1e-6))); }, 0) * (this.room ? 0 : 0.4);
     for (let i = 0; i < 4; i++) { const l = near[i]; if (!l || l.on < 0.01) { U.uLampP.value[i].w = 0; continue; } const p = l.light.getWorldPosition(V()); U.uLampP.value[i].set(p.x, p.y, p.z, 1); U.uLampC.value[i].set(l.light.color.r, l.light.color.g, l.light.color.b).multiplyScalar(l.light.intensity * 4 * Math.PI * 0.32); }
+    this.room?.spill?.slice(0, 4).forEach((s, i) => { U.uLampP.value[i].set(...s.at, 1); U.uLampC.value[i].set(...s.colour); });
     for (const g of this.glows) g.m.emissiveIntensity = (g.nits / LUX) * pre * (g.auto ? (this.lamps.find((l) => l.auto)?.on ?? wantOn) : 1);
     const autumn = [8, 9, 10].includes(time.getMonth()), a = U.uLeafA.value, b = U.uLeafB.value; if (autumn) { a.set(0.42, 0.13, 0.03); b.set(0.5, 0.33, 0.06); } else { a.set(0.1, 0.16, 0.04); b.set(0.26, 0.24, 0.08); }
     const warm = time.getMonth() >= 4 && time.getMonth() <= 8 && c.rain < 0.02 && c.settled < 0.05 && c.frost < 0.1 && c.wind < 6; U.uMotes.value.set(warm ? 1 : 0, warm && night > 0.3 ? night * pre * 1.2e-3 : 0);
-    this.falling.set({ rain: c.rain, splash: c.rain, snow: c.snow, hail: c.hail, leaves: c.leaves, grit: c.dust, motes: warm ? 1 : 0 }, LEVELS[this.governor.level].share);
+    const out = this.room ? 0 : 1; // through a window: only what falls past it
+    this.falling.set({ rain: c.rain, splash: c.rain * out, snow: c.snow, hail: c.hail * out, leaves: c.leaves * out, grit: c.dust * out, motes: warm ? out : 0 }, LEVELS[this.governor.level].share);
     this.ambience.tick(c, gust, time.getMonth() >= 4 && time.getMonth() <= 8 ? night : 0, dt);
     this.now = { weather: at.id, conditions: c, time, heavens: h, lux: total * LUX, dark: night, level: this.governor.level, fps: this.governor.fps, gpuMs: this.governor.gpuMs, pixels: this.size };
   }
@@ -251,10 +287,10 @@ export class World {
     if (sky.environment) { this.scene.environment = sky.environment.texture; this.scene.environmentIntensity = this.pre / sky.envPre; }
     this.aimLight(); if (this.count % 40 === 0) this.drawShelter(); if (this.count % q.shadowEvery === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;
     if (this.finish.prev) { this.finish.swap(); U.uPrevColor.value = this.finish.prev.texture; U.uPrevDepth.value = this.finish.prev.depthTexture; }
-    U.uPrevVP.value.copy(this.count ? this.rays.vpWas : this.rays.vp); U.uAO.value = this.finish.ao[0].texture; U.uAOon.value = q.ao && this.count > 0 ? 1 : 0;
+    U.uPrevVP.value.copy(this.count ? this.rays.vpWas : this.rays.vp); U.uAO.value = this.finish.ao[0].texture; U.uAOon.value = q.ao && !this.room && this.count > 0 ? 1 : 0;
     gl.setRenderTarget(this.finish.scene); gl.clear(); gl.render(this.scene, cam);
     const map = this.key.shadow.map; this.finish.local.uKeyShadowM.value.copy(this.key.shadow.matrix);
-    this.finish.run(null, { ao: q.ao, shafts: q.shafts && U.uFog.value.x > 2e-4 && this.U.uKeyVis.value > 0.03, shadow: map?.depthTexture ?? null });
+    this.finish.run(null, { ao: q.ao && !this.room, shafts: q.shafts && !this.room && U.uFog.value.x > 2e-4 && this.U.uKeyVis.value > 0.03, shadow: map?.depthTexture ?? null });
     this.governor.end(); this.rays.was.copy(this.rays.now); this.rays.vpWas.copy(this.rays.vp); this.count++;
   }
 }

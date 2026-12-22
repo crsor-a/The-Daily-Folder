@@ -60,7 +60,11 @@ You get these for free from the hosts: the program in both OSes, the launch gate
 
 ## The Graphical look
 
-Every Graphical game is drawn in tiny blocks under realistic light: **[graphical-style.md](graphical-style.md)**. The kit for it (`src/voxel/`, `tools/voxel/`) doesn't exist yet; [Crawford](crawford-plan.md) builds it, and later games reuse it. Don't write a second one.
+Every Graphical game is drawn in very small blocks under realistic light: **[graphical-style.md](graphical-style.md)**. The kit is `src/voxel/` and `tools/voxel/`; its [README](../tools/voxel/README.md) says how to make a room. Crawford is the example. Don't write a second kit.
+
+**Showing something unfinished:** add the game to `src/games/release.ts`. It then works while developing and in tests, and stays out of the released site.
+
+**A game on its own page:** `/crawford.html` runs Crawford without either computer, with its own saved state. `?again` starts over. While developing, `?at=seat&guest=4` jumps into the night.
 
 ## Using the shared world
 

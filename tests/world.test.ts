@@ -5,6 +5,7 @@ import { CONDITION_KEYS, WEATHER, WEATHER_IDS, mixConditions } from '../src/worl
 import { heavens } from '../src/world/almanac';
 import { Governor, LEVELS } from '../src/world/quality';
 import { addDays } from '../src/core/time';
+import { fixed } from '../src/world/world';
 
 const at = (day: string, time: string) => new Date(`${day}T${time}:00`);
 
@@ -70,4 +71,13 @@ describe('keeping it smooth', () => {
   it('helps a computer that can barely draw at all', () => { const { g } = make('standard'); play(g, (p) => p / 1.7e6, 60); expect(g.level).toBe('low'); expect(g.fps).toBeLessThan(10); });
   it('does nothing when told exactly how to draw', () => { const { g, changed } = make('high', true); play(g, () => 1 / 12); expect(changed).not.toHaveBeenCalled(); });
   it('ignores the gap after coming back from another tab', () => { const { g } = make('standard'); for (let i = 0; i < 400; i++) g.frame(i % 10 ? 1 / 60 : 4); expect(g.level).toBe('standard'); });
+});
+
+describe('a game with its own hour', () => {
+  it('keeps today’s date and never moves', () => {
+    vi.useFakeTimers(); vi.setSystemTime(at('2026-12-22', '09:15'));
+    const clock = fixed('21:30')!; expect(clock().getTime()).toBe(at('2026-12-22', '21:30').getTime());
+    vi.setSystemTime(at('2026-12-22', '13:00')); expect(clock().getTime()).toBe(at('2026-12-22', '21:30').getTime()); vi.useRealTimers();
+  });
+  it('uses the player’s own clock when it has none, or can’t be read', () => { expect(fixed()).toBeUndefined(); expect(fixed('half nine')).toBeUndefined(); });
 });

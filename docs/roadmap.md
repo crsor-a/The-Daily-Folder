@@ -23,7 +23,7 @@ Items marked *(suggested)* were added while writing this plan and haven't been c
 | Class | Built | Target |
 |---|---|---|
 | Puzzle | Sorts, Chesser, Autocomplete, Pretenses | **4. Done** |
-| Graphical | none | 4 |
+| Graphical | Crawford, except for its people | 4 |
 | 3D | none | 3 or more *(suggested)* |
 
 A day uses 2 of each class, so 3 is the least that gives a real rotation.
@@ -32,7 +32,7 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 1. ~~The fourth puzzle~~ (Pretenses).
 2. ~~The shared world~~: sky, light, weather and day and night for every Graphical and 3D game ([Environment Engine](environment-engine.md), 2026-12-22). The owner ran the weather range on their own computer and got 60 frames a second in every view. Which computer that was isn't written down yet, so the slowest laptop it suits is still unknown *(ask, or test one with built-in graphics)*.
 3. **Next:** four Graphical games, one chat each, all in [the Graphical look](graphical-style.md).
-   1. **Crawford** ([plan](crawford-plan.md)): planned, not started. It also builds the shared block kit and teaches the engine to work indoors. It's built **without people** first; the owner settles those later, and it isn't released until then.
+   1. **Crawford** ([reference](crawford-plan.md)): built, with everyone in it invisible. It also built the shared [block kit](../tools/voxel/README.md) and taught the engine to work indoors. **Left:** the owner decides how people look, they're made, and one import plugs them in. It isn't in the released lineup until then.
    2. The other three: not picked yet.
 4. The first 3D game. It also sets up controls, cosmetic customization that carries over between days, and pausing with a 3-2-1.
 5. The rest of both classes.
@@ -203,7 +203,6 @@ Pitched for the fourth slot, which went to the owner's own idea, Pretenses.
 
 | Game | Class | File | Known so far |
 |---|---|---|---|
-| Crawford | Graphical | `.crfd` | Fully planned: [crawford-plan.md](crawford-plan.md). You seat ten very rich guests at a steak restaurant, one at a time. |
 | Racer | 3D | to decide | Best times on three tracks; arrow keys or WASD; easy to control. Resumes with 3-2-1. Ends "You are finished racing. Save the game and exit." |
 | Archery | 3D | `.arch` | The trackpad is an intuitive crosshair that never frustrates. Customizable bows, arrows and targets. Weather matters. |
 | Rocketry | to decide | `.rkt` | Only the name. |

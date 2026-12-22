@@ -9,7 +9,7 @@ What each class is, and how to build one properly. The class is an internal blue
 | | **Puzzle** | **Graphical** | **3D** |
 |---|---|---|---|
 | In a word | Think | Feel | Do |
-| The picture | Clean layout | [Tiny blocks, realistic light](graphical-style.md) | Photorealistic 3D |
+| The picture | Clean layout | [Very small blocks, realistic light](graphical-style.md) | Photorealistic 3D |
 | You control | The answer | One action | The character |
 | Reference | Wordle: quiet and upscale | A beautifully lit model world you have one job in | A console sports game, one event long |
 | The player's skill | Reasoning, noticing, reading people | Judgement, memory, timing, wit | Hands and eyes |
@@ -20,7 +20,7 @@ What each class is, and how to build one properly. The class is an internal blue
 | Personal touch | None | None | Cosmetics, never advantages |
 | Effort | Smallest | Large | Largest |
 
-**Which class is it?** If you could play it on paper, it's Puzzle. If you do one thing in a scene, it's Graphical. If you control a character or vehicle in a space, it's 3D. A screenshot tells those two apart as well: Graphical is made of blocks, 3D is realistic.
+**Which class is it?** If you could play it on paper, it's Puzzle. If you do one thing in a scene, it's Graphical. If you control a character or vehicle in a space, it's 3D. A screenshot tells those two apart as well: Graphical turns out to be made of blocks, 3D is fully realistic.
 
 **True for all three:** the frame is from 2002 or 2009 and the game is from 2026. That contrast is the joke, so the inside must look genuinely current, never retro.
 
@@ -78,7 +78,7 @@ How to use it and how it works: **[The Daily Folder Environment Engine](environm
 
 ## Graphical
 
-**What it is.** A three-dimensional world made of tiny blocks under realistic light, with **one thing for the player to do.** You don't walk around. You toast the marshmallow, throw the paper, hold the note. Everything else on screen (the place, the weather, the people, the objects) is animation, cutscene and scenery, and it's there to make that one action feel enormous.
+**What it is.** A three-dimensional world made of very small blocks under realistic light, with **one thing for the player to do.** You don't walk around. You toast the marshmallow, throw the paper, hold the note. Everything else on screen (the place, the weather, the people, the objects) is animation, cutscene and scenery, and it's there to make that one action feel enormous.
 
 **The look is fixed for the whole class: [The Graphical look](graphical-style.md).** Ground, buildings, rooms and props follow it. The sky and weather are the Environment Engine's, unchanged. Realism belongs to 3D games only.
 
@@ -107,8 +107,8 @@ How to use it and how it works: **[The Daily Folder Environment Engine](environm
 
 **Build notes**
 - Everything under [The shared world](#the-shared-world) and the engine and clean-up notes under [3D](#3d) applies here too. Materials, models and light follow [the Graphical look](graphical-style.md) instead.
-- **Use the shared block kit** once it exists. Crawford builds it.
-- **People aren't settled.** Until the owner decides how they look in blocks, don't draw any.
+- **Use [the shared block kit](../tools/voxel/README.md).** Copy from Crawford.
+- **People aren't settled.** Until the owner decides how they look, don't draw any. You can still stage them: Crawford's guests walk and talk with no body, ready for one.
 - With a fixed camera you know exactly what will be seen. Spend the detail there and leave out what's behind the lens.
 - Scenes are described in code and turned into blocks by the kit.
 - Window: the largest that fits the limits in [making-a-game.md](making-a-game.md), usually wider than tall.
@@ -116,7 +116,7 @@ How to use it and how it works: **[The Daily Folder Environment Engine](environm
 **Checklist before showing it**
 - [ ] The whole game fits in one verb
 - [ ] It passes [the look's own checks](graphical-style.md#is-it-right-check-every-scene)
-- [ ] A still screenshot could pass for a photo of an exquisite model
+- [ ] A still screenshot could pass for a game made this year, or a photo
 - [ ] It looks right in at least a clear noon, a wet night and snow
 - [ ] The theme shows in every label, sound and shape
 - [ ] The best and worst answers get exactly the same reaction

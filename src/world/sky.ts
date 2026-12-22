@@ -312,6 +312,7 @@ ${AIR}
           c = c * cl.a + cl.rgb;
           if (uFlash.x > 0.) { vec2 h = normalize(d.xz + 1e-5); float near = sat(dot(h, uFlash.yz)); float puff = lum(cl.rgb) / (lum(cl.rgb) + lum(uSH[0]) * .3 + 1e-4);
             c += vec3(.74, .82, 1.) * uFlash.x * (1. - cl.a) * (.12 + 1.5 * pow(near, 24.) * exp(-abs(d.y - .16) * 3.2) + .35 * pow(near, 4.)) * (.35 + 1.1 * puff); }
+          if (uCity.x + uCity.y > 0.) { float up = max(d.y, 0.), near = .35 + .65 * smoothstep(-.3, .9, dot(normalize(d.xz + 1e-5), vec2(0., -1.))); c += uCity.rgb * near * ((1. - cl.a) * (.25 + 1.1 * exp(-up * 3.2)) * (.55 + .9 * lum(cl.rgb) / (lum(cl.rgb) + lum(uSH[0]) * .4 + 1e-5)) + .5 * exp(-up * 9.)); }
           if (d.y < 0.) c = mix(c, airGlow(d), smoothstep(0., -.06, d.y));
           c = throughAir(c, uCamPos, uCamPos + d * 9000.) + 0.;
           outColor = vec4(min(max(c, 0.), vec3(30000.)), 1.);

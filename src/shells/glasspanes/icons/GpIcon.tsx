@@ -166,6 +166,20 @@ const pretenses: Draw = (g) => (
     </g>
   </>
 );
+const crawford: Draw = (g) => (
+  <>
+    <defs>{lin(g('cs'), [[0, '#10245c'], [1, '#6f7fc4']])}{lin(g('cw'), [[0, '#d81a35'], [1, '#5c0413']])}{lin(g('cp'), [[0, '#ffffff'], [1, '#d5dae4']])}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <g transform="rotate(-8 20 22)">
+        <rect x="4" y="5" width="32" height="34" rx="1" fill={`url(#${g('cp')})`} stroke="#6d7789" strokeWidth=".9" /><rect x="7" y="8" width="26" height="23" fill={`url(#${g('cs')})`} />
+        <path d="M7 31 V23 h4 v-3 h4 v-6 h2 v-3 h2 v3 h2 v8 h3 v-5 h4 v6 h5 v8 Z" fill="#0a1330" /><path d="M9 25h1.500v1.500h-1.500z M12 22h1.500v1.500h-1.500z M16 17h1.500v1.500h-1.500z M18.500 20h1.500v1.500h-1.500z M16 23h1.500v1.500h-1.500z M25 20h1.500v1.500h-1.500z M30 25h1.500v1.500h-1.500z" fill="#ffe08a" />
+      </g>
+      <path d="M23 20 C22 32 25 36.500 30 37 V43 C26.500 43.300 24.500 44 24 45.500 H40 C39.500 44 37.500 43.300 34 43 V37 C39 36.500 42 32 41 20 Z" fill="#eaf2ff" fillOpacity=".55" stroke="#4d5563" strokeWidth="1" />
+      <path d="M23.200 26 C23.500 33 26 36 32 36.200 C38 36 40.500 33 40.800 26 Z" fill={`url(#${g('cw')})`} /><path d="M25.500 22.500 C25.200 28 26 32 28 34" stroke="#fff" strokeWidth="1.400" fill="none" strokeLinecap="round" opacity=".85" />
+      <path d="M38.600 6 L40.200 17.200 L46.400 18.800 L40.200 20.400 L38.600 31.600 L37 20.400 L30 18.800 L37 17.200 Z" fill="#fffbe0" stroke="#e0a21c" strokeWidth=".6" />
+    </g>
+  </>
+);
 function docWithApp(app: Draw): Draw {
   return (g) => (
     <>
@@ -392,7 +406,7 @@ const DRAWS: Record<string, Draw> = {
   info, warning, error, question, display, accounts, startup, system, taskbar: taskbarIcon, 'folder-options': folderOptions,
   'internet-options': internetOptions, appearance, performance, network, programs, tray, key, power, standby, restart, turnoff,
   shortcut, favorites, history, home, refresh, stop, back, forward, up, views, folders,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph), chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses),
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph), chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses), crawford, 'doc-crawford': docWithApp(crawford),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 
