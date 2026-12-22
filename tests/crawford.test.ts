@@ -8,7 +8,7 @@ import { GUESTS, validateCrawford, type CrawfordPuzzle } from '../src/games/craw
 import * as cf from '../src/games/crawford/logic';
 import { packPhoto, unpackPhoto } from '../src/games/crawford/photo';
 import { Person } from '../src/games/crawford/scene/cast';
-import { Reel } from '../src/games/crawford/scene/reel';
+import { Curtain, Reel } from '../src/games/crawford/scene/reel';
 import { beside, describe as about, pleases, SEATS } from '../src/games/crawford/seats';
 import { useGameState } from '../src/games/state';
 import { parseTicket, readSaveData, ticketContent } from '../src/games/tickets';
@@ -91,5 +91,15 @@ describe('the invisible cast', () => {
   });
   it('ends up in the same place when the scene is skipped', async () => {
     const r = new Reel(), p = someone(), scene = r.play(async () => { await p.walk(r, [[0, 0, 5]]); await r.wait(3); await p.walk(r, [[2, 0, 5]]); p.sit(); }); r.tick(0.5); r.skip(); await scene; expect(p.at.x).toBeCloseTo(2); expect(p.pose.gait).toBe('sit');
+  });
+});
+
+describe('cutting between views', () => {
+  it('only makes the newest change, however fast you click', async () => {
+    const c = new Curtain(), done: string[] = []; let dark = false; const set = (on: boolean) => { dark = on; }, go = (k: string, ms: number) => c.draw(() => done.push(k), set, ms);
+    await Promise.all([go('above', 30), go('above again', 40), go('desk', 5)]); expect(done).toEqual(['desk']); expect(dark).toBe(false);
+  });
+  it('forgets a change that was waiting when the seat is submitted', async () => {
+    const c = new Curtain(), done: string[] = [], w = c.draw(() => done.push('table'), () => {}, 10); c.drop(); await w; expect(done).toEqual([]);
   });
 });

@@ -20,3 +20,15 @@ export class Reel {
   skip() { this.rushed = true; for (const m of [...this.moves]) { m.f(1); this.moves.delete(m); m.done(); } }
   close() { this.dead = true; this.moves.clear(); }
 }
+
+/** Cuts between views through black. Only the newest one counts: a second click must never leave an old change waiting to happen. */
+export class Curtain {
+  private n = 0;
+  /** Darkens, makes the change, then lightens again. `live` says whether this night is still the one on screen. */
+  async draw(change: () => void, dark: (on: boolean) => void, ms: number, live: () => boolean = () => true) {
+    const mine = ++this.n, ok = () => mine === this.n && live(), rest = (t: number) => new Promise<void>((f) => setTimeout(f, t));
+    dark(true); await rest(ms); if (!ok()) return; change(); await rest(90); if (ok()) dark(false);
+  }
+  /** Forgets whatever was about to happen. */
+  drop() { this.n++; }
+}

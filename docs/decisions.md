@@ -112,6 +112,7 @@ The style itself: [graphical-style.md](graphical-style.md).
 | Crawford's release | Registered as a game and in the sample day, but held out of the released site by `src/games/release.ts` until it has people, because its ending is a group photo. It then joins by itself. Until then it plays at `/crawford.html`. This replaces "not registered at all", so both computers could be tested. |
 | Crawford's seats | 5, 6 and 7 are near the doors; 1, 2 and 10 near the fire; 5 under the vent. |
 | How it's drawn | Merged blocks with light baked in Blender, not rays traced through volumes. Chosen for ordinary laptops; not yet proven on one. Colour is one dot per block, painted in the browser while loading; only light is downloaded. |
+| Phones | Not supported, and not tested (owner, confirmed). Desktop only for now. |
 | Light files | Lossless. Compressed ones banded in the dark, and saved little. |
 | Height of The Crawford | About 90 m above the river. Any higher and the floor hides the water from the desk. |
 | Originality | Nothing of Teardown's is used: no textures, models, palettes or names. |

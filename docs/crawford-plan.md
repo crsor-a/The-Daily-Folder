@@ -171,6 +171,8 @@ Building facts and measured colours: [4-reference.md](library/research/teardown-
 | `people/` | Empty. Where people plug in |
 | `page.tsx` | `/crawford.html` |
 
+**After moving furniture,** bake again, and run `python tools/crawford/cameras.py reception` (or `dining`) to check that no cutscene camera ended up inside anything.
+
 **While developing:** `/crawford.html?again` starts over. `?at=name`, `wish`, `seat`, `send`, `photo` or `done`, with `&guest=4`, jumps there. `&weather=snow` changes the weather.
 
 **Saved for each guest:** chair, whether time ran out, seconds taken, wrong name picks. Then the photo, 100–200 KB, inside the file.

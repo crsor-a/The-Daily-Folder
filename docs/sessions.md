@@ -18,7 +18,7 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 **Watch out**
 - Baking needs Blender's Python package and takes about half an hour a room. Moving furniture means baking again; changing colours doesn't.
-- After moving furniture, check the cutscene cameras. One ended up inside a sofa.
+- After moving furniture, run `tools/crawford/cameras.py`. One cutscene camera had ended up inside a sofa.
 
 ---
 

@@ -15,6 +15,7 @@ import { arrived, begin, gone, heard, hold, MINUTE, name as pickName, photoIn, r
 import { unpackPhoto } from './photo';
 import { describe, SEATS } from './seats';
 import { Evening, playCrawford } from './sound';
+import { Curtain } from './scene/reel';
 import type { Stage } from './scene/stage';
 import { Tablet } from './Tablet';
 
@@ -45,8 +46,9 @@ const OPENING = ['The Crawford. Forty-one floors up, eleven months’ wait.', 'T
 interface NightProps { day: string; puzzle: CrawfordPuzzle; r: Partial<CrawfordRecord>; host: GameHost; saved: boolean; photo: string | null; fileName: string; inFinished: boolean; onSave: () => void }
 function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, onSave }: NightProps) {
   const root = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), run = useRef(0), music = useRef<Evening | null>(null);
-  const [ui, setUi] = useState<Ui>('title'), [beat, setBeat] = useState<Beat>('greet'), [caption, setCaption] = useState<{ who?: string; text: string } | null>(null), [dark, setDark] = useState(false), [white, setWhite] = useState(false), [away, setAway] = useState<false | true | number>(false), [wrongPick, setWrongPick] = useState<string | null>(null), [above, setAbove] = useState(false), [over, setOver] = useState<number | null>(null), [busy, setBusy] = useState(false);
+  const [ui, setShown] = useState<Ui>('title'), [beat, setBeat] = useState<Beat>('greet'), [caption, setCaption] = useState<{ who?: string; text: string } | null>(null), [dark, setDark] = useState(false), [white, setWhite] = useState(false), [away, setAway] = useState<false | true | number>(false), [wrongPick, setWrongPick] = useState<string | null>(null), [above, setAbove] = useState(false), [over, setOver] = useState<number | null>(null), [busy, setBusy] = useState(false);
   const step = r.step, i = turn(r), guest = p.guests[Math.min(GUESTS - 1, step === 'send' ? i - 1 : i)], waiter = p.waiters[(step === 'send' ? i - 1 : i) % p.waiters.length], sound = useCallback((n: Parameters<typeof playCrawford>[0]) => playCrawford(n, host.sounds()), [host]);
+  const screen = useRef<Ui>('title'), setUi = useCallback((k: Ui) => { screen.current = k; setShown(k); }, []);   // the ref is where we are; the state is what's been drawn so far
   const held = r.held ?? null, timing = step === 'seat' && (ui === 'tablet' || ui === 'table');
 
   // ————— the world —————
@@ -61,7 +63,9 @@ function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, on
   useEffect(() => { const m = music.current; if (!m) return; m.level(away === true ? 0 : ui === 'desk' ? 0.34 : ui === 'film' ? 0.6 : ui === 'paper' ? 0.42 : 0.46); m.hearth(ui === 'table' || ui === 'finder' || ui === 'paper'); }, [ui, away]);
 
   // ————— moving through the night —————
-  const fade = async (f: () => void) => { const me = run.current; setDark(true); await pause(still() ? 60 : 240); if (me !== run.current) return; f(); await pause(90); if (me === run.current) setDark(false); };
+  const curtain = useRef(new Curtain()), fade = (f: () => void) => { const me = run.current; return curtain.current.draw(f, setDark, still() ? 60 : 240, () => me === run.current); };
+  /** Whether a click on a view still means anything. The old buttons stay up for a moment after the screen has moved on, longer on a slow computer. */
+  const on = (k: Ui) => screen.current === k && record(day).step === 'seat';
   /** Picks up wherever the record says the night is. */
   const go = async (fresh = false) => {
     const s = stage.current; if (!s) return; const me = run.current, ok = () => me === run.current && !!stage.current, rec = record(day), n = turn(rec), g = p.guests[n]; setCaption(null); setWrongPick(null);
@@ -82,10 +86,10 @@ function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, on
     const s = stage.current; if (!s || step !== 'name') return; if (!pickName(day, p, id)) { sound('wrong'); setWrongPick(id); return; }
     sound('right'); setWrongPick(null); setUi('film'); await s.toDesk(1.0); sound('line'); s.talking(guest.id, true); setBeat('wish'); setUi('desk');
   };
-  const oneMoment = async () => { const s = stage.current; if (!s) return; sound('tap'); s.talking(guest.id, false); setUi('film'); await s.toTablet(0.9); heard(day); setUi('tablet'); };
-  const toTable = () => { sound('tap'); void fade(() => { stage.current?.lookRound(); setAbove(false); setOver(null); setUi('table'); }); };
-  const toTablet = () => { sound('tap'); void fade(() => { stage.current?.backToDesk(); setUi('tablet'); }); };
-  const send = async () => { const s = stage.current; if (!s || !submit(day)) return; sound('submit'); setUi('film'); await s.toDesk(1.0); setBeat('send'); setUi('desk'); };
+  const oneMoment = async () => { const s = stage.current; if (!s) return; sound('tap'); s.talking(guest.id, false); setUi('film'); await s.toTablet(0.9); heard(day); kept.current = 0; setUi('tablet'); };
+  const toTable = () => { if (!on('tablet')) return; sound('tap'); void fade(() => { stage.current?.lookRound(); setAbove(false); setOver(null); setUi('table'); }); };
+  const toTablet = () => { if (!on('table')) return; sound('tap'); void fade(() => { stage.current?.backToDesk(); setUi('tablet'); }); };
+  const send = async () => { const s = stage.current; if (!s || !submit(day)) return; curtain.current.drop(); setDark(false); sound('submit'); setUi('film'); await s.toDesk(1.0); setBeat('send'); setUi('desk'); };
   const showIn = async () => {
     const s = stage.current; if (!s) return; const me = run.current, rec = record(day), last = rec.placed?.[turn(rec) - 1]; if (!last) return; sound('tap'); setUi('film'); setCaption({ who: guest.first, text: guest.says.parting }); sound('line'); s.talking(guest.id, true);
     await s.beat(2.6); if (me !== run.current) return; s.talking(guest.id, false); window.setTimeout(() => { if (me === run.current) setCaption(null); }, 1500); await s.leave(guest, waiter, last.seat); if (me !== run.current) return; gone(day); setCaption(null); await go(true);
@@ -96,13 +100,13 @@ function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, on
   };
 
   // ————— the minute —————
-  const spentAt = useRef(0), running = timing && away === false && !dark;
+  const spentAt = useRef(0), kept = useRef(0), running = timing && away === false && !dark;
   useEffect(() => {
-    if (!running) return; spentAt.current = performance.now(); let kept = 0;
+    if (!running) return; spentAt.current = performance.now(); const count = () => { const now = performance.now(); kept.current += now - spentAt.current; spentAt.current = now; };   // what's left under a second carries over, so changing views never stops the clock
     const id = window.setInterval(() => {
-      const now = performance.now(); kept += now - spentAt.current; spentAt.current = now; if (kept < 1000) return; const ms = Math.min(kept, 2500); kept = 0; const left = record(day).left ?? MINUTE; if (left <= 11_000 && left > 1000) sound('tick');
+      count(); if (kept.current < 1000) return; const ms = Math.min(kept.current, 2500); kept.current = 0; const left = record(day).left ?? MINUTE; if (left <= 11_000 && left > 1000) sound('tick');
       if (spend(day, ms)) { sound('late'); void fade(() => { const s = stage.current; if (!s) return; s.backToDesk(); void s.toDesk(0); setBeat('send'); setUi('desk'); }); }
-    }, 250); return () => window.clearInterval(id);
+    }, 250); return () => { window.clearInterval(id); count(); };
   }, [running, day, sound]);
   // Looking away stops the minute, and covers the wish and the table until you're back
   useEffect(() => {
@@ -122,7 +126,7 @@ function Night({ day, puzzle: p, r, host, saved, photo, fileName, inFinished, on
     if (ui !== 'table') return; const free = SEATS.map((s) => s.n).filter((n) => !whoIn(n)), k = free.indexOf(over ?? held ?? 0), to = (n: number) => { e.preventDefault(); e.stopPropagation(); setOver(n); take(n); if (!above) stage.current?.turnTo(n); };
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to(free[(k + 1) % free.length]); else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to(free[(k + free.length - 1) % free.length]);
   };
-  const setView = (up: boolean) => { if (up === above) return; sound('tap'); void fade(() => { const s = stage.current; if (up) s?.fromAbove(); else s?.lookRound(); setAbove(up); }); };
+  const setView = (up: boolean) => { if (up === above || !on('table')) return; sound('tap'); void fade(() => { const s = stage.current; if (up) s?.fromAbove(); else s?.lookRound(); setAbove(up); }); };
 
   // A screen that goes away takes the keyboard with it. Bring it back to the game, unless the player is busy elsewhere
   useEffect(() => { const el = root.current, f = document.activeElement; if (el && (ui === 'table' || ui === 'tablet') && away === false && (!f || f === document.body || (el.contains(f) && f.closest('[inert]')))) el.focus({ preventScroll: true }); }, [ui, away]);
