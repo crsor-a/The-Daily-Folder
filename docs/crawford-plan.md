@@ -49,7 +49,7 @@ Day data, wishes and the fairness check: [daily-content.md](daily-content.md#cra
 
 ## The place
 
-Metres. The camera at the desk is at `(0, 1.55, 0)`; −z is ahead, +x is right. The desk's floor is 0; the lounge is 0.45 lower. Shapes and light are in `tools/crawford/reception.py` and `dining.py`; shared furniture in `kit.py`.
+Metres. The camera at the desk is at `(0, 1.55, 0)`; −z is ahead, +x is right. The desk's floor is 0; the lounge is 0.45 lower. Shapes and light are in `tools/crawford/reception.py` and `dining.py`, built with the [Fine Voxel Engine](fine-voxel-engine.md).
 
 ### Reception
 
@@ -165,13 +165,14 @@ Building facts and measured colours: [4-reference.md](library/research/teardown-
 | `data.ts`, `seats.ts`, `check.ts` | The day's data and its validator, the ten chairs, the fairness check |
 | `logic.ts`, `photo.ts` | What's saved, the steps of the night, scoring, the photo in the file |
 | `CrawfordView.tsx`, `Tablet.tsx`, `crawford.css` | Everything on screen that isn't 3D |
-| `scene/stage.ts`, `reel.ts` | Cameras and cutscenes; the clock they run on |
-| `scene/place.ts`, `table.ts`, `city.ts`, `fire.ts`, `life.ts` | The rooms, the table, the view, the fire, the background |
+| `scene/stage.ts` | Cameras and cutscenes |
+| `scene/place.ts`, `table.ts`, `city.ts`, `life.ts` | The rooms, the table, the view, the background |
 | `scene/cast.ts` | Everyone, whether or not they have a body |
+| `scene/materials.json`, `show.ts` | The few materials only Crawford has; its door into the showroom |
 | `people/` | Empty. Where people plug in |
 | `page.tsx` | `/crawford.html` |
 
-**After moving furniture,** bake again, and run `python tools/crawford/cameras.py reception` (or `dining`) to check that no cutscene camera ended up inside anything.
+**After moving furniture,** bake again, then [check the cutscene cameras](fine-voxel-engine.md#the-checks): one had ended up inside a sofa. The rest of the machinery (film, fire, screens, walking) is the engine's, in `src/voxel/`.
 
 **While developing:** `/crawford.html?again` starts over. `?at=name`, `wish`, `seat`, `send`, `photo` or `done`, with `&guest=4`, jumps there. `&weather=snow` changes the weather.
 

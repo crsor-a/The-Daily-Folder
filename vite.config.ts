@@ -28,9 +28,17 @@ function referenceScreenshots(): Plugin {
   };
 }
 
+// Dev-only: the Fine Voxel Engine's showroom (/voxel.html) keeps its baked places out of public/, so they never ship with the site.
+function showroom(): Plugin {
+  const dir = path.resolve(import.meta.dirname, 'tools/voxel/showroom/baked');
+  return { name: 'voxel-showroom', apply: 'serve', configureServer(server) {
+    server.middlewares.use('/showroom', (req, res) => { const file = path.join(dir, path.basename(decodeURIComponent((req.url || '/').split('?')[0]))); if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { res.statusCode = 404; res.end(); return; } res.setHeader('Cache-Control', 'no-store'); fs.createReadStream(file).pipe(res); });
+  } };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), referenceScreenshots()],
+  plugins: [react(), referenceScreenshots(), showroom()],
   build: { rollupOptions: { input: { main: path.resolve(import.meta.dirname, 'index.html'), crawford: path.resolve(import.meta.dirname, 'crawford.html') } } },   // Crawford also has a page of its own while it waits for its people
   test: {
     environment: 'jsdom',

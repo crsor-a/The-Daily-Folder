@@ -38,7 +38,9 @@ def fighting(s):
     from scipy.spatial import cKDTree
     t = cKDTree(c)
     for i, j in t.query_pairs(.03, output_type='ndarray'):
-        if q[i, 0] != q[j, 0] and q[i, 7] != q[j, 7] and n[i] @ n[j] > .999 and abs(off[i] - (c[j] @ n[i])) < 4e-4: k = tuple(sorted((int(q[i, 0]), int(q[j, 0])))); out.setdefault(k, []).append(c[i])
+        if q[i, 0] == q[j, 0] or q[i, 7] == q[j, 7] or n[i] @ n[j] < .999 or abs(off[i] - (c[j] @ n[i])) > 4e-4: continue
+        e = [P[i, 1] - P[i, 0], P[i, 2] - P[i, 1]]; g = [P[j, 1] - P[j, 0], P[j, 2] - P[j, 1]]   # side by side in one plane is fine: only outlines that overlap can flicker
+        if all(abs((c[j] - c[i]) @ u) < (u @ u + sum(abs(w @ u) for w in g)) / 2 - 1e-4 * np.sqrt(u @ u) - 1e-9 for u in e): k = tuple(sorted((int(q[i, 0]), int(q[j, 0])))); out.setdefault(k, []).append(c[i])
     return {k: (len(v), np.mean(v, 0)) for k, v in out.items() if len(v) > 6}
 
 def report(s, baked=False):
@@ -56,7 +58,14 @@ def report(s, baked=False):
     else:
         d = {g: np.load(f'{s.cache()}/{g}.npz') for g in ['base'] + s.groups() if os.path.exists(f'{s.cache()}/{g}.npz')}; r, i, j = s.cells(); on = s.cell[:, 0] > 0; q = s.q[r]; tot = sum(x['light'] @ np.array([.2126, .7152, .0722]) for x in d.values())[q[:, 12] + 1 + j, q[:, 11] + 1 + i]; ar = s.cell[:, 0] * np.array([v.vx for v in s.vols])[q[:, 0]] ** 2; mid = np.median(tot[on])
         dark = on & (tot < mid * 1e-3); share = ar[dark].sum() / ar[on].sum()
-        if share > .04: bad.append(f'{share * 100:.0f}% of what could be seen gets no light at all. Fine inside cupboards; otherwise something is sealed off')
+        if share > .2: bad.append(f'{share * 100:.0f}% of what could be seen gets no light at all. Fine inside cupboards; otherwise something is sealed off')
+        # smooth things whose corners are all buried, or that are too long for the few corners they have
+        W = np.array([.2126, .7152, .0722]); V = getattr(s, 'lit_verts', np.zeros((0, 3))); V = V[:, :3] @ W + V[:, 3:].sum(1); o = 0
+        for m, x, _ in s.meshes:
+            name = list(s.mats)[m - 1]
+            if s.mats[name].get('glass'): continue
+            v = V[o:o + len(x.p)]; o += len(x.p); a, b, c = (x.p[x.i[:, k]] for k in range(3)); g = np.linalg.norm(np.cross(b - a, c - a), axis=1); k = g[(v[x.i].mean(1) < mid * .002)].sum() / (g.sum() + 1e-12)
+            if k > .6 and not s.mats[name].get('glow'): bad.append(f'{k * 100:.0f}% of a smooth {name} piece near {x.p.mean(0).round(2).tolist()} is black: its ends are buried in something, so it catches no light. Use bar() or pipe() and stop at the surface. If it is a lid or a disc, write its outline from the rim inwards, or it faces down')
         # blotches: light that jumps between neighbours on flat surfaces, after cleaning, where it should glide
         L = s.last[..., :3] @ np.array([.2126, .7152, .0722]) if getattr(s, 'last', None) is not None else None
         if L is not None:

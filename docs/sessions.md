@@ -4,13 +4,35 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-22: The Fine Voxel Engine
+
+**Done**
+- **Every Graphical game now shares one engine:** [fine-voxel-engine.md](fine-voxel-engine.md). About 140 materials, 100 props and building pieces, standard lamps, daylight and sunlight through windows, outdoor places, cutscene tools, screens with live HTML, and loose things that take their light from wherever they are.
+- **One command starts a game's scene** (`tools/voxel/new.py`), indoors or out. Tried for real: the example room and street came out right, and its opening plays and skips.
+- **A showroom** (`/voxel.html`) with every material and prop, a test flat, a test street, and every game's rooms.
+- **Automatic checks:** warnings while making a place, `npm run voxel` in a browser, and new tests.
+- **Crawford runs on it** and looks the same.
+
+**Next:** the Character Engine, once the owner says go. The whole order is in the [roadmap](roadmap.md#stage-1-games).
+
+**Watch out**
+- The flat and the street are for testing the engine. The owner asked why time was going into them, so leave them alone.
+- Only commit final bakes. The tests refuse drafts.
+- Changing a kit function Crawford uses means baking Crawford again (about half an hour a room) at its next edit.
+
+**Checked:** every screenshot of both computers matches the ones taken before the engine existed, Crawford's included. Crawford was played by script through all ten guests, by mouse and keyboard, then through the photograph and the paper (in three parts, not one unbroken run). Every camera of every place passed `npm run voxel`.
+
+**Not checked:** a computer with a real graphics card, Safari, Firefox, sounds by ear.
+
+---
+
 ## 2026-12-22: Crawford built, with everyone in it invisible
 
 **Done**
 - **Crawford plays from start to finish** on both computers: opening, ten arrivals, names, wishes, the one-minute seating, the walk to the table, the photograph, saving. How it works: [crawford-plan.md](crawford-plan.md).
 - **Nobody is drawn, on purpose.** Guests, waiters and other diners walk their real paths and doors open for them, but they have no body. One file, `src/games/crawford/people/index.ts`, plugs them in; [its guide](../src/games/crawford/people/README.md) says what it must provide.
 - **The look was sharpened by the owner mid-build:** far smaller blocks, more realistic, modern new money. [graphical-style.md](graphical-style.md) is rewritten to match.
-- **The block kit** ([tools/voxel](../tools/voxel/README.md)) and an **indoor mode** in the Environment Engine ([Looking out from indoors](environment-engine.md#looking-out-from-indoors)). Outdoor scenes draw exactly as before, checked pixel for pixel in sun, rain and snow.
+- **The block kit** (now the [Fine Voxel Engine](fine-voxel-engine.md)) and an **indoor mode** in the Environment Engine ([Looking out from indoors](environment-engine.md#looking-out-from-indoors)). Outdoor scenes draw exactly as before, checked pixel for pixel in sun, rain and snow.
 
 **Held back:** Crawford isn't in the released lineup until it has people (`src/games/release.ts`). Play it at `/crawford.html`.
 
@@ -18,7 +40,7 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 **Watch out**
 - Baking needs Blender's Python package and takes about half an hour a room. Moving furniture means baking again; changing colours doesn't.
-- After moving furniture, run `tools/crawford/cameras.py`. One cutscene camera had ended up inside a sofa.
+- After moving furniture, [check the cutscene cameras](fine-voxel-engine.md#the-checks). One had ended up inside a sofa.
 
 ---
 

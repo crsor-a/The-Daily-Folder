@@ -60,7 +60,13 @@ You get these for free from the hosts: the program in both OSes, the launch gate
 
 ## The Graphical look
 
-Every Graphical game is drawn in very small blocks under realistic light: **[graphical-style.md](graphical-style.md)**. The kit is `src/voxel/` and `tools/voxel/`; its [README](../tools/voxel/README.md) says how to make a room. Crawford is the example. Don't write a second kit.
+Every Graphical game is drawn in very small blocks under realistic light: **[graphical-style.md](graphical-style.md)**. They're all built with the **[Fine Voxel Engine](fine-voxel-engine.md)** (`src/voxel/`, `tools/voxel/`). Start with:
+
+```bash
+python tools/voxel/new.py mygame kitchen
+```
+
+That writes the room, its cameras, its scenes and the React part that shows them. Crawford is the full-size example. Don't write a second engine.
 
 **Showing something unfinished:** add the game to `src/games/release.ts`. It then works while developing and in tests, and stays out of the released site.
 
@@ -84,6 +90,6 @@ The example to copy, every hint and method, and what to check are in **[environm
 - **Minimized windows stay loaded,** so loops and timers keep going. Pause them yourself. (`WorldView` stops its own drawing and sound, not your timers.)
 - **A drawn picture vanishes when copied.** Minimizing photographs the window, and a WebGL canvas comes out blank unless it draws again first. The shared world handles it; a canvas of your own must too.
 - **Our test browser draws 3D in software,** at a few frames a second. It can prove a scene works and take pictures. It can't tell you whether it's smooth.
-- **Old buttons outlive their screen.** After `setState` from a timer, the previous buttons stay clickable until React draws, which is long on a slow computer. Crawford lost its tablet for a whole minute that way. Keep where the game really is in a ref, and check it in every click (`screen` in `CrawfordView.tsx`). Play through once with the processor swamped.
+- **Old buttons outlive their screen.** After `setState` from a timer, the previous buttons stay clickable until React draws, which is long on a slow computer. Crawford lost its tablet for a whole minute that way. Use `useScreens` from `src/voxel/`, and check `on('…')` first in every click. Play through once with the processor swamped.
 - **Global shortcuts listen on the window.** Call `stopPropagation` on keys your game uses.
 - **Pick files by name in scripts,** not by position.

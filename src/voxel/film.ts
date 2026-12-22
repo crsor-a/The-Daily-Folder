@@ -1,6 +1,7 @@
 // A film reel and a camera. A cutscene is just a list of awaited moves; skipping makes every move left finish at once, so nothing is ever left half open.
 import * as THREE from 'three';
 import type { World } from '../world';
+import type { PackedShot } from './load';
 
 export const ease = { io: (x: number) => x * x * (3 - 2 * x), out: (x: number) => 1 - (1 - x) ** 3, in: (x: number) => x * x * x, line: (x: number) => x, soft: (x: number) => x * x * x * (x * (6 * x - 15) + 10) };
 export type Ease = (x: number) => number;
@@ -58,3 +59,6 @@ export class Rig {
   /** Cuts to one shot and creeps to another: most of a cutscene is this. Held still when calm. */
   drift(a: Shot, b: Shot, seconds: number) { this.cut(a); return this.glide(b, this.calm ? 0 : seconds, ease.line).then(() => (this.calm ? this.reel.wait(seconds * 0.7) : undefined)); }
 }
+
+/** A camera written in a room's script (s.shot in tools/voxel) as one the rig can use. */
+export const placed = (s: PackedShot): Shot => { const at = s.at as [number, number, number]; return s.to ? shot(at, s.to as [number, number, number], s.fov, s.wide) : heading(at, s.turn?.[0] ?? 0, s.turn?.[1] ?? 0, s.fov, s.wide); };

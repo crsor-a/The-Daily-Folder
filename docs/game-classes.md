@@ -107,10 +107,10 @@ How to use it and how it works: **[The Daily Folder Environment Engine](environm
 
 **Build notes**
 - Everything under [The shared world](#the-shared-world) and the engine and clean-up notes under [3D](#3d) applies here too. Materials, models and light follow [the Graphical look](graphical-style.md) instead.
-- **Use [the shared block kit](../tools/voxel/README.md).** Copy from Crawford.
+- **Build it with [the Fine Voxel Engine](fine-voxel-engine.md).** One command starts a game's scene. If the engine lacks a prop or a material, add it there so the next game has it.
+- **Same look can't mean same game.** Blocks, light and materials are shared. Colour, place, camera, mood and pace must be this game's own.
 - **People aren't settled.** Until the owner decides how they look, don't draw any. You can still stage them: Crawford's guests walk and talk with no body, ready for one.
 - With a fixed camera you know exactly what will be seen. Spend the detail there and leave out what's behind the lens.
-- Scenes are described in code and turned into blocks by the kit.
 - Window: the largest that fits the limits in [making-a-game.md](making-a-game.md), usually wider than tall.
 
 **Checklist before showing it**

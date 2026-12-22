@@ -30,19 +30,21 @@ def shelves(w, h, group, W):
     X, Y = np.zeros(len(w), int), np.zeros(len(w), int); X[o], Y[o] = x, y; return X, Y, (H + 3) // 4 * 4
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(HERE + '/../..')
+WOODS = set()
 def library(own=None):
     """The shared materials, plus the few a game adds in a JSON of its own. Nothing shared may be redefined: every game has the same oak."""
     all_ = {n: b for family in json.load(open(ROOT + '/src/voxel/materials.json')).values() for n, b in family.items()}; mine = json.load(open(own)) if own else {}; twice = [n for n in mine if n in all_]
     if twice: raise ValueError(f'already in the shared materials, so give yours another name: {", ".join(twice)}')
     if len(all_) + len(mine) > 255: raise ValueError('at most 255 materials')
-    return {**all_, **mine}
+    all_ = {**all_, **mine}; WOODS.update(n for n, m in all_.items() if m['kind'] == 'wood')   # each wood also comes with its grain level, as oakAcross: see across() in kit/shapes.py
+    return {**all_, **{n + 'Across': {**m, 'kind': 'woodH'} for n, m in all_.items() if m['kind'] == 'wood' and n + 'Across' not in all_}}
 GROUND = .2      # how much light plain ground sends back up: what the Environment Engine also assumes
 
 class Scene:
     """name: the file's name. game: files go to public/<game>/, and its own materials, if it has any, come from src/games/<game>/scene/materials.json. out: somewhere else instead."""
     def __init__(s, name, game='', kind='room', out=None):
         own = f'{ROOT}/src/games/{game}/scene/materials.json'; s.name, s.out, s.kind = name, out or f'{ROOT}/public/{game}', kind; s.mats = library(own if game and os.path.exists(own) else None); s.id = {m: i + 1 for i, m in enumerate(s.mats)}
-        s.vols = []; s.meshes = []; s.lamps = []; s.hide = {}; s.probes = None; s.extra = {}; s.sky = (0, 0, 0); s.ground = 0.0; s.draft = False; s.place = {}; s.windows = []; s.how = {}; s.fires = []; s.shots = {}; s.grown = []; s.beacons = []; s.screens = {}; s.panes = []; s.lit = 'base' if kind == 'room' else 'lamps'; s.keep = .22
+        s.vols = []; s.meshes = []; s.lamps = []; s.hide = {}; s.probes = None; s.extra = {}; s.sky = (0, 0, 0); s.ground = 0.0; s.draft = False; s.place = {}; s.windows = []; s.how = {}; s.fires = []; s.shots = {}; s.grown = []; s.beacons = []; s.screens = {}; s.panes = []; s.shades = []; s.walls = []; s.lit = 'base' if kind == 'room' else 'lamps'; s.keep = .22
     def vol(s, *a, **k): v = Vol(*a, **k); v.id = s.id; s.vols.append(v); return v
 
     # ——— what the browser needs to know about the place, besides its shape ———
@@ -80,6 +82,9 @@ class Scene:
         """A flat screen the game can lay ordinary HTML on. tilt: 0 lies on its back, 90 stands up."""
         s.screens[name] = dict(at=[float(x) for x in at], turn=turn, tilt=tilt, size=[w, h])
     def glazing(s, w, h, at, turn=0): s.panes.append(dict(w=w, h=h, at=[float(x) for x in at], turn=turn))
+    def shade(s, lo, hi):
+        """Something solid that only the sun's shadow needs to know about, such as the thickness of a wall. room() and facade() do this themselves."""
+        s.shades.append([[round(float(x), 3) for x in p] for p in (lo, hi)])
     def grid(s, lo, hi, step): s.probes = (np.array(lo, float), np.array(hi, float), np.array(step, float)); s.pn = np.round((s.probes[1] - s.probes[0]) / s.probes[2]).astype(int) + 1
 
     def pack(s, W=2048, LW=1024):
@@ -226,10 +231,25 @@ class Scene:
             st = np.cumsum(s.nu * s.nv) - s.nu * s.nv; cx = np.clip(x - 1, 0, s.nu[R] - 1); cy = np.clip(y - 1, 0, s.nv[R] - 1); at = st[R] + cy * s.nu[R] + cx; use = soft[q[R, 0]] & on[at]; V[use] = own[at[use]]
         out[q[R, 12] + y, q[R, 11] + x] = V; return out
 
+    def solid(s):
+        """The walls room() made, as plain boxes with the openings left out. The walls you see are thin skins, and the sun would find the crack where two of them meet."""
+        out = []
+        for f in s.walls:
+            A = [f.a0 - f.thick, *sorted({x for c in f.cuts for x in c[:2]}), f.a1 + f.thick]
+            for a, b in zip(A, A[1:]):
+                m = (a + b) / 2; Y = [f.y0 - .3, *sorted(y for c in f.cuts if c[0] < m < c[1] for y in c[2:]), f.y1 + .3]
+                for y0, y1 in zip(Y[::2], Y[1::2]):
+                    if y1 - y0 > .001: p = [f.pt(a, y0, -.04), f.pt(b, y1, -f.thick)]; out.append([[round(float(x), 3) for x in q] for q in (np.min(p, 0), np.max(p, 0))])
+        return out
+
     def write(s, quality=90):
         from PIL import Image
+        old = [g for g in ['base'] + s.groups() if not s.kept(g)]
+        if old: raise SystemExit(f'[{s.name}] {", ".join(old)} changed since the last {"draft" if s.draft else "final"} bake, so its light no longer fits. Run `draft` or `final`, not `write`.')
         G = s.groups(); d = {g: {k: v for k, v in np.load(f'{s.cache()}/{g}.npz').items()} for g in ['base'] + G}; d['base'] = s.fair(d['base']); t = time.time()
         L = np.concatenate([d['base']['light']] + [(d[g]['light'] @ LUM)[..., None] for g in G], -1); L = s.last = s.clean(L); print(f'[{s.name}] cleaned in {time.time() - t:.0f}s', flush=True)
+        if s.kind == 'room' and 'day' in G:   # window frames stand right against the sky: roll their light off gently, as film does, or they burn out
+            i = 3 + G.index('day'); knee = 4 * np.median(L[..., i][L[..., i] > 0]); roll = lambda x: np.where(x > knee, knee * (1 + np.log(np.maximum(x, 1e-9) / knee)), x); L[..., i] = roll(L[..., i]); d['day']['verts'] = roll(d['day']['verts'] @ LUM)[:, None] * np.ones(3) if 'verts' in d['day'] else None
         verts = np.concatenate([d['base']['verts']] + [(d[g]['verts'] @ LUM)[:, None] for g in G], -1) if 'verts' in d['base'] else np.zeros((0, 3 + len(G)))
         prob = np.concatenate([d['base']['probes']] + [(d[g]['probes'] @ LUM)[..., None] for g in G], -1) if s.probes else np.zeros((0, 6, 3 + len(G)))
         o = 0; from scipy.spatial import cKDTree
@@ -237,15 +257,19 @@ class Scene:
             if s.mats[list(s.mats)[m - 1]].get('glass'): continue
             k = len(x.p); V = verts[o:o + k]; V = np.minimum(V, np.percentile(V, 88, axis=0) * 1.8 + 1e-3); e = np.linalg.norm(x.p[x.i[:, 0]] - x.p[x.i[:, 1]], axis=1); far = float(np.clip(1.7 * np.median(e), .003, .06))
             d, j = cKDTree(x.p).query(x.p, k=min(20, k), distance_upper_bound=far); ok = np.isfinite(d); j = np.where(ok, j, 0); w = ok * np.exp(-(np.where(ok, d, 0) / far * 1.3) ** 2) * np.clip((x.n[j] * x.n[:, None]).sum(-1), 0, 1) ** 4
+            lum = V[:, :3] @ LUM + V[:, 3:].sum(1); gone = lum < 1e-4 * np.median(lum[lum > 0]) if (lum > 0).any() else lum < 0
+            if gone.any() and not gone.all():   # corners buried in something else are black: they borrow from the nearest ones in the open that face their way
+                a = np.nonzero(~gone)[0]; e, c = cKDTree(x.p[a]).query(x.p[gone], k=min(8, len(a)), distance_upper_bound=.15); hit = np.isfinite(e); c = a[np.where(hit, c, 0)]; u = hit * np.exp(-np.where(hit, e, 0) / .02) * (np.clip((x.n[c] * x.n[gone][:, None]).sum(-1), 0, 1) + 1e-3); u = u.reshape(len(e), -1); V[gone] = (V[c].reshape(len(e), -1, V.shape[1]) * u[..., None]).sum(1) / np.maximum(u.sum(1), 1e-9)[:, None]
             for _ in range(2): V = (V[j] * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-9)[:, None]
             verts[o:o + k] = V; o += k
+        s.lit_verts = verts
         lit = L[L[..., :3].sum(-1) > 0]; top = [float(max(np.percentile(lit[..., :3].max(-1), 99.7) * 1.3, 1e-4))] + [float(max(np.percentile(lit[..., 3 + i], 99.7) * 1.3, 1e-4)) for i in range(len(G))]; sc = np.array([top[0]] * 3 + top[1:])
         fit = lambda x: np.concatenate([x[..., :3] / np.maximum(1, x[..., :3].max(-1, keepdims=True) / sc[0]), x[..., 3:]], -1)   # too bright to store: keeps its tint
         enc = lambda x: np.round(encode(fit(x) / sc) * 255).astype(np.uint8); E = enc(L); os.makedirs(s.out, exist_ok=True); base = f'{s.out}/{s.name}'
         # grey pictures stacked in one column: colour pictures would smear one tile's tint into the next
         stack = lambda e: Image.fromarray(np.concatenate([e[..., i] for i in range(e.shape[-1])], 0)); stack(E[..., :3]).save(base + '-light.new', 'WEBP', lossless=True, quality=50, method=4)
         if G: stack(E[..., 3:]).save(base + '-lamps.new', 'WEBP', lossless=True, quality=50, method=4)
-        buf = io.BytesIO(); more = dict(place=s.place, windows=s.windows, panes=s.panes, how=s.how, fires=s.fires, shots=s.shots, grown=s.grown, beacons=s.beacons, screens=s.screens); head = dict(name=s.name, kind=s.kind, **(dict(draft=True) if s.draft else {}), mats=list(s.mats), **{k: v for k, v in more.items() if v}, atlas=[s.W, s.H], light=[s.LW, s.LH], mu=MU, top=top, groups=G, vols=[dict(vx=v.vx, L=v.L, lo=[int(x) for x in v.lo], n=[int(x) for x in v.n], turn=v.turn, at=[float(x) for x in v.at], part=v.part) for v in s.vols], arrays={}, meshes=[], **s.extra)
+        buf = io.BytesIO(); more = dict(place=s.place, windows=s.windows, panes=s.panes, how=s.how, fires=s.fires, shots=s.shots, shades=s.shades + s.solid(), grown=s.grown, beacons=s.beacons, screens=s.screens); head = dict(name=s.name, kind=s.kind, **(dict(draft=True) if s.draft else {}), mats=list(s.mats), **{k: v for k, v in more.items() if v}, atlas=[s.W, s.H], light=[s.LW, s.LH], mu=MU, top=top, groups=G, vols=[dict(vx=v.vx, L=v.L, lo=[int(x) for x in v.lo], n=[int(x) for x in v.n], turn=v.turn, at=[float(x) for x in v.at], part=v.part) for v in s.vols], arrays={}, meshes=[], **s.extra)
         def put(k, a): a = np.ascontiguousarray(a); head['arrays'][k] = [str(a.dtype), buf.tell(), int(a.size)]; buf.write(a.tobytes()); buf.write(b'\0' * (-buf.tell() % 4))
         q = s.q.astype(np.int16); q[np.array([v.soft > 0 for v in s.vols])[q[:, 0]], 8] = 0; q2 = q.copy()   # a curve has no edges to catch the light
         put('bend', np.round(s.bend / np.maximum(np.linalg.norm(s.bend, axis=1, keepdims=True), 1e-9) * 127).astype(np.int8).T)

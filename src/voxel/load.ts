@@ -11,7 +11,7 @@ export interface Screen { at: number[]; turn: number; tilt: number; size: [numbe
 export interface PackedShot { at: number[]; to?: number[]; turn?: [number, number]; fov: number; wide: number }
 export interface Packed {
   kind: 'room' | 'open' | 'prop'; draft?: boolean; /** The materials' names; a block's number is its place in this list, from 1. */ mats: string[]; place?: Look; windows?: Glass[]; panes?: Glass[]; how?: Record<string, How>; fires?: { a: number[]; b: number[]; h: number }[]; screens?: Record<string, Screen>; shots?: Record<string, PackedShot>;
-  grown?: { kind: string; tall: number; at: number[][] }[]; beacons?: { at: number[]; cd: number; colour: number[]; group: string }[];
+  shades?: [number[], number[]][]; grown?: { kind: string; tall: number; at: number[][] }[]; beacons?: { at: number[]; cd: number; colour: number[]; group: string }[];
   name: string; atlas: [number, number]; light: [number, number]; mu: number; top: number[]; groups: string[]; vols: PackedVol[]; meshes: [number, string, number, number, number, number][]; probes?: { lo: number[]; step: number[]; n: number[] }; [extra: string]: unknown }
 export interface Raw { head: Packed; rects: Int16Array; count: number; get<T>(name: string): T | null }
 

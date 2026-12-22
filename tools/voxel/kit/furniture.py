@@ -54,18 +54,18 @@ def wing_bench(s, at, turn=0, w=1.6, mat='greenVelvet', base='smokedOak', back=.
 # ——— hard seats ———
 def wooden_chair(s, at, turn=0, mat='oak', seat=None, part='', b=.00625):
     """A plain chair with a slatted back."""
-    v = s.vol((-.23, 0, -.26), (.23, .88, .25), b, turn=turn, at=at, part=part, light=.03); v.box((-.215, .44, -.22), (.215, .465, .23), seat or mat); tl = lambda y: -.205 - max(0, y - .44) * .1
+    v = s.vol((-.23, 0, -.26), (.23, .88, .25), b, turn=turn, at=at, part=part, light=.03); L = across(mat); v.box((-.215, .44, -.22), (.215, .465, .23), seat or L); tl = lambda y: -.205 - max(0, y - .44) * .1
     for q in (-1, 1):
-        v.box((q * .2 - .016, 0, .19), (q * .2 + .016, .44, .222), mat); v.fn((-.23, 0, -.26), (.23, .88, -.1), lambda x, y, z: (np.abs(x - q * .2) < .016) & (np.abs(z + .205 + np.maximum(0, y - .44) * .1) < .016), mat); v.box((q * .2 - .01, .16, -.2), (q * .2 + .01, .185, .2), mat)
-    v.box((-.2, .4, .195), (.2, .44, .215), mat); v.box((-.2, .4, -.215), (.2, .44, -.195), mat)
-    for y in (.56, .67, .78): v.fn((-.2, y, -.26), (.2, y + .065, -.1), lambda x, yy, z: np.abs(z + .205 + (yy - .44) * .1) < .008, mat)
+        v.box((q * .2 - .016, 0, .19), (q * .2 + .016, .44, .222), mat); v.fn((-.23, 0, -.26), (.23, .88, -.1), lambda x, y, z: (np.abs(x - q * .2) < .016) & (np.abs(z + .205 + np.maximum(0, y - .44) * .1) < .016), mat); v.box((q * .2 - .01, .16, -.2), (q * .2 + .01, .185, .2), L)
+    v.box((-.2, .4, .195), (.2, .44, .215), L); v.box((-.2, .4, -.215), (.2, .44, -.195), L)
+    for y in (.56, .67, .78): v.fn((-.2, y, -.26), (.2, y + .065, -.1), lambda x, yy, z: np.abs(z + .205 + (yy - .44) * .1) < .008, L)
     return v
 def stool(s, at, h=.65, r=.17, seat='cognacLeather', leg='smoothBlack', part=''):
     """A round stool: .45 for a table, .65 for a kitchen counter, .75 for a bar."""
-    x, y, z = at; v = s.vol((-r - .01, h - .07, -r - .01), (r + .01, h, r + .01), .00625, at=at, soft=.03, part=part, bottom=True, light=.03); v.fn((-r, h - .07, -r), (r, h, r), lambda a, b_, c: soft(np.maximum(np.hypot(a, c) - r + .03, -.03), b_, 0, (0, h - .035, 0), (.03, .033, .05), .025), seat); k = []
+    x, y, z = at; v = s.vol((-r - .01, h - .07, -r - .01), (r + .01, h, r + .01), .00625, at=at, soft=.03, part=part, bottom=True, light=.03); v.fn((-r, h - .07, -r), (r, h, r), lambda a, b_, c: soft(np.maximum(np.hypot(a, c) - r + .03, 0), b_, 0, (0, h - .035, 0), (.03, .033, .05), .025), seat); k = []
     for i in range(4): a = np.pi / 4 + i * np.pi / 2; k.append(rod((x + r * 1.02 * np.cos(a), y, z + r * 1.02 * np.sin(a)), (x + r * .6 * np.cos(a), y + h - .06, z + r * .6 * np.sin(a)), .011, seg=10))
-    q = r * (.6 + .42 * (1 - .3)); p = [(x + q * np.cos(a), y + h * .3, z + q * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 33)]; s.smooth(leg, join(k + [rod(a, b, .008, seg=8) for a, b in zip(p, p[1:])]), part=part); return v
-def bench(s, at, turn=0, w=1.4, mat='oak', h=.45, d=.34): v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2), .01, turn=turn, at=at); v.box((-w / 2, h - .045, -d / 2), (w / 2, h, d / 2), mat); [v.box((q * (w / 2 - .14) - .03, 0, -d / 2 + .03), (q * (w / 2 - .14) + .03, h - .045, d / 2 - .03), mat) for q in (-1, 1)]; v.box((-w / 2 + .14, .16, -.02), (w / 2 - .14, .22, .02), mat); return v
+    q = r * (.6 + .42 * (1 - .3)); p = [(x + q * np.cos(a), y + h * .3, z + q * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 33)]; s.smooth(leg, join(k + [pipe(p, .008, 8)]), part=part); return v
+def bench(s, at, turn=0, w=1.4, mat='oak', h=.45, d=.34): v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2), .01, turn=turn, at=at); L = across(mat); v.box((-w / 2, h - .045, -d / 2), (w / 2, h, d / 2), L); [v.box((q * (w / 2 - .14) - .03, 0, -d / 2 + .03), (q * (w / 2 - .14) + .03, h - .045, d / 2 - .03), mat) for q in (-1, 1)]; v.box((-w / 2 + .14, .16, -.02), (w / 2 - .14, .22, .02), L); return v
 def desk_chair(s, at, turn=0, mat='charcoalWool', part=''):
     """An office chair on five castors."""
     x, y, z = at; v = s.vol((-.26, .4, -.29), (.26, .96, .27), .00625, turn=turn, at=at, part=part, soft=.035, bottom=True); rounded(v, (-.25, .42, -.23), (.25, .5, .26), .04, mat); v.fn((-.24, .54, -.29), (.24, .96, -.1), lambda a, b, c: soft(a, b, c - .22 * a * a * 2, (0, .75, -.23), (.22, .21, .035), .035), mat); P = lambda *p: spot_at(at, turn, p)
@@ -80,7 +80,7 @@ def drum_table(s, at, r=.34, h=.38, mat='travertine', b=.005, turn=0):
 
 def table(s, at, turn=0, w=1.6, d=.8, h=.75, top='oak', legs=None, thick=.03, leg=.05, b=.01, part=''):
     """A plain rectangular table. h: .75 to eat at, .45 for coffee. Returns the middle of its top."""
-    v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2), b, turn=turn, at=at, part=part, light=.03); v.box((-w / 2, h - thick, -d / 2), (w / 2, h, d / 2), top); i = .04; m = legs or top; v.box((-w / 2 + i + .01, h - thick - .07, -d / 2 + i + .01), (w / 2 - i - .01, h - thick, d / 2 - i - .01), m); v.box((-w / 2 + i + .03, h - thick - .07, -d / 2 + i + .03), (w / 2 - i - .03, h - thick, d / 2 - i - .03), None)
+    v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2), b, turn=turn, at=at, part=part, light=.03); v.box((-w / 2, h - thick, -d / 2), (w / 2, h, d / 2), across(top)); i = .04; m = legs or top; v.box((-w / 2 + i + .01, h - thick - .07, -d / 2 + i + .01), (w / 2 - i - .01, h - thick, d / 2 - i - .01), across(m)); v.box((-w / 2 + i + .03, h - thick - .07, -d / 2 + i + .03), (w / 2 - i - .03, h - thick, d / 2 - i - .03), None)
     for x in (-1, 1):
         for z in (-1, 1): a, c = x * (w / 2 - i - leg / 2), z * (d / 2 - i - leg / 2); v.box((a - leg / 2, 0, c - leg / 2), (a + leg / 2, h - thick, c + leg / 2), m)
     return (at[0], at[1] + h, at[2])
@@ -89,12 +89,12 @@ def round_table(s, at, r=.55, h=.74, top='whiteMarble', leg='smoothBlack', b=.00
     x, y, z = at; v = s.vol((-r - .01, h - .03, -r - .01), (r + .01, h, r + .01), b, at=at, light=.025, bottom=True, part=part); v.cyl((0, 0), r, h - .03, h, top); s.smooth(leg, lathe([(0, 0), (r * .5, 0), (r * .5, .012), (.05, .03), (.028, .06), (.026, h - .09), (.07, h - .035), (r * .4, h - .03)], 40).move(at), part=part); return (x, y + h, z)
 def dining_table(s, at, turn=0, w=2.2, d=.95, h=.75, top='walnut', base='bronzeDark', b=.00625, part=''):
     """A long table with soft corners on two solid feet. Returns the middle of its top."""
-    v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2), b, turn=turn, at=at, part=part, light=.025); r = .14; E = lambda g: (lambda x, y, z: np.hypot(np.maximum(np.abs(x) - (w / 2 - g - r), 0), np.maximum(np.abs(z) - (d / 2 - g - r), 0)) < r); v.fn((-w / 2, h - .035, -d / 2), (w / 2, h, d / 2), E(0), top); v.fn((-w / 2, h - .05, -d / 2), (w / 2, h - .035, d / 2), E(.02), base)
+    v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2), b, turn=turn, at=at, part=part, light=.025); r = .14; E = lambda g: (lambda x, y, z: np.hypot(np.maximum(np.abs(x) - (w / 2 - g - r), 0), np.maximum(np.abs(z) - (d / 2 - g - r), 0)) < r); v.fn((-w / 2, h - .035, -d / 2), (w / 2, h, d / 2), E(0), across(top)); v.fn((-w / 2, h - .05, -d / 2), (w / 2, h - .035, d / 2), E(.02), base)
     for q in (-1, 1): v.fn((-w / 2, 0, -d / 2), (w / 2, h - .05, d / 2), lambda x, y, z: ((x - q * w * .29) / .13) ** 2 + (z / (d * .32)) ** 2 < 1, base)
     return (at[0], at[1] + h, at[2])
 def desk(s, at, turn=0, w=1.4, d=.7, mat='walnut', drawers=True, handle='bronze', leg='blackSteel'):
     """A writing desk with a stack of drawers on its right. You sit on the +z side before turning. Returns the middle of its top."""
-    h = .75; v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2 + .01), .01, turn=turn, at=at, light=.03); v.box((-w / 2, h - .03, -d / 2), (w / 2, h, d / 2), mat); v.box((-w / 2 + .04, .3, -d / 2 + .02), (w / 2 - .04, h - .03, -d / 2 + .04), mat)
+    h = .75; v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2 + .01), .01, turn=turn, at=at, light=.03); mat = across(mat); v.box((-w / 2, h - .03, -d / 2), (w / 2, h, d / 2), mat); v.box((-w / 2 + .04, .3, -d / 2 + .02), (w / 2 - .04, h - .03, -d / 2 + .04), mat)
     for x in ((-1,) if drawers else (-1, 1)):
         for z in (-1, 1): v.box((x * (w / 2 - .05) - .015, 0, z * (d / 2 - .05) - .015), (x * (w / 2 - .05) + .015, h - .03, z * (d / 2 - .05) + .015), leg)
         v.box((x * (w / 2 - .05) - .015, .04, -d / 2 + .05), (x * (w / 2 - .05) + .015, .07, d / 2 - .05), leg)
@@ -109,7 +109,7 @@ def bookcase(s, at, turn=0, w=1.0, h=2.0, d=.3, shelves=5, mat='oak', full=.85, 
     v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2), .01, turn=turn, at=at, light=.03); v.box((-w / 2, 0, -d / 2), (w / 2, h, d / 2), mat); v.box((-w / 2 + .02, .1, -d / 2 + .02), (w / 2 - .02, h - .02, d / 2), None); v.box((-w / 2 + .02, 0, d / 2 - .04), (w / 2 - .02, .08, d / 2), None); gap = (h - .12) / shelves; rng = np.random.default_rng(seed); ys = []
     M = ['paintedNavy', 'cognacLeather', 'paintedGreen', 'linen', 'enamelRed', 'charcoalWool', 'canvas', 'paintedBlack', 'plasterClay', 'paintedRed', 'plasterBlue', 'label']
     for i in range(shelves):
-        y = .1 + i * gap; v.box((-w / 2 + .02, y - .02, -d / 2 + .02), (w / 2 - .02, y, d / 2 - .01), mat); ys.append(y)
+        y = .1 + i * gap; v.box((-w / 2 + .02, y - .02, -d / 2 + .02), (w / 2 - .02, y, d / 2 - .01), across(mat)); ys.append(y)
         if not books: continue
         x = -w / 2 + .03
         while x < w / 2 - .07:
@@ -121,7 +121,7 @@ def bookcase(s, at, turn=0, w=1.0, h=2.0, d=.3, shelves=5, mat='oak', full=.85, 
     return ys
 def sideboard(s, at, turn=0, w=1.6, h=.7, d=.42, mat='walnut', top=None, doors=4, leg='smoothBrass', handle='bronze'):
     """A low cabinet on thin legs. Returns the middle of its top."""
-    v = s.vol((-w / 2, .16, -d / 2), (w / 2, h, d / 2 + .02), .01, turn=turn, at=at, light=.03, bottom=True); v.box((-w / 2, .16, -d / 2), (w / 2, h, d / 2), mat); k = (w - .04) / doors
+    v = s.vol((-w / 2, .16, -d / 2), (w / 2, h, d / 2 + .02), .01, turn=turn, at=at, light=.03, bottom=True); v.box((-w / 2, .16, -d / 2), (w / 2, h, d / 2), across(mat)); k = (w - .04) / doors
     if top: v.box((-w / 2, h - .02, -d / 2), (w / 2, h, d / 2 + .01), top)
     v.box((-w / 2 + .02, .18, d / 2 - .01), (w / 2 - .02, h - .04, d / 2), 'dark')
     for i in range(doors): x = -w / 2 + .02 + i * k; v.box((x + .005, .18, d / 2 - .01), (x + k - .005, h - .04, d / 2), mat); hx = x + (k - .04 if i % 2 == 0 else .03); v.box((hx, .36, d / 2), (hx + .01, .5, d / 2 + .02), handle)
@@ -135,10 +135,11 @@ def wardrobe(s, at, turn=0, w=1.2, h=2.1, d=.58, mat='paintedWhite', handle='bra
     return v
 def shelf(s, f, a, y, w=.9, d=.22, mat='oak', bracket='blackSteel'):
     """One shelf on a wall. Returns the middle of its top."""
-    t = f.turn; at = f.pt(a, f.y0 + y, d / 2); v = s.vol((-w / 2, -.16, -d / 2), (w / 2, 0, d / 2), .01, turn=t, at=at, bottom=True, light=.03); v.box((-w / 2, -.03, -d / 2), (w / 2, 0, d / 2), mat)
+    t = f.turn; at = f.pt(a, f.y0 + y, d / 2); v = s.vol((-w / 2, -.16, -d / 2), (w / 2, 0, d / 2), .01, turn=t, at=at, bottom=True, light=.03); v.box((-w / 2, -.03, -d / 2), (w / 2, 0, d / 2), across(mat))
     for q in (-1, 1): x = q * (w / 2 - .12); v.box((x - .01, -.16, -d / 2), (x + .01, -.03, -d / 2 + .01), bracket); v.box((x - .01, -.04, -d / 2), (x + .01, -.03, d / 2 - .04), bracket)
     return at
 def crate(s, at, turn=0, w=.5, h=.3, d=.35, mat='pine'):
+    mat = across(mat)
     v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2), .01, turn=turn, at=at); v.box((-w / 2, 0, -d / 2), (w / 2, h, d / 2), mat); v.box((-w / 2 + .02, .02, -d / 2 + .02), (w / 2 - .02, h, d / 2 - .02), None); n = max(2, round(h / .1))
     for i in range(1, n): y = i * h / n; v.box((-w / 2, y - .01, -d / 2), (w / 2, y + .005, -d / 2 + .02), None); v.box((-w / 2, y - .01, d / 2 - .02), (w / 2, y + .005, d / 2), None); v.box((-w / 2, y - .01, -d / 2 + .03), (-w / 2 + .02, y + .005, d / 2 - .03), None); v.box((w / 2 - .02, y - .01, -d / 2 + .03), (w / 2, y + .005, d / 2 - .03), None)
     return v
@@ -151,11 +152,11 @@ def barrel(s, at, r=.3, h=.85, mat='oak', hoop='blackSteel'):
 # ——— sleeping ———
 def bed(s, at, turn=0, w=1.6, l=2.05, frame='walnut', cover='linen', throw='charcoalWool', pillow='boucle', part=''):
     """A made bed: head at −z before turning, a folded throw across the foot."""
-    v = s.vol((-w / 2 - .06, 0, -l / 2 - .08), (w / 2 + .06, 1.05, l / 2 + .05), .01, turn=turn, at=at, part=part, soft=.045); v.box((-w / 2 - .04, .12, -l / 2 - .02), (w / 2 + .04, .3, l / 2 + .03), frame); v.box((-w / 2 - .06, .12, -l / 2 - .08), (w / 2 + .06, 1.05, -l / 2 - .02), frame)
+    v = s.vol((-w / 2 - .06, 0, -l / 2 - .08), (w / 2 + .06, 1.05, l / 2 + .05), .01, turn=turn, at=at, part=part, soft=.045); v.box((-w / 2 - .04, .12, -l / 2 - .02), (w / 2 + .04, .3, l / 2 + .03), across(frame)); v.box((-w / 2 - .06, .12, -l / 2 - .08), (w / 2 + .06, 1.05, -l / 2 - .02), frame)
     for x in (-1, 1):
         for z in (-1, 1): v.box((x * (w / 2 - .04) - .03, 0, z * (l / 2 - .06) - .03), (x * (w / 2 - .04) + .03, .12, z * (l / 2 - .06) + .03), frame)
-    p = pillow; rounded(v, (-w / 2, .3, -l / 2), (w / 2, .5, l / 2), .05, p); n = noise3(4); v.fn((-w / 2 - .04, .26, -l / 2 + .5), (w / 2 + .04, .62, l / 2 + .04), lambda x, y, z: soft(x, y + (n(x * 3.2, 0, z * 2.6) - .5) * .035, z, (0, .42, .27), (w / 2 + .03, .15, l / 2 - .25), .07), cover)
-    v.fn((-w / 2 - .05, .28, l / 2 - .55), (w / 2 + .05, .64, l / 2 - .08), lambda x, y, z: soft(x, y + (n(x * 3.2, 0, z * 2.6) - .5) * .035, z, (0, .425, l / 2 - .31), (w / 2 + .045, .165, .21), .07), throw)
+    p = pillow; rounded(v, (-w / 2, .3, -l / 2), (w / 2, .5, l / 2), .05, p); n = noise3(4); hem = lambda x, y, z: (n(x * 3.2, 0, z * 2.6) - .5) * .05 * np.clip((.4 - y) / .08, 0, 1); v.fn((-w / 2 - .04, .26, -l / 2 + .5), (w / 2 + .04, .62, l / 2 + .04), lambda x, y, z: soft(x, y + hem(x, y, z), z, (0, .42, .27), (w / 2 + .03, .15, l / 2 - .25), .07), cover)
+    v.fn((-w / 2 - .05, .28, l / 2 - .55), (w / 2 + .05, .64, l / 2 - .08), lambda x, y, z: soft(x, y + hem(x, y, z), z, (0, .425, l / 2 - .31), (w / 2 + .045, .165, .21), .07), throw)
     for q in ((-1, 1) if w > 1.2 else (0,)): v.fn((-w / 2, .44, -l / 2), (w / 2, .8, -l / 2 + .5), lambda x, y, z: soft(x, y - (z + l / 2) * -.35, z, (q * w / 4, .68, -l / 2 + .24), (min(w / 2, .72) / 2 - .02, .075, .2), .07), p)
     return v
 
@@ -172,7 +173,7 @@ def kitchen(s, at, turn=0, units='ddsd', w=.6, front='paintedNavy', top='whiteMa
         if u == 'w': panel(.11, .39, .345); panel(.4, .64, .595); panel(.65, h - .04, .79)
         if u == 's':
             v.box((x0 + .06, h - .03, -d / 2 + .12), (x1 - .06, h, d / 2 - .1), None); v.box((x0 + .05, h - .19, -d / 2 + .11), (x1 - .05, h - .002, d / 2 - .09), 'steel'); v.box((x0 + .07, h - .17, -d / 2 + .13), (x1 - .07, h, d / 2 - .11), None); c = (x0 + x1) / 2; z = -d / 2 + .075; a = np.linspace(0, np.pi, 12); pt = [P(c, h + .24 + .07 * np.sin(k), z + .07 - .07 * np.cos(k)) for k in a]
-            s.smooth('smoothBrass' if handle in ('brass', 'smoothBrass') else 'smoothSteel', join([rod(P(c, h, z), P(c, h + .24, z), .013, seg=14)] + [rod(p, q, .011, seg=10) for p, q in zip(pt, pt[1:])] + [rod(P(c, h + .24, z + .14), P(c, h + .2, z + .14), .012, seg=12), rod(P(c + .06, h, z), P(c + .06, h + .05, z), .011, seg=12), rod(P(c + .06, h + .045, z), P(c + .12, h + .06, z), .006, seg=8)]), part=part)
+            s.smooth('smoothBrass' if handle in ('brass', 'smoothBrass') else 'smoothSteel', join([rod(P(c, h, z), P(c, h + .24, z), .013, seg=14)] + [pipe(pt, .011, 10)] + [rod(P(c, h + .24, z + .14), P(c, h + .2, z + .14), .012, seg=12), rod(P(c + .06, h, z), P(c + .06, h + .05, z), .011, seg=12), rod(P(c + .06, h + .045, z), P(c + .12, h + .06, z), .006, seg=8)]), part=part)
         if u == 'o':
             v.box((x0 + .005, .11, f - .02), (x1 - .005, h - .04, f), 'blackSteel'); v.box((x0 + .05, .22, f - .01), (x1 - .05, .62, f), None); v.box((x0 + .05, .22, f - .02), (x1 - .05, .62, f - .01), 'enamelBlack'); v.box((x0 + .05, .67, f), (x1 - .05, .685, f + .03), 'steel'); v.box((x0 + .03, h, -d / 2 + .06), (x1 - .03, h + .005, d / 2 - .06), 'enamelBlack'); rr = []
             for k in range(4): v.box((x0 + .1 + k * .12, .76, f), (x0 + .14 + k * .12, .8, f + .02), 'steel')
@@ -192,16 +193,19 @@ def fridge(s, at, turn=0, mat='enamelCream', h=1.75, w=.62, d=.64, handle='steel
     return v
 
 # ——— a bathroom ———
-def bath(s, at, turn=0, w=.75, l=1.65, mat='enamelCream', inside='plasticWhite', feet='smoothBrass'):
-    """A bath with a rolled edge, on four feet."""
-    v = s.vol((-l / 2 - .04, .06, -w / 2 - .04), (l / 2 + .04, .62, w / 2 + .04), .01, turn=turn, at=at, soft=.04); R = lambda x, z, g: np.hypot(np.maximum(np.abs(x) - (l / 2 - g - .33), 0), z * .33 / (w / 2 - g)) / .33; k = lambda y: 1 - .16 * np.clip((.6 - y) / .5, 0, 1) ** 1.6; v.fn((-l / 2 - .04, .1, -w / 2 - .04), (l / 2 + .04, .6, w / 2 + .04), lambda x, y, z: R(x, z, 0) < k(y), mat); v.fn((-l / 2, .16, -w / 2), (l / 2, .62, w / 2), lambda x, y, z: R(x, z, .05) < k(y), None); v.fn((-l / 2, .15, -w / 2), (l / 2, .6, w / 2), lambda x, y, z: (R(x, z, .04) < k(y)) & ((R(x, z, .05) >= k(y)) | (y < .17)), inside); v.fn((-l / 2 - .04, .585, -w / 2 - .04), (l / 2 + .04, .615, w / 2 + .04), lambda x, y, z: (R(x, z, -.03) < 1) & (R(x, z, .045) > 1), inside)
-    s.smooth(feet, join([lathe([(0, 0), (.028, 0), (.034, .02), (.022, .06), (.03, .12), (0, .13)], 16, 70).move(spot_at(at, turn, (x * (l / 2 - .34), 0, z * (w / 2 - .17)))) for x in (-1, 1) for z in (-1, 1)])); return v
+def bath(s, at, turn=0, w=.78, l=1.7, h=.58, mat='plasticWhite', inside='plasticWhite', foot='blackSteel', b=.01):
+    """A freestanding bath: straight sides, round ends, standing on a shadow gap. Straight, because a slow taper cut out of blocks leaves contour lines like wood grain."""
+    v = s.vol((-l / 2, 0, -w / 2), (l / 2, h, w / 2), b, turn=turn, at=at, soft=.04); k = w / 2
+    def oval(g): return lambda x, y, z: np.hypot(np.maximum(np.abs(x) - (l / 2 - k), 0), z) < k - g
+    v.fn((-l / 2, 0, -k), (l / 2, .04, k), oval(.05), foot); v.fn((-l / 2, .04, -k), (l / 2, h, k), oval(0), mat); v.fn((-l / 2, .14, -k), (l / 2, h, k), oval(.045), inside); v.fn((-l / 2, .17, -k), (l / 2, h, k), oval(.055), None); s.smooth('smoothSteel', lathe([(0, 0), (.028, 0), (.03, .003), (0, .004)], 24).move(spot_at(at, turn, (0, .17, 0)))); return v
 def basin(s, at, turn=0, w=.55, d=.42, h=.85, mat='plasticWhite', tap='smoothSteel'):
-    """A washbasin on a pedestal. Its back goes to the wall."""
-    v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2), .00625, turn=turn, at=at, soft=.035); v.fn((-.12, 0, -.12), (.12, h - .15, .12), lambda x, y, z: np.hypot(x, z * 1.15) < .075 + .035 * np.abs(y / (h - .15) * 2 - 1) ** 2, mat); rounded(v, (-w / 2, h - .17, -d / 2), (w / 2, h, d / 2), .05, mat); v.fn((-w / 2, h - .12, -d / 2 + .08), (w / 2, h, d / 2), lambda x, y, z: (x / (w / 2 - .05)) ** 2 + ((z - .035) / (d / 2 - .075)) ** 2 < np.clip((y - h + .125) / .12, 0, 1) ** .6, None); P = lambda *p: spot_at(at, turn, p)
-    s.smooth(tap, join([rod(P(0, h, -d / 2 + .05), P(0, h + .1, -d / 2 + .05), .012, seg=12), rod(P(0, h + .095, -d / 2 + .045), P(0, h + .075, -d / 2 + .15), .01, seg=12)] + [rod(P(q, h, -d / 2 + .05), P(q, h + .035, -d / 2 + .05), .014, .01, seg=12) for q in (-.1, .1)])); return v
-def toilet(s, at, turn=0, mat='plasticWhite', seat='walnut'):
-    v = s.vol((-.2, 0, -.34), (.2, .82, .34), .00625, turn=turn, at=at, soft=.035); v.fn((-.2, 0, -.34), (.2, .4, .34), lambda x, y, z: (x / (.115 + .07 * np.clip((y - .1) / .3, 0, 1) ** 1.5)) ** 2 + ((z - .06) / (.2 + .07 * np.clip((y - .1) / .3, 0, 1) ** 1.5)) ** 2 < 1, mat); v.fn((-.2, .4, -.34), (.2, .435, .34), lambda x, y, z: (x / .185) ** 2 + ((z - .06) / .275) ** 2 < 1, seat); rounded(v, (-.19, .42, -.34), (.19, .8, -.17), .03, mat); rounded(v, (-.2, .77, -.34), (.2, .82, -.16), .02, mat); s.smooth('smoothSteel', lathe([(0, 0), (.02, 0), (.02, .012), (0, .014)], 20).move(spot_at(at, turn, (0, .82, -.25)))); return v
+    """A washbasin on a straight column. Its back goes to the wall."""
+    v = s.vol((-w / 2, 0, -d / 2), (w / 2, h, d / 2), .00625, turn=turn, at=at, soft=.035); v.fn((-.12, 0, -d / 2), (.12, h - .15, .12), lambda x, y, z: soft(x, y, z, (0, .4, -.04), (.095, 1, .1), .07), mat); rounded(v, (-w / 2, h - .15, -d / 2), (w / 2, h, d / 2), .04, mat); v.fn((-w / 2, h - .11, -d / 2 + .08), (w / 2, h, d / 2), lambda x, y, z: soft(x, y, z, (0, h, .035), (w / 2 - .035, .105, d / 2 - .065), .06), None); P = lambda *p: spot_at(at, turn, p)
+    s.smooth(tap, join([bar(P(0, h, -d / 2 + .045), P(0, h + .15, -d / 2 + .045), .013, seg=14, each=.04), bar(P(0, h + .137, -d / 2 + .04), P(0, h + .137, -d / 2 + .17), .011, seg=14, each=.04), rod(P(0, h + .137, -d / 2 + .16), P(0, h + .115, -d / 2 + .16), .009, seg=12), rod(P(.013, h + .06, -d / 2 + .045), P(.055, h + .066, -d / 2 + .045), .006, seg=10)])); return v
+def toilet(s, at, turn=0, mat='plasticWhite', seat='plasticWhite'):
+    """Straight-sided and plain. Its back goes to the wall."""
+    v = s.vol((-.19, 0, -.34), (.19, .82, .34), .00625, turn=turn, at=at, soft=.035); pan = lambda g: lambda x, y, z: (np.abs(x) < .18 - g) & (np.hypot(x, np.maximum(z - .15, 0)) < .18 - g)
+    v.fn((-.18, 0, -.34), (.18, .39, .34), pan(.012), mat); v.fn((-.18, .3975, -.2), (.18, .4225, .34), pan(0), seat); v.fn((-.18, .39, -.2), (.18, .3975, .34), pan(.02), 'dark'); rounded(v, (-.19, .38, -.34), (.19, .8, -.18), .025, mat); s.smooth('smoothSteel', lathe([(0, 0), (.022, 0), (.022, .008), (0, .01)], 24).move(spot_at(at, turn, (0, .8, -.26)))); return v
 
 # ——— things with a screen or keys ———
 def television(s, at, turn=0, w=1.2, stand=True):
@@ -216,4 +220,4 @@ def laptop(s, at, turn=0, open_=105, name='laptop'):
 def telephone(s, at, turn=0, mat='smoothBlack'):
     """An old one, with a handset and a cord."""
     body = [slab(pill(.17, .19, .03), 0, .02, .004), slab([(-.075, -.085), (.075, -.085), (.075, .07), (-.075, .07)], .02, .06, .02)]; hs = [rod((-.075, .108, -.03), (.075, .108, -.03), .013, seg=14)] + [lathe([(0, 0), (.028, 0), (.03, .012), (.02, .03), (0, .034)], 24).move((q * .078, .072, -.03)) for q in (-1, 1)]; cr = [block((q * .05 - .008, .055, -.045), (q * .05 + .008, .09, -.015)) for q in (-1, 1)]; a = np.linspace(0, 9 * 2 * np.pi, 160); c = [(-.1 - .012 * np.cos(k), .012 + .006 * np.sin(k), -.06 + i * .001) for i, k in enumerate(a)]
-    s.smooth(mat, join(body + hs + cr + [rod(p, q, .0022, seg=5) for p, q in zip(c, c[1:])]).move(at, turn)); s.smooth('smoothBrass', join([lathe([(0, 0), (.045, 0), (.045, .004), (0, .005)], 32).move((0, .061, .02))]).move(at, turn)); s.smooth('smoothWhite', join([lathe([(0, 0), (.0075, 0), (0, .001)], 12).move((.031 * np.cos(k), .0655, .02 + .031 * np.sin(k))) for k in np.linspace(-.6, 4.4, 10)] + [lathe([(0, 0), (.014, 0), (0, .001)], 20).move((0, .066, .02))]).move(at, turn))
+    s.smooth(mat, join(body + hs + cr + [pipe(c, .0022, 5)]).move(at, turn)); s.smooth('smoothBrass', join([lathe([(0, 0), (.045, 0), (.045, .004), (0, .005)], 32).move((0, .061, .02))]).move(at, turn)); s.smooth('smoothWhite', join([lathe([(0, 0), (.0075, 0), (0, .001)], 12).move((.031 * np.cos(k), .0655, .02 + .031 * np.sin(k))) for k in np.linspace(-.6, 4.4, 10)] + [lathe([(0, 0), (.014, 0), (0, .001)], 20).move((0, .066, .02))]).move(at, turn))

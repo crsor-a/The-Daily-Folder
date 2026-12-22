@@ -9,6 +9,7 @@ export const FAMILIES = shared as unknown as Record<string, Blocks>;
 /** The shared library, plus whatever this game adds. A game can't redefine a shared material: that's how every game keeps the same oak. */
 export function library(own: Blocks = {}): Blocks {
   const all: Blocks = Object.assign({}, ...Object.values(FAMILIES)); for (const [n, b] of Object.entries(own)) { if (all[n]) throw new Error(`"${n}" is already in the shared materials. Give yours another name.`); all[n] = b; }
+  for (const [n, b] of Object.entries(all)) if (b.kind === 'wood' && !all[`${n}Across`]) all[`${n}Across`] = { ...b, kind: 'woodH' };   // every wood also comes with its grain level, for tops, rails and shelves (across() in tools/voxel/kit)
   return all;
 }
 export const KINDS = { plain: 0, wood: 1, woodH: 2, stone: 3, strata: 4, plaster: 5, metal: 6, boucle: 7, leather: 8, rug: 9, units: 10, picture: 11, brick: 12, cobble: 13, asphalt: 14, grass: 15, earth: 16, concrete: 17, terrazzo: 18, weave: 19, bark: 20, rust: 21 } as const;

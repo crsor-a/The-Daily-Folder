@@ -5,7 +5,7 @@ The one visual style for **every Graphical game**: very small blocks, realistic 
 - **Decided by the owner, 2026-12-22,** starting from the game Teardown. Then, on seeing the first version rendered: *"way smaller blocks and a far more realistic look, based off the same core… realistic, modern, fresh-looking, passes as a 2026 game."* **That's the bar.** Where the research disagrees with this page, this page wins.
 - **The blocks cover everything we build:** ground, buildings, rooms, furniture, props.
 - **The sky and the weather are not ours to restyle.** They come from the [Environment Engine](environment-engine.md) exactly as they are.
-- **First game to use it:** [Crawford](crawford-plan.md). It also built the shared kit, and every number below comes from it.
+- **First game to use it:** [Crawford](crawford-plan.md). Most numbers below come from it.
 - **The evidence** is in [the research](library/research/teardown-look/README.md).
 
 **Study Teardown, never take from it.** No Teardown textures, models, palettes or names in our files or on screen. Make every texture ourselves or start from CC0 photographs.
@@ -39,13 +39,13 @@ At a 45° view in a picture 565 pixels tall, a block covers `682 × size ÷ dist
 | Curved furniture, chairs | 6 mm |
 | Walls, floors, tables, sofas | 1 cm |
 | Dull, plain or far: ceilings, soffits | 2.5 cm |
-| Outdoors, 5–20 m away | 2.5–5 cm, *not tried yet* |
+| Outdoors, 5–20 m away | 2 cm for the front of a building, 2.5 cm pavements, 5 cm road and tree crowns |
 | A skyline kilometres away | One colour per pixel of a painted panorama |
 
 - **Never mix sizes on one continuous surface.** Change size where one thing meets another.
 - **If the camera moves close, the closest view decides.**
 - **Loose things sit at slight angles** on their own grid: chairs, books, trays.
-- **Curves need two things:** blocks of 6 mm or less, and shared light round the corners (`soft` in the kit). Without it every step catches the light by itself and a chair looks like a staircase.
+- **Curves need two things:** blocks of 6 mm or less, and shared light round the corners (`soft` in the engine). Without it every step catches the light by itself and a chair looks like a staircase.
 
 **What stays smooth:** glass, water, smoke, flame, rain, wires, screens, lettering, china, leaves, and anything thinner than its block. Smooth glass against honest blocks is part of the charm.
 
@@ -70,13 +70,16 @@ Build the colour in this order:
 | Leather | One colour, soft shine, almost no speckle |
 | Bronze, brass | Nearly one colour; the interest comes from reflections |
 | Plaster | One colour, ±1.5%, broad cloudy blotches |
-| Asphalt, paving, grass, dirt, brick | Not built yet. Recipes: [2-art.md](library/research/teardown-look/2-art.md) |
+| Brick, tile | Colour per brick, joints one block wide and a little darker |
+| Asphalt, earth, grass | Rough blotches with grain; real blades of grass stand on top where the camera is near |
 
-The working list, with colours and shine: `src/games/crawford/scene/materials.json`. Outside, wear can be rust and moss. **Somewhere expensive, wear is polish.**
+All of them, with colours and shine: `src/voxel/materials.json`, and on the wall at `/voxel.html?place=materials`. Outside, wear can be rust and moss. **Somewhere expensive, wear is polish.**
 
 ## Light
 
-**Outdoors,** the Environment Engine lights the scene: sun, moon, sky, fog, wet ground, puddles, snow. The game adds lamps.
+**Outdoors,** the Environment Engine lights the scene: sun, moon, sky, fog, wet ground, puddles, snow. The bake only stores how much sky each spot can see, plus the lamps.
+
+**Daylight indoors** is baked as sky through each window and follows the real one. Real sunlight falls through on top.
 
 **Indoors,** nothing changes except what we choose to change, so the light is worked out beforehand in Blender and shipped as a picture of light:
 
@@ -111,24 +114,9 @@ Bloom from bright lamps only, a fixed exposure indoors, the engine's own colour 
 
 **People: not settled.** The owner hasn't decided how people look in this style. Leave them out entirely until they do. The realistic people built for Crawford were rejected and deleted.
 
-## The shared kit
+## How it's built
 
-One kit for every Graphical game. Don't build a second. How to use it: [`tools/voxel/README.md`](../tools/voxel/README.md).
-
-| Part | Job |
-|---|---|
-| `tools/voxel/` | Python: describe shapes, turn them into blocks, merge them into flat rectangles, bake the light, pack the files |
-| `src/voxel/` | Loads a packed room, paints every block, and draws it: the block material, reflections, the true mirror, glass, lamp layers |
-| `public/<game>/` | The finished files |
-| `voxel.html` | Development page for looking at one room: colour alone, light alone, shine alone, any angle, any weather |
-
-**How it works**
-1. Shapes are described in code and sampled at each block's centre. One byte per block says which material it is.
-2. **Neighbouring faces of one material merge into flat rectangles.** The browser works out each block's own shade once, while loading. Nothing about colour is downloaded.
-3. Blender bakes the light. Its denoiser is off; the kit cleans up noise itself, across blocks in the same plane.
-4. In the browser it's an ordinary `MeshStandardMaterial` with our additions, so the engine can still wet it, snow on it and put it in fog.
-
-**Not solved yet:** a large outdoor place. Baked light suits rooms. Outdoors, use the engine's live light on the same blocks, and test early.
+With the **[Fine Voxel Engine](fine-voxel-engine.md)**, which every Graphical game uses: the materials, furniture, lamps, baked light, cameras and checks. One command starts a game with it. Don't build a second.
 
 ## Budget for one game
 

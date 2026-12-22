@@ -10,7 +10,7 @@ class Mesh:
 def join(ms):
     o = np.cumsum([0] + [len(m.p) for m in ms]); return Mesh(np.concatenate([m.p for m in ms]), np.concatenate([m.n for m in ms]), np.concatenate([m.i + q for m, q in zip(ms, o)]))
 def lathe(profile, seg=32, sharp=40.0):
-    """Spins (radius, height) points about y. A corner sharper than `sharp` degrees gets a crisp edge."""
+    """Spins (radius, height) points about y. Go up the outside and in along the top: the lit side is on the left as you go, so a lid is written from its rim to its middle. A corner sharper than `sharp` degrees gets a crisp edge."""
     P = np.array(profile, float); runs = [[0]]
     for i in range(1, len(P)):
         runs[-1].append(i)
@@ -41,6 +41,21 @@ def block(lo, hi):
         for s in (0, 1):
             p = np.zeros((4, 3)); p[:, a] = (lo, hi)[s][a]; p[:, b] = [lo[b], hi[b], hi[b], lo[b]]; p[:, c] = [lo[c], lo[c], hi[c], hi[c]]; n = np.zeros((4, 3)); n[:, a] = 2 * s - 1; f = np.array([[0, 1, 2], [0, 2, 3]]); ms.append(Mesh(p, n, f if s else f[:, ::-1]))
     return join(ms)
+def pipe(points, r, seg=10, each=None):
+    """A round tube bent along a line of points, in one piece. r: one thickness, or one for each point. Use this, not a chain of rods: where rods meet, their ends sit inside each other and catch no light.
+    each: adds rings so none are further apart than this. Smooth things only catch light at their corners, so anything longer than a hand needs some along the way."""
+    P = np.array(points, float); r = np.broadcast_to(np.array(r, float), len(P)).copy()
+    if each:
+        Q, q = [P[0]], [r[0]]
+        for a, b, u, w in zip(P, P[1:], r, r[1:]): n = max(1, int(np.ceil(np.linalg.norm(b - a) / each))); Q += [a + (b - a) * i / n for i in range(1, n + 1)]; q += [u + (w - u) * i / n for i in range(1, n + 1)]
+        P, r = np.array(Q), np.array(q)
+    d = np.diff(P, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); T = np.concatenate([d[:1], d[:-1] + d[1:], d[-1:]]); T /= np.linalg.norm(T, axis=1, keepdims=True); x = np.cross(T[0], [0, 0, 1.] if abs(T[0][2]) < .9 else [1., 0, 0]); a = np.arange(seg) * 2 * np.pi / seg; p, n, f = [], [], []; k = np.arange(seg); j = (k + 1) % seg
+    for i in range(len(P)):
+        x = x - T[i] * (x @ T[i]); x /= np.linalg.norm(x); z = np.cross(x, T[i]); o = np.cos(a)[:, None] * x + np.sin(a)[:, None] * z; p.append(P[i] + o * r[i]); n.append(o)
+        if i: b = (i - 1) * seg; f += [np.stack([b + k, b + k + seg, b + j], 1), np.stack([b + j, b + k + seg, b + j + seg], 1)]
+    m = len(P) * seg
+    for i, s in ((0, -1), (len(P) - 1, 1)): p.append(np.concatenate([p[i], P[i:i + 1]])); n.append(np.tile(T[i] * s, (seg + 1, 1))); f.append(np.stack([m + k, np.full(seg, m + seg), m + j], 1)); m += seg + 1
+    return Mesh(np.concatenate(p), np.concatenate(n), np.concatenate(f))
 def rod(a, b, r, r1=None, seg=12):
     """A round bar from a to b."""
     a, b = np.array(a, float), np.array(b, float); d = b - a; l = np.linalg.norm(d); y = d / l; x = np.cross(y, [0, 0, 1.] if abs(y[2]) < .9 else [1., 0, 0]); x /= np.linalg.norm(x); z = np.cross(x, y); r1 = r if r1 is None else r1

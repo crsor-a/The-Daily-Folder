@@ -32,8 +32,11 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 1. ~~The fourth puzzle~~ (Pretenses).
 2. ~~The shared world~~: sky, light, weather and day and night for every Graphical and 3D game ([Environment Engine](environment-engine.md), 2026-12-22). The owner ran the weather range on their own computer and got 60 frames a second in every view. Which computer that was isn't written down yet, so the slowest laptop it suits is still unknown *(ask, or test one with built-in graphics)*.
 3. **Next:** four Graphical games, one chat each, all in [the Graphical look](graphical-style.md).
-   1. **Crawford** ([reference](crawford-plan.md)): built, with everyone in it invisible. It also built the shared [block kit](../tools/voxel/README.md) and taught the engine to work indoors. **Left:** the owner decides how people look, they're made, and one import plugs them in. It isn't in the released lineup until then.
-   2. The other three: not picked yet.
+   1. **Crawford** ([reference](crawford-plan.md)): built, with everyone in it invisible. It isn't in the released lineup until it has people.
+   2. ~~The [Fine Voxel Engine](fine-voxel-engine.md)~~: one kit, one look and one set of tools for every Graphical game, so the next ones take far less time (2026-12-22). Crawford runs on it.
+   3. **Next: the Character Engine.** The owner wants one shared by the class. People belong to a single day's puzzle and are never used again, so it has to build them from a plain description in the day file: clothes, build, age, bearing, almost never repeated. The direction the owner liked is an expensive sculpted collectible, not a realistic human. Bodies plug in through `makeBody` ([how](../src/games/crawford/people/README.md)). *(Suggested, not confirmed: waiters as a permanent hand-made staff, and only Graphical games use it.)* **Don't build it until the owner says go.**
+   4. Crawford gets its people and joins the lineup.
+   5. The second Graphical game, which is the engines' real test. Then two more. None picked yet.
 4. The first 3D game. It also sets up controls, cosmetic customization that carries over between days, and pausing with a 3-2-1.
 5. The rest of both classes.
 6. A polish pass over the older games, once the newest ones have raised the bar *(suggested)*.
@@ -43,6 +46,7 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 - In Chesser and Autocomplete, deleting the file and then using File ▸ Save saves to a new file, but the window doesn't notice, and saving again makes another. Pretenses remembers the file it saved to; do the same.
 - Autocomplete on GlassPanes: the messenger screen runs about 20 pixels past the bottom of its window.
 - Chesser's sample boards are all mate in one and nearly empty. Use richer ones.
+- Crawford's reception: high up by the ceiling at both side walls (y 4.31, z −10.4), the plaster and the panel beside it share a face, so a thin strip could flicker. Nobody has seen it do so. Move one by half a block the next time that room is baked.
 
 **Done when:**
 - [ ] Every class has enough games for a rotation

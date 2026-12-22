@@ -6,7 +6,7 @@ The master reference for the sky, weather, light and time of day in every Graphi
 |---|---|
 | Use it in a game | [Plugging in](#plugging-in-a-game) |
 | Set a day's weather | [daily-content.md](daily-content.md#the-weather) |
-| Know how a Graphical game's own objects look | [graphical-style.md](graphical-style.md) |
+| Know how a Graphical game's own objects look, and are built | [graphical-style.md](graphical-style.md), [fine-voxel-engine.md](fine-voxel-engine.md) |
 | Know what it demands of a game's design | [game-classes.md](game-classes.md#the-shared-world) |
 | Know why it is the way it is | [decisions.md](decisions.md#the-shared-world) |
 | Change the engine itself | [How it works](#how-it-works) onward |
@@ -80,13 +80,16 @@ It reads the weather line and the seed once, when it opens. A game left open pas
 | `scene`, `camera`, `add(...)` | Ordinary three.js |
 | `onFrame((t, dt) => …)` | Runs before each frame. Returns a function that removes it |
 | `focus(x, z, radius, ground)` | The area with sharp shadows and rain shelter. Starts at 34 m around the origin. Smaller is sharper. Move it with the player |
-| `lamp(position, candela, colour, auto)` | A light. A street lamp is about 2,000. `auto` turns it on at dusk and in dark weather |
+| `lamp(position, candela, colour, auto, baked)` | A light. A street lamp is about 2,000. `auto` turns it on at dusk and in dark weather. `baked`: its light is already in the scene, so it only glows in fog, sparkles in rain and shows in puddles |
 | `glow(material, nits, auto)` | Makes a material shine. A lit window is about 300, a bulb 20,000 |
 | `cut()` | Call after jumping the camera, so the last view doesn't smear into this one |
 | `strike(km, bearing)` | Lightning on cue. Bearing is clockwise from −z |
 | `setWeather(line, seconds)` | For cutscenes. Without `seconds` it changes at once |
 | `wind` | Direction and speed right now, **for looks only** |
-| `indoors(room)` | Puts the camera inside a building. See [Looking out from indoors](#looking-out-from-indoors) |
+| `indoors(room)`, `outdoors()` | Puts the camera inside a building, and back out. See [Looking out from indoors](#looking-out-from-indoors) |
+| `daylight(direction)` | The sky's and the sun's light on something facing that way, in lux |
+| `evening` | 0–1: how far on the lamps that come on at dusk are |
+| `perLux` | What one lux looks like at the camera's exposure right now |
 | `flash` | How strongly lightning is lighting things right now (0–1), and from where |
 | `shader({ … })` | A shader of your own that sits in the same air and can read the sky's light |
 | `exposure` | Nudges brightness, in stops |
@@ -111,6 +114,7 @@ Set a hint **before the first frame** with `material.userData.weather = { puddle
 | `water` | A lake or sea: waves, rings from the rain, ice in the cold |
 | `dry` | Weather never touches it: indoors, screens |
 | `baked` | Lit beforehand. Takes no sun, sky, fog or contact shadow; the material brings its own light |
+| `sunny` | With `baked`: real sunlight through the windows still falls on it |
 
 Three more go elsewhere:
 
@@ -131,10 +135,11 @@ world.indoors({
   view: -1.6,                                  // darkens everything outside, in stops
   city: [.012, .0085, .0058],                  // a city's glow on low cloud and in the fog
   spill: [{ at: [0, 2, -16], colour: [3.4, 2.5, 1.5] }],   // the room's light falling on rain and snow outside
+  sun: { x: 0, y: 1.4, z: 0, r: 5 },           // lets real sunlight in through the windows: the room's middle and size. Leave it out and none comes in
 });
 ```
 
-From then on there's no sun, sky light or fog in the room, exposure stops following the sky, and the weather's sounds are muffled. **The room must light itself,** with materials marked `baked`. [The block kit](../tools/voxel/README.md) makes those.
+From then on there's no sky light or fog in the room, and no sun unless you gave it `sun`, exposure stops following the sky, and the weather's sounds are muffled. **The room must light itself,** with materials marked `baked`. **Graphical games never write any of this:** the [Fine Voxel Engine](fine-voxel-engine.md) does it from the room's own windows.
 
 **Windows:** `pane(world, options)` makes a sheet of glass that reads the day's weather by itself: drops that sit, gather and run in rain, frost creeping in from the edges in the cold, and a faint mirror of the room at night. You give it two small shader functions:
 
@@ -143,7 +148,7 @@ From then on there's no sun, sky light or fog in the room, exposure stops follow
 | `vec4 outside(vec3 eye, vec3 dir, float blur)` | What stands out there, and how solid it is. 0 lets the engine's sky through |
 | `vec3 inside(vec3 at, vec3 dir)` | What the glass reflects |
 
-The example is `src/games/crawford/scene/`: `place.ts` for the room and its glass, `city.ts` for a skyline that sits in the engine's own air.
+Two examples: `src/voxel/outlook.ts`, a plain town, and `src/games/crawford/scene/city.ts`, a skyline that sits in the engine's own air.
 
 ### Rules for scenes
 

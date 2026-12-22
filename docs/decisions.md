@@ -112,6 +112,11 @@ The style itself: [graphical-style.md](graphical-style.md).
 | Crawford's release | Registered as a game and in the sample day, but held out of the released site by `src/games/release.ts` until it has people, because its ending is a group photo. It then joins by itself. Until then it plays at `/crawford.html`. This replaces "not registered at all", so both computers could be tested. |
 | Crawford's seats | 5, 6 and 7 are near the doors; 1, 2 and 10 near the fire; 5 under the vent. |
 | How it's drawn | Merged blocks with light baked in Blender, not rays traced through volumes. Chosen for ordinary laptops; not yet proven on one. Colour is one dot per block, painted in the browser while loading; only light is downloaded. |
+| Three engines (owner) | Everything shared by Graphical games lives in one of three: the Environment Engine (outside), the **Fine Voxel Engine** (everything built), and a Character Engine (people, later). |
+| Same look, different games | Blocks, quality of light and materials are shared and can't be redefined by a game. Colour, place, camera, mood and pace are each game's own. |
+| Crawford on the engine | Moved over with nothing visibly changed, compared picture by picture. Its light didn't need baking again. |
+| What the showroom is | A development page. The flat and the street in it are test scenes, never games, and don't ship. |
+| Lamps | Real units, checked: 100 candela at 2 m gives 25 lux. |
 | Phones | Not supported, and not tested (owner, confirmed). Desktop only for now. |
 | Light files | Lossless. Compressed ones banded in the dark, and saved little. |
 | Height of The Crawford | About 90 m above the river. Any higher and the floor hides the water from the desk. |
@@ -124,6 +129,8 @@ The style itself: [graphical-style.md](graphical-style.md).
 | `npm test` | Vitest: no-dead-menus for both OSes (every menu bar, context, Dock and clock menu; every GlassPanes window menu, window menu, Start menu cascade, taskbar, desktop and item menu, in several states), settings tests (each System Configuration control, and each GlassPanes setting, changes stored state that something else reads), virtual file system, RTF reader/writer, day files. |
 | `npm run visual` | Playwright screenshots of every major surface of both OSes compared with `tests/visual/baseline` (start `npm run dev` first). `npm run visual:update` accepts changes. Baselines are taken on Linux with the DejaVu fallback font. Game screenshots are taken with reduced motion so they're stable. Note: text-only changes can fall under the 0.2% threshold. |
 | `tests/games.test.ts` | Game files (encoding, extension, saves), seeding, and each game's logic: Sorts' folder, Chesser's undo and lock-in, Autocomplete's clock and away rule. |
+| `npm run voxel` | Opens every place built with the Fine Voxel Engine, stands at every camera by day, on a wet night and in low sun, and reports shader errors, heavy views and black or burnt pictures. Runs its own server. |
+| `tests/voxel.test.ts` | The material library, every baked place (no drafts, within limits), screens, skipping, walking and late clicks. |
 | `tests/world.test.ts` | The weather line and its typos, changes through the day, seasonal odds, sun and moon times, and the frame-rate keeper. The picture itself is checked by eye at `/weather.html`. |
 | Overlay tool | Dev only: **Ctrl+Alt+O** lays a reference screenshot over the screen. Put screenshots in `reference/` (git-ignored) or pick a file. Alt-drag or arrow keys to align. |
 

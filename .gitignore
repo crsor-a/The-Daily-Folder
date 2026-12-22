@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-weather
+dist-voxel
 reference/
 tests/visual/__diff__
 *.log

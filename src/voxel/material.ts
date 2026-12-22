@@ -95,7 +95,7 @@ const LIGHT = /* glsl */`
 `;
 /** Outdoors: the sky's soft light reaches as far into a corner as the picture says, and lamps add theirs, shadows and all. Wet ground mirrors the nearest lamps. */
 const OUTSIDE = /* glsl */`#include <lights_fragment_maps>
-  { float see = dot(vxSky, vec3(.2126, .7152, .0722)); irradiance *= vxSky; iblIrradiance *= vxSky; radiance *= smoothstep(-.05, .55, see); reflectedLight.directDiffuse += BRDF_Lambert(material.diffuseColor) * vxBaked * PI * (1. + .4 * vxHair);
+  { float see = dot(vxSky, vec3(.2126, .7152, .0722)); irradiance *= vxSky; radiance *= smoothstep(-.05, .55, see); reflectedLight.directDiffuse += BRDF_Lambert(material.diffuseColor) * vxBaked * PI * (1. + .4 * vxHair);
     if (uBurst > 0.) { vec3 dl = cameraPosition - vWP; reflectedLight.directDiffuse += BRDF_Lambert(material.diffuseColor) * vec3(1., .97, .92) * uBurst * PI * max(dot(normalize(vWN), normalize(dl)), 0.) / max(dot(dl, dl), .5); }
     float got = dot(vxBaked, vec3(.333)) * PI; if (got > 1e-5) for (int i = 0; i < 4; i++) { if (uLampP[i].w < .5) continue; vec3 L = uLampP[i].xyz - vWP; float d2 = max(dot(L, L), .04); L /= sqrt(d2); vec3 l = normalize((viewMatrix * vec4(L, 0.)).xyz), I = uLampC[i] / (4.02 * d2); float nl = saturate(dot(geometryNormal, l)); if (nl <= 0.) continue; float vis = saturate(got / (dot(I, vec3(.333)) * max(dot(normalize(vWN), L), .02) + 1e-6) * 1.4 - .25); reflectedLight.directSpecular += I * nl * vis * BRDF_GGX(l, geometryViewDir, geometryNormal, material); }
   }

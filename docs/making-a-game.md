@@ -66,7 +66,7 @@ Do this before any code, and post it in chat as you start, so the owner can redi
 7. **Icons, Help, sample puzzle.**
 8. **Play it from start to finish on both computers.**
 
-(3D starts with controls; see its own order. **Graphical starts with one test picture,** shown to the owner before anything is built on it.)
+(3D starts with controls; see its own order. **Graphical starts with [the Fine Voxel Engine's starter](fine-voxel-engine.md#start-here) and one test picture,** shown to the owner before anything is built on it.)
 
 **Size limits.** The computers run on anything from 1024 × 700 up. At that size a game's inside is as short as about **565 pixels tall**, whatever height it asked for. Every button the player needs must still fit, so let the main area shrink or scroll. Test at 1280 × 700, not only 1280 × 800.
 
@@ -133,6 +133,7 @@ Taken from what they've actually said, not guessed.
 - **No uncanny people.** Realistic guests for Crawford came out "scary" and were scrapped, after a lot of work. Show the riskiest visual early, as one picture.
 - **Realistic, modern, fresh.** They love how Teardown's blocks take realistic light, but turned down a version with big blocks, wood panelling and gilt: "it's more 2000s than a 2026 game." They want "way smaller blocks and a far more realistic look". That's now [the Graphical look](graphical-style.md).
 - **Clean light.** They spotted patchy, spotted lighting at once in a rough preview. Say when a picture is a preview, and never ship one.
+- **An engine is an engine.** While the Fine Voxel Engine was being made they asked "why are you doing the exterior? I asked you to build an engine, is this just a demo?" Say what a test scene is for, and stop dressing it once it has done its job.
 - **Do the job that was asked.** If you find a bug while doing something else, note it in the roadmap and stay on task.
 
 **What we don't know yet:** the owner hasn't given detailed reactions to the finished games, so no guide can promise they'll love the next one. Showing work early and writing down each reaction is how this page gets better.

@@ -47,7 +47,7 @@ export function pane(world: World, o: PaneOptions): THREE.Mesh<THREE.PlaneGeomet
       ${o.outside}
       ${o.inside ?? 'vec3 inside(vec3 at, vec3 dir) { return vec3(0.); }'}
       void main() {
-        vec3 d = normalize(vP - cameraPosition), n = dot(d, vN) < 0. ? vN : -vN; vec2 p = vQ; float px = length(fwidth(vQ)) * .7, wet = max(uRain, uWet * .35);
+        vec3 d = normalize(vP - cameraPosition), n = dot(d, vN) < 0. ? vN : -vN; vec2 p = vQ; float px = length(fwidth(vQ)) * .7, wet = max(uRain, max(uWet - .2, 0.) * .44);
         // Drops far away are smaller than a dot of the screen: let them melt into a soft blur instead of sparkling
         vec4 dr = vec4(0.); float near = smoothstep(.006, .0016, px), mid = smoothstep(.02, .005, px);
         if (wet > .01) {

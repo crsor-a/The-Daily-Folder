@@ -10,7 +10,7 @@ Both share one file system, one account and one history, so files you leave on o
 - Specs: [docs/fruitx-plan.md](docs/fruitx-plan.md), [docs/glasspanes-plan.md](docs/glasspanes-plan.md)
 - The games and the rules they follow: [docs/games.md](docs/games.md)
 - Making a game: [docs/making-a-game.md](docs/making-a-game.md), and the [three classes](docs/game-classes.md)
-- The look of every Graphical game: [docs/graphical-style.md](docs/graphical-style.md), how to build it with [the block kit](tools/voxel/README.md), and the first one, [Crawford](docs/crawford-plan.md)
+- The look of every Graphical game: [docs/graphical-style.md](docs/graphical-style.md), the engine they're all built with, [the Fine Voxel Engine](docs/fine-voxel-engine.md), and the first one, [Crawford](docs/crawford-plan.md)
 - The code side of adding one: [docs/building-games.md](docs/building-games.md)
 - The sky, weather and light in Graphical and 3D games: [docs/environment-engine.md](docs/environment-engine.md)
 - Writing a day's puzzles: [docs/daily-content.md](docs/daily-content.md)
@@ -35,7 +35,7 @@ npm test
 npm run build
 ```
 
-With `npm run dev` running, `npm run visual` compares screenshots of both OSes against `tests/visual/baseline`.
+`npm run voxel` opens every block-built place and reports anything wrong. With `npm run dev` running, `npm run visual` compares screenshots of both OSes against `tests/visual/baseline`.
 
 ## Layout
 
@@ -48,7 +48,7 @@ src/
 ├─ ui/              transient UI state: alerts, context menus, drag
 ├─ games/           the games (Sorts, Chesser, Autocomplete, Pretenses, Crawford), shared by both shells
 ├─ world/           the Environment Engine: sky, weather, light and time for Graphical and 3D games
-├─ voxel/           draws the block rooms that tools/voxel bakes, for Graphical games
+├─ voxel/           the Fine Voxel Engine: places, film, screens and light for Graphical games (baked by tools/voxel)
 ├─ sites/           submitfolder.org, shared by Sahara and Internet Ruminator
 └─ shells/
    ├─ fruitx/       theme, icons, session, menu bar, Dock, desktop, windows, dialogs, system, apps

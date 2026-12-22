@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import * as THREE from 'three';
-import { Curtain, heading, Reel, shot } from '../src/voxel/film';
+import { Curtain, heading, placed, Reel, shot } from '../src/voxel/film';
 import type { Packed } from '../src/voxel/load';
 import { FAMILIES, KINDS, library, type Blocks } from '../src/voxel/palette';
 import { readShot } from '../src/voxel/screens';
@@ -23,6 +23,7 @@ describe('the material library', () => {
   });
   it('names each one once, across all families', () => { const names = Object.values(FAMILIES).flatMap((f) => Object.keys(f)); expect(new Set(names).size).toBe(names.length); });
   it('lets a game add its own, but never change a shared one', () => { expect(library({ beef: all.oak }).beef).toBe(all.oak); expect(() => library({ oak: all.walnut })).toThrow(/oak/); });
+  it('gives every wood a second version with its grain level', () => { for (const [n, m] of Object.entries(all)) if (m.kind === 'wood') expect(all[`${n}Across`]?.kind, n).toBe('woodH'); expect(library({ yew: all.oak }).yewAcross.kind).toBe('woodH'); });
   it('keeps colours where light can work: nothing blacker than coal or whiter than fresh snow', () => {
     for (const [n, m] of Object.entries(all)) { if (m.glow || m.glass || m.kind === 'picture') continue; for (const c of m.c) { const l = new THREE.Color(c); const y = l.r * 0.2126 + l.g * 0.7152 + l.b * 0.0722; expect(y, `${n} ${c}`).toBeGreaterThan(0.001); expect(y, `${n} ${c}`).toBeLessThan(0.92); } }
   });
@@ -38,11 +39,21 @@ describe('packed places', () => {
   });
 });
 
+describe('games in the showroom', () => {
+  // Each game's scene/show.ts lists its places, so /voxel.html and `npm run voxel` can open them. Read as text: loading one would load the 3D code.
+  const games = fs.readdirSync(path.join(ROOT, 'src/games'), { withFileTypes: true }).filter((d) => d.isDirectory() && fs.existsSync(path.join(ROOT, 'src/games', d.name, 'scene/show.ts'))).map((d) => d.name);
+  it.each(games)('%s lists every place it has baked', (g) => {
+    const text = ['show.ts', 'scene.ts'].map((f) => path.join(ROOT, 'src/games', g, 'scene', f)).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n'), said = [...(/(?:ROOMS|PLACES) = \[([^\]]*)\]/.exec(text)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    expect(said.sort()).toEqual(fs.readdirSync(path.join(ROOT, 'public', g)).filter((f) => f.endsWith('.bin')).map((f) => f.slice(0, -4)).sort());
+  });
+});
+
 describe('screens', () => {
   it('stands the camera square on, close enough that the whole page fits', () => {
     const s = { at: [1, 0.8, -2] as [number, number, number], turn: 30, tilt: 34, size: [0.3, 0.2] as [number, number] };
     for (const aspect of [0.8, 1.5, 2.4]) { const v = readShot(s, aspect), c = new THREE.PerspectiveCamera(v.fov, aspect, 0.01, 10); c.position.copy(v.p); c.quaternion.copy(v.q); c.updateMatrixWorld(); const m = new THREE.Vector3(...s.at).project(c); expect(Math.hypot(m.x, m.y)).toBeLessThan(1e-6); const t = (30 * Math.PI) / 180, edge = new THREE.Vector3(...s.at).add(new THREE.Vector3(Math.cos(t), 0, -Math.sin(t)).multiplyScalar(0.15)).project(c); expect(edge.x).toBeGreaterThan(0); expect(edge.x).toBeLessThanOrEqual(0.95); expect(Math.abs(edge.y)).toBeLessThan(1e-6); }
   });
+  it('reads cameras from a room script either way they can be written', () => { const a = placed({ at: [1, 2, 3], to: [1, 2, -5], fov: 40, wide: 0 } as any), b = placed({ at: [1, 2, 3], turn: [0, 0], fov: 40, wide: 0 } as any); expect(a.q.angleTo(b.q)).toBeLessThan(1e-6); expect(a.p.toArray()).toEqual([1, 2, 3]); });
   it('aims shots the way it says', () => { const a = shot([0, 1, 0], [0, 1, -5]), b = heading([0, 1, 0], 0, 0, 42); expect(a.q.angleTo(b.q)).toBeLessThan(1e-6); });
 });
 

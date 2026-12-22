@@ -18,9 +18,9 @@ def room(s, lo, hi, floor='oak', wall='plaster', ceiling='plasterWhite', b=.01, 
     for k, axis, at, side, vlo, vhi, slo, shi in (('n', 'z', z0, 1, (x0, y0, z0 - thick), (x1, y1, z0 + deep), (x0, y0, z0 - thick), (x1, y1, z0)), ('s', 'z', z1, -1, (x0, y0, z1 - deep), (x1, y1, z1 + thick), (x0, y0, z1), (x1, y1, z1 + thick)),
                                                   ('w', 'x', x0, 1, (x0 - thick, y0, z0), (x0 + deep, y1, z1), (x0 - thick, y0, z0), (x0, y1, z1)), ('e', 'x', x1, -1, (x1 - deep, y0, z0), (x1 + thick, y1, z1), (x1, y0, z0), (x1 + thick, y1, z1))):
         if k in without: setattr(R, k, None); continue
-        v = s.vol(vlo, vhi, b, shell=True, light=light); v.box(slo, shi, mat(k)); f = Face(v, axis, at, side); f.y0, f.y1 = y0, y1; f.a0, f.a1 = (x0, x1) if axis == 'z' else (z0, z1); f.thick = thick; setattr(R, k, f)
+        v = s.vol(vlo, vhi, b, shell=True, light=light); v.box(slo, shi, mat(k)); f = Face(v, axis, at, side); f.y0, f.y1 = y0, y1; f.a0, f.a1 = (x0, x1) if axis == 'z' else (z0, z1); f.thick = thick; f.cuts = []; s.walls.append(f); setattr(R, k, f)
         if skirting: f.box(f.a0, f.a1, y0, y0 + .1, 0, .015, skirting); f.box(f.a0, f.a1, y0 + .1, y0 + .11, 0, .01, skirting)
-    s.look(box=[list(lo), list(hi)], eye=[(x0 + x1) / 2, y0 + 1.5, (z0 + z1) / 2], roof=dict(x=[x0 - thick - .3, x1 + thick + .3], z=[z0 - thick - .3, z1 + thick + .3], y=y1 + .6)); s.grid(np.add(lo, .3), np.subtract(hi, .3), np.maximum(np.subtract(np.subtract(hi, lo), .6) / np.maximum(1, np.round(np.subtract(np.subtract(hi, lo), .6) / .8)), .1)); return R
+    s.shade((x0 - thick, y1 + .04, z0 - thick), (x1 + thick, y1 + .3, z1 + thick)); s.look(box=[list(lo), list(hi)], eye=[(x0 + x1) / 2, y0 + 1.5, (z0 + z1) / 2], roof=dict(x=[x0 - thick - .3, x1 + thick + .3], z=[z0 - thick - .3, z1 + thick + .3], y=y1 + .6)); s.grid(np.add(lo, .3), np.subtract(hi, .3), np.maximum(np.subtract(np.subtract(hi, lo), .6) / np.maximum(1, np.round(np.subtract(np.subtract(hi, lo), .6) / .8)), .1)); return R
 
 def cove_light(s, R, width=.2, lumens=350, kelvin_=2800, sides='nsew'):
     """The light hidden in the slot that room(cove=...) cut. lumens: per metre and a half or so of wall."""
@@ -31,7 +31,7 @@ def cove_light(s, R, width=.2, lumens=350, kelvin_=2800, sides='nsew'):
 def window(s, f, a, w, h, sill=.85, across=2, up=2, frame='paintedWhite', deep=None, bar=.025, glass=True, day=True):
     """A window in a wall made by room(). a: its middle, along the wall. across, up: how many panes. The glass, the daylight and the light it throws outside are all taken care of."""
     y0 = f.y0 + sill; y1 = y0 + h; a0, a1 = a - w / 2, a + w / 2; deep = f.thick if deep is None else deep; g = -min(.12, deep - .06)
-    f.box(a0, a1, y0, y1, -deep, .12, None); f.box(a0 - .05, a1 + .05, y0 - .03, y0, 0, .05, frame); f.box(a0, a1, y0 - .02, y0, -deep, 0, frame); f.portal(a0, a1, y0, y1, .06, 0, .02, frame); f.frame(a0, a1, y0, y1, .045, g - .04, g + .02, frame)
+    f.cuts.append((a0, a1, y0, y1)); f.box(a0, a1, y0, y1, -deep, .12, None); f.box(a0 - .05, a1 + .05, y0 - .03, y0, 0, .05, frame); f.box(a0, a1, y0 - .02, y0, -deep, 0, frame); f.portal(a0, a1, y0, y1, .06, 0, .02, frame); f.frame(a0, a1, y0, y1, .045, g - .04, g + .02, frame)
     for i in range(1, across): x = a0 + w * i / across; f.box(x - bar / 2, x + bar / 2, y0, y1, g - .02, g + .01, frame)
     for i in range(1, up): y = y0 + h * i / up; f.box(a0, a1, y - bar / 2, y + bar / 2, g - .02, g + .01, frame)
     c = f.pt(a, (y0 + y1) / 2, g - .005); turn = f.turn
@@ -43,6 +43,7 @@ def doorway(s, f, a, w=.9, h=2.1, frame='paintedWhite', deep=None, trim=.08, bey
     """An opening in a wall. Put a door in it, or leave it. beyond: what is seen through it (None: nothing is put there)."""
     deep = f.thick if deep is None else deep; a0, a1 = a - w / 2, a + w / 2; y0 = f.y0; f.box(a0, a1, y0, y0 + h, -deep, .12, None)
     if beyond: f.box(a0 - .06, a1 + .06, y0, y0 + h + .06, -deep, -deep + .02, beyond)
+    else: f.cuts.append((a0, a1, y0, y0 + h))
     f.portal(a0, a1, y0, y0 + h, trim, 0, .02, frame); f.portal(a0 + .02, a1 - .02, y0, y0 + h - .02, .02, -deep + .02, 0, frame)
 
 def door(s, f, a, w=.9, h=2.1, mat='paintedWhite', handle='smoothBrass', panels=(2, 2), part=None, hinge=-1, back=-.06, frame='paintedWhite', make=True):
@@ -77,7 +78,7 @@ def beams(s, R, n=4, mat='plank', w=.16, h=.2, along='x'):
     for i in range(n):
         if along == 'x': c = z0 + (z1 - z0) * (i + .5) / n; v = s.vol((x0, y1 - h, c - w / 2), (x1, y1, c + w / 2), .01, bottom=True, part='ceiling')
         else: c = x0 + (x1 - x0) * (i + .5) / n; v = s.vol((c - w / 2, y1 - h, z0), (c + w / 2, y1, z1), .01, bottom=True, part='ceiling')
-        v.fill(mat)
+        v.fill(across(mat))
 def _gaps(a0, a1, keep):
     out = []; a = a0
     for p, q in sorted(keep): out.append((a, p)); a = q
@@ -86,6 +87,7 @@ def _gaps(a0, a1, keep):
 def stairs(s, at, turn=0, n=8, w=1.0, rise=.175, going=.26, tread='oak', side='paintedWhite', rail=True):
     """A straight flight going up towards +z before turning. at: the middle of its first edge."""
     v = s.vol((-w / 2, 0, 0), (w / 2, n * rise, n * going), .01, turn=turn, at=at)
+    tread = across(tread)
     for i in range(n): v.box((-w / 2, 0, i * going), (w / 2, (i + 1) * rise - .03, n * going), side); v.box((-w / 2, (i + 1) * rise - .03, max(0, i * going - .02)), (w / 2, (i + 1) * rise, n * going), tread)
     if rail:
         P = lambda x, y, z: spot_at(at, turn, (x, y, z)); k = []; posts = []
@@ -106,6 +108,6 @@ def radiator(s, f, a, w=.9, h=.55, up=.12, mat='smoothWhite'):
     n = int(w / .055); t = f.turn; P = lambda x, y, z: spot_at(f.pt(a, f.y0 + up, .1), t, (x, y, z)); k = []
     for i in range(n):
         x = -w / 2 + (i + .5) * w / n
-        for z in (-.035, .035): k.append(rod(P(x, .02, z), P(x, h - .02, z), .016, seg=8))
+        for z in (-.035, .035): k.append(bar(P(x, .046, z), P(x, h - .046, z), .016, seg=8, each=.06))
         for y in (.0, h - .045): k.append(block((x - .022, y, -.055), (x + .022, y + .045, .055)).move(P(0, 0, 0), t))
     k += [rod(P(q * (w / 2 - .02), -up, 0), P(q * (w / 2 - .02), .03, 0), .011, seg=8) for q in (-1, 1)]; s.smooth(mat, join(k))

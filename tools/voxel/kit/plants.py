@@ -40,7 +40,7 @@ def cut_stems(s, at, stems, seed=3, ln=.032, r=.0028):
 
 def pot(s, at, r=.16, h=.26, mat='ceramic'):
     """A plant pot with soil in it. Returns where the plant goes."""
-    s.smooth(mat, lathe(vessel([(0, 0), (r * .68, 0), (r * .72, h * .03), (r * .96, h * .9), (r, h * .92), (r, h)], r * .07), 44).move(at)); s.smooth('soil', lathe([(0, h * .9), (r * .5, h * .89), (r * .92, h * .87)], 28).move(at)); return (at[0], at[1] + h * .87, at[2])
+    s.smooth(mat, lathe(vessel([(0, 0), (r * .68, 0), (r * .72, h * .03), (r * .96, h * .9), (r, h * .92), (r, h)], r * .07), 44).move(at)); s.smooth('soil', lathe([(r * .92, h * .87), (r * .5, h * .89), (0, h * .9)], 28).move(at)); return (at[0], at[1] + h * .87, at[2])
 def _blade(a, d, ln, w, droop=.6, n=7, fold=.3, up=(0, 1, 0)):
     """One long leaf that bends under its own weight."""
     p = np.array(a, float); d = np.array(d, float); d /= np.linalg.norm(d); L, R, M = [], [], []
@@ -63,7 +63,7 @@ def palm(s, at, h=1.5, n=9, seed=3, mat='smoothFern', bark='smoothBark'):
     """A tall house palm: a few thin stems, each ending in a fan of arching leaves."""
     rng = np.random.default_rng(seed); B, L = [], []; at = np.array(at, float)
     for i in range(3):
-        a = i * 2.1; q = at + (.03 * np.cos(a), 0, .03 * np.sin(a)); t = h * (.42 + .16 * i); d = np.array((np.cos(a) * .1, 1, np.sin(a) * .1)); e = q + d * t; B.append(rod(q, e, .013, .009, seg=8))
+        a = i * 2.1; q = at + (.03 * np.cos(a), 0, .03 * np.sin(a)); t = h * (.42 + .16 * i); d = np.array((np.cos(a) * .1, 1, np.sin(a) * .1)); e = q + d * t; B.append(bar(q, e, .013, .009, seg=8))
         for j in range(n): b = j * 2.4 + i; k = rng.uniform(.35, 1.25); L.append(_blade(e - (0, rng.uniform(0, .06), 0), (np.cos(b) * np.cos(k), np.sin(k), np.sin(b) * np.cos(k)), rng.uniform(.42, .62), .026, 1.1, 8, .4))
     s.smooth(bark, join(B)); s.smooth(mat, join(L))
 def trailing(s, at, n=9, ln=.5, seed=4, mat='smoothFern'):
@@ -100,7 +100,7 @@ def tree(s, at, h=6.5, spread=2.1, seed=1, leaves='leaves', bark='barkRough', tr
     v.fn((-trunk * 2.2, 0, -trunk * 2.2), (trunk * 2.2, .35, trunk * 2.2), lambda x, y, z: np.hypot(x, z) < trunk * (1 + 1.0 * np.exp(-y * 9) * (.6 + .4 * np.cos(np.arctan2(z, x) * 5))), bark)
     if fine_: s.smooth('smoothBark', join([rod(tuple(a + at), tuple(e + at), r, q, seg=6) for a, e, r, q in fine_]), part=part)
     if bare: return v
-    T = np.array(tips); c = T.mean(0); w = noise3(seed + 9); lo, hi = np.minimum(T.min(0), c - spread) - .5, np.maximum(T.max(0), c + spread) + .5; lo[1] = max(lo[1], h * .3); cr = s.vol(lo, hi, b, at=tuple(at), light=.15, soft=.22, part=part); R = [(t, rng.uniform(.5, .78)) for t in T] + [(c + rng.normal(0, .35, 3) * spread, .6) for _ in range(5)]
+    T = np.array(tips); c = T.mean(0); w = noise3(seed + 9); lo, hi = np.minimum(T.min(0), c - spread) - .5, np.maximum(T.max(0), c + spread) + .5; lo[1] = max(lo[1], h * .3); cr = s.vol(lo, hi, b, at=tuple(at + .008), light=.15, soft=.22, part=part); R = [(t, rng.uniform(.5, .78)) for t in T] + [(c + rng.normal(0, .35, 3) * spread, .6) for _ in range(5)]
     def crown(x, y, z):
         d = np.full(np.broadcast(x, y, z).shape, 9.)
         for t, r in R: d = np.minimum(d, np.sqrt((x - t[0]) ** 2 + ((y - t[1]) * 1.25) ** 2 + (z - t[2]) ** 2) / r)
@@ -108,7 +108,7 @@ def tree(s, at, h=6.5, spread=2.1, seed=1, leaves='leaves', bark='barkRough', tr
     cr.fn(lo, hi, crown, leaves); return v
 def pine(s, at, h=7, r=1.5, seed=1, needles='pineNeedles', bark='barkRough', b=.05, part=''):
     """A conifer in ragged tiers."""
-    rng = np.random.default_rng(seed); w = noise3(seed); t = s.vol((-.2, 0, -.2), (.2, h * .5, .2), .025, at=at, light=.08, soft=.05, part=part); t.cyl((0, 0), .14, 0, h * .5, bark, .08); v = s.vol((-r - .1, h * .12, -r - .1), (r + .1, h, r + .1), b, at=at, light=.15, soft=.2, part=part); n = int(h / .5)
+    rng = np.random.default_rng(seed); w = noise3(seed); t = s.vol((-.2, 0, -.2), (.2, h * .5, .2), .025, at=at, light=.08, soft=.05, part=part); t.cyl((0, 0), .14, 0, h * .5, bark, .08); v = s.vol((-r - .1, h * .12, -r - .1), (r + .1, h, r + .1), b, at=tuple(np.array(at, float) + .008), light=.15, soft=.2, part=part); n = int(h / .5)
     def f(x, y, z):
         q = (y - h * .13) / (h * .87); a = np.arctan2(z, x); k = q * n; tier = 1 - (k - np.floor(k)); e = r * (1 - q) ** .85 * (.52 + .48 * tier ** 1.4) * (.82 + .36 * w(np.cos(a) * 2.3 + 5, np.floor(k) * .7, np.sin(a) * 2.3 + 5)); d = np.hypot(x, z); g = w(x * 6, y * 6, z * 6); return (d < e) & (g < .72) & (d > e * .25 - .1)
     v.fn((-r - .1, h * .12, -r - .1), (r + .1, h, r + .1), f, needles); return v
