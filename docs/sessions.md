@@ -4,6 +4,17 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-22: Crawford started, then paused (people kit, indoors mode)
+
+**Paused by the owner to look at Teardown; the visual direction (realistic or voxel guests) is undecided. Crawford is not playable and not registered as a game.**
+
+- **Built, unfinished:** `src/people/` (guests assembled from a description: body, clothes, hair, accessories, motion), its assets in `public/people/`, its packers in `tools/people/`, and a dev-only test page, `/people.html`.
+- **Built, barely tried:** an indoors mode in `src/world/` (`world.indoors()`, `indoors`/`baked` surface hints, a `clock` prop on `WorldView`). Only used on the people page; baked rooms, lightning through a window and the outdoor views were not checked afterwards.
+- **Not looked at:** the last change (ten body builds, standing poses, tights) typechecks but was never rendered.
+- **Checks:** typecheck and unit tests pass. Production build and `npm run visual` not run since these changes.
+- **Agreed for Crawford:** always night; modern names, not Victorian ones; varied body types; lively background people.
+- **Not started:** the restaurant, skyline, seating puzzle, tablet, cutscenes.
+
 ## 2026-12-22 — The shared world: sky, weather, light and time for every Graphical and 3D game
 
 **Done:** the owner redefined Graphical and 3D, and asked for one environment both rely on before any game. Built `src/world/`: real sun, moon and stars, moving clouds, 21 kinds of weather, wet ground, puddles, snow, frost, lightning, northern lights, live weather sounds, and quality that adapts to the computer. Plugged into day files as one `weather` line. `WorldView` is the only component a game needs. The weather range (`/weather.html`) shows it all on a lakeside road. Classes, guides and the roadmap rewritten to match.
