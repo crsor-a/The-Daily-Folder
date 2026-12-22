@@ -1,0 +1,38 @@
+// What the weather sounds like, all made live: rain on the ground, wind that rises with the gusts you can see, hail,
+// night insects, and thunder. Quiet until the page has had a click, like every sound in a browser.
+import { audio } from '../core/sound';
+import { noiseBuffer } from '../games/audio';
+import type { Conditions } from './conditions';
+
+export class Ambience {
+  private c: AudioContext | null = null; private out!: GainNode; private lines: Record<string, { gain: GainNode; filter: BiquadFilterNode }> = {}; private stop: AudioScheduledSourceNode[] = []; private next = 0; volume = 0.5;
+  constructor(private allowed: () => boolean) {}
+  private start() {
+    const c = audio(); if (!c || c.state !== 'running') return false; this.c = c;
+    this.out = c.createGain(); this.out.gain.value = 0; this.out.connect(c.destination); const buf = noiseBuffer(c, 4);
+    const line = (name: string, type: BiquadFilterType, f: number, q: number, rate = 1) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate; const filter = c.createBiquadFilter(); filter.type = type; filter.frequency.value = f; filter.Q.value = q; const gain = c.createGain(); gain.gain.value = 0; s.connect(filter).connect(gain).connect(this.out); s.start(0, Math.random() * 3); this.stop.push(s); this.lines[name] = { gain, filter }; };
+    line('hiss', 'bandpass', 3000, 0.4); line('body', 'bandpass', 900, 0.5, 0.7); line('low', 'lowpass', 170, 0.6, 0.5); line('whistle', 'bandpass', 520, 7, 0.8); line('air', 'bandpass', 380, 0.7, 0.6);
+    return true;
+  }
+  /** `night` is how dark it is, 0–1, and only on nights warm enough for insects. */
+  tick(w: Conditions, gust: number, night: number, dt: number) {
+    if (!this.allowed()) { if (this.c) this.out.gain.setTargetAtTime(0, this.c.currentTime, 0.1); return; }
+    if (!this.c && !this.start()) return; const c = this.c!, t = c.currentTime, to = (k: string, v: number, f?: number) => { this.lines[k].gain.gain.setTargetAtTime(v, t, 0.4); if (f) this.lines[k].filter.frequency.setTargetAtTime(f, t, 0.5); };
+    this.out.gain.setTargetAtTime(this.volume, t, 0.6); const blow = Math.min(1, (w.wind * (0.6 + gust * 0.8)) / 16);
+    to('hiss', w.rain ** 0.8 * 0.2 + w.hail * 0.09 + w.dust * 0.03); to('body', w.rain ** 1.3 * 0.2); to('low', blow ** 1.4 * 0.75 + w.rain * 0.12); to('air', blow * 0.16, 260 + blow * 420); to('whistle', Math.max(0, blow - 0.35) ** 1.5 * 0.13, 380 + gust * 420);
+    this.next -= dt; if (this.next > 0) return; this.next = 0.09;
+    if (w.hail > 0.05) for (let i = 0; i < 3; i++) if (Math.random() < w.hail) this.tick1(t + Math.random() * 0.09, 2200 + Math.random() * 3600, 0.012, 0.05);
+    if (w.rain > 0.08 && Math.random() < 0.5) this.tick1(t + Math.random() * 0.09, 700 + Math.random() * 1500, 0.03, 0.012 + 0.012 * w.rain);
+    const warm = night * (1 - w.rain * 3) * (1 - w.settled * 4) * (1 - w.frost * 4) * (1 - blow * 1.5); if (warm > 0.1 && Math.random() < 0.13) { const f = 4100 + Math.random() * 350; for (let i = 0; i < 3; i++) this.tick1(t + i * 0.045, f, 0.028, 0.028 * warm); }
+  }
+  private tick1(t: number, f: number, len: number, peak: number) { const c = this.c!, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.7, t + len); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(this.out); o.start(t); o.stop(t + len + 0.02); }
+  /** Goes quiet at once: paused, minimized or another tab. */
+  hush() { if (this.c) this.out.gain.setTargetAtTime(0, this.c.currentTime, 0.12); }
+  /** Close thunder cracks; far thunder only rolls. */
+  thunder(km: number) {
+    if (!this.c || !this.allowed()) return; const c = this.c, t = c.currentTime, near = Math.max(0, 1 - km / 4), len = 3.5 + Math.random() * 3 + km * 0.4, s = c.createBufferSource(); s.buffer = noiseBuffer(c, len + 0.1);
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(140 + near * 2600, t); f.frequency.exponentialRampToValueAtTime(75, t + len * 0.55); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 + near * 1.1, t + 0.03 + (1 - near) * 0.6);
+    for (let x = 0.4; x < len * 0.8; x += 0.22 + Math.random() * 0.4) g.gain.linearRampToValueAtTime((0.35 + Math.random() * 0.9) * Math.exp(-x * 0.55) * (0.5 + near * 0.5), t + 0.7 + x); g.gain.linearRampToValueAtTime(0.0001, t + len); s.connect(f).connect(g).connect(this.out); s.start(t); s.stop(t + len);
+  }
+  dispose() { for (const s of this.stop) try { s.stop(); } catch { /* already stopped */ } if (this.c) this.out.disconnect(); }
+}

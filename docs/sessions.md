@@ -4,6 +4,18 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-22 — The shared world: sky, weather, light and time for every Graphical and 3D game
+
+**Done:** the owner redefined Graphical and 3D, and asked for one environment both rely on before any game. Built `src/world/`: real sun, moon and stars, moving clouds, 21 kinds of weather, wet ground, puddles, snow, frost, lightning, northern lights, live weather sounds, and quality that adapts to the computer. Plugged into day files as one `weather` line. `WorldView` is the only component a game needs. The weather range (`/weather.html`) shows it all on a lakeside road. Classes, guides and the roadmap rewritten to match.
+
+**Speed:** the owner ran the weather range on their own computer: 60 frames a second in every view. Which computer isn't noted yet.
+
+**Not checked:** a laptop known to have built-in graphics, Safari, Firefox and Windows' slower shader loading, and the sounds by ear. No game uses it yet, but it was tried inside a real game window on both computers: it draws, stops when minimized, comes back, and frees the graphics memory on close, even when closed mid-load.
+
+**Next:** the owner picks the four Graphical games, one chat each.
+
+**Watch out:** games must work at midnight in fog, not just at noon. Keep scenes to about 250 draw calls and 500,000 triangles. The library's Graphical briefs were written for the old 2D definition.
+
 ## 2026-12-21 — Branches combined for `main`
 
 **Done:** merged the game library chat's branch into the puzzle branch, keeping both sets of notes. Fixed Chesser's verdict leak: checkmates now read "Ra1+" like any other check, never "Ra1#".

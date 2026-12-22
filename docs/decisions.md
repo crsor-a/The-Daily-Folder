@@ -77,6 +77,23 @@ Still to do: test on a real Mac in Chrome and Safari, windowed vs full screen, a
 
 `public/wallpapers/aurora.jpg`, `aurora-and-stars.jpg` (NASA ISS photos) and `bliss.jpg` (the CC0 "Bliss hill July 2017" photo, GlassPanes' default) are listed in `public/wallpapers/CREDITS.md` and downloaded by `node scripts/fetch-wallpapers.mjs`. Wikimedia rate-limited the download from the build environment, so the files are not committed yet; until they are, each OS draws its gradient fallback (an aurora gradient for Fruit X, a drawn sky-and-hill for Bliss). Run the script from any normal connection and commit the three files. The ISS-44 purple aurora is only 1,600×1,067; if it looks soft full-screen, swap in a higher-resolution public-domain ISS aurora (for example "ISS-44 pass through Aurora australis", 4,928×3,280) and update the credits.
 
+## The shared world
+
+| Topic | Decision |
+|---|---|
+| Classes redefined (owner) | **3D:** full photorealistic games where you control the character. **Graphical:** the same picture, with one action for the player; the rest is animation, cutscene and scenery. Before this, Graphical meant 2D. |
+| One environment for both (owner) | Built first, on its own, as `src/world/`. Every Graphical and 3D game uses it. One line in the day file sets the weather. |
+| Time of day (owner) | The player's own clock, moving at real speed. It never runs faster during play. |
+| Target computer (owner) | Smooth on ordinary laptops with built-in graphics. Extras (reflections of nearby things, light shafts, finer clouds) switch on only when there's measured time to spare. |
+| Weather with no line | Picked from the date with odds for the season, the same for everyone. Mild northern climate. |
+| Where it is | Nowhere in particular, at 44° north. Sunrise, moon phase and stars are really worked out for that latitude and the player's clock. The player's location is never asked for. Summer time is ignored, so noon looks like noon. |
+| Night | Darker than day but always readable: moonlight is boosted well past real, and a faint glow remains on moonless nights. |
+| Fairness | Weather is the same for everyone; light isn't, because clocks differ. Light must never decide who does better, and wind that affects play comes from the day file, not from `world.wind`. |
+| Lightning | At most three soft pulses a strike. With reduced motion: one slow swell and no bolt. |
+| Engine | three.js 0.188 (MIT), used directly. Loaded only when a game opens. |
+| Northern lights | They hang ahead of the way the game faces, not always north, so nobody misses them. |
+| Stars | 5,080 real ones, from the Yale Bright Star Catalogue (public domain), packed by `scripts/make-stars.mjs`. Everything else in the sky is made in code. |
+
 ## Testing
 
 | Command | What it does |
@@ -84,6 +101,7 @@ Still to do: test on a real Mac in Chrome and Safari, windowed vs full screen, a
 | `npm test` | Vitest: no-dead-menus for both OSes (every menu bar, context, Dock and clock menu; every GlassPanes window menu, window menu, Start menu cascade, taskbar, desktop and item menu, in several states), settings tests (each System Configuration control, and each GlassPanes setting, changes stored state that something else reads), virtual file system, RTF reader/writer, day files. |
 | `npm run visual` | Playwright screenshots of every major surface of both OSes compared with `tests/visual/baseline` (start `npm run dev` first). `npm run visual:update` accepts changes. Baselines are taken on Linux with the DejaVu fallback font. Game screenshots are taken with reduced motion so they're stable. Note: text-only changes can fall under the 0.2% threshold. |
 | `tests/games.test.ts` | Game files (encoding, extension, saves), seeding, and each game's logic: Sorts' folder, Chesser's undo and lock-in, Autocomplete's clock and away rule. |
+| `tests/world.test.ts` | The weather line and its typos, changes through the day, seasonal odds, sun and moon times, and the frame-rate keeper. The picture itself is checked by eye at `/weather.html`. |
 | Overlay tool | Dev only: **Ctrl+Alt+O** lays a reference screenshot over the screen. Put screenshots in `reference/` (git-ignored) or pick a file. Alt-drag or arrow keys to align. |
 
 ## Deploying

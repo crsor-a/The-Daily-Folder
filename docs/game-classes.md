@@ -2,23 +2,25 @@
 
 What each class is, and how to build one properly. The class is an internal blueprint; players never see it. The process for making any game is in [making-a-game.md](making-a-game.md), the code steps are in [building-games.md](building-games.md).
 
-**How sure we are:** the Puzzle section comes from three finished games. The Graphical and 3D sections combine the owner's brief with a build plan nobody has tried yet. After the first game in each, correct this page with what actually happened.
+**How sure we are:** the Puzzle section comes from four finished games. The Graphical and 3D sections combine the owner's brief (Graphical was redefined on 2026-12-22) with a build plan nobody has tried yet. The shared world is built; no game uses it yet. After the first game in each class, correct this page with what actually happened.
 
 ## At a glance
 
 | | **Puzzle** | **Graphical** | **3D** |
 |---|---|---|---|
 | In a word | Think | Feel | Do |
-| Reference | Wordle: quiet and upscale | Krillion: one world, everywhere | A console sports game, one event long |
+| The picture | Clean layout | Photorealistic 3D | Photorealistic 3D |
+| You control | The answer | One action | The character |
+| Reference | Wordle: quiet and upscale | A film scene you have one job in | A console sports game, one event long |
 | The player's skill | Reasoning, noticing, reading people | Judgement, memory, timing, wit | Hands and eyes |
-| Impresses with | One perfect signature element | Animation and atmosphere | Light, detail and handling |
-| While playing | Calm, few moving parts | Always alive | Fully immersive |
+| Impresses with | One perfect signature element | Animation, camera and atmosphere | Light, detail and handling |
+| While playing | Calm, few moving parts | Always alive, framed for you | Fully immersive |
 | Uses the computer | Most | Its file and window | Its file and window |
-| Changes daily | The puzzle | The prompts or challenge | The course and the weather |
+| Changes daily | The puzzle | The challenge and the weather | The course and the weather |
 | Personal touch | None | None | Cosmetics, never advantages |
-| Effort | Smallest | Medium | Largest |
+| Effort | Smallest | Large | Largest |
 
-**Which class is it?** If you could play it on paper, it's Puzzle. If it needs motion and mood to be fun but not depth, it's Graphical. If the fun is controlling something in a space, it's 3D. When torn, ask what a screenshot would show: a clean layout, a scene, or a place.
+**Which class is it?** If you could play it on paper, it's Puzzle. If you do one thing in a scene, it's Graphical. If you control a character or vehicle in a space, it's 3D. A screenshot won't tell those two apart; your hands will.
 
 **True for all three:** the frame is from 2002 or 2009 and the game is from 2026. That contrast is the joke, so the inside must look genuinely current, never retro.
 
@@ -60,44 +62,57 @@ Aim as high as the idea honestly allows. Don't bolt file work onto a game that d
 
 ---
 
+## The shared world
+
+Graphical and 3D games don't make their own sky, light or weather. **`src/world/` does it for all of them:** sun, moon, stars, clouds, 21 kinds of weather, wet ground, puddles, snow, wind, lightning, and the sound of it. A game adds its objects and gets the rest.
+
+- **The weather is one line in the day file** (see [daily-content.md](daily-content.md#the-weather)). No line means the date picks something that suits the season, the same for everyone. Never the player's location.
+- **The time is the player's own clock.** Play at nine in the evening and it's dark. It doesn't speed up or loop; it moves exactly as fast as the evening outside.
+- **So a game must work at any hour, in anything.** Never rely on sunlight to show something that matters: give it a lamp. Try every game at noon, dusk and midnight, in rain, fog and snow.
+- **The same weather for everyone, not the same light.** Someone playing at noon sees further than someone at midnight, so light must never decide who does better. If wind or grip affects play, take it from the day file or a seeded roll, never from `world.wind`, which is for looks: it depends on the moment you happen to be playing.
+- **It has to run on an ordinary laptop with built-in graphics.** The kit watches the frame rate and draws less finely when it must, but it can't rescue a heavy scene. Budget per view, all in: about 250 draw calls and 500,000 triangles.
+
+How to use it: [building-games.md](building-games.md#using-the-shared-world). To look at it: `npm run dev`, then `/weather.html`.
+
+---
+
 ## Graphical
 
-**What it is.** A 2D game with exceptional attention to detail, where colour, animation and a game-like interface do what a third dimension would. Modern, lived-in, refined, iconic. **Hype fills in for depth.**
+**What it is.** The same photorealistic, three-dimensional picture as a 3D game, with **one thing for the player to do.** You don't walk around. You toast the marshmallow, throw the paper, hold the note. Everything else on screen (the place, the weather, the people, the objects) is animation, cutscene and scenery, and it's there to make that one action feel enormous.
 
-**It isn't** a puzzle with extra effects, a retro pixel tribute by default, or a plain form with a background picture.
+**It isn't** a 3D game with the walking taken out, a 2D game with nice art, or a puzzle with a pretty background.
 
-**One world, everywhere.** Pick a place or a mood, then make *everything* belong to it: name, icon, start button, score labels, loading, sounds, pointer, wording. Krillion shows the standard: a boat, a depth meter, "rarer answers sink deeper", and a button that says DIVE instead of Submit.
+**One action, done superbly**
+- Say it in a verb: *toast, throw, pour, tune.* If it takes two verbs, it's two games.
+- One input for it: a hold, a drag, an aim, a line of typing. Nothing else on screen asks to be clicked.
+- All the depth comes from doing that thing better, never from more things to do.
+- The camera belongs to us. That's the freedom a 3D game doesn't have, so use it: hold on the detail that matters, cut away at the right moment, and frame every shot like a film.
 
-Test it: cover the name. Could someone guess the theme from the buttons alone? If a button still says "Submit" or "Next", it isn't finished.
+**One world, everywhere.** Pick a place, then make *everything* belong to it: name, icon, start button, score labels, loading, sounds, pointer, wording. Krillion shows the standard: a boat, a depth meter, "rarer answers sink deeper", and a button that says DIVE instead of Submit. Test it: cover the name. Could someone guess the theme from the buttons alone?
 
-**Animation is the main ingredient**
-- **The scene is never still.** Something drifts, flickers or breathes, slowly enough not to distract.
-- **Every action gets a reaction** within a tenth of a second, bigger than it needs to be: squash, bounce, particles, a flash of light, a shake.
-- **Screens change like scenes, not pages.** Dive, zoom, wipe, fall.
-- **Build up, then release.** A held beat before something lands beats speed.
-- **Layers:** far background, middle, play area, near foreground, light on top. Move them at different speeds.
+**What's moving**
+- **The scene is never still.** The weather does much of this for you: grass, cloud shadows, rain on the glass.
+- **The action gets an answer** within a tenth of a second, from the thing itself: the paper flexes, the sugar bubbles, the rope creaks.
+- **Cutscenes are short and skippable:** two to five seconds to open, a beat between rounds, one good last shot.
 - **Two or three big moments** at most per game. If everything is dramatic, nothing is.
 
-**Colour and light:** a bold palette of three to five colours with one hot accent. Use glow, gradients, grain and shadow deliberately. It should be recognizable from a thumbnail.
-
-**Interface:** gamified, with chunky counters, dials, meters and lights that live in the world. Text must stay readable over all of it.
+**Interface:** as little as the action needs, and part of the place where possible (a dial on the oven, not a bar in the corner). Words and buttons are real HTML above the picture.
 
 **Pace:** quick rounds. A typical shape is five to ten rounds of 15–30 seconds with the energy rising, and a clear sense of "round 4 of 7".
 
 **Keeping the no-verdict rule when everything wants to celebrate:** celebrate the *act*, never the *answer*. The jar can rattle and the ticket can print with full drama, identically for a great guess and an awful one. If the effect differs, it's a verdict. Physical results are fine to show: where the paper landed is a fact.
 
 **Build notes**
-- Start with CSS, SVG and the Web Animations API. Move the play area to a canvas once there are hundreds of moving things or real physics.
-- Keep words and buttons as real HTML above the canvas, so they stay sharp and reachable by keyboard.
-- Draw the art in code or make original images. Never stock art that looks like stock.
-- Target 60 frames a second. Animate position, scale and opacity; avoid animating blur or layout.
-- Reduced motion: keep the look, swap movement for fades.
+- Everything under [The shared world](#the-shared-world) and the engine, asset and clean-up notes under [3D](#3d) applies here too.
+- With a fixed camera you know exactly what will be seen. Spend the detail there and leave out what's behind the lens.
+- Scenes made in code are fine; so are original or properly licensed models.
 - Window: the largest that fits the limits in [making-a-game.md](making-a-game.md), usually wider than tall.
 
 **Checklist before showing it**
-- [ ] A still screenshot looks like a poster
+- [ ] The whole game fits in one verb
+- [ ] A still screenshot could pass for a film frame
+- [ ] It looks right in at least a clear noon, a wet night and snow
 - [ ] The theme shows in every label, sound and shape
-- [ ] Nothing on screen is ever completely static
 - [ ] The best and worst answers get exactly the same reaction
 - [ ] It's fun with the sound off, and better with it on
 
@@ -126,13 +141,9 @@ Test it: cover the name. Could someone guess the theme from the buttons alone? I
 - **Real materials:** roughness, wear, wetness, glass that bends light.
 - **Life in the details:** blown leaves, waving grass, dust, smoke, birds, flags, ripples.
 - **Everything close to the camera is excellent.** The distance can be simple.
-- **Don't be shy about the player's computer.** Aim high, then add an automatic step down (lower resolution, shorter grass) if the frame rate drops, so it never becomes unplayable. Quality steps must never change what the player can see that matters.
+- **Ordinary laptops come first.** It should run smoothly on built-in graphics. Extras switch on only when a computer has time to spare. Quality steps must never change what the player can see that matters.
 
-**Weather, for outdoor games**
-- Sun, cloud, rain, thunderstorm, snow, sleet, hail, fog, wind.
-- **Chosen from the date alone,** using believable odds for the season (snow in winter, storms in summer). Never the player's location. Default: a mild northern climate.
-- It changes the world: wet ground reflects, snow settles, puddles ripple, grass leans with the real wind, the light goes flat before a storm.
-- If it affects play (wind on an arrow, grip on a road), show it clearly in the world and as a small readout.
+**Light and weather** come from [the shared world](#the-shared-world). If the weather affects play (wind on an arrow, grip on a road), show it clearly in the world and as a small readout.
 
 **Screens**
 1. **Home:** the real scene, live, with a slow camera. Title, Start, Customize, today's conditions.
@@ -151,14 +162,14 @@ Test it: cover the name. Could someone guess the theme from the buttons alone? I
 - **Engine: three.js** (MIT licence), used directly. Its popular React wrapper only supports our React version in its older release line. Load all of it only when the game opens.
 - Structure: a plain simulation with no drawing in it (easy to test), a renderer that shows it, and React only for menus and overlays.
 - **Assets:** made in code, original, or licensed for this use (CC0 is safest) and credited. Compress models and textures. Aim for under about 15 MB per game, with a proper loading screen in the game's own style.
-- **Minimized games keep running** because the window stays loaded. Stop drawing and pause when it's hidden.
+- **Minimized games keep running** because the window stays loaded. `WorldView` stops the drawing and the sound by itself; pausing the game is yours.
 - **Clean up on close:** free the graphics memory. Development mode opens every window twice, so leaks show up quickly.
 - Our test browser can run 3D, but in slow software mode. It can prove the game works and take screenshots; it **can't** judge smoothness. Say so when reporting.
-- Handle a computer without 3D support with a clear in-world message.
+- A computer without 3D support gets a plain message from `WorldView`. The game's file must still be able to be opened and closed.
 
-**Build order:** control in a grey room → one full round → pause, resume and save → light and materials → the world and its life → weather → customization → home and finish → sound → step-downs.
+**Build order:** control in a grey room → one full round → pause, resume and save → materials → the place and its life → check every weather and hour → customization → home and finish → sound → trim it for slow laptops.
 
-**The first 3D game also builds shared parts:** the loop, controls, weather, cosmetics storage, pause with 3-2-1, and quality steps. Put them in `src/games/three/` for the next one.
+**The first 3D game also builds shared parts:** controls, cosmetics storage, and pause with 3-2-1. Put them beside the shared world for the next one.
 
 **Checklist before showing it**
 - [ ] A stranger plays well within ten seconds

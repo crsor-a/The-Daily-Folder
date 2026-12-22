@@ -9,6 +9,7 @@ For whoever (or whatever) writes the daily puzzles. Game code never changes from
 | Field | What it does |
 |---|---|
 | `games` | Puzzle data per game in today's lineup. A game that isn't here isn't playable today |
+| `weather` | One line that sets the weather in every Graphical and 3D game. See [The weather](#the-weather). Left out, the date picks it |
 | `number` | The day's number, once there's a start date ("Sorts for Day 132"). Until then games use the date |
 | `notification` | The "files are here" text |
 | `tasks` | `[{ name, content, hideExt? }]`, plain files dropped into Tasks |
@@ -22,6 +23,40 @@ For whoever (or whatever) writes the daily puzzles. Game code never changes from
 The spirit is NYT Games plus Google Doodles: a new wallpaper, "Happy last day of finals" on a sticky note, patch notes for something that didn't need patching.
 
 **Lineup goal:** six games, 2 of each class. Nothing enforces this yet, and only Puzzle games exist so far.
+
+## The weather
+
+One line changes the sky, light, ground and air in every Graphical and 3D game that day:
+
+```json
+"weather": "thunderstorm"
+```
+
+It can change as the day goes on. Each time is the player's own clock, and a change takes 40 minutes to roll in:
+
+```json
+"weather": ["fog", "10:00 fair", "17:00 thunderstorm"]
+```
+
+And any amount can be adjusted (the full list, with units, is `Conditions` in `src/world/conditions.ts`):
+
+```json
+"weather": "rain wind=14 fog=3"
+```
+
+| | Kinds |
+|---|---|
+| Dry | `clear` `fair` `cloudy` `overcast` `windy` `heatwave` `duststorm` |
+| Low and still | `mist` `fog` `frost` (northern lights at night) |
+| Wet | `drizzle` `rain` `downpour` `thunderstorm` `hail` `sunshower` (rainbow when the sun is low) `clearing` |
+| Cold | `sleet` `flurries` `snow` `blizzard` |
+
+- **Leave it out most days.** The date then picks something that suits the season, the same for everyone. Write a line when the day wants a mood.
+- **Day and night aren't set here.** They follow each player's own clock.
+- **Mind the season.** Snow in July is a joke you can make once.
+- **A typo fails the day-file test.** If one ever got through, the game would use the season's weather instead of breaking.
+
+To see a line before using it: `npm run dev`, open `/weather.html`, and type it in.
 
 ## Checking and previewing
 
