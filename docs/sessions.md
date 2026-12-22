@@ -4,6 +4,13 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-22: Teardown look researched for Crawford (no plan yet)
+
+- **Done:** four research reports in [library/research/teardown-look](library/research/teardown-look/README.md). No code changed.
+- **Owner's direction:** likes Teardown's realistic light, rich ground textures and playful buildings. When Crawford is planned, **leave people out completely for now**; they get settled later.
+- **Next:** wait for the owner to ask for the reproduction plan. They asked to hold it.
+- **Not checked:** no test image or speed test exists in this style.
+
 ## 2026-12-22: Crawford started, then paused (people kit, indoors mode)
 
 **Paused by the owner to look at Teardown; the visual direction (realistic or voxel guests) is undecided. Crawford is not playable and not registered as a game.**
