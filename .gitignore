@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-weather
 reference/
 tests/visual/__diff__
 *.log

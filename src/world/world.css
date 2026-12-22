@@ -1,0 +1,10 @@
+/* The frame around a drawn world: a quiet loading line, and a plain message when 3D isn't available. */
+.world { position: relative; width: 100%; height: 100%; overflow: hidden; background: #1b2329; color: #eef2f4; font-family: 'Inter Variable', system-ui, sans-serif; }
+.world-picture { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s ease; }
+.world[data-phase='ready'] .world-picture { opacity: 1; }
+.world-wait { position: absolute; left: 50%; top: 50%; width: 132px; height: 2px; margin-left: -66px; border-radius: 2px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
+.world-wait i { display: block; height: 100%; background: rgb(255 255 255 / 0.75); transform-origin: left; transition: transform 0.25s linear; }
+.world-sorry { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 12%; text-align: center; font-size: 14px; line-height: 1.5; }
+.world-sorry b { font-size: 17px; font-weight: 600; }
+.world-sorry p { max-width: 42ch; margin: 8px 0 0; color: #b4c0c7; }
+@media (prefers-reduced-motion: reduce) { .world-picture { transition: none; } }

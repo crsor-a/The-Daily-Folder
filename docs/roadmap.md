@@ -23,22 +23,23 @@ Items marked *(suggested)* were added while writing this plan and haven't been c
 | Class | Built | Target |
 |---|---|---|
 | Puzzle | Sorts, Chesser, Autocomplete, Pretenses | **4. Done** |
-| Graphical | none | 3 or more *(suggested)* |
+| Graphical | none | 4 |
 | 3D | none | 3 or more *(suggested)* |
 
 A day uses 2 of each class, so 3 is the least that gives a real rotation.
 
 **Order:**
 1. ~~The fourth puzzle~~ (Pretenses).
-2. **Next:** the first Graphical and 3D games. The first of each also sets up shared groundwork:
-   - **3D:** choose the engine; build a shared base for lighting, controls, the date-seeded weather, cosmetic customization that carries over between days, and pausing with a 3-2-1. Check that download size and frame rate are acceptable before building a second one.
-   - **Graphical:** shared animation and effects helpers, taken from the first game once it works rather than designed in advance.
-3. The rest of both classes.
-4. A polish pass over the older games, once the newest ones have raised the bar *(suggested)*.
+2. ~~The shared world~~: sky, light, weather and day and night for every Graphical and 3D game ([Environment Engine](environment-engine.md), 2026-12-22). The owner ran the weather range on their own computer and got 60 frames a second in every view. Which computer that was isn't written down yet, so the slowest laptop it suits is still unknown *(ask, or test one with built-in graphics)*.
+3. **Next:** four Graphical games, one chat each. The owner hasn't picked which. The first one proves the shared world inside a real game window on both computers.
+4. The first 3D game. It also sets up controls, cosmetic customization that carries over between days, and pausing with a 3-2-1.
+5. The rest of both classes.
+6. A polish pass over the older games, once the newest ones have raised the bar *(suggested)*.
 
 **Small fixes to make along the way:**
 - Autocomplete's sample chats give the best reply as option 1 in 13 of 15 turns, and never as option 3. Shuffle them, and consider having the game shuffle.
 - In Chesser and Autocomplete, deleting the file and then using File ▸ Save saves to a new file, but the window doesn't notice, and saving again makes another. Pretenses remembers the file it saved to; do the same.
+- Autocomplete on GlassPanes: the messenger screen runs about 20 pixels past the bottom of its window.
 - Chesser's sample boards are all mate in one and nearly empty. Use richer ones.
 
 **Done when:**
@@ -133,7 +134,7 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 
 **How:**
 1. **Automated:** every existing check, plus a scripted full day on both computers in Chrome, Safari, Firefox and Edge. Only Chromium has been tested so far.
-2. **By hand:** a written checklist for each area. Include listening to every sound, since none has ever been checked by ear.
+2. **By hand:** a written checklist for each area. Include listening to every sound, since none has ever been checked by ear (the weather's were measured for level and clipping, not heard).
 3. **Playtests:** watch people play without helping them. Include some who don't play chess, some who don't text much, and some who are too young to remember these computers.
 4. **A trial run:** a small group plays the bot's days for two weeks or more, for real.
 5. **Tune:** feed solve rates and times back into the difficulty pages.

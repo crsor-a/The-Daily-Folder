@@ -11,6 +11,7 @@ Both share one file system, one account and one history, so files you leave on o
 - The games and the rules they follow: [docs/games.md](docs/games.md)
 - Making a game: [docs/making-a-game.md](docs/making-a-game.md), and the [three classes](docs/game-classes.md)
 - The code side of adding one: [docs/building-games.md](docs/building-games.md)
+- The sky, weather and light in Graphical and 3D games: [docs/environment-engine.md](docs/environment-engine.md)
 - Writing a day's puzzles: [docs/daily-content.md](docs/daily-content.md)
 - The plan from here to launch: [docs/roadmap.md](docs/roadmap.md)
 - Decisions, status and how things are tested: [docs/decisions.md](docs/decisions.md)
@@ -45,6 +46,7 @@ src/
 ├─ menus/           menus as data, menu rendering, shortcut matching
 ├─ ui/              transient UI state: alerts, context menus, drag
 ├─ games/           the games (Sorts, Chesser, Autocomplete, Pretenses), shared by both shells
+├─ world/           the Environment Engine: sky, weather, light and time for Graphical and 3D games
 ├─ sites/           submitfolder.org, shared by Sahara and Internet Ruminator
 └─ shells/
    ├─ fruitx/       theme, icons, session, menu bar, Dock, desktop, windows, dialogs, system, apps

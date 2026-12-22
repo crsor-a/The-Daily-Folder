@@ -1,0 +1,287 @@
+# The Daily Folder Environment Engine
+
+The master reference for the sky, weather, light and time of day in every Graphical and 3D game. The code is `src/world/`. Other docs call it **the shared world**; it's the same thing.
+
+| If you want to | Go to |
+|---|---|
+| Use it in a game | [Plugging in](#plugging-in-a-game) |
+| Set a day's weather | [daily-content.md](daily-content.md#the-weather) |
+| Know what it demands of a game's design | [game-classes.md](game-classes.md#the-shared-world) |
+| Know why it is the way it is | [decisions.md](decisions.md#the-shared-world) |
+| Change the engine itself | [How it works](#how-it-works) onward |
+
+**Status (2026-12-22):** built and tried in a game window on both computers. No game uses it yet. See [Limits and what's untested](#limits-and-whats-untested).
+
+## The promises
+
+Don't break these when changing it.
+
+1. **One line in the day file sets the weather.** No line, and the date picks. Never the player's location.
+2. **Time of day is the player's own clock,** at real speed.
+3. **Same weather for everyone.** Quality settings change how finely things are drawn, never what is there.
+4. **Smooth on an ordinary laptop with built-in graphics.** Extras wait for measured spare time.
+5. **Games never add their own sun, sky, fog or ambient light.**
+6. **Nothing heavy loads until a game opens,** and closing it frees the graphics memory.
+
+---
+
+## Plugging in a game
+
+`WorldView` is the only component a game needs. Import it from `WorldView.tsx`, not from `index.ts`, which loads three.js straight away.
+
+```tsx
+import { WorldView } from '../../world/WorldView';
+
+<WorldView label="A frozen lake at the edge of a village" facing={200} sounds={host.sounds} paused={paused}
+  build={(world) => import('./scene').then((m) => m.build(world))}>
+  {/* buttons and words, as ordinary HTML on top */}
+</WorldView>
+```
+
+```ts
+// scene.ts: plain three.js. Loaded only when the game opens.
+import * as THREE from 'three';
+import type { World } from '../../world';
+
+export function build(world: World) {
+  world.focus(0, 0, 25);                          // shadows and rain shelter cover 25 m around here
+  const ground = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap }));
+  ground.receiveShadow = true;
+  world.add(ground);
+  world.lamp({ x: 2, y: 4.5, z: 0 }, 2000);       // a street lamp: on at dusk, and in dark weather
+  world.camera.position.set(0, 1.6, 6);
+  return world.onFrame((t, dt) => { /* move things */ });   // whatever build returns is called on close
+}
+```
+
+### `WorldView` props
+
+| Prop | What it does |
+|---|---|
+| `build(world)` | Adds the game's objects and aims the camera. May be async. May return a clean-up function |
+| `label` | What the picture shows, for screen readers |
+| `facing` | Which way −z points: 0 north, 180 south (the noon sun), 270 west (the sunset) |
+| `sounds` | Pass `host.sounds`. Left out, it's silent |
+| `paused` | Holds the picture still and quiet |
+| `className`, `children` | Styling, and anything drawn on top once it's ready |
+
+It also shows the loading line, stops drawing and sound when the window is minimized or hidden, honours reduced motion, rebuilds up to twice if the graphics driver restarts, and shows a plain message when 3D isn't available. It does **not** stop the game's own timers.
+
+It reads the weather line and the seed once, when it opens. A game left open past midnight keeps its own day's sky.
+
+### What `world` offers
+
+| Member | Use |
+|---|---|
+| `scene`, `camera`, `add(...)` | Ordinary three.js |
+| `onFrame((t, dt) => …)` | Runs before each frame. Returns a function that removes it |
+| `focus(x, z, radius, ground)` | The area with sharp shadows and rain shelter. Starts at 34 m around the origin. Smaller is sharper. Move it with the player |
+| `lamp(position, candela, colour, auto)` | A light. A street lamp is about 2,000. `auto` turns it on at dusk and in dark weather |
+| `glow(material, nits, auto)` | Makes a material shine. A lit window is about 300, a bulb 20,000 |
+| `cut()` | Call after jumping the camera, so the last view doesn't smear into this one |
+| `strike(km, bearing)` | Lightning on cue. Bearing is clockwise from −z |
+| `setWeather(line, seconds)` | For cutscenes. Without `seconds` it changes at once |
+| `wind` | Direction and speed right now, **for looks only** |
+| `exposure` | Nudges brightness, in stops |
+| `now` | Time, weather, sun and moon, brightness in lux, quality, frame rate |
+| `setClock`, `setConditions`, `quality`, `settle(frames)` | For previews and tests, not games |
+
+`WorldView` calls `start`, `pause` and `dispose`; games shouldn't. `dispose` also frees every geometry, material and texture in the scene, so don't share those with another open game.
+
+### Materials and hints
+
+Every `MeshStandardMaterial` and `MeshPhysicalMaterial` in the scene is patched before its first draw: it gets wet, holds puddles and snow, and sits in the fog. **Other material types aren't,** so they'll ignore the weather and the air.
+
+Set a hint **before the first frame** with `material.userData.weather = { puddles: 0 }`:
+
+| Hint | What it does |
+|---|---|
+| `soak` | 0–1, how much rain darkens it. Guessed from roughness if left out |
+| `puddles`, `snow` | 0–1, how readily water stands or snow lies on it |
+| `sway` | Metres the top moves in strong wind: grass, leaves, cloth |
+| `leaf` | Sunlight glows through it |
+| `water` | A lake or sea: waves, rings from the rain, ice in the cold |
+| `dry` | Weather never touches it: indoors, screens |
+
+Three more go elsewhere:
+
+| Hint | Where | What it does |
+|---|---|---|
+| `userData.far = true` | The material | Distant hills: cheaper, and the sun sets behind their outline. The outline is measured from the `focus` point when they first appear, so call `focus` first. Instanced meshes don't count towards it |
+| `userData.weather = { shelter: false }` | The object | Rain falls straight through it. By default anything that casts or receives shadows keeps rain off |
+| `userData.weather = { thin: true }` | An `InstancedMesh` | Slower computers may draw fewer. Never on anything that matters to play |
+
+### Rules for scenes
+
+- **Real units:** metres, +y up, −z ahead.
+- **Believable colours:** fresh snow about 0.85, asphalt 0.08, nothing pure black or white.
+- **Budget:** about 250 draw calls and 500,000 triangles in view, all in.
+- **Never let `world.wind`, light or visibility decide a result.** They depend on when someone plays. Wind that affects play comes from the day file or a seeded roll.
+- **Light what matters.** Someone will play at midnight in fog.
+
+### Checking a scene
+
+Add these to the address while developing. The real site ignores them: `?weather=snow&clock=21:30&quality=low`
+
+- Noon, dusk and midnight; clear, heavy rain, fog and snow; `quality=low`
+- Minimize and restore. Open and close five times and watch the memory
+- `window.__world` is the live world in development
+
+---
+
+## The weather line
+
+[daily-content.md](daily-content.md#the-weather) explains how to write one. The exact rules, from `forecast.ts`:
+
+```
+line   = spell, or a list of spells
+spell  = [HH:MM] kind [amount=number …]
+```
+
+- **Times** are the player's clock and must go upwards. The first spell also covers everything before it.
+- **Changes** take 40 minutes, starting at the time given.
+- **Amounts** replace the preset's own. Below zero becomes zero, but there's **no upper limit**, so check large numbers by eye.
+- **Any mistake makes the whole line invalid.** `parseWeather` returns null, `tests/days.test.ts` fails, and a running game falls back to the season.
+- **No line:** `seasonalWeather(day)` rolls against odds for winter, spring, summer or autumn, seeded by the date.
+
+### The amounts
+
+`Conditions` in `conditions.ts` is what weather *is*. Everything else only reads these numbers.
+
+| Group | Amounts |
+|---|---|
+| Clouds | `cover` 0–1 · `build` 0 flat, 0.5 heaped, 1 storm towers · `base` km up · `deep` km thick · `thick` 0–2, how solid · `wisps` 0–1, high ice cloud |
+| Air | `haze` × clean air (1 is normal) · `fog` per km (4 hides things past about 1 km) · `fogTop` metres over which it thins · `dust` 0–1 · `heat` 0–1, shimmer |
+| Falling | `rain`, `snow`, `hail`, `leaves`, each 0–1 |
+| Ground | `wet`, `puddles`, `settled` (lying snow), `frost`, each 0–1 |
+| Movement | `wind` m/s · `gusts` 0–1 · `lightning` strikes a minute |
+| Rare sights | `aurora` 0–1, night only · `rainbow` 0–1, opposite a low sun |
+
+### Adding a kind of weather
+
+1. Add a row to `WEATHER` in `conditions.ts`. List only what differs from calm.
+2. Add it to the seasons it suits in `forecast.ts`. **This changes what past and future dates without a line roll,** so avoid it after launch or accept the reshuffle.
+3. Add it to the table in [daily-content.md](daily-content.md#the-weather).
+4. Look at it at noon, dusk and night at `/weather.html`. The button appears by itself.
+5. Run the tests. They check every kind automatically.
+
+Adding a new *amount* also means adding it to `CALM`, then reading it in `World.read()`.
+
+---
+
+## How it works
+
+### The files
+
+| File | Job |
+|---|---|
+| `WorldView.tsx`, `world.css` | The React wrapper games use |
+| `index.ts` | Exports for code that already loads three.js |
+| `world.ts` | `World`: owns everything, works out each moment, draws each frame |
+| `conditions.ts`, `forecast.ts` | Kinds of weather; the line, the seasons and the changeovers. No three.js |
+| `almanac.ts` | Sun, moon and stars for a clock time. No three.js |
+| `sky.ts` | Air, clouds, stars, moon, aurora, and measuring the light they give |
+| `surfaces.ts` | Patches materials: wet, puddles, snow, frost, water, sway |
+| `falling.ts` | Rain, splashes, snow, hail, leaves, grit, motes and fireflies |
+| `lightning.ts`, `ambience.ts` | Strikes; live-made sound, including thunder |
+| `finish.ts` | Contact shadows, light shafts, bloom, rainbow, heat shimmer, film colour |
+| `quality.ts` | The four levels, and the governor that picks between them |
+| `glsl.ts`, `pass.ts` | Shared shader code; the full-screen drawing helper |
+| `stars.data.ts` | 5,080 real stars, packed by `scripts/make-stars.mjs`. Don't edit by hand |
+| `range/`, `/weather.html` | The test page |
+
+### One frame
+
+`World.step(dt)`:
+
+1. Run the game's `onFrame` functions.
+2. `adopt()`: patch any new materials.
+3. `read()`: turn the clock and the weather into sun, moon, wind, exposure and lamps. All on the processor.
+4. Sky: refresh what's stale, then draw a sixteenth of the cloud picture and reuse the rest.
+5. Refresh shadows (every 1, 2 or 4 frames, by quality) and the shelter map (every 40).
+6. Draw the scene, then the finishing passes.
+
+### The light
+
+- **One unit is noon sunlight,** about 100,000 lux. Lamps and glows are converted from candela and nits.
+- **One directional light does everything:** the sun, the moon, or a lightning flash, whichever leads. So a flash throws real shadows for free.
+- **The sky lights the scene.** A small cube of the sky (64 pixels a side) is redrawn one face per frame, about every 2.5 seconds. It gives the reflections and the ambient light, and measures how much sun gets through.
+- **Exposure follows that measurement,** as a camera would, but lets night stay darker than day. Moonlight is boosted, and moonless nights keep a faint glow.
+- **White balance** corrects grey days more than colourful ones, and is capped. If a scene needs more than the cap, the light itself is wrong: fix that instead.
+
+### The sky
+
+- **Air:** scattering tables after Hillaire (2020), driven by `haze` and `dust`.
+- **Clouds:** real volumes, drawn from a 3D noise texture made at load.
+- **Sun, moon and stars:** real positions for 44° north at the player's clock time. Summer time is taken off, so noon looks like noon.
+- **Aurora:** three folded curtains, worked out exactly where they cross each line of sight. It hangs ahead of `facing`, not always north.
+
+### The ground
+
+- **Shelter:** a picture of the scene from above tells rain and snow what's under a roof.
+- **Puddles** gather on flat, open ground. **Snow** lies on whatever faces up.
+- **Falling things** are worked out by the graphics chip from time alone, so there's no list of raindrops to update.
+
+### Lightning and sound
+
+- At most three soft pulses a strike. With reduced motion: one slow swell and no bolt. **Keep it that way;** it's there for people with photosensitive epilepsy.
+- Thunder arrives late by distance, at the speed of sound.
+- All sound is made live, with no audio files. Browsers keep it silent until the first click.
+
+### Seeds and fairness
+
+The day seeds the clouds' starting point, wind direction, lightning and the aurora's shape. But they then move with time since the game opened, so two players won't see identical clouds at the same moment. That's fine for scenery and wrong for scoring.
+
+---
+
+## Speed
+
+| Level | Most pixels drawn | Shadow map | Particles | Extras |
+|---|---|---|---|---|
+| `low` | 420,000 | 1024 | 45% | No contact shadows |
+| `standard` | 850,000 | 2048 | 75% | Contact shadows |
+| `rich` | 1,000,000 | 2048 | 100% | Also nearby reflections and light shafts |
+| `high` | 2,300,000 | 2048 | 100% | The same, with the finest clouds |
+
+- **Starting level** is guessed from the graphics chip's name. Built-in graphics start at `standard`.
+- **The governor** steps down when frames stay slower than about 50 a second: fewer pixels first, then a level. It steps up only when the browser can report graphics time and there's plenty spare.
+- **If drawing less doesn't help,** something else is setting the pace (a battery saver, a 30 Hz screen), so it puts the picture back.
+- **Several very slow frames in a row count.** One long gap doesn't; that's just the tab having been away.
+
+Measured by the owner on their own computer: 60 frames a second in every view. Which computer isn't recorded.
+
+## The test page
+
+- **`/weather.html`** (with `npm run dev`): any weather, time, date and quality, with a frame-rate meter.
+- **`npm run weather`** packs it into `dist-weather/index.html`, one file that opens on any computer. It isn't part of the site.
+- **Stills for screenshots:** `?still=1` with `w` weather, `t` HH:MM, `d` date, `v` view, `f` facing, `q` quality, `seed`, `bare=1` (sky only). Wait for `window.ready`, call `world.settle(18)`, then read `world.canvas.toDataURL()`.
+
+## Testing a change
+
+`tests/world.test.ts` covers the line, the seasons, the almanac and the governor. **Nothing automatic checks the picture.** After touching anything visual, look at:
+
+- a clear noon, a clear sunset and a moonless night
+- **snow or rain within half an hour of sunset,** where colour goes wrong first
+- fog with a lamp lit, and `frost` at night
+- both `low` and `high`
+
+Our test browser draws in software at a few frames a second. It proves things work; it says nothing about speed.
+
+## Traps
+
+- **Upgrading three.js can break the materials.** `surfaces.ts` swaps pieces of its built-in shaders by name. If a piece is renamed, the swap silently does nothing; only the light loop prints a warning. Keep to 0.188, or recheck every weather after moving.
+- **Colour bugs hide behind white balance.** Cloudy sunsets once came out as grey clay under a blue filter because solid cloud was lit pure red. Look at the measured light (`world.sky.sh` in the console) before adjusting colour.
+- **A copied canvas is blank** unless it draws first. `World` replaces `canvas.toDataURL` so minimizing works. Keep that.
+- **A new object that ignores rain or fog** is probably using the wrong material type.
+
+## Limits and what's untested
+
+- Puddles don't reflect a lightning flash; the sky reflection updates too slowly.
+- Only the four nearest lamps make fog glow. Lamps reach 45 m.
+- Shadows and shelter exist only inside the `focus` area.
+- Rain shelter comes from straight above, so sideways rain is only approximated.
+- **Not tested:** a computer known to have built-in graphics, Safari, Firefox, Windows (where the first load may be slower), and the sounds by ear.
+
+## Credits
+
+Star positions: Yale Bright Star Catalogue (public domain), via [brettonw/YaleBrightStarCatalog](https://github.com/brettonw/YaleBrightStarCatalog) (MIT). Engine: [three.js](https://threejs.org) (MIT). Everything else is made in code.

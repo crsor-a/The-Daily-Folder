@@ -53,10 +53,16 @@ You get these for free from the hosts: the program in both OSes, the launch gate
 
 - Scope all CSS under one short class (`.sx`, `.cz`, `.ac`). GlassPanes styles bare `h1`–`h3`, so double the selector where that matters (`.cz .cz-title`).
 - Give each game its own type, palette and single signature element. Fonts must be openly licensed and imported by the view, so they load only with the game.
-- Put the spectacle on the start and finish pages; keep play itself calm. (3D and Graphical games will differ.)
+- Put the spectacle on the start and finish pages; keep play itself calm. (Graphical and 3D games differ: see [game-classes.md](game-classes.md).)
 - Respect `prefers-reduced-motion`: jump to the final state.
 - Sounds are synthesized, original, and only play when `host.sounds()` is true.
 - No dead UI: don't draw a control that does nothing.
+
+## Using the shared world
+
+Every Graphical and 3D game gets its sky, weather, light and time of day from the **Environment Engine** (`src/world/`). Wrap the game in `WorldView`, add ordinary three.js objects, and never make a second sun, sky or fog.
+
+The example to copy, every hint and method, and what to check are in **[environment-engine.md](environment-engine.md#plugging-in-a-game)**. The design rules that come with it are in [game-classes.md](game-classes.md#the-shared-world).
 
 ## Traps we already hit
 
@@ -67,6 +73,8 @@ You get these for free from the hosts: the program in both OSes, the launch gate
 - **Descendant selectors catch shared parts.** `.row span { flex: 1 }` also stretched the avatars.
 - **Adding a game file changes other screenshots**, because Tasks and submitfolder.org list it. Check each difference, keep the real ones, restore noise (Task Manager's CPU figure, Startup Disk's countdown).
 - **Short screens shrink the window.** A game's inside can be about 565 pixels tall. Chesser's buttons were cut off there until its board learned to shrink.
-- **Minimized windows stay loaded,** so loops and timers keep going. Pause them yourself.
+- **Minimized windows stay loaded,** so loops and timers keep going. Pause them yourself. (`WorldView` stops its own drawing and sound, not your timers.)
+- **A drawn picture vanishes when copied.** Minimizing photographs the window, and a WebGL canvas comes out blank unless it draws again first. The shared world handles it; a canvas of your own must too.
+- **Our test browser draws 3D in software,** at a few frames a second. It can prove a scene works and take pictures. It can't tell you whether it's smooth.
 - **Global shortcuts listen on the window.** Call `stopPropagation` on keys your game uses.
 - **Pick files by name in scripts,** not by position.
