@@ -28,6 +28,7 @@ for n, x in LIFTS.items():
     s.lamp('base', 'area', (x, F + H - .02, WALL - .06), (0, -1, 0), (1.0, .05), 14, 2700)
 f.box(-6.09, -6.01, F + 1.0, F + 1.2, .03, .05, 'bronze'); f.box(-6.06, -6.04, F + 1.09, F + 1.11, .05, .06, 'lens')
 s.extra['lifts'] = {k: [x, F, WALL] for k, x in LIFTS.items()}; s.lamp('lift', 'area', (LIFTS['A'], F + H + .05, WALL - 1.05), (0, -1, 0), (1.0, .9), 700); s.hide['lift'] = ['liftA0', 'liftA1']
+s.lamp('base', 'area', (LIFTS['B'], F + H + .05, WALL - 1.05), (0, -1, 0), (1.0, .9), 320, 2700)   # the other cab: always lit, and shut in behind its doors
 
 # ——— right: one great book-matched stone, a lit wine wall, and the dining-room doors ———
 D = 6.45; DH = 2.9; v = s.vol((IN - .15, F, WALL - 2.5), (W, TOP + .3, WALL + .12), B, shell=True); v.box((IN, F, WALL - 2.5), (W, TOP + .3, WALL), M['hero']); f = Face(v, 'z', WALL, 1); wx0, wx1, wy0, wy1 = IN + .16, IN + 1.06, F + .24, F + 3.4

@@ -84,5 +84,6 @@ The example to copy, every hint and method, and what to check are in **[environm
 - **Minimized windows stay loaded,** so loops and timers keep going. Pause them yourself. (`WorldView` stops its own drawing and sound, not your timers.)
 - **A drawn picture vanishes when copied.** Minimizing photographs the window, and a WebGL canvas comes out blank unless it draws again first. The shared world handles it; a canvas of your own must too.
 - **Our test browser draws 3D in software,** at a few frames a second. It can prove a scene works and take pictures. It can't tell you whether it's smooth.
+- **Old buttons outlive their screen.** After `setState` from a timer, the previous buttons stay clickable until React draws, which is long on a slow computer. Crawford lost its tablet for a whole minute that way. Keep where the game really is in a ref, and check it in every click (`screen` in `CrawfordView.tsx`). Play through once with the processor swamped.
 - **Global shortcuts listen on the window.** Call `stopPropagation` on keys your game uses.
 - **Pick files by name in scripts,** not by position.
