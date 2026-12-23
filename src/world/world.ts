@@ -178,6 +178,9 @@ export class World {
   /** Exact conditions, for previews. */
   setConditions(c: Conditions | null) { this.override = c; }
   setClock(clock: () => Date) { this.clock = clock; this.jump(); }
+  /** For a game with a clock of its own. day: 0 is the day being played, 1 the day after. hour: 0 to 24, with fractions. Call it every frame to run time forwards, at any speed; nothing jumps.
+   *  The weather follows, and day 1 has the same weather line as day 0. */
+  at(day: number, hour: number) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + day); const t = d.getTime() + hour * 3600e3; this.clock = () => new Date(t); }
   /** Call after moving the camera somewhere else in one go. */
   cut() { this.sky.cut(); this.count = 0; }
   strike(km?: number, bearing?: number) { this.lightning.strike(this.t, km, bearing); }
