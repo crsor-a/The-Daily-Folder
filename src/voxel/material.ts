@@ -133,3 +133,16 @@ export function blockMaterial(U: RoomUniforms, o: BlockLook = {}): THREE.MeshSta
   };
   m.customProgramCacheKey = () => `voxel|${defs}`; return m;
 }
+/** The same light and weather for something that isn't built of rectangles: a person (src/people/skin.ts). `look` must set vxC, vxM, vWN, vxB, vxBaked and vxSky for the pixel. */
+export function bodyMaterial(U: RoomUniforms, own: Record<string, { value: unknown }>, code: { vertex: string; move: string; fragment: string; look: string }, o: BlockLook = {}): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ name: 'body' }); m.userData.weather = o.weather ? { known: true } : { dry: true, baked: true, sunny: o.sunny };
+  const defs = `#define VX_SMOOTH\n#define VX_BODY\n${o.weather ? '#define VX_WEATHER\n' : ''}${o.sunny && !o.weather ? '#define VX_SUNNY\n' : ''}`, pars = FRAG_PARS.replace('varying vec3 vLa; varying vec4 vLb;', '').replace('flat varying int vMat; flat varying int vEdge; varying vec3 vWP; varying vec3 vWN;', 'varying vec3 vWP; varying float vFoot; vec3 vWN;');
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U, own);
+    s.vertexShader = defs + s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; varying float vFoot;\n${code.vertex}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${code.move}\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vFoot = modelMatrix[3].y;`);
+    s.fragmentShader = defs + s.fragmentShader.replace('#include <common>', `#include <common>\n${pars}\n${code.fragment}`).replace('#include <map_fragment>', code.look)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vxC.a;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vxM.a;')
+      .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(bodyN, 0.)).xyz);').replace('#include <emissivemap_fragment>', GLOW.replace('.82 + .36 * vxC.g', '1.')).replace('#include <lights_fragment_maps>', o.weather ? OUTSIDE : LIGHT);
+  };
+  m.customProgramCacheKey = () => `body|${defs}`; return m;
+}
