@@ -13,6 +13,7 @@
     "visual:update": "node scripts/visual.mjs --update",
     "weather": "node scripts/weather-page.mjs",
     "voxel": "node scripts/voxel.mjs",
+    "case": "node scripts/case.mjs",
     "assets": "node scripts/make-sounds.mjs && node scripts/make-gp-sounds.mjs && python3 scripts/make-fonts.py"
   },
   "dependencies": {
