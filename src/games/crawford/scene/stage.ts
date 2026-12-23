@@ -1,5 +1,5 @@
 // The Crawford as a film set: two rooms, a city, the camera, and every scene of the night. The window (CrawfordView) decides what happens;
-// this decides how it looks. Nobody is drawn yet, but everyone walks their real path, so doors, elevators, chairs and the camera already answer to them.
+// this decides how it looks. Everyone walks their real path at their own pace, and doors, elevators, chairs and the camera answer to them.
 import * as THREE from 'three';
 import type { World } from '../../../world';
 import type { CrawfordPuzzle } from '../data';
@@ -10,6 +10,7 @@ import type { Place } from '../../../voxel/place';
 import { layOver, readShot } from '../../../voxel/screens';
 import { Cast, type Person } from './cast';
 import { buildPlace } from './place';
+import { closeStudio } from '../../../people';
 import { Table } from './table';
 import { Life } from './life';
 
@@ -27,17 +28,20 @@ const PATH = {
 export interface StageOptions { base: string; calm: boolean; sounds: () => boolean }
 
 export class Stage {
-  readonly reel = new Reel(); readonly cast: Cast; readonly rig: Rig; city!: City; hall!: Place; room!: Place; table!: Table; private life!: Life; private stops: (() => void)[] = []; private t = 0; private look = { yaw: 0, pitch: -14, to: 0, tp: -14 };
+  readonly reel = new Reel(); cast!: Cast; readonly rig: Rig; city!: City; hall!: Place; room!: Place; table!: Table; private life!: Life; private stops: (() => void)[] = []; private t = 0; private look = { yaw: 0, pitch: -14, to: 0, tp: -14 };
   /** Which room the camera is in, and how it is held. */
   mode: 'free' | 'look' | 'above' = 'free';
   /** The tablet's page, laid over its glass every frame. */
   tablet: HTMLElement | null = null;
-  constructor(readonly world: World, private o: StageOptions) { this.cast = new Cast(world); this.rig = new Rig(world, this.reel, o.calm); this.rig.view = DESK; }
+  constructor(readonly world: World, private o: StageOptions) { this.rig = new Rig(world, this.reel, o.calm); this.rig.view = DESK; }
   sound = (n: CrawfordSound) => { if (!this.reel.rushing) playCrawford(n, this.o.sounds()); };
 
   async load(p: CrawfordPuzzle) {
-    const w = this.world, b = this.o.base; this.city = await buildCity(w, b); w.add(this.city.group); [this.hall, this.room] = await Promise.all([buildPlace(w, b, 'reception', this.city, this.o.calm), buildPlace(w, b, 'dining', this.city, this.o.calm)]);
+    const w = this.world, b = this.o.base; this.cast = new Cast(w, p); this.city = await buildCity(w, b); w.add(this.city.group); [this.hall, this.room] = await Promise.all([buildPlace(w, b, 'reception', this.city, this.o.calm), buildPlace(w, b, 'dining', this.city, this.o.calm)]);
     this.table = new Table(w, this.room, p, this.reel, this.sound); this.life = new Life(this); this.cast.onStep = () => this.sound('step'); this.cut(DESK);
+    // The people take a moment to make, so everyone is asked for now: first whoever is on screen, then the guests in the order they arrive
+    const here = [...this.cast.everyone.values()].map((x) => x.dressed), staff = this.cast.person({ id: `waiter:${p.waiters[0]}`, role: 'waiter' }, this.hall); staff.into(null); for (const [i, g] of p.guests.entries()) { this.cast.person({ id: g.id, role: 'guest', guest: g }, this.hall).into(null); const n = p.waiters[i % p.waiters.length]; if (i < p.waiters.length) this.cast.person({ id: `waiter:${n}`, role: 'waiter' }, this.hall).into(null); }
+    await Promise.race([Promise.all(here), new Promise((r) => setTimeout(r, 5000))]);
     // Each room is photographed once for its reflections, with everything in it lit
     for (const r of [this.room, this.hall]) { [this.hall, this.room].forEach((x) => (x === r ? x.enter() : x.leave())); w.step(0); r.shine(); }
     this.stops.push(w.onFrame((t, dt) => this.tick(t, dt)));
@@ -92,7 +96,7 @@ export class Stage {
     return this.reel.play(async () => {
       this.enter('hall'); this.mode = 'free'; guest.into(this.hall); guest.put(...PATH.lift[lift], 0).stand(); guest.look(null); const side = i % 3;
       const near = [shot([-2.3, 0.75, -9.0], [-5.5, 0.72, -10.7], 36, 50), shot([-3.5, 0.0, -9.45], [-5.45, 0.55, -11.1], 40, 54), shot([-1.6, 1.5, -8.6], [-5.6, 0.6, -10.6], 34, 48)][side], after = [shot([-2.1, 0.8, -8.8], [-5.0, 0.72, -10.5], 36, 50), shot([-3.2, 0.05, -9.35], [-5.2, 0.55, -10.9], 40, 54), shot([-1.5, 1.35, -8.4], [-5.1, 0.62, -10.4], 34, 48)][side];
-      this.cut(near); ready(); const push = this.glide(after, 5.2, ease.line); await this.callLift(lift, 1.7); await this.reel.wait(0.25); const doors = this.liftDoors(lift, true); await this.reel.wait(0.55); const walk = guest.walk(this.reel, [PATH.out[lift], PATH.lounge[0]], { each: this.passing }); await Promise.all([doors, push, walk]); void this.liftDoors(lift, false, this.reel, true);
+      this.cut(near); ready(); const push = this.glide(after, 5.2, ease.line); await this.callLift(lift, 1.7); await guest.dressed; await this.reel.wait(0.25); const doors = this.liftDoors(lift, true); await this.reel.wait(0.55); const walk = guest.walk(this.reel, [PATH.out[lift], PATH.lounge[0]], { each: this.passing }); await Promise.all([doors, push, walk]); void this.liftDoors(lift, false, this.reel, true);
       // The walk across: the camera keeps pace, low, with the city behind them
       const track = [[shot([1.6, 0.35, -5.3], [-2.6, 0.95, -10.2], 36, 54), shot([1.1, 0.4, -4.9], [0.1, 0.95, -9], 36, 54)], [shot([-0.4, 1.25, -4.9], [-3.2, 0.9, -10], 40, 58), shot([0.7, 1.2, -4.4], [0, 0.95, -9], 40, 58)], [shot([3.4, 1.9, -10.6], [-2.8, 0.7, -9.2], 36, 54), shot([3.0, 1.7, -10.2], [0, 0.75, -7.2], 36, 54)]][side];
       this.cut(track[0]); await Promise.all([this.glide(track[1], 3.4, ease.io), guest.walk(this.reel, [PATH.lounge[1], PATH.lounge[2]], { each: this.passing })]);
@@ -144,5 +148,5 @@ export class Stage {
   /** Lights down. */
   async dim() { await this.reel.move(this.o.calm ? 0 : 2.4, (k) => { this.room.dim = 1 - 0.86 * k; this.city.level.value = 1 - 0.5 * k; }); }
   pick(x: number, y: number): number | null { return this.table.pick(x, y); }
-  dispose() { this.reel.close(); this.stops.forEach((f) => f()); this.life?.close(); this.cast.dispose(); this.table?.dispose(); this.hall?.dispose(); this.room?.dispose(); this.city?.dispose(); }
+  dispose() { this.reel.close(); this.stops.forEach((f) => f()); this.life?.close(); this.cast?.dispose(); closeStudio(); this.table?.dispose(); this.hall?.dispose(); this.room?.dispose(); this.city?.dispose(); }
 }

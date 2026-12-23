@@ -1372,7 +1372,7 @@
         {
           "id": "preston",
           "first": "Preston",
-          "last": "Hale",
+          "last": "Hale", "look": "man, early 60s, tall, broad shoulders, fair skin, silver grey mane, square jaw, clean shaven, midnight blue chalk stripe double breasted suit, white shirt, scarlet tie, white pocket square, gold watch, hands behind back, upright",
           "wants": {
             "faces": "window"
           },
@@ -1387,7 +1387,7 @@
         {
           "id": "cosima",
           "first": "Cosima",
-          "last": "Vance",
+          "last": "Vance", "look": "woman, 40s, tall, thin, long neck, pale skin, black sharp bob, burgundy lips, huge emerald fur, black trousers, tiny dark glasses, black gloves, glides",
           "wants": {
             "head": true
           },
@@ -1401,7 +1401,7 @@
         {
           "id": "graham",
           "first": "Graham",
-          "last": "Whitlock",
+          "last": "Whitlock", "look": "man, late 50s, lean, tanned skin, salt and pepper swept back hair, stubble, long vicuña coat, cream roll neck, brown trousers, suede loafers, hand on lapel, unhurried",
           "wants": {
             "near": "fire"
           },
@@ -1415,7 +1415,7 @@
         {
           "id": "sloane",
           "first": "Sloane",
-          "last": "Abernathy",
+          "last": "Abernathy", "look": "woman, 50s, very tall, dark brown skin, white buzz cut, ivory oversized double breasted suit, black t shirt, gold hoops, strides",
           "wants": {
             "head": true
           },
@@ -1429,7 +1429,7 @@
         {
           "id": "beckett",
           "first": "Beckett",
-          "last": "Thorne",
+          "last": "Thorne", "look": "man, early 30s, short, stocky, fair skin, freckles, ginger curls, clean shaven, tangerine satin bomber, white t shirt, wide navy trousers, white trainers, hands in pockets, bouncy",
           "wants": {
             "not": {
               "beside": "cosima"
@@ -1445,7 +1445,7 @@
         {
           "id": "blair",
           "first": "Blair",
-          "last": "Lockwood",
+          "last": "Lockwood", "look": "woman, 40s, curvy, light skin, auburn waves, scarlet satin gown with a slit, long black gloves, black heels, diamond drop earrings, silver clutch, sashays",
           "wants": {
             "opposite": "preston"
           },
@@ -1459,7 +1459,7 @@
         {
           "id": "hollis",
           "first": "Hollis",
-          "last": "Crane",
+          "last": "Crane", "look": "man, late 70s, stout, big belly, rosy skin, bald, white full beard, plum velvet dinner jacket, floppy bow tie, cane",
           "wants": {
             "head": true
           },
@@ -1473,7 +1473,7 @@
         {
           "id": "margaux",
           "first": "Margaux",
-          "last": "Sinclair",
+          "last": "Sinclair", "look": "woman, late 60s, tiny, plump, olive skin, silver beehive, huge round glasses, saffron geometric kaftan, long pearls, gold slippers, tiny steps",
           "wants": {
             "beside": "graham"
           },
@@ -1487,7 +1487,7 @@
         {
           "id": "anders",
           "first": "Anders",
-          "last": "Whitmore",
+          "last": "Whitmore", "look": "man, 50s, very tall, gaunt, very pale skin, platinum slicked back hair, long black leather coat, black roll neck, thin round glasses, black boots, hands clasped, stiff",
           "wants": {
             "faces": "bull"
           },
@@ -1501,7 +1501,7 @@
         {
           "id": "juniper",
           "first": "Juniper",
-          "last": "Ashby",
+          "last": "Ashby", "look": "woman, mid 20s, brown skin, black afro, hot pink feather jacket, silver sequin mini dress, silver platforms, fidgety",
           "wants": {
             "any": true
           },

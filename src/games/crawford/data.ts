@@ -19,7 +19,7 @@ export interface GuestLines {
   /** Said on the way in, wherever you put them. */
   parting: string;
 }
-export interface CrawfordGuest { id: string; first: string; last: string; says: GuestLines; wants: Want; /** For when people exist: what they look like and wear, and how they carry themselves. Nothing reads these yet. */ look?: Record<string, unknown>; manner?: string }
+export interface CrawfordGuest { id: string; first: string; last: string; says: GuestLines; wants: Want; /** What they look like, wear and walk like, in plain words with commas between them (docs/character-engine.md). Whatever isn't said is made up. */ look?: string }
 export interface CrawfordGroup { name: string; size: number; state: 'seated' | 'expected' | 'late' }
 export interface CrawfordPuzzle { party: string; notes: string[]; groups: CrawfordGroup[]; guests: CrawfordGuest[]; /** Tonight's waiters' first names. */ waiters: string[] }
 
