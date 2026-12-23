@@ -5,7 +5,7 @@ import { clamp, close, FAR, field, layerAt, prune, top, type Chain, type F, type
 import { weigh, type Bones } from './bones';
 
 /** One region at one block size: the head is finer than a coat. hull: how many blocks across one patch of skin is, close to and far away. */
-export interface Region { layers: Layer[]; lo: P3; hi: P3; size: number; hull: [near: number, far: number]; /** Light is blocked from above by things outside this region too: a hat, a hood. */ over?: Layer[]; /** Which feature of the face a block belongs to, if any. */ feature?: (x: number, y: number, z: number) => number }
+export interface Region { layers: Layer[]; lo: P3; hi: P3; size: number; hull: [near: number, far: number]; /** Has things in it thinner than a patch, like a hat's brim. */ thin?: boolean; /** Light is blocked from above by things outside this region too: a hat, a hood. */ over?: Layer[]; /** Which feature of the face a block belongs to, if any. */ feature?: (x: number, y: number, z: number) => number }
 export interface Hull { at: Float32Array; bone: Uint8Array; hold: Uint8Array; region: Uint8Array; near: Uint32Array; index: Uint32Array; /** Where each region's triangles begin. */ starts: number[] }
 export interface Built { index: Uint16Array; bricks: Uint32Array; blocks: Uint16Array; regions: { lo: P3; size: number; n: P3; at: number }[]; hulls: [Hull, Hull]; count: number; box: [P3, P3] }
 
@@ -53,7 +53,7 @@ export function build(regions: Region[], bones: Bones): Built {
     }
     heads.push({ lo, size: s, n, at: base }); base += N; index.push(idx);
     const nearest = (p: P3, g: P3) => { for (let h = -2; h < 5; h += 0.5) { const x = floor((p[0] - g[0] * h * s - lo[0]) / s), y = floor((p[1] - g[1] * h * s - lo[1]) / s), z = floor((p[2] - g[2] * h * s - lo[2]) / s), r = rec.get(x + V[0] * (y + V[1] * z)); if (r !== undefined) return first + r; } for (let r = 1; r < 4; r++) for (let q = 0; q < (2 * r + 1) ** 3; q++) { const w = 2 * r + 1, x = floor((p[0] - lo[0]) / s) + (q % w) - r, y = floor((p[1] - lo[1]) / s) + (floor(q / w) % w) - r, z = floor((p[2] - lo[2]) / s) + floor(q / w / w) - r, k = rec.get(x + V[0] * (y + V[1] * z)); if (k !== undefined) return first + k; } return first; };
-    R.hull.forEach((h, i) => { if (h > 0) hulls[i].push(wrap({ lo, V, s, get, fine, ops: (p) => { const a = at(...(p.map((v, q) => min(n[q] - 1, max(0, floor((v - lo[q]) / B)))) as P3)); return nears.get(a) ?? close(R.layers, p[0], p[1], p[2], 0.03); } }, ri, h, bones, nearest)); });
+    R.hull.forEach((h, i) => { if (h > 0) hulls[i].push(wrap({ lo, V, s, fine, get: R.thin ? (x, y, z) => get(x, y, z) - 0.3 * h * s : get, ops: (p) => { const a = at(...(p.map((v, q) => min(n[q] - 1, max(0, floor((v - lo[q]) / B)))) as P3)); return nears.get(a) ?? close(R.layers, p[0], p[1], p[2], 0.03); } }, ri, h, bones, nearest)); });
   });
   if (bricksN > 65535) throw new Error(`Too many blocks for one person: ${bricksN} groups`);
   return { index: Uint16Array.from(index.flat()), bricks: Uint32Array.from(BR), blocks: Uint16Array.from(VX), regions: heads, hulls: [join(hulls[0]), join(hulls[1])], count: VX.length / 4, box };

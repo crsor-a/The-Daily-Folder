@@ -32,7 +32,7 @@ const LINES: Record<NonNullable<Cut['line']>, number[][]> = {
   crisp: [[0, 0.0735], [18, 0.0745], [32, 0.0745], [44, 0.056], [54, 0.035], [64, 0.0], [70, -0.014], [84, -0.014], [92, 0.031], [104, 0.028], [118, -0.022], [140, -0.05], [180, -0.055]], soft: [[0, 0.0755], [20, 0.0735], [38, 0.061], [52, 0.041], [64, 0.014], [80, 0.008], [92, 0.028], [104, 0.02], [118, -0.03], [140, -0.058], [180, -0.062]],
   receding: [[0, 0.077], [14, 0.082], [30, 0.096], [44, 0.082], [56, 0.04], [68, -0.01], [84, -0.012], [92, 0.02], [104, 0.018], [118, -0.022], [140, -0.05], [180, -0.055]], ring: [[0, 0.2], [58, 0.2], [66, 0.03], [72, -0.008], [84, -0.012], [92, 0.02], [104, 0.018], [118, -0.022], [140, -0.05], [180, -0.055]],
 };
-export interface HairLook { cut: string; volume?: number; /** Material numbers. */ mat: number; grey?: number; seed: number }
+export interface HairLook { cut: string; volume?: number; /** Material numbers. */ mat: number; grey?: number; seed: number; /** A hat is pressing it flat from this height up, tipped back this far. */ hat?: [y: number, tip: number] }
 
 export function hair(h: Head, _b: Body, L: HairLook): Layer | null {
   const c = CUTS[L.cut]; if (!c) return null; const v = L.volume ?? 1, U = h.unit, w = h.wide, curl = c.curl ?? 0, flow = c.flow ?? 'down', o: Op[] = [], line = new Curve(LINES[c.line ?? 'soft'], 90), [tT, tS, tB] = (c.cap ?? [0.01, 0.01, 0.01]).map((q) => q * (q > 0.006 ? v : 1)), H = { chain: 'hair' as const };
@@ -56,6 +56,8 @@ export function hair(h: Head, _b: Body, L: HairLook): Layer | null {
   if (c.locks) for (const s of [1, -1]) { const n = c.locks * v; o.push(limb([0.073 * w * s, -0.03, 0.012], [0.082 * s, -0.05 - n, 0.075], new Curve([[0, 0.014], [0.35, 0.022], [0.75, 0.021], [1, 0.007]]), { ...H, k: 0.018, flat: 0.62, across: [0, 0, 1], bow: [0.02 * s, 0, 0.006] })); }
   c.buns?.forEach(([p, r]) => o.push(egg(p, r.map((q) => q * mix(1, v, 0.6)) as P3, { ...H, k: 0.008 })));
   if (c.tail) { const t = c.tail, end: P3 = [t.at[0], t.at[1] - t.long, t.at[2] - 0.05]; o.push(ball([t.at[0], t.at[1], t.at[2] - 0.004], t.thick * 0.72, { ...H, k: 0.006 }), limb([t.at[0], t.at[1], t.at[2] - 0.012], end, new Curve([[0, t.thick * 0.62], [0.2, t.thick], [0.7, t.thick * 0.86], [1, t.thick * 0.2]]), { ...H, k: 0.004, bow: [0, 0.02, -0.034] })); }
+
+  if (L.hat) { const [y0, a] = L.hat, c0 = Math.cos(a), s0 = Math.sin(a); o.push(shape([-0.5, -0.12, -0.5], [0.5, 0.5, 0.5], (x, y, z) => y0 - 0.06 - (y - 0.06) * c0 - z * s0 - 0.7 * Math.max(0, Math.hypot(x, z + 0.01) - 0.1), { ...H, how: 'cut', k: 0.01 })); }
 
   // Strands: grooves you can see, running the way the hair was combed
   const f1 = (x: number, y: number, z: number) => (flow === 'back' && y > -0.04 ? x * 240 + noise(x * 30, y * 12, z * 12) * 1.2 : flow === 'side' && y > 0.04 ? (z + x * 0.35) * 230 + noise(x * 14, y * 14, z * 30) * 1.4 : Math.atan2(x, -(z + 0.012)) * 22 + noise(x * 14, y * 7, z * 14) * 1.6);
