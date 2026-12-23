@@ -92,7 +92,7 @@ def vault_bay(s, lo, hi, spring, apex, web='plasterWhite', rib='smoothWhite', b=
     ms.append(lathe([(0, A.top - .5), (.1, A.top - .5), (.17, A.top - .44), (.2, A.top - .3), (.2, A.top)], 20, 30).move((cx, 0, cz)))
     s.smooth(rib, join(ms), part=part); W = Arch(Z, spring, apex - spring); return A, W
 
-def chain(a, b, link=.42, r=.006, w=.02):
+def chain(a, b, link=.6, r=.006, w=.02):
     """A rod chain from a down to b: long slim links, every other one turned."""
     a, b = np.array(a, float), np.array(b, float); L = np.linalg.norm(b - a); n = max(1, round(L / link)); l = L / n; ms = []
     for i in range(n):
@@ -122,3 +122,10 @@ def lettering(s, at, turn, text, h=.08, mat='plasticWhite', b=.005, font=SANS, w
     """Raised block letters. at: the foot of the line, on the surface they stand on; they face +z before turning. align: 'middle', 'left' or 'right'. Returns how wide the line came out."""
     g, up = text_blocks(text, h, b, font, weight, track); H, W = g.shape; x0 = {'middle': -(W // 2), 'left': 0, 'right': -W}[align]; r = np.nonzero(g.any(1))[0]; g = g[r[0]:r[-1] + 1]; lo = up - 1 - r[-1]
     v = s.vol((x0 * b, lo * b, 0), ((x0 + W) * b, (lo + len(g)) * b, deep * b), b, turn=turn, at=at, light=.03, part=part, bottom=True); v.a[:, g[::-1]] = v._m(mat); return W * b
+def painted(f, a, y, text, h=.2, mat='plasticWhite', font=SANS, weight=700, track=.05, worn=0.0, seed=1):
+    """Letters painted straight onto a wall's own blocks, centred on a, standing on y. worn: how much of the paint has gone."""
+    b = f.v.vx; g, up = text_blocks(text, h, b, font, weight, track); H, W = g.shape; w = noise3(seed)
+    if worn: r, c = np.indices(g.shape); g = g & (w(c * b * 9, r * b * 9, 0) * .6 + w(c * b * 37, r * b * 37, 5) * .4 > worn)
+    for i in range(H):
+        k = np.flatnonzero(np.diff(np.concatenate([[0], g[i].astype(int), [0]])))
+        for p, q in zip(k[::2], k[1::2]): u0, u1 = a + f.right * (p - W / 2) * b, a + f.right * (q - W / 2) * b; f.box(u0, u1, y + (up - 1 - i) * b, y + (up - i) * b, -b, 0, mat)

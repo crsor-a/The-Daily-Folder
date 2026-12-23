@@ -2,7 +2,7 @@
 import copy, os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../voxel'))
 from kit import *
 s = Scene('hall', 'gavel'); X, Z1, Z0, H = 6.0, 3.0, -35.0, 17.0; BAY = 4.75; N = 8; LINE = [Z1 - BAY * i for i in range(N + 1)]; MID = [Z1 - BAY * (i + .5) for i in range(N)]
-STRING, SPRING = 5.2, 9.0; STONE, SMOOTH, PALE = 'hallStone', 'hearsaySmooth', 'hallTrim'; LOW, HIGH = .02, .04
+STRING, SPRING = 5.2, 9.0; STONE, SMOOTH, PALE = 'hallStone', 'hallSmooth', 'hallTrim'; LOW, HIGH = .02, .04
 
 # ——— floor: dark polished slabs, a paler band down each side and across at every pier ———
 v = s.vol((-X - .7, -.1, Z0 - 1), (X + .7, .1, Z1 + 1), .015, shell=True, light=.08); v.box((-X - .7, -.1, Z0 - 1), (X + .7, 0, Z1 + 1), 'hallFloor')
@@ -41,8 +41,8 @@ def end_wall(z, side):
 F = end_wall(Z0, 1); DOOR = Arch(1.35, 4.2, 2.9)
 G = .5
 arch_on(F, 0, DOOR, 0, -1.0, .3, None); arch_on(F, 0, DOOR, 0, -.7, .3, None, G + .02); arch_trim(s, F, 0, DOOR, 0, .7, .22, .06, G, 0, PALE, 40); arch_on(F, 0, DOOR, 4.2, -.95, -.72, 'benchOak'); F.box(-1.35, 1.35, 4.2, 4.52, -.95, -.65, 'benchOak'); F.box(-1.35, 1.35, 0, 4.2, -1.6, -1.0, None); F.box(-1.35, 1.35, 0, 4.2, -1.6, -1.55, 'dark')
-lettering(s, (0, 4.3, Z0 - .65), 0, 'COURTROOM ONE', .13, 'oldBrass', .01, SERIF, 600, .14)
-F.box(-X, X, 8.3, 8.45, 0, .34, PALE); F.box(-X, X, 8.45, 8.62, .26, .34, PALE); s.lamp('base', 'area', (0, 8.52, Z0 + .13), (0, 1, -.16), (11, .08), 2300, 3700)
+lettering(s, (0, 4.3, Z0 - .65), 0, 'COURTROOM ONE', .14, 'gilt', .01, SERIF, 600, .14)
+F.box(-X, X, 8.3, 8.45, 0, .34, PALE); F.box(-X, X, 8.45, 8.62, .26, .34, PALE); s.lamp('base', 'area', (0, 8.52, Z0 + .13), (0, 1, -.16), (11, .08), 2300, 3350)
 lettering(s, (0, 9.25, Z0), 0, 'AUDIVIMUS', .44, PALE, .02, SERIF, 600, .42)
 s.lamp('base', 'area', (0, 4.1, Z0 - .4), (0, -1, -.3), (2.2, .08), 420, 3100)
 for k, (q, part) in enumerate(((-1, 'doorL'), (1, 'doorR'))):
@@ -70,12 +70,12 @@ for n, (q, i) in enumerate(BENCH, 1):
     for k in range(3): p = spot_at(at, t, ((k - 1) * .82, 0, .04)); marks[f'bench{n}.{k + 1}'] = [*p, t]
 for (q, i), f in LOWS.items():    # a slim wall light in every recess, up and down
     p = f.pt(MID[i], 3.0, -.38); b = s.vol((-.08, 0, -.12), (.08, .5, .12), .01, at=p, bottom=True, turn=0); b.fill('blackSteel'); b.box((-.06, .49, -.1), (.06, .5, .1), 'lens'); b.box((-.06, 0, -.1), (.06, .01, .1), 'lens')
-    for dy, y, lm in ((1, .53, 110), (-1, -.03, 230)): s.lamp('base', 'area', (p[0], p[1] + y, p[2]), (0, dy, 0), (.12, .2), lm, 3400)
+    for dy, y, lm in ((1, .53, 110), (-1, -.03, 230)): s.lamp('base', 'area', (p[0], p[1] + y, p[2]), (0, dy, 0), (.12, .2), lm, 3200)
 
 
 # ——— a public building in 2026 ———
 L_ = lambda q, i: LOWS[(q, i)]
-security_arch(s, (-2.55, 0, -.55), 0); baggage_scanner(s, (-4.1, 0, -.5), 90); queue_line(s, [(-1.95, .9), (-1.95, -.15)]); queue_line(s, [(-3.2, 1.9), (-3.2, .5)])
+security_arch(s, (-2.9, 0, -1.6), 0); baggage_scanner(s, (-4.3, 0, -1.45), 90); queue_line(s, [(-2.25, 1.0), (-2.25, -.8)]); queue_line(s, [(-3.6, 1.6), (-3.6, .1)])
 D = info_desk(s, (-4.55, 0, MID[1]), 90, 2.7); marks['desk'] = [-5.4, 0, MID[1], 90]
 P = lambda x, z: (D[0] + z, D[1], D[2] - x)
 s.smooth('smoothBlack', join([block((-.26, .1, -.012), (.26, .43, .012)), rod((0, .01, 0), (0, .2, -.02), .018, seg=10), block((-.12, 0, -.09), (.12, .012, .09))]).move(P(.62, -.12), 68)); papers(s, P(-.2, .1), 4); mug(s, P(-.62, -.18), 30)
@@ -84,7 +84,7 @@ sign_post(s, (-3.35, 0, -7.0), 25, [('Courtroom One', 'up'), ('Courtrooms 2–9'
 noticeboard(s, copy.copy(L_(1, 1)).__class__(None, 'x', X + .5, -1), MID[1], 1.62, 2.3, 1.35, title='Notices', n=16)
 f = lambda q, i: Face(None, 'x', q * (X + .5), -q)
 office_door(s, f(1, 0), MID[0], text='Registry', light='litWindow'); office_door(s, f(-1, 7), MID[7], text='Courtrooms 2–9', light='litWindow'); office_door(s, f(1, 7), MID[7], text='Robing room'); office_door(s, f(-1, 6), MID[6], text='Counsel')
-office_door(s, f(1, 6), MID[6], text='Jury assembly'); notice(s, Face(None, 'x', X + .467, -1), MID[6], 1.62, .42, .3, 2, 0, 'manila', head='CLOSED FOR', seed=2); lettering(s, (X + .4605, 1.6, MID[6]), -90, 'THE SUMMER', .046, 'ink', weight=700)
+office_door(s, f(1, 6), MID[6], text='Jury assembly'); notice(s, Face(None, 'x', X + .4675, -1), MID[6], 1.622, .42, .3, 2, 0, 'manila', head='CLOSED FOR', seed=2); lettering(s, (X + .4605, 1.6, MID[6]), -90, 'THE SUMMER', .046, 'ink', weight=700)
 queue_line(s, [(-2.1, -31.2), (-2.1, -33.0)]); queue_line(s, [(2.1, -31.2), (2.1, -33.0)])
 v = s.vol((-.2, 0, -.2), (.2, .82, .2), .01, at=(4.75, 0, LINE[2] + 1.0), light=.05); v.box((-.2, .02, -.2), (.2, .8, .2), 'blackSteel'); v.box((-.18, 0, -.18), (.18, .02, .18), 'dark'); v.box((-.12, .79, -.12), (.12, .8, .12), None)
 
@@ -94,8 +94,8 @@ for lo, hi in (((-X - 6, Z0 - 6), (-X - .55, Z1 + 6)), ((X + .55, Z0 - 6), (X + 
 for n, (x, z, a) in enumerate([(2.0, -4.2, 70), (2.75, -3.95, -110), (-2.2, -9.0, 60), (-1.45, -8.7, -100), (-1.9, -9.65, 10), (2.1, -13.6, 95), (2.9, -13.75, -80), (-2.6, -18.6, 50), (-2.0, -18.1, -130), (2.0, -26.2, 80), (2.85, -26.0, -95), (2.45, -26.85, 0)], 1): marks[f'stand{n}'] = [x, 0, z, a]
 marks['you'] = [0, 0, 1.4, 180]; marks['before'] = [0, 0, Z0 + 3, 180]; s.extra['marks'] = marks
 
-s.sky = (.004, .005, .007); s.grid((-5.4, .3, Z0 + .6), (5.4, 5.1, Z1 - .6), (1.8, .8, 1.84))
+s.group('day', 'day', level=.7); s.sky = (.004, .005, .007); s.grid((-5.4, .3, Z0 + .6), (5.4, 5.1, Z1 - .6), (1.8, .8, 1.84))
 s.shade((-X - 1, H - .02, Z0 - 1), (X + 2.6, H + .6, Z1 + 1))
 s.look(box=[(-X - .45, 0, Z0 - 1.3), (X + 2.1, H, Z1 + .8)], eye=(0, 4.8, -14), mirror=0, roof=dict(x=[-X - 1.3, X + 2.6], z=[Z0 - 2, Z1 + 2], y=H + 1), above=0)
-s.shot('wide', (1.3, .72, 2.4), (-.55, 4.3, -16), fov=62, wide=92); s.shot('eye', (0, 1.62, 1.4), (0, 3.0, -16), fov=52, wide=80); s.shot('benches', (-2.6, 1.35, -5.6), (5.2, 1.2, -13.4), fov=44, wide=70); s.shot('whisper', (1.45, 1.6, -11.9), (2.9, 1.5, -15.5), fov=36, wide=56); s.shot('up', (.6, 1.2, -9.5), (-1.2, 14.5, -21), fov=60, wide=88); s.shot('doors', (0, 1.5, -26.4), (0, 3.5, Z0), fov=46, wide=72)
+s.shot('wide', (.7, .72, 2.45), (-.5, 4.3, -16), fov=62, wide=92); s.shot('eye', (0, 1.62, 1.4), (0, 3.0, -16), fov=52, wide=80); s.shot('benches', (-2.6, 1.35, -5.6), (5.2, 1.2, -13.4), fov=44, wide=70); s.shot('whisper', (1.45, 1.6, -11.9), (2.9, 1.5, -15.5), fov=36, wide=56); s.shot('up', (.6, 1.2, -9.5), (-1.2, 14.5, -21), fov=60, wide=88); s.shot('doors', (0, 1.5, -26.4), (0, 3.5, Z0), fov=46, wide=72)
 s.finish()
