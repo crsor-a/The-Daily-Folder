@@ -234,7 +234,7 @@ They come back for months. **Learning who to trust becomes a skill that carries 
 **Not in it** †: sexual violence, and children as victims. They can't be a daily game's puzzle, and no joke survives beside them.
 
 **How it's handled**
-- Violence is described plainly and never shown. Photographs show the room afterwards.
+- Violence is described plainly and never shown. Descriptions stick to what an investigator would write down.
 - Every victim is a person with one detail that has nothing to do with their death.
 - **Guilt never follows a type.** Over any 20 cases, guilt and innocence are spread across age, gender, race, faith, wealth and accent. The checks count it.
 - **No real people, companies or cases,** and nothing recognizably borrowed from the news.
