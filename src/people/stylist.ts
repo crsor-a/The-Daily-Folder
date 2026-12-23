@@ -6,6 +6,7 @@ import { FABRICS, tint, type RGB } from './fabrics';
 import { CUTS } from './hair';
 import type { Face } from './head';
 import { Dice } from './dice';
+import { HEADWEAR } from './headwear';
 import { EASY, type Hands, type Manner } from './puppet';
 import { clamp, mix, smooth } from './sdf';
 import type { Person } from './sculpt';
@@ -82,7 +83,10 @@ export function style(id: string, words: string | Ask = '', how: number | How = 
   const metal = cl.chance(warm ? 0.72 : 0.5) ? C.gold : [0.82, 0.83, 0.85] as RGB, bold = ask.all ?? said[0] ?? C[cl.pick(BOLD)], quiet = C[cl.pick(QUIET.filter((q) => near(C[q], bold) > 0.25))], dark = ask.all ? tint(ask.all, -0.25) : C[cl.pick(['black', 'midnight', 'charcoal', 'chocolate', 'black', 'dark brown'].filter((q) => near(C[q], bold) > 0.16))] ?? C.black, pale = ask.all ? tint(ask.all, 0.25) : C[cl.pick(['cream', 'ivory', 'white', 'champagne', 'pale blue', 'blush'].filter((q) => near(C[q], bold) > 0.2))] ?? C.white;
   const k: Kit = { d: cl, bold: ask.all ?? (asked.length && loud ? quiet : bold), quiet: ask.all ?? quiet, pale, dark, metal, gem: C[xt.pick(['emerald', 'sapphire', 'ruby', 'diamond', 'diamond', 'pearl', 'amethyst', 'onyx', 'jade', 'topaz'])], leather: cl.pick([C.black, C.black, C.chocolate, C.oxblood, C.tan]), frame, age };
   if (set) cast(ask, set, k, d, asked.length > 0 || !!o.trousers || !!o.skirt);
-  const outfit = set ? finish(ask.outfit, ask, k) : asked.length || o.trousers ? finish(o, ask, k) : { ...pickLook(k).make(k), ...o }; if (!ask.outfit.shoes) outfit.shoes ??= smart(k); if (!asked.length && o.trousers && !set) outfit.trousers = o.trousers; if (set || ask.fine) outfit.tailored = true; if (ask.socks) outfit.shoes = { ...outfit.shoes, socks: ask.socks };
+  const outfit = set ? finish(ask.outfit, ask, k) : asked.length || o.trousers ? finish(o, ask, k) : { ...pickLook(k).make(k), ...o }; if (!ask.outfit.shoes) outfit.shoes ??= smart(k); if (!asked.length && o.trousers && !set) outfit.trousers = o.trousers; if (set || ask.fine || (HEADWEAR as readonly string[]).includes(outfit.hat?.kind ?? '')) outfit.tailored = true; if (ask.socks) outfit.shoes = { ...outfit.shoes, socks: ask.socks };
+  if (outfit.worn?.some((w) => w.kind === 'judicial collar')) outfit.worn = outfit.worn.filter((w) => w.kind !== 'judicial bands');
+  if (outfit.worn?.some((w) => w.kind === 'bib')) for (const g of [outfit.shirt, outfit.jumper]) if (g) g.long = Math.min(g.long, 0.2);
+  for (const w of outfit.worn ?? []) { const g = w.match && outfit[w.match]; if (g) { w.colour = g.colour; w.fabric = g.fabric; } }
   if (age > 68 && outfit.shoes.kind === 'heels' && !o.shoes) outfit.shoes = { ...outfit.shoes, kind: 'loafers' }; if (outfit.jacket && outfit.jacket.collar === undefined) outfit.jacket.collar = 'notch';
   for (const key of ask.no) if (key !== 'jewels') delete (outfit as unknown as Record<string, unknown>)[key];
 
@@ -97,7 +101,8 @@ export function style(id: string, words: string | Ask = '', how: number | How = 
   const jewels: Jewel[] = [...(ask.jewels ?? [])], add = (kind: Jewel['kind'], gem?: RGB) => { if (!jewels.some((j) => j.kind === kind)) jewels.push({ kind, metal, gem }); }; if (set) touches(ask, outfit, set, k, xt, jewels, metal); else if (!ask.no.includes('jewels') && !ask.jewels?.length) {
     const neck = outfit.dress ? !['high', 'collar'].includes(outfit.dress.neck ?? 'crew') && !outfit.dress.collar : false; if (frame < 0.6) { const e = xt.weigh({ none: 3, studs: 3, hoops: 2.4, drops: 3, chandeliers: outfit.dress ? 1 : 0.2 }); if (e !== 'none') add(e, e === 'hoops' ? undefined : k.gem); if (neck && !covered && e !== 'chandeliers' && xt.chance(0.62)) { const n = xt.weigh({ pearls: 1 + 2 * old, pendant: 2.4, chain: 1.4, choker: 1.2, statement: 1.2 }); add(n, n === 'pearls' ? C.pearl : n === 'chain' ? undefined : k.gem); } if (xt.chance(0.2)) add('bangles'); if (xt.chance(0.3)) add('ring', k.gem); if (xt.chance(0.025) && outfit.dress && !outfit.hat) add('tiara', C.diamond); }
     else { if (xt.chance(0.45)) add('watch', xt.chance(0.5) ? C.chocolate : undefined); if (!outfit.tie && xt.chance(0.12)) add('chain'); if (xt.chance(0.06)) add('hoops'); } if ((outfit.jacket || outfit.coat || outfit.cape) && !outfit.square && xt.chance(0.13)) add(xt.pick(['brooch', 'flower']), xt.chance(0.5) ? k.gem : undefined);
-  } if (jewels.length) outfit.jewels = jewels;
+  } if (['hijab', 'khimar', 'veil', 'keffiyeh', 'hood'].includes(outfit.hat?.kind ?? '')) for (let i = jewels.length - 1; i >= 0; i--) if (!['watch', 'bangles', 'ring', 'brooch', 'flower'].includes(jewels[i].kind)) jewels.splice(i, 1);   // under the cloth, where nobody sees them
+  if (jewels.length) outfit.jewels = jewels;
   shape.heel = ask.shape.heel ?? (({ heels: age > 60 ? 0.045 : cl.between(0.06, 0.095), platforms: 0.085, boots: 0.026, 'knee boots': 0.03, oxfords: 0.012, loafers: 0.008, trainers: 0.02, slippers: 0.004, 'court shoes': 0.038, 'work boots': 0.026, wellingtons: 0.022, 'canvas shoes': 0.018, brogues: 0.012, clogs: 0.03 } as Record<string, number>)[outfit.shoes.kind] ?? 0.01);
 
   // How they move
@@ -118,7 +123,7 @@ function finish(ask: Partial<Outfit>, a: Ask, k: Kit): Outfit {
 }
 
 // ————— dressing from a named set (sets.ts) —————
-const LEAN: Record<Under, RGB> = { neutral: [1, 1, 1], golden: [1.02, 0.995, 0.86], cool: [0.975, 0.98, 1.075], rosy: [1.035, 0.955, 0.97], olive: [0.955, 1.0, 0.87] };
+const LEAN: Record<Under, RGB> = { neutral: [1, 1, 1], golden: [1.02, 0.995, 0.87], cool: [0.985, 0.985, 1.035], rosy: [1.02, 0.975, 0.965], olive: [0.96, 1.0, 0.88] };
 const lean = (c: RGB, u: Under, k: number): RGB => (k ? (c.map((v, i) => clamp(v * mix(1, LEAN[u][i], k))) as RGB) : c);
 /** The hair people have on a weekday. */
 function everyday(d: Dice, frame: number, age: number, deep: number, thin: number): string {
@@ -130,7 +135,7 @@ function everyday(d: Dice, frame: number, age: number, deep: number, thin: numbe
 function cast(ask: Ask, set: SetName, k: Kit, d: Dice, dressed: boolean) {
   const r = d.fork('set'), all = COURTLY[set], says = (n: string) => Object.keys(C).find((q) => C[q] === (n === 'bold' ? tame : n === 'quiet' ? k.quiet : n === 'dark' ? k.dark : k.pale)) ?? 'grey', tame = ask.all ?? C[r.pick(set === 'press' || set === 'street' ? TAME.concat(BRIGHT) : TAME)]; k.bold = tame;
   if (!dressed) {
-    const w = Object.fromEntries(all.map((l) => [l.name, mix(l.w[0], l.w[1], k.frame) * (l.ages ? smooth(l.ages[0] - 6, l.ages[0], k.age) * smooth(l.ages[1] + 6, l.ages[1], k.age) : 1)])), l = all.find((q) => q.name === r.weigh(w)) as Way, b = read(recipe(l.say, r, { bold: says('bold'), quiet: says('quiet'), dark: says('dark'), pale: says('pale') }));
+    const w = Object.fromEntries(all.map((l) => [l.name, mix(l.w[0], l.w[1], k.frame) * (l.ages ? smooth(l.ages[0] - 6, l.ages[0], k.age) * smooth(l.ages[1] + 6, l.ages[1], k.age) : 1)])), chosen = r.weigh(w), l = all.find((q) => q.name === chosen) as Way, b = read(recipe(l.say, r, { bold: says('bold'), quiet: says('quiet'), dark: says('dark'), pale: says('pale') }));
     const mine = Object.keys(ask.outfit); for (const [key, v] of Object.entries(b.outfit)) if (key === 'worn') ask.outfit.worn = [...(b.outfit.worn ?? []), ...(ask.outfit.worn ?? [])]; else (ask.outfit as Record<string, unknown>)[key] ??= v; for (const s of b.blank) if (!mine.includes(s)) ask.blank.add(s);
     ask.no.push(...b.no); ask.jewels ??= b.jewels; ask.suit ||= b.suit; ask.socks ??= b.socks; ask.manner = { ...b.manner, ...ask.manner }; if (l.strict) ask.no.push('extras');
   }
