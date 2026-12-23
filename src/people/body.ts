@@ -18,7 +18,7 @@ export interface Body {
 }
 export function makeBody(s: Shape): Body {
   const H = s.height, f = s.frame, W = s.weight, fat = Math.max(0, W), thin = Math.max(0, -W), old = smooth(55, 85, s.age), m = (a: number, b: number) => mix(a, b, f), lift = s.heel;
-  const head = (0.222 + 0.05 * (H - 1.7) * 0.4 + 0.006 * f) * (1 + 0.045 * s.head), leg = 0.505 + 0.018 * s.legs, up = (v: number) => (v < leg ? v : v) * H + lift;
+  const head = (0.222 + 0.05 * (H - 1.7) * 0.4 + 0.006 * f) * (1 + 0.045 * s.head), leg = 0.512 + 0.018 * s.legs, up = (v: number) => (v < leg ? v : v) * H + lift;
   const neckY = H - head - H * (0.03 + 0.008 * s.neck) + 0.004, hipY = leg * H, k = (v: number) => hipY + (neckY - hipY) * v;   // 0 at the hip joint, 1 where the neck starts
   const y = { crotch: hipY - 0.036 * H + lift, hip: hipY + lift, waist: k(0.34) + lift, chest: k(0.69) + lift, armpit: k(0.8) + lift, shoulder: k(0.93) + lift, neck: neckY + lift, knee: 0.5 * hipY + 0.018 * H + lift, ankle: 0.043 * H + lift };
   // Half widths and depths, as parts of the height
@@ -30,21 +30,21 @@ export function makeBody(s: Shape): Body {
     [k(0.17) + lift, w(0.092, 0.09, 0.034 * fat - 0.007 * thin) * mix(1, hips, 0.7), w(0.05, 0.057, 0.05 * fat * (0.5 + b) + 0.012 * b), w(0.052, 0.05, 0.016 * fat - 0.006 * thin), -0.003],
     [y.waist, w(0.071, 0.084, 0.041 * fat - 0.006 * thin), w(0.045, 0.057, 0.056 * fat * (0.45 + b) + 0.013 * b), w(0.042, 0.047, 0.016 * fat - 0.004 * thin), 0],
     [k(0.52) + lift, w(0.076, 0.09, 0.031 * fat - 0.005 * thin), w(0.05, 0.061, 0.032 * fat * (0.6 + b * 0.8)), w(0.048, 0.054, 0.016 * fat - 0.004 * thin), 0],
-    [y.chest, w(0.082, 0.099, 0.018 * fat + 0.007 * mus - 0.005 * thin) * mix(1, sh, 0.6), w(0.054, 0.066, 0.014 * fat + 0.006 * mus), w(0.055, 0.06, 0.014 * fat + 0.004 * mus - 0.004 * thin), -0.002, 2.25],
-    [y.armpit, w(0.081, 0.1, 0.013 * fat + 0.008 * mus - 0.004 * thin) * sh, w(0.046, 0.058, 0.01 * fat + 0.004 * mus), w(0.054, 0.059, 0.012 * fat), -0.005, 2.3],
-    [y.shoulder - 0.012, w(0.07, 0.083, 0.007 * fat) * sh, w(0.03, 0.036, 0.004 * fat), w(0.043, 0.047, 0.01 * fat), -0.01, 2.1],
+    [y.chest, w(0.08, 0.095, 0.018 * fat + 0.007 * mus - 0.005 * thin) * mix(1, sh, 0.6), w(0.054, 0.066, 0.014 * fat + 0.006 * mus), w(0.055, 0.06, 0.014 * fat + 0.004 * mus - 0.004 * thin), -0.002, 2.25],
+    [y.armpit, w(0.077, 0.093, 0.013 * fat + 0.008 * mus - 0.004 * thin) * sh, w(0.046, 0.058, 0.01 * fat + 0.004 * mus), w(0.054, 0.059, 0.012 * fat), -0.005, 2.3],
+    [y.shoulder - 0.012, w(0.066, 0.077, 0.007 * fat) * sh, w(0.03, 0.036, 0.004 * fat), w(0.043, 0.047, 0.01 * fat), -0.01, 2.1],
     [k(0.985) + lift, w(0.04, 0.047, 0.006 * fat), w(0.024, 0.029, 0.003 * fat), w(0.034, 0.038, 0.007 * fat), -0.012],
     [y.neck + 0.03, w(0.017, 0.021, 0.003 * fat), w(0.014, 0.018, 0.002 * fat), w(0.018, 0.021, 0.002 * fat), -0.018],
   ];
-  const X = w(0.094, 0.108, 0.006 * fat) * sh, S: P3 = [X, y.shoulder - 0.021 * H * m(0.9, 1), -0.012], out = (36 * Math.PI) / 180, uL = 0.17 * H, fL = 0.142 * H * m(0.97, 1.01), hL = 0.1 * H * m(0.97, 1.03), dir: P3 = [Math.sin(out), -Math.cos(out), 0.02], E = add3(S, dir, uL), d2: P3 = [Math.sin(out * 0.93), -Math.cos(out * 0.93) * 0.985, 0.17], K = add3(E, d2, fL), T = add3(K, d2, hL), N = add3(K, d2, hL * 0.46);
+  const X = w(0.087, 0.098, 0.006 * fat) * sh, S: P3 = [X, y.shoulder - 0.021 * H * m(0.9, 1), -0.012], out = (36 * Math.PI) / 180, uL = 0.17 * H, fL = 0.142 * H * m(0.97, 1.01), hL = 0.1 * H * m(0.97, 1.03), dir: P3 = [Math.sin(out), -Math.cos(out), 0.02], E = add3(S, dir, uL), d2: P3 = [Math.sin(out * 0.93), -Math.cos(out * 0.93) * 0.985, 0.17], K = add3(E, d2, fL), T = add3(K, d2, hL), N = add3(K, d2, hL * 0.46);
   const tx = w(0.049, 0.05, 0.007 * fat) * mix(1, hips, 0.5), ankle = tx * 0.92 + 0.008, an: P3 = [ankle + 0.055, y.ankle, -0.012], kn: P3 = [tx * 0.98 + 0.03, y.knee, 0.004], th: P3 = [tx, y.hip, 0], toe: P3 = [an[0] + 0.012, 0.018 + lift * 0.12, an[2] + 0.085 * H * 0.78], tip: P3 = [an[0] + 0.02, 0.014, an[2] + 0.115 * H];
   const hd: P3 = [0, y.neck + (H + lift - head - y.neck) + head * 0.27, -0.004 + 0.004 * 1];
   const at = { hips: [0, y.hip + 0.03 * H, -0.004], belly: [0, k(0.27) + lift, -0.006], chest: [0, k(0.55) + lift, -0.01], neck: [0, y.neck - 0.01, -0.016], head: hd, jaw: [0, hd[1] + 0.012, 0.01], clavL: [0.02, y.shoulder - 0.012, 0.004], armL: S, foreL: E, handL: K, fingL: N, clavR: [-0.02, y.shoulder - 0.012, 0.004], armR: flip(S), foreR: flip(E), handR: flip(K), fingR: flip(N), thighL: th, shinL: kn, footL: an, toesL: toe, thighR: flip(th), shinR: flip(kn), footR: flip(an), toesR: flip(toe), bag: [-0.7, 0.5 * H + lift, 0] } as Bones['at'];
   const r = (a: number, c: number, more = 0) => (m(a, c) + more) * H, g = 0.0045 * mus, q = 0.007 * fat - 0.0025 * thin - 0.002 * old;
   return {
     shape: s, head, unit: head / 0.23, lift, y, rows, trunk: new Curve(rows.map((v) => v.slice(0, 5)), 96), bones: { at, tip: { handL: T, handR: flip(T), crown: [0, H + lift, 0], toeL: tip, toeR: flip(tip) }, mouth: [0, 0, 0], height: H, ankle },
-    arm: new Curve([[0, r(0.0265, 0.0335, g + q)], [0.25, r(0.0245, 0.031, g * 1.2 + q * 1.2)], [0.55, r(0.0225, 0.0275, g * 1.3 + q * 1.1)], [0.88, r(0.0185, 0.0225, q * 0.7)], [1, r(0.0182, 0.022, q * 0.6)]]),
-    fore: new Curve([[0, r(0.0182, 0.022, q * 0.6)], [0.22, r(0.0195, 0.0245, g + q * 0.7)], [0.6, r(0.0155, 0.019, q * 0.5)], [1, r(0.0125, 0.0152, q * 0.25)]]),
+    arm: new Curve([[0, r(0.0248, 0.0305, g + q)], [0.25, r(0.023, 0.0285, g * 1.2 + q * 1.2)], [0.55, r(0.0212, 0.0255, g * 1.3 + q * 1.1)], [0.88, r(0.0176, 0.0212, q * 0.7)], [1, r(0.0173, 0.0208, q * 0.6)]]),
+    fore: new Curve([[0, r(0.0173, 0.0208, q * 0.6)], [0.22, r(0.0185, 0.0228, g + q * 0.7)], [0.6, r(0.0155, 0.019, q * 0.5)], [1, r(0.0125, 0.0152, q * 0.25)]]),
     thigh: new Curve([[0, r(0.052, 0.0505, g + q * 1.7)], [0.3, r(0.0485, 0.047, g + q * 1.6)], [0.7, r(0.036, 0.0365, g * 0.7 + q)], [1, r(0.029, 0.031, q * 0.7)]]),
     shin: new Curve([[0, r(0.029, 0.031, q * 0.7)], [0.12, r(0.0285, 0.0305, q * 0.7)], [0.3, r(0.031, 0.033, g + q * 0.8)], [0.62, r(0.0235, 0.0255, q * 0.5)], [0.92, r(0.0175, 0.0195, q * 0.3)], [1, r(0.0185, 0.0205, q * 0.3)]]),
   };

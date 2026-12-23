@@ -5,9 +5,20 @@
     <title>Daily Folder Character Engine: lineup</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      body { margin: 0; background: #17181b; color: #e4e0d8; font: 13px/1.35 system-ui, sans-serif; overflow: hidden }
-      #v { position: fixed; inset: 0 } #tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden }
+      [hidden] { display: none !important }
+      body { margin: 0; background: #232428; color: #e4e0d8; font: 13px/1.35 system-ui, sans-serif; overflow: hidden }
+      #v { position: fixed; inset: 0 } #v canvas { display: block } #tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden }
+      .tag { position: absolute; left: 0; top: 0; width: 150px; text-align: center; font-size: 11px; color: #a9a59c } .tag b { display: block; color: #e4e0d8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+      #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 74px; box-sizing: border-box; padding: 8px 14px; background: #17181b; display: grid; gap: 6px } #bar > div, #form { display: flex; gap: 8px; align-items: center }
+      button, input { font: inherit; color: inherit; background: #2c2d32; border: 1px solid #44464d; border-radius: 6px; padding: 3px 10px } button:hover { background: #3a3c43 } #words { flex: 1 } #turn { padding: 0 } #note, #likeness { color: #a9a59c; margin-left: 8px }
     </style>
   </head>
-  <body><div id="v"></div><div id="tags"></div><div id="p"></div><script type="module" src="/src/people/lineup.ts"></script></body>
+  <body>
+    <div id="v"></div><div id="tags"></div>
+    <div id="bar">
+      <form id="form"><input id="words" aria-label="Descriptions" placeholder="woman, late 60s, tall, silver bob, huge emerald fur, tiny round glasses | man, 40s, plum velvet dinner jacket" /><button>Dress them</button></form>
+      <div><button id="new" type="button">Ten new people</button><button id="black" type="button">Silhouettes</button><button id="faces" type="button">Faces</button><button id="walk" type="button">Walk</button><button id="sit" type="button">Sit</button><button id="smile" type="button">Smile</button><label>Turn <input id="turn" type="range" min="-180" max="180" value="0" /></label><span id="note"></span><span id="likeness"></span></div>
+    </div>
+    <script type="module" src="/src/people/lineup.ts"></script>
+  </body>
 </html>

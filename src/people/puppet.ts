@@ -93,7 +93,7 @@ export class Puppet {
 
     // The face
     if (T > this.nextBlink) { this.blink = 1; this.nextBlink = T + 1.8 + 4 * Math.abs(noise(T * 7, 2, 2)); } this.blink = Math.max(0, this.blink - dt / 0.17); const shut = Math.sin(Math.PI * Math.min(1, this.blink)) ** 0.6 * (this.blink > 0 ? 1 : 0), F = U.uFace.value, lid = clamp(1 - shut - 0.12 * this.smile + (this.ey < 0 ? this.ey * 0.18 : 0));
-    const beat = Math.max(0, noise(T * 7.5, 41, 0) * 0.9 + 0.35) * smooth(-0.5, 0.1, noise(T * 1.6, 43, 0)); this.open = go(this.open, this.talk * beat, 24); this.busy = go(this.busy, this.talk * noise(T * 1.1, 51, 0), 6); F[6].set(this.ex, this.ey, lid, lid); F[7].set(this.open, 0.18 + this.smile * 1.05, pr * 0.12, 0.25 * this.smile + 0.5 * this.busy);
+    const beat = Math.max(0, noise(T * 7.5, 41, 0) * 0.9 + 0.35) * smooth(-0.5, 0.1, noise(T * 1.6, 43, 0)); this.open = go(this.open, this.talk * beat, 24); this.busy = go(this.busy, this.talk * noise(T * 1.1, 51, 0), 6); F[6].set(this.ex, this.ey, lid, lid); F[7].set(this.open, 0.3 + this.smile * 0.95, pr * 0.12, 0.25 * this.smile + 0.5 * this.busy);
   }
   private cane = new THREE.Vector3(); private gripAt = new THREE.Vector3(); private axes: Partial<Record<number, THREE.Vector3>> = {};
   private limbs: Partial<Record<number, THREE.Vector3>> = {}; private along(side: number) { return (this.limbs[side] ??= (side > 0 ? this.rest.handL.clone().sub(this.rest.foreL) : this.rest.handR.clone().sub(this.rest.foreR)).normalize()); }

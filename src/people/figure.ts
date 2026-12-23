@@ -15,12 +15,12 @@ function trims(list: Extra[]): THREE.BufferGeometry | null {
 /** How far away someone is before the lighter skin takes over, in metres. */
 export const FAR_AWAY = 6.5;
 export class Figure {
-  readonly object = new THREE.Group(); readonly U: SkinUniforms; readonly s: Sculpt; triangles = 0; private made: { dispose(): void }[] = [];
+  readonly object = new THREE.Group(); readonly U: SkinUniforms; readonly s: Sculpt; triangles = 0; /** What moves when they change rooms. */ readonly materials: THREE.Material[] = []; private made: { dispose(): void }[] = [];
   constructor(s: Sculpt, R: RoomUniforms, o: { weather?: boolean; sunny?: boolean; far?: boolean } = {}) {
     this.s = s; const U = this.U = skinUniforms(s.built, s.paints), T = s.tone; faceUniforms(U, s.live, { white: T.white, iris: T.iris, lash: T.lash, brow: T.brow, lip: T.lip, inside: [0.16, 0.05, 0.05] });
     const skin = skinMaterial(R, U, o), shadow = o.weather || o.sunny ? shadowMaterial(U) : null, lod = new THREE.LOD(), sphere = new THREE.Sphere(new THREE.Vector3(0, s.height / 2, 0), s.height * 0.72), mesh = (g: THREE.BufferGeometry, m: THREE.Material) => { g.boundingSphere = sphere; const q = new THREE.Mesh(g, m); if (shadow) { q.castShadow = true; q.customDepthMaterial = shadow; } this.made.push(g); return q; };
-    const [near, far] = s.built.hulls.map((h) => mesh(skinned(h), skin)); this.triangles = s.built.hulls[0].index.length / 3; if (o.far) lod.addLevel(far, 0); else { lod.addLevel(near, 0); lod.addLevel(far, FAR_AWAY); } this.object.add(lod); this.made.push(skin, U.uIndex.value, U.uBrick.value, U.uBlock.value); if (shadow) this.made.push(shadow);
-    const solid = trims(s.extras.filter((e) => !e.glass)), glass = trims(s.extras.filter((e) => e.glass)); if (solid) { const m = trimMaterial(R, U, o); this.made.push(m); this.object.add(mesh(solid, m)); this.triangles += solid.index!.count / 3; } if (glass) { const m = trimMaterial(R, U, { ...o, glass: true }); this.made.push(m); const q = mesh(glass, m); q.castShadow = false; q.renderOrder = 3; this.object.add(q); }
+    this.materials.push(skin); const [near, far] = s.built.hulls.map((h) => mesh(skinned(h), skin)); this.triangles = s.built.hulls[0].index.length / 3; if (o.far) lod.addLevel(far, 0); else { lod.addLevel(near, 0); lod.addLevel(far, FAR_AWAY); } this.object.add(lod); this.made.push(skin, U.uIndex.value, U.uBrick.value, U.uBlock.value); if (shadow) this.made.push(shadow);
+    const solid = trims(s.extras.filter((e) => !e.glass)), glass = trims(s.extras.filter((e) => e.glass)); if (solid) { const m = trimMaterial(R, U, o); this.made.push(m); this.materials.push(m); this.object.add(mesh(solid, m)); this.triangles += solid.index!.count / 3; } if (glass) { const m = trimMaterial(R, U, { ...o, glass: true }); this.made.push(m); this.materials.push(m); const q = mesh(glass, m); q.castShadow = false; q.renderOrder = 3; this.object.add(q); }
   }
   dispose() { this.object.removeFromParent(); this.made.forEach((m) => m.dispose()); }
 }

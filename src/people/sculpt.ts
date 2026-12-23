@@ -4,7 +4,7 @@ import { build, type Built, type Region } from './build';
 import type { Bones } from './bones';
 import { beard, hair, type Beard } from './hair';
 import { makeHead, type Face, type Head, type Live } from './head';
-import { close, field, noise, type Layer, type P3 } from './sdf';
+import { close, field, noise, smooth, type Layer, type P3 } from './sdf';
 import { PAINTS, type Paint } from './skin';
 import type { Build, Manner } from './puppet';
 import { bagTall, type Extra } from './trimmings';
@@ -33,7 +33,9 @@ export function sculpt(p: Person, only?: 'head'): Sculpt {
   const span = (ls: Layer[], lo: P3, hi: P3): [P3, P3] => { const a: P3 = [9, 9, 9], b: P3 = [-9, -9, -9]; for (const x of ls) for (const o of x.ops) if (o.how === 'add') for (let i = 0; i < 3; i++) { const m = (x.most ?? 0) + 0.02; a[i] = Math.min(a[i], o.lo[i] - m); b[i] = Math.max(b[i], o.hi[i] + m); } return [a.map((v, i) => Math.max(v, lo[i])) as P3, b.map((v, i) => Math.min(v, hi[i])) as P3]; };
   /** How far their clothes stick out at a height, arms not counted. */
   const out = (d: P3, y: number) => { const ls = bodyLayers.map((l) => ({ ...l, ops: l.ops.filter((o) => !o.chain.startsWith('arm') && o.chain !== 'cape') })); let r = 0.6; for (let i = 0; i < 60 && r > 0.05; i++) { const n = close(ls, d[0] * r, y, d[2] * r, 0.08), e = n.length ? field(n, d[0] * r, y, d[2] * r) : 0.08; if (e < 0.001) break; r -= Math.max(0.002, e * 0.8); } return r; };
-  const bodyLayers: Layer[] = [{ name: 'skin', ops: skin(body), mat: (x, y, z) => [SKIN, 0.1 + 0.05 * noise(x * 40, y * 40, z * 40)] }, ...clothes.body], [bl, bh] = span(bodyLayers, [-1.2, -0.02, -0.9], [1.2, H + 0.5, 0.9]), [hl, hh] = span(up, [-0.45, A.neck[1] - 0.52, -0.45], [0.45, H + 0.6, 0.45]);
+  /** Under a shirt or a jacket the body gives way a little, so it never shows through. */
+  const covered = !!(p.outfit.shirt || p.outfit.jumper);
+  const bodyLayers: Layer[] = [{ name: 'skin', ops: skin(body), mat: (x, y, z) => [SKIN, 0.1 + 0.05 * noise(x * 40, y * 40, z * 40)], ...(covered ? { bump: (x: number, y: number) => -0.004 * smooth(body.y.neck - 0.02, body.y.neck - 0.07, y) * smooth(A.armL[0] + 0.05, A.armL[0] + 0.01, Math.abs(x)), most: 0 } : {}) }, ...clothes.body], [bl, bh] = span(bodyLayers, [-1.2, -0.02, -0.9], [1.2, H + 0.5, 0.9]), [hl, hh] = span(up, [-0.45, A.neck[1] - 0.52, -0.45], [0.45, H + 0.6, 0.45]);
   const regions: Region[] = [{ layers: bodyLayers, lo: bl, hi: bh, size: BLOCK.body, hull: [3, 5] }, { layers: up, lo: [hl[0], Math.max(hl[1], hairs && hairs.ops.some((o) => o.lo[1] < A.neck[1] - 0.05) ? hl[1] : A.neck[1] - 0.035), hl[2]], hi: hh, size: BLOCK.head, hull: [3, 6], feature, over: clothes.over }];
   const wrist = clothes.gloved ? null : hands, handL = [wrist, ...clothes.hands].filter((x): x is Layer => !!x);
   if (handL.length) for (const s of [1, -1]) { const c = [A.handL, tip.handL], lo = [0, 1, 2].map((i) => Math.min(...c.map((v) => v[i] * (i === 0 ? s : 1))) - 0.06) as P3, hi = [0, 1, 2].map((i) => Math.max(...c.map((v) => v[i] * (i === 0 ? s : 1))) + 0.06) as P3; regions.push({ layers: handL, lo, hi: [hi[0], Math.min(hi[1], A.handL[1] + 0.035), hi[2]], size: BLOCK.hand, hull: [3, 6] }); }

@@ -8,7 +8,8 @@ import type { Live } from './head';
 /** One material on a person. Colours are 0…1, as you'd pick them on screen. */
 export interface Paint { a: [number, number, number]; b?: [number, number, number]; /** Roughness. */ r?: number; metal?: number; /** How much neighbouring blocks differ. */ grain?: number; /** Tiny bumps, for cloth and fur. */ relief?: number; /** Light caught along the edges: velvet, wool, fur. */ rim?: number; /** Skin: light goes in a little way. */ soft?: number }
 export const PAINTS = 40;
-export interface SkinUniforms { uIndex: { value: THREE.Texture }; uBrick: { value: THREE.Texture }; uBlock: { value: THREE.Texture }; uAt: { value: THREE.Vector4[] }; uDim: { value: THREE.Vector4[] }; uPaints: { value: THREE.Vector4[] }; uBones: { value: THREE.Vector4[] }; uAir: { value: THREE.Vector3[] }; uAirY: { value: THREE.Vector3 }; uFace: { value: THREE.Vector4[] }; uTints: { value: THREE.Vector3[] } }
+import { HEIGHTS } from '../voxel/walkers';
+export interface SkinUniforms { uIndex: { value: THREE.Texture }; uBrick: { value: THREE.Texture }; uBlock: { value: THREE.Texture }; uAt: { value: THREE.Vector4[] }; uDim: { value: THREE.Vector4[] }; uPaints: { value: THREE.Vector4[] }; uBones: { value: THREE.Vector4[] }; uAir: { value: THREE.Vector3[] }; uAirY: { value: THREE.Vector3 }; uHere: { value: THREE.Vector3 }; uFace: { value: THREE.Vector4[] }; uTints: { value: THREE.Vector3[] } }
 
 const linear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 export function paints(list: Paint[]): THREE.Vector4[] { return Array.from({ length: PAINTS * 3 }, (_, i) => { const p = list[Math.floor(i / 3)]; if (!p) return new THREE.Vector4(); const b = p.b ?? p.a; return i % 3 === 0 ? new THREE.Vector4(...p.a.map(linear), p.r ?? 0.8) as THREE.Vector4 : i % 3 === 1 ? new THREE.Vector4(...b.map(linear), p.metal ?? 0) as THREE.Vector4 : new THREE.Vector4(p.grain ?? 0.04, p.relief ?? 0, p.rim ?? 0, p.soft ?? 0); }); }
@@ -20,7 +21,7 @@ export function skinUniforms(b: Built, list: Paint[]): SkinUniforms {
   return {
     uIndex: { value: table(b.index, 1024, THREE.RedIntegerFormat, 'R16UI', 1) }, uBrick: { value: table(b.bricks, 512, THREE.RGBAIntegerFormat, 'RGBA32UI', 4) }, uBlock: { value: table(b.blocks, 1024, THREE.RGBAIntegerFormat, 'RGBA16UI', 4) },
     uAt: { value: four((i) => { const r = b.regions[i]; return r ? new THREE.Vector4(...r.lo, r.size) : new THREE.Vector4(0, 0, 0, 1); }) }, uDim: { value: four((i) => { const r = b.regions[i]; return r ? new THREE.Vector4(...r.n, r.at) : new THREE.Vector4(); }) },
-    uPaints: { value: paints(list) }, uBones: { value: Array.from({ length: 75 }, (_, i) => new THREE.Vector4(i % 3 === 0 ? 1 : 0, i % 3 === 1 ? 1 : 0, i % 3 === 2 ? 1 : 0, 0)) }, uAir: { value: Array.from({ length: 18 }, () => new THREE.Vector3(1, 1, 1)) }, uAirY: { value: new THREE.Vector3(0, 0.9, 1.7) }, uFace: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uTints: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
+    uPaints: { value: paints(list) }, uBones: { value: Array.from({ length: 75 }, (_, i) => new THREE.Vector4(i % 3 === 0 ? 1 : 0, i % 3 === 1 ? 1 : 0, i % 3 === 2 ? 1 : 0, 0)) }, uAir: { value: Array.from({ length: 18 }, () => new THREE.Vector3(1, 1, 1)) }, uAirY: { value: new THREE.Vector3(...HEIGHTS) }, uHere: { value: new THREE.Vector3(1, 1, 1) }, uFace: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uTints: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
   };
 }
 /** Tells the shader where the live parts of the face are. */
@@ -79,7 +80,7 @@ void features(int what, vec3 p, inout vec3 c, inout float r, inout float gleam) 
 `;
 const LOOK = /* glsl */`
   vxTint = vec4(0.); vxHair = 0.; vxRelief = 0.; float bodyAO = 1., bodyUp = 1.; vec4 vxC; vec4 vxM = vec4(0.);
-  { vec4 at = uAt[vRegion]; vec3 d = normalize(vRay), o = (vRest - at.xyz) / at.w; ivec3 cell; vec3 face; int id = march(o - d * 2.6, d, uDim[vRegion], cell, face); if (id < 0 || distance(vec3(cell) + .5, o) > 4.5) { id = vNear; cell = ivec3(floor(o)); face = vec3(0.); }
+  { vec4 at = uAt[vRegion]; vec3 d = normalize(vRay), o = (vRest - at.xyz) / at.w; ivec3 cell; vec3 face; int id = march(o - d * 2.6, d, uDim[vRegion], cell, face); if (id < 0 || distance(vec3(cell) + .5, o) > 6.5) { id = vNear; cell = ivec3(floor(o)); face = vec3(0.); }
     uvec4 k = texelFetch(uBlock, ivec2(id & 1023, id >> 10), 0); int m = int(k.x >> 8u) * 3; float sh = float(k.x & 255u) / 255.; vec4 A = uPaints[m], C = uPaints[m + 1], P = uPaints[m + 2]; vec3 h = dice3(cell); float px = length(fwidth(vRest)) / at.w, near = smoothstep(1.3, .45, px);
     vxC = vec4(mix(A.rgb, C.rgb, sh), A.a); bodyGleam = 1.; if (k.w > 0u) features(int(k.w), at.xyz + (vec3(cell) + .5) * at.w, vxC.rgb, vxC.a, bodyGleam);
     vxC.rgb *= 1. + (h.x - .5) * 2. * P.x * mix(.35, 1., near); vxC.a = clamp(vxC.a + (h.y - .5) * P.x * .8, .05, 1.); vxM.a = C.a;
