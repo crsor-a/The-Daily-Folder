@@ -1,6 +1,6 @@
 # Gavel: the plan
 
-**Status: a plan, waiting for the owner's approval. Nothing is built.** The idea is the owner's. Items marked † were added to fill a gap and can change.
+**Status: planned with the owner, waiting for "go". Nothing is built.** The idea is the owner's. Items marked † were added to fill a gap and can change. What the owner has settled is in [decisions.md](decisions.md#gavel).
 
 > You are the most famous judge in the country. Today someone's life is in a manila folder on your desk. Read it, question people, rule.
 
@@ -21,8 +21,9 @@
 |---|---|---|
 | Time is the player's real clock | It has its own: morning to afternoon, twice, with a night between | Owner |
 | One action | It's a job, like Crawford | Owner |
-| 3–5 minutes | About 15 | Needs the owner's yes |
-| 15 MB download | Up to about 25, loaded a room at a time | Needs the owner's yes |
+| 3–5 minutes | About 15 | Owner: "15 minutes is fine" |
+
+The download aims for the usual 15 MB, loaded a room at a time. Six places may need up to 25; if so, ask first.
 
 It keeps the rest: no verdict inside the game, everyone gets the same case, one attempt, the same weather for everyone.
 
@@ -94,12 +95,14 @@ Every cutscene can be skipped. Dialogue moves on at the player's click.
 
 ### The folder
 
-Real paper on the desk with real type on it, not a screen in disguise. Tabs down the side, ink that sits in the paper, stamps, paper clips, a coffee ring. Pages turn. Things slide out of envelopes.
+Real paper on the desk with real type on it, not a screen in disguise. Tabs down the side, ink that sits in the paper, stamps, paper clips, a coffee ring. Pages turn.
+
+**Words only (owner).** No photographs, drawings or pictures of evidence anywhere in the file, the information or the new pages Actions bring. A picture can't be scripted by the day; a sentence can. The one face in the folder is the defendant's portrait at the ruling, which the Character Engine makes by itself.
 
 | Tab | Holds |
 |---|---|
 | Case | Who, what, when, where, the charges and what each one carries |
-| Evidence | Objects, weapons, photographs. Each can be picked up and turned over |
+| Evidence | Objects and weapons, each **described in writing by a named investigator.** The describer matters: Farro says what it proves, Calloway says what it is |
 | Scene | Verified summaries. **Always true** |
 | Witnesses | Short interview scripts |
 | Defendant | The first interrogation |
@@ -109,8 +112,9 @@ Real paper on the desk with real type on it, not a screen in disguise. Tabs down
 | Interruptions | Fills up as people barge in |
 
 - **There's more than anyone can read in five minutes:** 1,800 to 2,200 words, against roughly 1,100 at normal reading speed. Choosing what to read is the first skill.
-- **Your pen** †. Click any line to underline it, eight at most. When the clock ends the folder is taken away and **only your underlined lines stay with you,** through to the ruling. Otherwise the last decision would test memory, and people would keep a phone camera beside them.
-- **Who can be wrong is fixed.** Scene summaries and lab results are true. People can lie, guess, or be honestly mistaken.
+- **Remembering is the point (owner).** No pen, no notes, no going back. When the clock ends, the folder is taken away. The ruling page shows only the defendant, the charges and their sentences.
+- **So it must be fair to a memory** †. A ruling never hangs on an exact number or a hard name. People are always shown with their job beside them ("Conrad Pell, finance chief"). Each case has at most five facts that matter, and each is a small story you'd retell, not a detail you'd copy down.
+- **Who can be wrong is fixed.** Scene summaries and lab results are true. A description of evidence is accurate about the object, but may lean in what it suggests. People can lie, guess, or be honestly mistaken.
 
 ### Interruptions
 
@@ -202,6 +206,14 @@ They come back for months. **Learning who to trust becomes a skill that carries 
 | **Cleo Varga**, **Gus Pemberton** | *The Courier*, *The Whisper* | Rivals, share a lighter | |
 
 - **"Usually" is a rule.** Each one breaks their habit about one time in five, or the cast becomes an answer key.
+**What makes them compelling** †
+- **A tell you can hear.** Each has a habit of speech that shifts with what they believe. Vail says "Judge" instead of "Your Honour" when she knows her case is thin. Calloway gives times to the minute only when she's sure. Roque talks about his client's family when the facts are bad. Lovelace compliments the room when he's leaving something out. Nobody ever explains a tell. Players find them, and tell each other.
+- **They want something from you.** Not only from the case: Vail wants headlines, Nakamura wants one afternoon off, Farro wants to be told he was right.
+- **They have opinions of each other.** Farro and Calloway trained together and no longer eat together. Baek and Haddad are each sure the other is hiding something.
+- **They remember.** On a new day somebody may mention your last ruling in one line ("Thirty years, Your Honour. The Courier ran out of adjectives"). It says what you did, never whether it was right, and it never carries information about today's case.
+- **Meet them slowly.** Three or four a day, so each is somebody before the next arrives.
+
+**The rules**
 - **At most five of them have lines on one day,** and nobody works two days running without a reason.
 - They're descriptions in one file, as Crawford's staff are. Slow stories run across weeks: Vail's campaign, Nakamura's caseload, who Lovelace works for. No case ever needs them.
 
@@ -243,7 +255,7 @@ This is the sample day, and proof the design holds.
 | Where to look | What's there | Really means |
 |---|---|---|
 | Scene | One fall, nine steps. Time of death not yet fixed | There's something to ask for |
-| Evidence: booking photograph | Bruising round her right wrist, four fingers | He held on to her |
+| Evidence: booking record, by Calloway | "Bruising round the right wrist. Four marks and a thumb." | He held on to her |
 | Evidence: badge log | 21:52 Voss. 21:56 Voss, out. 22:20 "Executive 2" | Someone else opened that door |
 | Evidence: Renner's phone | Found in a drain outside her tram stop | She took it, and had to know why |
 | Witness: a waiter | Heard a man shout "Give it back" | A struggle, not an ambush |
@@ -386,7 +398,7 @@ Checked against the code on 2026-12-23. Everything here goes in the shared engin
 
 - **Six places,** the courtroom and hall far bigger than anything baked so far. The biggest is baked last.
 - **Traffic, and people outdoors,** which no game has tried.
-- **Paper:** pages that turn, ink that belongs to the page, things that can be picked up and turned over.
+- **Paper:** pages that turn, and ink that belongs to the page.
 - **A head, not a camera** †: eyes go first and the head follows, turns travel in arcs, it overshoots slightly, breathes, bobs with each step. Reduced motion turns it off.
 
 ### Limits it has to respect
@@ -404,7 +416,7 @@ Checked against the code on 2026-12-23. Everything here goes in the shared engin
 |---|---|
 | Closing the window to get more reading time | The clock stops and the folder shuts. Coming back is 3-2-1 |
 | Reopening to try other Actions | Queued is final, and saved at once |
-| Nobody can remember it all by the ruling | Underlining |
+| Nobody can remember it all by the ruling | That's the skill. The few facts that matter are memorable, and each turns up twice |
 | Always choosing Not guilty | 60% are guilty, and an acquittal still needs the right referral |
 | Always piling on every charge | Scores about 64 when guilty, and close to nothing when not |
 | The room's reaction gives it away | Identical in size and split, every time |
@@ -416,27 +428,62 @@ Checked against the code on 2026-12-23. Everything here goes in the shared engin
 
 About 15 minutes: Crawford is 10. Six games are meant to fit in 30. **The answer is rotation, not cutting:** Gavel never shares a day with Crawford, and gets the lightest partners. A player who skips the cutscenes finishes in about 11.
 
-## The order to build it
+## Building it: one chat, many builders
 
-Each step ends with something to look at, and the first three can still change everything.
+**Yes, it can be one chat for the owner.** One lead (this chat) keeps the whole design in its head, and hands heavy pieces to builders that each start with a clean memory. It can't be one *sitting*: there are four points where the owner looks and decides.
 
-1. **One picture: the courthouse from across the street.** Nothing else starts until the owner likes it.
-2. **The case on plain pages.** No 3D: read, underline, queue, rule. If it isn't gripping as bare text, the graphics won't save it.
-3. **One interruption, finished properly.** The office, the door, one person, the head movement. This is the riskiest thing in the game.
-4. **The wardrobe, gestures, feelings and the crowd.**
-5. **The clock and the night.**
-6. **The Glass Room and the holding wing.**
-7. **The hall, the courtroom, the hearing, the gavel.**
-8. **Sound, icons, Help, saving, every leftover state.**
-9. **The case-writing tools,** then a second case written using only them, to prove they work.
-10. **Play it all, on both computers.**
+**Why builders need their own computers.** Baking light uses a whole machine, about half an hour for a room like Crawford's and longer for the hall and courtroom, one at a time. Six builders sharing this one would queue behind each other. On separate cloud machines they really do work side by side.
 
-It's several chats of work, not one.
+### The stages
 
-## For the owner to decide
+| Stage | Who | Makes | Owner sees |
+|---|---|---|---|
+| **1. The foundation** | Lead, alone | One picture of the courthouse. The agreement below | **Look 1:** the picture |
+| **2. The words** | Lead | The whole case playable as plain pages: read, queue, rule. The case format | **Look 2:** is it gripping with no graphics? |
+| **3. The parts** | Six builders at once | See the next table | |
+| **4. The office** | Lead | One interruption, finished: door, person, head movement, paper on the desk | **Look 3:** the riskiest scene |
+| **5. The rest** | Lead | Every scene joined up, sound, saving, icons, Help, both computers | |
+| **6. Fresh eyes** | Three builders who have seen none of it | One plays and complains. One judges every picture against [the look](graphical-style.md). One writes a second case from the guide alone, which proves the tools | |
+| **7. Repairs** | Lead | Everything stage 6 found | **Look 4:** the game |
 
-1. **Fifteen minutes:** yes, or trim it?
-2. **"Who next?"** after Not guilty: in, or out?
-3. **The pen:** eight underlined lines that stay with you. In, or out?
-4. **The two exclusions:** sexual violence, and children as victims.
-5. **The names:** the Continental States, Vantage, Saint Orrin, Hearsay, the cast.
+### The six builders
+
+Each owns its own files, so they can't trip over each other. Each works on its own branch; only the lead joins them.
+
+| Builder | Makes | Owns |
+|---|---|---|
+| **Movement** | Holding things, gestures, passing feelings, barging, embracing, the crowd | `src/people/`: how people move, their faces, the light version |
+| **Wardrobe** | Research, then 60 or more pieces and 40 ways of dressing | `src/people/`: clothes, trimmings, words, the stylist |
+| **Sky and street** | The clock, the 12-second night, traffic, people outdoors | `src/world/`, traffic |
+| **Places, light** | The street, the office, the Glass Room | `tools/gavel/` for those three |
+| **Places, dark** | The holding wing, the Great Hall, Courtroom One | `tools/gavel/` for those three |
+| **Case tools** | `new`, `check`, `look`, `play`, the writing guide | `tools/case/`, the guide |
+
+### The agreement
+
+Written in stage 1, before any builder starts. **It's what makes parallel work fit together.** It fixes:
+- The case format, as types
+- Every gesture, feeling and thing that can be held, by name
+- Every place: its size, doors, seats, camera names, lamp groups, and its share of the triangle budget
+- How a game runs the clock
+- The palette and materials, with the courthouse picture as the reference
+
+**Every builder hands over** its branch, pictures it has really looked at, passing checks, and a plain list of what isn't right. The lead looks at the pictures itself before joining anything.
+
+### If one chat turns out not to be enough
+
+The same work cut into four chats, each ending with something finished and pushed:
+
+| Chat | Does | Ends when |
+|---|---|---|
+| 1 | Stages 1 and 2, and the case tools | The case can be played as plain pages, and the agreement is written |
+| 2 | Movement and Wardrobe | A full gallery reacts, on the lineup page |
+| 3 | The six places, the clock and the night | Every place passes `npm run voxel` |
+| 4 | Stages 4 to 7 | The game is done |
+
+2 and 3 can run at the same time. The agreement and `sessions.md` carry everything across, so changing over costs little. **Switch if** the lead starts forgetting decisions, or builders' work keeps failing to fit.
+
+## Still open
+
+- **The two exclusions,** sexual violence and children as victims, stay as written unless the owner says otherwise.
+- **Names of towns and cast** can change until the first case ships.

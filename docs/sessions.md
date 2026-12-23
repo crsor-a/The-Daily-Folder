@@ -8,7 +8,9 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 **Done:** the owner described the second Graphical game, Gavel: you're a judge who investigates a case for a day and rules on it the next. The whole plan, with a worked case, is in [gavel-plan.md](gavel-plan.md). No code.
 
-**Next:** the owner answers the five questions at the end of the plan. Their answers then go in [decisions.md](decisions.md). Then step 1: one picture of the courthouse.
+**Settled since:** the owner's answers are in [decisions.md](decisions.md#gavel), the main ones being no pen and no pictures of evidence. How the work is divided is in [the plan](gavel-plan.md#building-it-one-chat-many-builders).
+
+**Next:** the owner says go. Then stage 1: one picture of the courthouse.
 
 **Watch out:** Gavel needs new work in all three engines, listed in the plan. Hands can't hold anything yet, and a full courtroom doesn't fit the triangle budget without a simpler kind of person for the back rows.
 

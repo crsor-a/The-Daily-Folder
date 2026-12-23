@@ -131,6 +131,22 @@ The style itself: [graphical-style.md](graphical-style.md). The story behind the
 | Height of The Crawford | About 90 m above the river. Any higher and the floor hides the water from the desk. |
 | Originality | Nothing of Teardown's is used: no textures, models, palettes or names. |
 
+## Gavel
+
+The plan: [gavel-plan.md](gavel-plan.md). All from the owner, 2026-12-23.
+
+| Topic | Decision |
+|---|---|
+| Length | About 15 minutes. Never on the same day as Crawford |
+| Time of day | Its own clock: morning to afternoon on both days, with the night sped up between. The second exception to the real-clock rule, after Crawford |
+| Words only | No photographs or pictures of evidence anywhere in the folder. Evidence is a written description by an investigator |
+| No notes | No pen or underlining: "the point is remembering" |
+| Too much to read | On purpose. Choosing what to read is the first skill |
+| Not guilty | Also asks who should be investigated next |
+| Scoring | 50 for the verdict, 50 for how close the sentence is to what the public would accept if it knew everything |
+| The room's reaction | The same size and split whatever the ruling |
+| Regulars | A permanent cast of about 14, whose habits players learn over time |
+
 ## Testing
 
 | Command | What it does |
