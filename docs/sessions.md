@@ -4,6 +4,16 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-23: Gavel planned
+
+**Done:** the owner described the second Graphical game, Gavel: you're a judge who investigates a case for a day and rules on it the next. The whole plan, with a worked case, is in [gavel-plan.md](gavel-plan.md). No code.
+
+**Next:** the owner answers the five questions at the end of the plan. Their answers then go in [decisions.md](decisions.md). Then step 1: one picture of the courthouse.
+
+**Watch out:** Gavel needs new work in all three engines, listed in the plan. Hands can't hold anything yet, and a full courtroom doesn't fit the triangle budget without a simpler kind of person for the back rows.
+
+---
+
 ## 2026-12-23: Everything from Crawford to the new faces, written down
 
 **Done:** every guide was checked against the code and corrected, and the gaps filled.
