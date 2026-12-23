@@ -51,7 +51,7 @@ export class Room {
   tick() { this.head.groups.forEach((g, i) => { const l = this.lamps[g]; this.U.uGroupC.value[i].set(l.colour.r, l.colour.g, l.colour.b).multiplyScalar(l.level); }); }
   /** Photographs the room from one point so shiny things can reflect it. box: where its walls are. open: which walls are all glass (−z, +z, −x, +x). Do it after the first frame. */
   capture(scene: THREE.Scene, at: THREE.Vector3, box: THREE.Box3, open: THREE.Vector4, size = 256) {
-    const gl = this.gl, U = this.U, hidden = ['sky', 'stars', 'weather'].map((n) => scene.getObjectByName(n)).filter((o): o is THREE.Object3D => !!o && o.visible); hidden.forEach((o) => { o.visible = false; });
+    const gl = this.gl, U = this.U, hidden = ['sky', 'stars', 'star-trails', 'weather'].map((n) => scene.getObjectByName(n)).filter((o): o is THREE.Object3D => !!o && o.visible); hidden.forEach((o) => { o.visible = false; });
     const was = gl.getRenderTarget(), show = U.uShow.value; U.uShow.value = 0;
     for (let i = 0; i < 2; i++) {   // twice: the second picture has reflections in it
       const p = new THREE.PMREMGenerator(gl), next = p.fromScene(scene, 0, 0.05, 6000, { size, position: at }); p.dispose(); this.pm?.dispose(); this.pm = next;
