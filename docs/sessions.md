@@ -4,6 +4,36 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-23: Everything from Crawford to the new faces, written down
+
+**Done:** every guide was checked against the code and corrected, and the gaps filled.
+- **New:** [graphical-history.md](graphical-history.md), how Crawford and the engines came about, and what was tried and turned down. [testing-graphical-games.md](testing-graphical-games.md), how to look at a Graphical game and play it by script.
+- **Character Engine:** every option of the lineup page, [how to add to it](character-engine.md#adding-to-it), and [the traps](character-engine.md#traps).
+- **Classes:** [what Crawford taught us](game-classes.md#what-crawford-taught-us). That guide had never been tried on a real Graphical game before.
+- **Out of date, now right:** Crawford's release (it's on `main`), its footsteps, the old description of faces, the default branch, the list of tests.
+
+**Where things stand:** Crawford, the Fine Voxel Engine and the Character Engine are on `main` (pull request 5). The new faces and these docs are in pull request 6. **The website isn't live:** GitHub Pages is off, so every deploy has failed at its last step ([what to do](roadmap.md#stage-6-launch)).
+
+**Next:** merge pull request 6, switch Pages on, then the second Graphical game.
+
+**Watch out:** the script that plays Crawford by itself was never saved in the project. The recipe is written down, and saving it as a command is in the [roadmap](roadmap.md#stage-1-games).
+
+**Checked:** every link and heading link in the docs, the picture-taking script and the side-by-side commands by running them, types, unit tests and the build. The only change in code is one comment.
+
+---
+
+## 2026-12-23: New faces for the Character Engine
+
+**Done:** the owner found the faces uncanny, so they were redesigned, compared old against new, and chosen. [Faces](character-engine.md#faces) has the rules. New eyes, lids, noses, mouths, jaws, matte skin, soft ageing and ten resting expressions. Two old bugs went with them: a turned head used to drag its chin behind it, and scalp showed through short hair. Necks are about 1.5 cm shorter. Same engine, same descriptions, same budgets. The lineup page's `?day=` now shows the very people the game does; it used to roll their eye colours again.
+
+**Next:** merge pull request 6, then the second Graphical game.
+
+**Checked:** types, all 295 unit tests, the build, all 56 screens (they hide the live 3D picture, so they say nothing about faces), all 72 Fine Voxel Engine views, and Crawford from the opening to the saved photograph by a script, ten guests, no errors. Faces were looked at straight on, turned, talking, smiling and with their eyes shut, and at the game's desk camera. 51 more strangers were made without a failure; 30 were looked at. The group photo costs what it did before.
+
+**Not checked:** a real graphics card, Safari, Firefox.
+
+---
+
 ## 2026-12-23: The Character Engine, and Crawford gets its people
 
 **Done**

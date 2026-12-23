@@ -2,7 +2,7 @@
 
 A daily puzzle game that happens inside a parody computer. Two parody operating systems take turns, one per local day: **Fruit X Tabby** (Snow Leopard era) and **GlassPanes RT** (early-2000s era). Each day, files arrive in **Tasks**, including one file per game in the day's lineup; the player opens them, plays, puts the results in **Finished**, and submits the folder at **submitfolder.org** (the only site the in-game browsers can reach). The folder *is* the answer: the fake OS is part of the puzzle, not a skin.
 
-**Where it stands:** both OSes are built, and so are four puzzle games (**Sorts**, **Chesser**, **Autocomplete**, **Pretenses**) and the first Graphical game, **Crawford**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: puzzles are done, and so are the three engines every Graphical game is made with: the Environment Engine (sky, weather, light, time of day), the Fine Voxel Engine (everything built) and the Character Engine (everyone in it). Three more Graphical games are next, then 3D. Crawford joins the released site when this work is merged to `main`; it also has its own page, `/crawford.html`.
+**Where it stands:** both OSes are built, and so are four puzzle games (**Sorts**, **Chesser**, **Autocomplete**, **Pretenses**) and the first Graphical game, **Crawford**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: puzzles are done, and so are the three engines every Graphical game is made with: the Environment Engine (sky, weather, light, time of day), the Fine Voxel Engine (everything built) and the Character Engine (everyone in it). Three more Graphical games are next, then 3D. Crawford is in the lineup, and also has its own page, `/crawford.html`. The website itself isn't switched on yet (`docs/roadmap.md`, Stage 6).
 
 ## Where things are written down
 
@@ -13,6 +13,8 @@ A daily puzzle game that happens inside a parody computer. Two parody operating 
 | `docs/graphical-style.md` | The one look every Graphical game uses: very small blocks, realistic light, modern | Before making anything visible in a Graphical game |
 | `docs/fine-voxel-engine.md` | The Daily Folder Fine Voxel Engine: starting a game's scene, the materials and props, light, cameras, checks | Building anything visible in a Graphical game |
 | `docs/character-engine.md` | The Daily Folder Character Engine: describing people in plain words, never the same person twice, putting them in a game | Before anyone appears in a Graphical game, or writing a day file with people in it |
+| `docs/testing-graphical-games.md` | Looking at a Graphical game, playing it by script, comparing old and new, what each check can't see | After changing anything visible in a Graphical game |
+| `docs/graphical-history.md` | How Crawford and the engines came about, and what was tried and turned down | Before proposing a new look, or if you wonder why something is the way it is |
 | `docs/crawford-plan.md` | Crawford, the first Graphical game: how it plays, the place, the code, the people | Building or changing Crawford |
 | `docs/games.md` | Daily loop, rules for every game, each built game, judging ideas, tone | Any game work or brainstorm |
 | `docs/building-games.md` | How games plug in, the steps to add one, traps already hit | Before writing game code |
@@ -79,6 +81,7 @@ npm run voxel       # only after touching src/voxel, tools/voxel or a Graphical 
 
 - `npm run visual:update` rewrites **every** baseline. Afterwards, restore the ones you didn't mean to change with `git checkout -- <files>` so the diff only holds intended changes.
 - `ONLY=fruitx npm run visual` and `ONLY=glasspanes npm run visual` can run at the same time, which halves the wait.
+- `npm run visual` hides Crawford's 3D picture, so after changing anything visible in a Graphical game, take pictures inside it: `docs/testing-graphical-games.md`.
 - Restart `npm run dev` before `npm run visual` or any scripted browser test if you edited source while it was running.
 - Also click through the change in a real browser (Playwright is preinstalled; `require('playwright')`). The dev build exposes `window.__fx` (Fruit X) and `window.__gp` (GlassPanes) for scripted menu smoke tests.
 - Report honestly: if something wasn't verified, say so.

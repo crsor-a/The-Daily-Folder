@@ -11,6 +11,7 @@ Both share one file system, one account and one history, so files you leave on o
 - The games and the rules they follow: [docs/games.md](docs/games.md)
 - Making a game: [docs/making-a-game.md](docs/making-a-game.md), and the [three classes](docs/game-classes.md)
 - The look of every Graphical game: [docs/graphical-style.md](docs/graphical-style.md), the engine they're all built with, [the Fine Voxel Engine](docs/fine-voxel-engine.md), everyone who appears in them, [the Character Engine](docs/character-engine.md), and the first one, [Crawford](docs/crawford-plan.md)
+- How those came about, and how to test them: [docs/graphical-history.md](docs/graphical-history.md), [docs/testing-graphical-games.md](docs/testing-graphical-games.md)
 - The code side of adding one: [docs/building-games.md](docs/building-games.md)
 - The sky, weather and light in Graphical and 3D games: [docs/environment-engine.md](docs/environment-engine.md)
 - Writing a day's puzzles: [docs/daily-content.md](docs/daily-content.md)
@@ -26,6 +27,8 @@ npm run dev
 ```
 
 Open http://localhost:5173 and press the power button. Today's OS is chosen by date; add `?os=glasspanes` or `?os=fruitx` to the address to pick one.
+
+Other pages: `/crawford.html` plays Crawford without either OS. While developing there are also `/people.html` (everyone the Character Engine can make), `/voxel.html` (materials, props and places) and `/weather.html` (sky and weather).
 
 ## Check it
 
@@ -64,7 +67,11 @@ src/
       ├─ dialogs/   Run, Open/Save As, Open With, Create Shortcut
       ├─ system/    message boxes, balloons, file operations, drag and drop, keyboard
       └─ apps/      explorer, scratchpad, ruminator, cmdpanel, taskmgr, help, games
-public/             fonts, sounds, wallpapers, daily content (days/), spelling dictionary
+public/             fonts, sounds, wallpapers, daily content (days/), Crawford's finished rooms (crawford/), spelling dictionary
+tools/              makes the block-built places: voxel/ is the engine's making side, crawford/ its first game (Python and Blender)
+scripts/            screenshots, the voxel check, and one-off makers of fonts, sounds, stars
+tests/              unit tests, and the screenshot baselines (visual/)
+docs/               everything written down; CLAUDE.md says what to read when
 ```
 
 Everything in both systems (icons, sounds, copy) is original. They're parodies and aren't affiliated with any real computer or software company.

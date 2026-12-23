@@ -19,7 +19,7 @@ export interface Body {
 export function makeBody(s: Shape): Body {
   const H = s.height, f = s.frame, W = s.weight, fat = Math.max(0, W), thin = Math.max(0, -W), old = smooth(55, 85, s.age), m = (a: number, b: number) => mix(a, b, f), lift = s.heel;
   const head = (0.231 + 0.05 * (H - 1.7) * 0.4 + 0.006 * f) * (1 + 0.045 * s.head), leg = 0.512 + 0.018 * s.legs, up = (v: number) => (v < leg ? v : v) * H + lift;
-  const neckY = H - head - H * (0.03 + 0.008 * s.neck) + 0.004, hipY = leg * H, k = (v: number) => hipY + (neckY - hipY) * v;   // 0 at the hip joint, 1 where the neck starts
+  const neckY = H - head - H * (0.021 + 0.007 * s.neck) + 0.002, hipY = leg * H, k = (v: number) => hipY + (neckY - hipY) * v;   // 0 at the hip joint, 1 where the neck starts
   const y = { crotch: hipY - 0.036 * H + lift, hip: hipY + lift, waist: k(0.34) + lift, chest: k(0.69) + lift, armpit: k(0.8) + lift, shoulder: k(0.93) + lift, neck: neckY + lift, knee: 0.5 * hipY + 0.018 * H + lift, ankle: 0.043 * H + lift };
   // Half widths and depths, as parts of the height
   const hips = 1 + 0.075 * s.hips, sh = 1 + 0.085 * s.shoulders, mus = s.muscle, b = s.belly, w = (a: number, c: number, more: number) => (m(a, c) + more) * H, soft = fat * 0.011;

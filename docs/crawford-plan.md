@@ -1,11 +1,11 @@
 # Crawford
 
-The first Graphical game. Complete, people included. The idea is the owner's; items marked † were chosen for them and can change.
+The first Graphical game. Complete, people included. How it came to be: [graphical-history.md](graphical-history.md). The idea is the owner's; items marked † were chosen for them and can change.
 
 > **Three things to know before touching it**
 > 1. **Everyone in it is made by the [Character Engine](character-engine.md).** Guests come from each day's file in plain words, are used for one night and never return. The staff are permanent. Strangers fill the lounge. Who is who: `src/games/crawford/people/index.ts`.
 > 2. **The look is modern new money.** Smoked oak, bronze, dark stone, bouclé, hidden light, empty space. The first version had walnut panelling, gilt and leather, and the owner turned it down: *"it's more 2000s than a 2026 game."*
-> 3. **It joins the released lineup when this work reaches `main`.** `src/games/release.ts` held it back until it had people, and now it does.
+> 3. **It's in the released lineup,** and has been on `main` since pull request 5. Nobody can play it on the web yet, because [the site itself isn't switched on](roadmap.md#stage-6-launch).
 
 ---
 
@@ -156,7 +156,7 @@ Building facts and measured colours: [4-reference.md](library/research/teardown-
 - **State facts, never advice:** "Seat 4: back to the window, faces the painting."
 - **Leaving** stops the minute and hides the wish and the table. Coming back shows 3-2-1.
 - **Reduced motion** replaces glides with cuts.
-- **Sounds †** are made in code: slow piano, room tone, fire, elevator, doors, tablet, shutter. No voices, and no footsteps until there are feet.
+- **Sounds †** are made in code: slow piano, room tone, fire, elevator, doors, tablet, shutter. Footsteps, but no voices.
 
 ## The code
 
@@ -174,7 +174,7 @@ Building facts and measured colours: [4-reference.md](library/research/teardown-
 
 **After moving furniture,** bake again, then [check the cutscene cameras](fine-voxel-engine.md#the-checks): one had ended up inside a sofa. The rest of the machinery (film, fire, screens, walking) is the engine's, in `src/voxel/`.
 
-**While developing:** `/crawford.html?again` starts over. `?at=name`, `wish`, `seat`, `send`, `photo` or `done`, with `&guest=4`, jumps there. `&weather=snow` changes the weather.
+**While developing:** `/crawford.html?again` starts over. `?at=name`, `wish`, `seat`, `send`, `photo` or `done`, with `&guest=4`, jumps there. `&weather=snow` changes the weather. Playing it by script and taking pictures: [testing-graphical-games.md](testing-graphical-games.md).
 
 **Saved for each guest:** chair, whether time ran out, seconds taken, wrong name picks. Then the photo, 100–200 KB, inside the file.
 

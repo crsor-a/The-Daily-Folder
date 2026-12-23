@@ -1,0 +1,109 @@
+# Testing a Graphical game
+
+How to look at a Graphical game, play it from start to finish without a person, and know what a passing check does and doesn't prove. Worked out on Crawford; the next game can copy it.
+
+The ordinary checks (types, unit tests, build, screenshots) are in [CLAUDE.md](../CLAUDE.md). What each one covers is in [decisions.md](decisions.md#testing).
+
+## What each check really sees
+
+| Check | Proves | Doesn't prove |
+|---|---|---|
+| `npm test` | The rules, the day files, the descriptions, the sizes | Anything about the picture |
+| `npm run visual` | Both computers, their windows, the words and buttons | **The 3D picture. It's hidden in these screenshots,** because it's never quite the same twice |
+| `npm run voxel` | Every place draws, isn't black or burnt out, and stays inside the limits | People. That a place looks *good* |
+| `/people.html` | How everybody looks and moves | How they look in the room's own light |
+| **Playing it by script** | The whole night can be finished, with no errors | That it's smooth, or fun |
+| **Looking at pictures** | That it looks right | |
+
+**So after changing anything visible, take pictures inside the game and look at them.** Every other check can pass while a face is frightening.
+
+**Nothing here can measure smoothness.** The test browser draws without a graphics card, at a few frames a second. Only a real computer can answer that.
+
+## The pages for looking (`npm run dev` first)
+
+| Page | Shows | Useful extras |
+|---|---|---|
+| `/crawford.html` | The whole game, without either computer | [Jump to any moment](crawford-plan.md#the-code) with `?at=wish&guest=4`; `?again` starts over; `&weather=snow` |
+| `/people.html` | People side by side | [All its options](character-engine.md#the-lineup-page) |
+| `/voxel.html` | Every material, prop and place | [The showroom](fine-voxel-engine.md#the-showroom) |
+| `/weather.html` | Sky and weather | [The test page](environment-engine.md#the-test-page) |
+
+Only `/crawford.html` is part of the released site.
+
+## Taking a picture inside the game
+
+This one is tested. It takes about a minute, and saves guest 4 standing at the desk.
+
+```js
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.setDefaultTimeout(120000);
+  p.on('pageerror', (e) => console.log('ERROR', e));
+  await p.goto('http://localhost:5173/crawford.html?quality=low&at=wish&guest=4');
+  await p.waitForSelector('.cf-title .cf-btn'); await p.waitForFunction(() => window.__stage);
+  await p.evaluate(() => document.querySelector('.cf-title .cf-btn').click());
+  await p.waitForSelector('.cf-is-desk');
+  await p.evaluate(() => Promise.all([...__stage.cast.everyone.values()].map((x) => x.dressed)));   // everyone has a body
+  await p.evaluate(() => { __stage.world.quality = 'high'; }); await p.waitForTimeout(6000);
+  await p.screenshot({ path: 'desk.png' });
+  await b.close();
+})();
+```
+
+**Load at `quality=low`, then switch to `high` for the picture.** Loading at a higher quality can run out of time.
+
+Two handles exist while developing: `window.__stage` (cameras, people, the film reel, the world) and `window.__record()` (what the game has saved so far).
+
+| To | Do |
+|---|---|
+| Skip a cutscene | `__stage.reel.skip()`, again and again until the next screen appears |
+| Put a guest at the desk | `__stage.atDesk(guest)`, with the guest from the day file |
+| Set up the group photo | Open `?at=photo&guest=11`, wait for everyone's `dressed`, then `__stage.atPhoto()` |
+| Hold someone still | `person.pose.still = true`; also `pose.smile` and `pose.talk`, 0 to 1 |
+| Know what a view costs | `__stage.world.gl.info.render`: triangles and draws for the last frame, reflections included |
+
+## Playing the whole night by script
+
+The screen the game is on is a class on `.cf`: `cf-is-film`, `cf-is-desk`, `cf-is-tablet`, `cf-is-table`, `cf-is-finder`, `cf-is-paper`. Wait for the class, never for a number of seconds.
+
+1. Start with `/crawford.html?quality=low&again`, in a small window (560 × 380 is plenty).
+2. For each of the ten: skip to the desk, reply twice, find their name on the tablet, hear the wish, open the table, choose a chair, submit, say the line.
+3. Take the photograph, skip to the paper, and check `__record()`: ten people, ten different chairs, and a photo.
+
+**What makes it a real test:**
+- **Press every button twice,** 40 milliseconds apart. Real people double-click, and that's how the tablet was once lost for a whole minute.
+- **Seat half the guests with the mouse and half with the keyboard.**
+- **Listen for errors** on the page and in the console, and fail if there's one.
+- **Drag the view** until the chair is on screen before clicking it, as a player would.
+- Play once more with reduced motion on.
+
+Allow several minutes. There's no saved copy of this script in the project yet; making it a command is in the [roadmap](roadmap.md#stage-1-games).
+
+## Judging a change to how something looks
+
+1. **Compare old and new side by side,** same person, same camera, same light. Memory flatters whatever is newest.
+2. **Judge it at the distance the player sees it from.** At the desk a head is about 145 pixels tall in a picture 900 tall. A close-up shows faults nobody will ever see, and hides the ones they will.
+3. **Look from more than one side:** straight on, turned, talking, smiling, eyes shut. Several bad faults only showed when a head turned.
+4. **Look at strangers, not only tonight's guests.** A change that suits ten people can break the eleventh.
+5. **The owner chooses** when it's a matter of taste. Send the comparison before making it the standard.
+
+**To run the old version beside the new one:**
+
+```bash
+git worktree add ../old-look origin/main
+```
+
+```bash
+ln -s "$PWD/node_modules" ../old-look/node_modules && (cd ../old-look && npx vite --port 5198)
+```
+
+Remove it afterwards with `git worktree remove --force ../old-look`.
+
+## Traps
+
+- **Don't edit `src/` while a script is playing.** The page reloads and the run is lost. Editing `docs/` is fine.
+- **One Crawford run at a time,** and at most two browsers at once on a four-core computer. More than that and everything times out.
+- **Check that the picture is new.** A script that fails can leave yesterday's picture behind, and it looks like a pass.
+- **The weather is the day's own.** A foggy date has no skyline, and that isn't a fault. Add `&weather=clear` to be sure.
+- **A tilted head makes a level mouth look like a smirk.** Before changing a face, check that it isn't the pose.

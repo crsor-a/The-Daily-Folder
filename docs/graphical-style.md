@@ -6,7 +6,7 @@ The one visual style for **every Graphical game**: very small blocks, realistic 
 - **The blocks cover everything we build:** ground, buildings, rooms, furniture, props.
 - **The sky and the weather are not ours to restyle.** They come from the [Environment Engine](environment-engine.md) exactly as they are.
 - **First game to use it:** [Crawford](crawford-plan.md). Most numbers below come from it.
-- **The evidence** is in [the research](library/research/teardown-look/README.md).
+- **The evidence** is in [the research](library/research/teardown-look/README.md). **The story,** with what was tried and turned down, is in [graphical-history.md](graphical-history.md).
 
 **Study Teardown, never take from it.** No Teardown textures, models, palettes or names in our files or on screen. Make every texture ourselves or start from CC0 photographs.
 
@@ -114,7 +114,7 @@ Bloom from bright lamps only, a fixed exposure indoors, the engine's own colour 
 
 ### People
 
-**An expensive sculpted collectible,** made of the same tiny blocks (owner's pick). Tall adult proportions, clean planes for nose, brow and cheekbones, simple dark eyes, great hair, rich modern clothes. No pores, no wet eyes, no realism: an earlier realistic attempt was "scary" and was deleted. Everyone comes from the [Character Engine](character-engine.md).
+**An expensive sculpted collectible,** made of the same tiny blocks (owner's pick). Believable adult proportions, soft stylized faces, calm eyes, great hair, rich modern clothes. No pores, no wet eyes, no realism: an earlier realistic attempt was "scary" and was deleted, and the first block faces were still uncanny. [Faces](character-engine.md#faces) says what keeps them friendly. Everyone comes from the [Character Engine](character-engine.md).
 
 ## How it's built
 

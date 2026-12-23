@@ -224,4 +224,4 @@ Everything in `public/` can be read by anyone, tomorrow's answers included. That
 - **Never make a wish about what can be seen outside.** In fog there's no skyline.
 - **One idea per line, said aloud.** Nobody explains themselves.
 - **Names are modern and moneyed** (Preston, Cosima), not Victorian. Every brand and company is invented.
-- **`look` is what they look like, wear and walk like,** in plain words: `"woman, 40s, tall, black sharp bob, huge emerald fur, tiny dark glasses, glides"`. How to write a good one, and every word it knows: [character-engine.md](character-engine.md#describing-somebody). Leave it out and they're a stranger. See them at `/people.html?day=…` before you ship the day.
+- **`look` is what they look like, wear and walk like,** in plain words: `"woman, 40s, tall, black sharp bob, huge emerald fur, tiny dark glasses, glides"`. How to write a good one, and every word it knows: [character-engine.md](character-engine.md#describing-somebody). Leave it out and they're a stranger. Changing one word re-rolls whatever wasn't said, so look at them at `/people.html?day=…` after every edit, and before you ship the day.

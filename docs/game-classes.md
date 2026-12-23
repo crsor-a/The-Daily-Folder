@@ -2,7 +2,7 @@
 
 What each class is, and how to build one properly. The class is an internal blueprint; players never see it. The process for making any game is in [making-a-game.md](making-a-game.md), the code steps are in [building-games.md](building-games.md).
 
-**How sure we are:** the Puzzle section comes from four finished games. The Graphical and 3D sections combine the owner's brief (Graphical was redefined twice on 2026-12-22; the second time gave it its own look) with a build plan nobody has tried yet. The shared world is built; no game uses it yet. After the first game in each class, correct this page with what actually happened.
+**How sure we are:** the Puzzle section comes from four finished games. The Graphical section has been tried once, on [Crawford](crawford-plan.md), and [what it taught us](#what-crawford-taught-us) is included. The 3D section is still a plan nobody has tried: correct it after the first 3D game.
 
 ## At a glance
 
@@ -112,6 +112,17 @@ How to use it and how it works: **[The Daily Folder Environment Engine](environm
 - **People come from the [Character Engine](character-engine.md).** Describe them in the day file in plain words. Never model one by hand.
 - With a fixed camera you know exactly what will be seen. Spend the detail there and leave out what's behind the lens.
 - Window: the largest that fits the limits in [making-a-game.md](making-a-game.md), usually wider than tall.
+
+### What Crawford taught us
+
+- **Show one test picture before building on it.** Crawford's first room was turned down on sight.
+- **Leave a slot for what isn't settled.** Crawford was finished with nobody visible in it, and people were added later through one file.
+- **Aim cameras at people, not at spots.** Guests come in every height. Let the engine follow them ([`follow()`](character-engine.md#how-they-move)).
+- **Faces need closeness.** If a face matters, the camera should make the head about a sixth of the picture's height, as at Crawford's desk.
+- **Plan the last shot first.** The group photo needed a wide camera, and guests who turn round in their chairs. Both were found late.
+- **Cutscenes must finish cleanly when skipped.** Every door, chair and person ends where the film would have left them. The engine's film reel does this.
+- **Ten minutes is long.** It works because each guest is a small round with a new joke, and every cutscene can be skipped. Aim for three to five.
+- **Test on something slow.** [How](testing-graphical-games.md).
 
 **Checklist before showing it**
 - [ ] The whole game fits in one verb

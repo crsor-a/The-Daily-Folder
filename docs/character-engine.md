@@ -7,10 +7,12 @@ The master reference for everyone in a **Graphical** game: their bodies, faces, 
 | Know what the look *is* | [graphical-style.md](graphical-style.md#people) |
 | Build the place they stand in | [fine-voxel-engine.md](fine-voxel-engine.md) |
 | See a whole game made with it | [crawford-plan.md](crawford-plan.md) |
+| Teach it a new word, hat, haircut or fabric | [Adding to it](#adding-to-it) |
+| Change the engine without breaking a face | [Traps](#traps) |
 
 **Nobody designs a character.** People belong to one day's puzzle and are never used again (owner). So the engine has no cast, only the means to make one: write ten descriptions in a day file and ten people walk in. Say a lot or a little. Whatever you leave out, the engine makes up.
 
-**The look** (owner's pick): an expensive sculpted collectible. Tall adult proportions, clean planes for the nose, brow and cheekbones, simple dark eyes, great hair, rich clothes. **Never realistic, never uncanny.** The test is whether anybody says "that is scary".
+**The look** (owner's pick): an expensive sculpted collectible. Tall adult proportions, soft stylized [faces](#faces), great hair, rich clothes. **Never realistic, never uncanny.** The test is whether anybody says "that is scary". What was tried first, and why it went: [the history](graphical-history.md).
 
 ---
 
@@ -63,13 +65,14 @@ woman, late 60s, tiny, plump, olive skin, silver beehive, huge round glasses, sa
 | Hair | 32 cuts: `sharp bob` `beehive` `chignon` `afro` `high top` `slicked back` `quiff` `receding` `bald` … and 8 beards |
 | Clothes | Suits, shirts, knitwear, dresses, kaftans, skirts, jackets, coats, capes, aprons |
 | How they're cut | `double breasted` `oversized` `cropped` `floor length` `one shoulder` `puff sleeved` `belted` `with a slit` … |
-| Made of | 23 fabrics: `wool` `vicuña` `velvet` `satin` `fur` `feathers` `sequins` `quilted` `crocodile` `cable knit` … |
+| Made of | 24 fabrics: `wool` `vicuña` `velvet` `satin` `fur` `feathers` `sequins` `quilted` `crocodile` `cable knit` … |
 | Pattern | 17: `chalk stripe` `houndstooth` `herringbone` `leopard` `marble` `polka dot` `colour block` … |
 | Colour | 89, from `oxblood` to `pistachio` |
 | Extras | Hats, glasses, monocle, scarves, stoles, gloves, bags, canes, watches, pearls, earrings, brooches, tiara |
 | Bearing | `upright` `stooped`, `glides` `struts` `shuffles` `sashays`, `hands in pockets`, `arms folded`, `hand on hip`, `fidgety` |
+| Resting face | `friendly` `amused` `cheerful` `aloof` `stern` `thoughtful` `shy` `weary` `sceptical` `composed` |
 
-The full list is in `src/people/words.ts`. To teach it a word, add it there; the tests read every word it claims to know.
+About 760 words in all, in `src/people/words.ts`. [Adding to it](#adding-to-it) says how to teach it another.
 
 **Writing a good one**
 - **One bold idea each.** The emerald fur. The very tall man in black leather. Two bold ideas fight.
@@ -84,6 +87,7 @@ The full list is in `src/people/words.ts`. To teach it a word, add it there; the
 
 - **The stylist** (`stylist.ts`) fills in what you didn't say from 28 ways of dressing, fitted to the person's age, build and colouring. It keeps one bold idea per person, so nothing clashes by accident. The less you say, the more it adds.
 - **The same words and id make the same person** on every computer, every time. Nothing is downloaded or stored.
+- **Change one word and everything unsaid is rolled again.** Adding "red tie" can change someone's nose. Look at them after every edit, and write down whatever has to stay.
 - **`party()`** compares everyone with everyone: outline, colours, hair, skin, age and extras. If two could be mixed up, it makes one of them again.
 - **Other days count too.** Give `party()` or `alike()` the marks of recent guests. For Crawford, `tests/people.test.ts` compares each day's guests with every other day's, and fails if somebody comes back.
 
@@ -112,12 +116,29 @@ Seats are 0.46 m high. Clutches and canes disappear while someone sits, and bigg
 
 ---
 
+## Faces
+
+Chosen by the owner on 2026-12-23. Clearly stylized, never halfway to realistic: halfway is where uncanny lives. What keeps a face from being scary:
+
+- **Eyes** sit just under a soft brow, never in a pit. The lids always rest on the iris; white showing above or below it is a stare.
+- **One mask from forehead to chin.** The chin is the end of the jaw, never a lump on it. Thin people get a narrower face, never hollow cheeks.
+- **A small, simple nose,** and a short distance from nose to mouth.
+- **Age is tone, not grooves:** smile lines, under the eyes, crow's feet and forehead, building up from about 40, with heavier lids and a softer jaw. Carving lines into a face made old people frightening.
+- **The whole face turns with the skull,** down to the edge of the jaw. Only the neck underneath twists.
+- **Everyone has their own resting face** (`mood.ts`), from the description or picked to suit them. Heads barely lean while idle: a level mouth on a leaning head reads as a smirk.
+- The eyes, lips and brows are painted in tiles half a block across, with soft edges.
+- **Make-up** is part of the person: lashes, lids and lips, from none to plenty.
+
+How to judge a change to a face: [testing-graphical-games.md](testing-graphical-games.md#judging-a-change-to-how-something-looks).
+
+---
+
 ## How it works
 
 1. `words.ts` reads the description. `stylist.ts` turns it into a complete **person**: every measurement, garment and colour.
 2. `body.ts`, `head.ts`, `hair.ts`, `wardrobe.ts` and `trimmings.ts` describe that person as smooth shapes, dressed in layers from skin outwards.
 3. `build.ts` cuts the shapes into blocks, about 5 mm on a body and 2.6 mm on a face, and keeps only the surface. It wraps them in a light skin that can bend.
-4. `skin.ts` draws it. The skin is a few thousand triangles; the shader finds the block under every pixel. Eyes, brows and mouth are painted on live, so a face can move.
+4. `skin.ts` draws it. The skin is some tens of thousands of triangles, fewer far away; the shader finds the block under every pixel. Eyes, brows and mouth are painted on live, so a face can move.
 5. `puppet.ts` moves the bones. `actor.ts` joins it all up for a game.
 
 Steps 2 and 3 run in the background on up to three workers, so the picture never stops.
@@ -136,9 +157,11 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 |---|---|
 | `index.ts` | What a game may use |
 | `lineup.ts`, `/people.html` | The lineup page |
+| `dice.ts` | Chance that always lands the same way |
 | `sdf.ts` | The smooth shapes everything is made of |
 | `fabrics.ts` | How each cloth takes light, and the patterns |
 | `bones.ts` | The skeleton, and what each part of the body follows |
+| `mood.ts` | What each resting face does. Every one is small on purpose |
 | `figure.ts`, `sculpt.ts` | From a person to something that can be drawn |
 | `studio.ts`, `worker.ts` | The background workers. A game calls `openStudio()` first, and what it returns when it closes |
 
@@ -157,12 +180,73 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | Check | Catches |
 |---|---|
 | `npx vitest run tests/people.test.ts` | Words that don't work, people who aren't the same twice, look-alikes, bad sizes, too many blocks |
-| `/people.html?day=…` | Anything that looks wrong |
+| `npx vitest run tests/faces.test.ts` | A chin that doesn't turn with the head, staring eyes, odd proportions, everyone wearing the same expression |
+| `/people.html?day=…` | Anything that looks wrong. Add `&shot&face` for faces only, then `&yaw=60` for turned, `&talk=1`, `&smile=1`, or `&blink` for shut eyes |
 | The game itself | How they sit, walk through doors and take the light |
+
+### The lineup page
+
+`npm run dev`, then `/people.html`. Put these in the address, joined with `&`:
+
+| Option | Does |
+|---|---|
+| `day=default` | The guests in that day file, exactly as the game makes them |
+| `w=man, 60s\|woman, tall` | People from descriptions |
+| `seed=lilac`, `n=12`, `from=20` | Strangers: which crowd, how many, starting where |
+| `face` | Faces only, a picture each |
+| `only` | Makes just the heads. Much quicker |
+| `yaw=60` | Turned |
+| `gait=walk` or `gait=sit` | Walking or sitting |
+| `smile=1`, `talk=1`, `blink`, `blink=0.45` | Expressions; `blink` alone is shut eyes |
+| `black` | Silhouettes |
+| `far` | The lighter version used across a room |
+| `show=1` or `show=2` | Colour alone, light alone |
+| `shot` | One still picture for a script. `window.__ready` says when, and `window.__stats` gives blocks and triangles |
+
+---
+
+## Adding to it
+
+Add it here, not in a game, so every game gets it. The tests read every word it claims to know, so a new one is checked by itself.
+
+| To add | Where | Then |
+|---|---|---|
+| A word for something it can already do | `words.ts`, beside its kind | Nothing |
+| A colour, hair colour or eye colour | The lists at the top of `words.ts` | Nothing |
+| A fabric or a pattern | `FABRICS`, `PATTERNS` in `fabrics.ts` | It becomes a word by itself |
+| A haircut | `CUTS` in `hair.ts`: thickness, hairline, fringe, sides, bun | It becomes a word by itself |
+| A garment, hat or shoe | Its kind and shape in `wardrobe.ts`, its word in `words.ts` | A hat also needs a line in `PRESS` |
+| Jewellery, glasses or a bag | `trimmings.ts`, and its word | Decide what happens when they sit |
+| A resting face | `MOODS` in `mood.ts`, and its word | Keep every number small |
+| A way of dressing | `LOOKS` in `stylist.ts`: one idea, how likely, which ages | Strangers start wearing it |
+
+**A new way of dressing or a new roll of the dice changes everybody who was only half described, on every day.** Look at every day file's guests afterwards.
+
+## Traps
+
+Things that already went wrong once.
+
+**Shapes**
+- **A layer needs room.** Where two sit closer than a block apart, the lower one shows through as specks. Give the outer one more.
+- **Short hair takes its scalp from the real head.** With a scalp of its own, skin poked through. Big hair doesn't, or an afro grows a visor.
+- **Beards grow from the big shapes of the face only.** In `head.ts`, a new big shape goes above the `forms` line and a detail goes below it.
+- **The chin belongs to the skull's bone,** not the neck's (`weigh` in `bones.ts`). Otherwise a turned head leaves its chin behind.
+- **Two limbs that touch while being sculpted would fuse.** `torn` in `build.ts` cuts them apart; that's also why everyone is sculpted with their arms and legs a little open.
+
+**Faces**
+- **Soft light on a face comes from reading its slope over a wider patch** (`gentle` in `build.ts`). Without it every block catches light alone and skin looks pitted.
+- **Dark dirt along a hairline is shadow worked out too close to the hair.** Skin there has a limit on how dark it gets.
+- **A smirk is usually a leaning head.** Check the pose in `puppet.ts` before the mouth.
+
+**Code**
+- **The comment `// end of the block` in `skin.ts` is used by the code.** `trimMaterial` cuts there to draw glasses and jewellery. Move it, and they break.
+- **Resting faces have dice of their own,** so changing them never re-rolls anyone's clothes. Do the same for anything new.
+- **The lineup page must use the game's own ids** (`crawford-<id>-<last name>`), or it shows slightly different people.
+- **At most 40 materials on one person,** and 65,535 small groups of blocks. Past either, the engine stops with an error.
 
 ## Good to know
 
 - Thin things (spectacles, chains, cane, bag handles) are smooth little shapes, not blocks. A block is too thick for them.
 - Clothes don't swing. Coats and skirts follow the legs instead.
 - Hands hold or rest. They don't pick things up yet.
-- Where two layers sit closer than a block apart, the lower one shows through as specks. Give the outer one more room.
+- **Never tried:** a real graphics card, Safari, Firefox, and people outdoors in a real game.
