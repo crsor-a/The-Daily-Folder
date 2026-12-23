@@ -23,7 +23,7 @@ Items marked *(suggested)* were added while writing this plan and haven't been c
 | Class | Built | Target |
 |---|---|---|
 | Puzzle | Sorts, Chesser, Autocomplete, Pretenses | **4. Done** |
-| Graphical | Crawford, except for its people | 4 |
+| Graphical | Crawford | 4 |
 | 3D | none | 3 or more *(suggested)* |
 
 A day uses 2 of each class, so 3 is the least that gives a real rotation.
@@ -32,11 +32,11 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 1. ~~The fourth puzzle~~ (Pretenses).
 2. ~~The shared world~~: sky, light, weather and day and night for every Graphical and 3D game ([Environment Engine](environment-engine.md), 2026-12-22). The owner ran the weather range on their own computer and got 60 frames a second in every view. Which computer that was isn't written down yet, so the slowest laptop it suits is still unknown *(ask, or test one with built-in graphics)*.
 3. **Next:** four Graphical games, one chat each, all in [the Graphical look](graphical-style.md).
-   1. **Crawford** ([reference](crawford-plan.md)): built, with everyone in it invisible. It isn't in the released lineup until it has people.
+   1. **Crawford** ([reference](crawford-plan.md)): built, people included. It joins the released lineup when this branch is merged to `main`.
    2. ~~The [Fine Voxel Engine](fine-voxel-engine.md)~~: one kit, one look and one set of tools for every Graphical game, so the next ones take far less time (2026-12-22). Crawford runs on it.
-   3. **Next: the Character Engine.** The owner wants one shared by the class. People belong to a single day's puzzle and are never used again, so it has to build them from a plain description in the day file: clothes, build, age, bearing, almost never repeated. The direction the owner liked is an expensive sculpted collectible, not a realistic human. Bodies plug in through `makeBody` ([how](../src/games/crawford/people/README.md)). *(Suggested, not confirmed: waiters as a permanent hand-made staff, and only Graphical games use it.)* **Don't build it until the owner says go.**
-   4. Crawford gets its people and joins the lineup.
-   5. The second Graphical game, which is the engines' real test. Then two more. None picked yet.
+   3. ~~The [Character Engine](character-engine.md)~~: describe somebody in plain words and they walk in, dressed, never the same person twice (2026-12-23). *(Suggested, not confirmed: waiters as a permanent staff, and only Graphical games use it.)*
+   4. ~~Crawford gets its people.~~
+   5. **Next:** the second Graphical game, which is the engines' real test. Then two more. None picked yet.
 4. The first 3D game. It also sets up controls, cosmetic customization that carries over between days, and pausing with a 3-2-1.
 5. The rest of both classes.
 6. A polish pass over the older games, once the newest ones have raised the bar *(suggested)*.

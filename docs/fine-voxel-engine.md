@@ -8,7 +8,7 @@ The master reference for how every **Graphical** game is built and drawn: the bl
 | Know how the sky, weather and time of day work | [environment-engine.md](environment-engine.md) |
 | See a whole game made with it | [crawford-plan.md](crawford-plan.md) |
 
-**The three engines** (owner's plan): the Environment Engine is the world outside, this one is everything built, and a Character Engine for people comes next. Until then nobody is drawn.
+**The three engines** (owner's plan): the [Environment Engine](environment-engine.md) is the world outside, this one is everything built, and the [Character Engine](character-engine.md) is everyone in it.
 
 **Same look can't mean same game.** Every game shares the block sizes, the quality of the light and the materials. Colour, place, camera, mood and pace belong to the game. If two games could swap rooms, one of them needs a rethink.
 
@@ -180,7 +180,7 @@ studio.lay(element, 'laptop');                // live HTML on a screen from the 
 | `screens.ts` | HTML laid exactly on a tablet, laptop or paper; the camera that reads it; labels floating over things |
 | `useScreens.ts` | Which screen the game is on, with a guard against late clicks. `calm()` |
 | `Skip.tsx` | The Skip button |
-| `walkers.ts` | People as movement without bodies: paths, sitting, looking, talking |
+| `walkers.ts` | Where people go: paths, sitting, looking, talking. Their bodies come from the [Character Engine](character-engine.md) |
 | `loose.ts` | A thing carried between places, lit by wherever it is |
 | `fx.ts` | Fire, candle flames, soft shadows under loose things |
 | `outlook.ts` | `rooftops()`: a plain town for the window, or the distance on a street |

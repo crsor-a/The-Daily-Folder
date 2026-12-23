@@ -107,9 +107,14 @@ The style itself: [graphical-style.md](graphical-style.md).
 | Crawford's style (owner) | Modern, minimalist new money. The panelled walnut, gilt and leather version was turned down as "more 2000s". |
 | Sky and weather (owner) | Still the Environment Engine's, unchanged, in both classes. |
 | First Crawford attempt (owner) | **Scrapped and deleted:** the realistic people, their assets and tools, and the indoor changes to `src/world/`. Don't restore them. (The engine's indoor mode today was written fresh.) |
-| People (owner) | Left out of Crawford for now. How they look is settled later, by the owner. **Everything around them is built:** they arrive, talk, walk off and sit, but have no body, so "all that is needed is an import to plug them in". |
+| People, before the Character Engine (owner) | *Superseded 2026-12-23 by the next lines.* Left out of Crawford for now. How they look is settled later, by the owner. **Everything around them is built:** they arrive, talk, walk off and sit, but have no body, so "all that is needed is an import to plug them in". |
 | Crawford is always night (owner) | The one exception to the real-clock rule. Always 21:30. Date, moon and weather stay real. |
-| Crawford's release | Registered as a game and in the sample day, but held out of the released site by `src/games/release.ts` until it has people, because its ending is a group photo. It then joins by itself. Until then it plays at `/crawford.html`. This replaces "not registered at all", so both computers could be tested. |
+| How people look (owner) | "An expensive sculpted collectible": tall adult proportions, clean planes, simple dark eyes, great hair, rich modern clothes, in the same tiny blocks. Never realistic. |
+| Nobody is designed (owner) | People are used for one day's puzzle and never again, so the engine makes them from plain words in the day file, almost never repeated. |
+| Staff and strangers | Crawford's waiters are permanent; the people in the lounge are different every night. *Suggested, never objected to.* |
+| A word it doesn't know | An error while writing a day, skipped in front of a player. A typo can cost a hat, never the day. |
+| The photograph | Guests with their back to the camera turn round in their chairs, and the camera is wide enough for both ends of the table. The whole point of the picture is seeing everyone. |
+| Crawford's release | Registered as a game and in the sample day, but held out of the released site by `src/games/release.ts` until it has people, because its ending is a group photo. It then joins by itself. **It has people now, so it joins the released lineup when this work is merged.** It also plays at `/crawford.html`. This replaces "not registered at all", so both computers could be tested. |
 | Crawford's seats | 5, 6 and 7 are near the doors; 1, 2 and 10 near the fire; 5 under the vent. |
 | How it's drawn | Merged blocks with light baked in Blender, not rays traced through volumes. Chosen for ordinary laptops; not yet proven on one. Colour is one dot per block, painted in the browser while loading; only light is downloaded. |
 | Three engines (owner) | Everything shared by Graphical games lives in one of three: the Environment Engine (outside), the **Fine Voxel Engine** (everything built), and the **Daily Folder Character Engine** (everyone in it). |

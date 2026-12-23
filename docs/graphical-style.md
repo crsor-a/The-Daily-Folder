@@ -112,7 +112,9 @@ Bloom from bright lamps only, a fixed exposure indoors, the engine's own colour 
 - **Slightly animated:** flicker, steam, a swaying lamp, rain on glass, a ferry crossing. A few movers, all believable.
 - The jokes are in the signs and props, never in the lighting.
 
-**People: not settled.** The owner hasn't decided how people look in this style. Leave them out entirely until they do. The realistic people built for Crawford were rejected and deleted.
+### People
+
+**An expensive sculpted collectible,** made of the same tiny blocks (owner's pick). Tall adult proportions, clean planes for nose, brow and cheekbones, simple dark eyes, great hair, rich modern clothes. No pores, no wet eyes, no realism: an earlier realistic attempt was "scary" and was deleted. Everyone comes from the [Character Engine](character-engine.md).
 
 ## How it's built
 

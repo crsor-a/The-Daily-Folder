@@ -1,7 +1,7 @@
 // The head: a sculpture made of clean planes, not a copy of a real face. The eyes, brows and mouth are painted on its blocks by the shader (skin.ts), so they can move without anything stretching.
 // Written for a head 23 cm tall, with the eyes at y = 0, then scaled to the person.
 import type { Body } from './body';
-import { ball, both, egg, limb, mix, noise, smooth, stack, type Op, type P3 } from './sdf';
+import { clamp, ball, both, egg, limb, mix, noise, smooth, stack, type Op, type P3 } from './sdf';
 
 /** Everything about a face, −1 to 1, with 0 ordinary. */
 export interface Face {
@@ -46,7 +46,7 @@ export function makeHead(b: Body, f: Face): Head {
   if (fat > 0.25) o.push(egg([0, Y(-0.108), 0.032], [0.036 * wide, 0.012 + 0.012 * fat, 0.034], { k: 0.025, chain: 'head' }));
   // Years
   if (old > 0.05) { o.push(...both(limb([0.0165, nl - 0.002, 0.0865], [mw + 0.006, my - 0.003, 0.0735], [0.0008 + 0.0009 * old, 0.0006], { how: 'cut', k: 0.009, chain: 'head' }))); o.push(...both(egg([X(0.0365), Y(-0.09), 0.043], [0.011, 0.011 + 0.003 * old, 0.016], { k: 0.016, chain: 'head' }))); }
-  if (f.hollow > 0.1 || thin > 0.3) o.push(...both(egg([X(0.057), Y(-0.043), 0.057], [0.0085, 0.016, 0.016], { how: 'cut', k: 0.018 + 0.004 * Math.max(f.hollow, thin), chain: 'head' })));
+  const gone = clamp(Math.max(f.hollow, thin) * 0.8); if (gone > 0.1) o.push(...both(egg([X(0.0595), Y(-0.043), 0.0575], [0.004 + 0.0045 * gone, 0.015, 0.015], { how: 'cut', k: 0.014 + 0.008 * gone, chain: 'head' })));
   // Ears
   const er = 1 + 0.16 * f.ears + 0.1 * old; o.push(...both(egg([X(0.0705), -0.006, -0.0075], [0.0062, 0.0285 * er, 0.0165 * er], { k: 0.005, turn: [-12, 24, -5], chain: 'head' })), ...both(egg([X(0.0775), -0.003, -0.0035], [0.0052, 0.0185 * er, 0.0095 * er], { how: 'cut', k: 0.003, turn: [-12, 24, -5], chain: 'head' })), ...both(ball([X(0.069), -0.0305 * er, 0.0005], 0.0055, { k: 0.006, chain: 'head' })));
 

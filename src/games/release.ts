@@ -1,5 +1,5 @@
 // Games that are built but not in the released lineup yet. They work while developing, in tests, and on their own page.
-// Crawford waits for its people: it joins by itself once src/games/crawford/people/index.ts exists.
+// Crawford waited here for its people. They exist now (src/games/crawford/people/index.ts), so nothing is held back.
 import type { GameId } from '../core/fs';
 
 const crawfordHasPeople = Object.keys(import.meta.glob('./crawford/people/index.ts')).length > 0;

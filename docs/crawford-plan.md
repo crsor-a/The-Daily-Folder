@@ -1,11 +1,11 @@
 # Crawford
 
-The first Graphical game, complete except for its people. The idea is the owner's; items marked † were chosen for them and can change.
+The first Graphical game. Complete, people included. The idea is the owner's; items marked † were chosen for them and can change.
 
 > **Three things to know before touching it**
-> 1. **Everyone is invisible, on purpose.** Guests, waiters and other diners all walk, talk, sit and smile already, but nothing draws them. How people look is **the owner's decision.** When it's made, one file plugs them in: [`people/README.md`](../src/games/crawford/people/README.md).
+> 1. **Everyone in it is made by the [Character Engine](character-engine.md).** Guests come from each day's file in plain words, are used for one night and never return. The staff are permanent. Strangers fill the lounge. Who is who: `src/games/crawford/people/index.ts`.
 > 2. **The look is modern new money.** Smoked oak, bronze, dark stone, bouclé, hidden light, empty space. The first version had walnut panelling, gilt and leather, and the owner turned it down: *"it's more 2000s than a 2026 game."*
-> 3. **It's hidden from the released lineup** until people exist. It plays on its own page, `/crawford.html`, and in both computers while developing.
+> 3. **It joins the released lineup when this work reaches `main`.** `src/games/release.ts` held it back until it had people, and now it does.
 
 ---
 
@@ -167,9 +167,9 @@ Building facts and measured colours: [4-reference.md](library/research/teardown-
 | `CrawfordView.tsx`, `Tablet.tsx`, `crawford.css` | Everything on screen that isn't 3D |
 | `scene/stage.ts` | Cameras and cutscenes |
 | `scene/place.ts`, `table.ts`, `city.ts`, `life.ts` | The rooms, the table, the view, the background |
-| `scene/cast.ts` | Everyone, whether or not they have a body |
+| `scene/cast.ts` | Everyone in the restaurant |
 | `scene/materials.json`, `show.ts` | The few materials only Crawford has; its door into the showroom |
-| `people/` | Empty. Where people plug in |
+| `people/index.ts` | Who is there tonight: guests, staff in uniform, strangers |
 | `page.tsx` | `/crawford.html` |
 
 **After moving furniture,** bake again, then [check the cutscene cameras](fine-voxel-engine.md#the-checks): one had ended up inside a sofa. The rest of the machinery (film, fire, screens, walking) is the engine's, in `src/voxel/`.
@@ -178,16 +178,14 @@ Building facts and measured colours: [4-reference.md](library/research/teardown-
 
 **Saved for each guest:** chair, whether time ran out, seconds taken, wrong name picks. Then the photo, 100–200 KB, inside the file.
 
-## When people come
+## People
 
-- Read [`people/README.md`](../src/games/crawford/people/README.md). One file, no other changes.
-- **Room is kept for them:** paths at least 1.2 m wide, seats 0.46 m high, light samples in the air of both rooms, and about 200,000 triangles.
-- The day file already takes `look` and `manner` for each guest. The owner wants likeness, dialogue, preferences and extravagant designer clothes to be scriptable.
-- **Then add wishes about clothes** ("not next to the fur"). They were left out because the player has to be able to see the fur.
-- Check the photo's framing with ten real bodies.
-- **Adults only,** with varied builds. The last attempt was "scary", and all had one body.
+- **A guest's look is the `look` line in the day file.** How to write one: [character-engine.md](character-engine.md#describing-somebody). Make it agree with what they say: Graham's coat is vicuña because Graham says so.
+- **Staff are the same every night,** in a mandarin jacket and a long ivory apron. Julian, Odessa and Marcel have faces of their own; any other name gets the uniform and is always the same person.
+- **Strangers** (three in the lounge, one in the elevator) are different every night and never look like a guest.
+- **They're made while the title is up,** in the order they arrive. The elevator waits if somebody isn't ready.
+- **Next: wishes about clothes** ("not next to the fur"). They were left out because the player has to be able to see the fur. Now they can *(suggested, not approved)*.
 
 ## Open, for the owner
 
-- **How people look** in this style.
 - **Everything marked †.** Built as written unless they say otherwise.

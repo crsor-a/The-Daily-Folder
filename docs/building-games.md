@@ -60,7 +60,7 @@ You get these for free from the hosts: the program in both OSes, the launch gate
 
 ## The Graphical look
 
-Every Graphical game is drawn in very small blocks under realistic light: **[graphical-style.md](graphical-style.md)**. They're all built with the **[Fine Voxel Engine](fine-voxel-engine.md)** (`src/voxel/`, `tools/voxel/`). Start with:
+Every Graphical game is drawn in very small blocks under realistic light: **[graphical-style.md](graphical-style.md)**. They're all built with the **[Fine Voxel Engine](fine-voxel-engine.md)** (`src/voxel/`, `tools/voxel/`), and everyone in them comes from the **[Character Engine](character-engine.md)** (`src/people/`). Start with:
 
 ```bash
 python tools/voxel/new.py mygame kitchen

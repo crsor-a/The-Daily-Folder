@@ -8,7 +8,7 @@ This is the source of truth for the *game*: the daily loop, the rules every game
 - Writing a day's puzzles: [daily-content.md](daily-content.md)
 - The plan, and ideas for more games: [roadmap.md](roadmap.md)
 
-**Status (alpha):** the daily loop works end to end, and four games, **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**, are built and playable on both OSes. The first Graphical game, **Crawford**, is built too, but [waits for its people](#crawford-built-waiting-for-its-people). Scoring, rotation and the daily feed are not built yet (see the roadmap).
+**Status (alpha):** the daily loop works end to end, and four games, **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**, are built and playable on both OSes. The first Graphical game, **Crawford**, is built too, people included. It reaches players when its branch is merged. Scoring, rotation and the daily feed are not built yet (see the roadmap).
 
 ## The idea in one breath
 
@@ -126,7 +126,7 @@ After the third chat, the finish page lists the chats (each one rereadable) and 
 
 **Scoring** (`scorePretenses` in `logic.ts`; never shown in the game, for the submission stage): half for the three lines, averaged, and half for the word. Lines are worth 100, 60, 30, 10 or 0, one of each per round. The word and its synonyms are worth 100, the listed words 70 down to 1 in order, anything else 0. Plurals always count. One slip is forgiven in words of five letters or more, unless it spells another listed word.
 
-## Crawford (built, waiting for its people)
+## Crawford
 
 **Class:** Graphical. **File:** `Crawford.crfd`. **Icon:** a glass of red wine and a camera flash. The full reference is [crawford-plan.md](crawford-plan.md).
 
@@ -134,7 +134,7 @@ After the third chat, the finish page lists the chats (each one rereadable) and 
 
 **Signature:** the group photo at the end, which shows exactly what you did.
 
-**Not in the released lineup yet.** Everyone in it is invisible, because the people don't exist. It runs while developing, in tests, and on its own page, `/crawford.html`. The moment `src/games/crawford/people/index.ts` exists, it joins the real lineup by itself.
+**The guests** are ten people described in the day file, dressed like money, and never seen again. The [Character Engine](character-engine.md) makes them.
 
 **How it plays.** You work the desk of a steak restaurant 41 floors above the river, always at night. The elevator opens and someone very rich crosses the lounge. Ask their name, find it on the tablet, and hear the one thing they want. Then you have **one minute** to look at the table (from inside the room or from above) and pick a chair. Nobody can be moved. After ten, they ask you to take the photograph.
 

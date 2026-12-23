@@ -73,7 +73,7 @@ export class Stage {
   private passing = (_k: number, p: Person) => { for (const [x, z] of [[-3.05, -7.3], [3.1, -7.05]]) if (Math.hypot(p.at.x - x, p.at.z - z) < 2.6) this.hall.stir = Math.min(1, this.hall.stir + 0.05); };
 
   /** Everyone who was already in when the window was opened. */
-  restore(p: CrawfordPuzzle, placed: { seat: number }[]) { this.table.empty(); placed.forEach((x, i) => { const g = p.guests[i]; this.cast.person({ id: g.id, role: 'guest', guest: g }, this.room).into(this.room); this.table.seated(x.seat, g); }); this.table.gather(this.cast, false); }
+  restore(p: CrawfordPuzzle, placed: { seat: number }[]) { this.table.empty(); placed.forEach((x, i) => { const g = p.guests[i]; this.cast.person({ id: g.id, role: 'guest', guest: g }, this.room).into(this.room); this.table.seated(x.seat, g); }); this.table.gather(this.cast); }
 
   // ————— scenes —————
   /** Holds still for a moment, long enough to read a line. Can be skipped like anything else. */
@@ -131,14 +131,14 @@ export class Stage {
   backToDesk() { this.enter('hall'); this.table.showRoof(true); this.mode = 'free'; this.cut(this.tabletShot); }
 
   // ————— the photograph —————
-  photoShot: Shot = shot([0, 1.62, 3.0], [0, 0.98, -0.6], 38, 58);
+  photoShot: Shot = shot([0, 2.1, 3.12], [0, 1.4, -0.3], 38, 80);
   called(p: CrawfordPuzzle) {
     return this.reel.play(async () => { this.enter('hall'); this.mode = 'free'; const w = this.cast.person({ id: `waiter:${p.waiters[0]}`, role: 'waiter' }, this.hall); w.into(this.hall); w.put(2.2, F, -5.2); this.cut(DESK); await this.reel.wait(0.6); await w.walk(this.reel, [[0.8, F, -4.9], [0.1, 0, -3.9], [0, 0, -1.95]]); w.look(DESK.p); });
   }
   throughTheDoors() {
-    return this.reel.play(async () => { await this.glide(DOORS, 1.6); this.cut(shot([5.6, 1.1, -7.4], [6.45, 0.95, -11], 42, 54)); const go = this.glide(shot([6.4, 1.1, -9.9], [6.45, 0.95, -13], 46, 58), 2.6, ease.in); await this.bigDoors(true); await go; this.swing(0); this.enter('room'); this.table.showRoof(true); this.cut({ ...this.photoShot, p: this.photoShot.p.clone().add(V(0.5, 0.05, 0.1)) }); this.table.gather(this.cast); await this.glide(this.photoShot, 2.2, ease.out); });
+    return this.reel.play(async () => { await this.glide(DOORS, 1.6); this.cut(shot([5.6, 1.1, -7.4], [6.45, 0.95, -11], 42, 54)); const go = this.glide(shot([6.4, 1.1, -9.9], [6.45, 0.95, -13], 46, 58), 2.6, ease.in); await this.bigDoors(true); await go; this.swing(0); this.enter('room'); this.table.showRoof(true); this.cut({ ...this.photoShot, p: this.photoShot.p.clone().add(V(0.5, 0.05, 0.1)) }); this.table.gather(this.cast, this.photoShot.p); await this.glide(this.photoShot, 2.2, ease.out); });
   }
-  atPhoto() { this.enter('room'); this.mode = 'free'; this.table.showRoof(true); this.table.gather(this.cast); this.cut(this.photoShot); }
+  atPhoto() { this.enter('room'); this.mode = 'free'; this.table.showRoof(true); this.table.gather(this.cast, this.photoShot.p); this.cut(this.photoShot); }
   /** Click. Lights the room from the camera, keeps the picture, and returns it. */
   snap(w = 1080, h = 720): string {
     const u = this.room.room.U; u.uBurst.value = 2.6; this.rig.frame({ ...this.rig.view, sway: 0 }); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); let out = '';
