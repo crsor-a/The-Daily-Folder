@@ -4,6 +4,16 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-23: New faces for the Character Engine (a proposal)
+
+**Done:** the owner found the faces uncanny, so they were redesigned: [Faces](character-engine.md#faces) has the rules. New eyes, lids, noses, mouths, jaws, matte skin, soft ageing and ten resting expressions. Two old bugs went with them: a turned head used to drag its chin behind it, and scalp showed through short hair. Necks are about 1.5 cm shorter. Same engine, same descriptions, same budgets.
+
+**Next:** the owner compares old and new. The work is on the branch, not on `main`. If the answer is yes, run the whole checklist (`npm run visual`, `npm run voxel`, a full play-through) before merging.
+
+**Not checked:** a real graphics card, Safari, Firefox. Nobody has watched the new faces talk in a play-through yet.
+
+---
+
 ## 2026-12-23: The Character Engine, and Crawford gets its people
 
 **Done**

@@ -21,12 +21,12 @@ export function skinUniforms(b: Built, list: Paint[]): SkinUniforms {
   return {
     uIndex: { value: table(b.index, 1024, THREE.RedIntegerFormat, 'R16UI', 1) }, uBrick: { value: table(b.bricks, 512, THREE.RGBAIntegerFormat, 'RGBA32UI', 4) }, uBlock: { value: table(b.blocks, 1024, THREE.RGBAIntegerFormat, 'RGBA16UI', 4) },
     uAt: { value: four((i) => { const r = b.regions[i]; return r ? new THREE.Vector4(...r.lo, r.size) : new THREE.Vector4(0, 0, 0, 1); }) }, uDim: { value: four((i) => { const r = b.regions[i]; return r ? new THREE.Vector4(...r.n, r.at) : new THREE.Vector4(); }) },
-    uPaints: { value: paints(list) }, uBones: { value: Array.from({ length: 75 }, (_, i) => new THREE.Vector4(i % 3 === 0 ? 1 : 0, i % 3 === 1 ? 1 : 0, i % 3 === 2 ? 1 : 0, 0)) }, uAir: { value: Array.from({ length: 18 }, () => new THREE.Vector3(1, 1, 1)) }, uAirY: { value: new THREE.Vector3(...HEIGHTS) }, uHere: { value: new THREE.Vector3(1, 1, 1) }, uFace: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uTints: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
+    uPaints: { value: paints(list) }, uBones: { value: Array.from({ length: 75 }, (_, i) => new THREE.Vector4(i % 3 === 0 ? 1 : 0, i % 3 === 1 ? 1 : 0, i % 3 === 2 ? 1 : 0, 0)) }, uAir: { value: Array.from({ length: 18 }, () => new THREE.Vector3(1, 1, 1)) }, uAirY: { value: new THREE.Vector3(...HEIGHTS) }, uHere: { value: new THREE.Vector3(1, 1, 1) }, uFace: { value: Array.from({ length: 10 }, () => new THREE.Vector4()) }, uTints: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
   };
 }
 /** Tells the shader where the live parts of the face are. */
-export function faceUniforms(U: SkinUniforms, l: Live, c: { white: [number, number, number]; iris: [number, number, number]; lash: [number, number, number]; brow: [number, number, number]; lip: [number, number, number]; inside: [number, number, number] }) {
-  const F = U.uFace.value; F[0].set(...l.eye, l.eyeW); F[1].set(l.eyeH, l.tilt, l.lid, l.unit); F[2].set(...l.mouth, l.mouthW); F[3].set(l.lipU, l.lipL, l.corners, 0); F[4].set(...l.brow, l.browW); F[5].set(l.browT, l.browArch, 0, 0); F[6].set(0, 0, 1, 1); F[7].set(0, 0, 0, 0);
+export function faceUniforms(U: SkinUniforms, l: Live, c: { white: [number, number, number]; iris: [number, number, number]; lash: [number, number, number]; brow: [number, number, number]; lip: [number, number, number]; inside: [number, number, number] }, made = 0) {
+  const F = U.uFace.value; F[0].set(...l.eye, l.eyeW); F[1].set(l.eyeH, l.tilt, l.lid, l.unit); F[2].set(...l.mouth, l.mouthW); F[3].set(l.lipU, l.lipL, l.corners, 0); F[4].set(...l.brow, l.browW); F[5].set(l.browT, l.browArch, 0, 0); F[6].set(0, 0, 1, 1); F[7].set(0, 0, 0, 0); F[8].set(l.iris, l.eyeL, l.fold, made); F[9].set(0, 0, 0, made);
   [c.white, c.iris, c.lash, c.brow, c.lip, c.inside].forEach((v, i) => U.uTints.value[i].set(...(v.map(linear) as [number, number, number])));
 }
 
@@ -39,7 +39,7 @@ const MOVE = /* glsl */`
 `;
 const FRAG = /* glsl */`
 varying vec3 vRest, vRay; varying mat3 vTurn; flat varying int vRegion; flat varying int vNear;
-uniform highp usampler2D uIndex, uBrick, uBlock; uniform vec4 uAt[6], uDim[6], uPaints[${PAINTS * 3}], uFace[8]; uniform vec3 uAir[18], uTints[6], uAirY;
+uniform highp usampler2D uIndex, uBrick, uBlock; uniform vec4 uAt[6], uDim[6], uPaints[${PAINTS * 3}], uFace[10]; uniform vec3 uAir[18], uTints[6], uAirY;
 int ones(uint v) { v = v - ((v >> 1u) & 0x55555555u); v = (v & 0x33333333u) + ((v >> 2u) & 0x33333333u); return int((((v + (v >> 4u)) & 0x0F0F0F0Fu) * 0x01010101u) >> 24u); }
 vec3 unfold(uint v) { vec2 e = vec2(float(v >> 8u), float(v & 255u)) / 255. * 2. - 1.; vec3 n = vec3(e, 1. - abs(e.x) - abs(e.y)); float t = max(-n.z, 0.); n.x += n.x >= 0. ? -t : t; n.y += n.y >= 0. ? -t : t; return normalize(n); }
 /** Steps from block to block along the ray until it meets one. */
@@ -57,24 +57,36 @@ vec3 dice3(ivec3 c) { uvec3 v = uvec3(c + 8192); v = v * 1664525u + 1013904223u;
 /** Light from six sides where they stand, at their feet, middle and head. */
 vec3 air(vec3 n, float y, float up) { vec3 k = n * n; float f = y < uAirY.y ? clamp((y - uAirY.x) / (uAirY.y - uAirY.x), 0., 1.) : 1. + clamp((y - uAirY.y) / (uAirY.z - uAirY.y), 0., 1.); int i = int(min(f, 1.999)) * 6; f = f > 1. ? min(f - 1., 1.) : f; vec3 o = vec3(0.); int a = n.x > 0. ? 1 : 0, b = n.y > 0. ? 3 : 2, c = n.z > 0. ? 5 : 4; o += k.x * mix(uAir[i + a], uAir[i + 6 + a], f); o += k.y * mix(uAir[i + b], uAir[i + 6 + b], f) * (n.y > 0. ? up : 1.); o += k.z * mix(uAir[i + c], uAir[i + 6 + c], f); return o; }
 vec3 bodyN, bodyF; float bodyRim, bodySoft, bodyGleam;
-/** Paints the live parts of a face onto one block. p: the block's middle. */
-void features(int what, vec3 p, inout vec3 c, inout float r, inout float gleam) {
-  float U = uFace[1].w, s = uAt[vRegion].w;
+/** Paints the live parts of a face. p: the middle of a tile, half a block across. s: that tile. aa: how soft an edge is, so nothing is ever a hard line. */
+void features(int what, vec3 p, float s, float aa, float grain, inout vec3 c, inout float r, inout float gleam) {
+  float U = uFace[1].w; vec3 skin = c;
   if (what == 1 || what == 2) {   // an eye
-    float side = what == 1 ? 1. : -1.; vec2 q = vec2(p.x * side - uFace[0].x, p.y - uFace[0].y); float w = uFace[0].w, h = uFace[1].x, u = q.x / w; q.y -= uFace[1].y * q.x; if (abs(u) > 1.12) return;
-    float a = sqrt(max(0., 1. - u * u)), hi = h * (.98 * pow(a, .8) + .1 * u) * (1. - uFace[1].z * .6), lo = -h * .82 * pow(a, 1.25), open = what == 1 ? uFace[6].z : uFace[6].w; float topY = mix(lo + s * .3, hi, open);
-    if (q.y > topY + s * 1.15) { if (q.y < topY + s * 2.6 && abs(u) < 1.) c *= .8; return; }   // the fold of the lid
-    if (q.y > topY - s * .1) { if (abs(u) < 1.08) { c = mix(c, uTints[2], .93); r = .5; } return; }   // lashes
-    if (q.y < lo) { if (q.y > lo - s) c = mix(c, uTints[2], .16); return; }
-    vec2 g = vec2(uFace[6].x * side, uFace[6].y) * vec2(w * .36, h * .3), e = q - g; float ir = h * 1.22, d = length(e * vec2(1., 1.)); c = uTints[0] * mix(.5, 1., smoothstep(0., h * 1.1, topY - q.y)); r = .22; gleam = .6;
-    if (d < ir) { c = mix(uTints[1], uTints[1] * .3, smoothstep(ir * .45, ir, d)); if (d < ir * .52) c = vec3(.004); r = .1; } vec2 l = e - vec2(-.34 * side, .42) * ir; if (max(abs(l.x), abs(l.y)) < s * .56) { c = vec3(.85); gleam = 3.; }
+    float side = what == 1 ? 1. : -1.; vec2 q = vec2(p.x * side - uFace[0].x, p.y - uFace[0].y); float w = uFace[0].w, u = q.x / w; q.y -= uFace[1].y * q.x; if (abs(u) > 1.3) return;
+    float a = max(0., 1. - u * u), look = uFace[6].y, full = uFace[1].x * pow(a, .56) * (1. - .1 * u), hi = full * (1. - uFace[1].z * .62) + look * .0011 * U * a, lo = -uFace[8].y * pow(a, .8) * (1. + .1 * u) * (1. - uFace[9].x * .42) + look * .0005 * U * a, open = what == 1 ? uFace[6].z : uFace[6].w, top = mix(lo, hi, open);
+    // The lid: a shade warmer than the skin round it, up to a soft fold
+    float fold = full + uFace[8].z * (.55 + .45 * a), wide = smoothstep(1.12, .72, abs(u)); c = mix(c, c * vec3(.9, .83, .81), smoothstep(-aa, aa, q.y - top) * smoothstep(aa, -aa, q.y - fold) * wide * .75);
+    c *= 1. - .2 * wide * exp(-pow((q.y - fold) / (aa * .8 + .0003 * U), 2.)); c = mix(c, c * vec3(.94, .87, .86), .6 * wide * exp(-pow((q.y - lo + .0016 * U) / (.0022 * U), 2.)));
+    // The eye itself
+    float in_ = smoothstep(-aa, aa, top - q.y) * smoothstep(-aa, aa, q.y - lo) * smoothstep(1.02, .97, abs(u));
+    if (in_ > .003) {
+      vec2 e = q - vec2(uFace[6].x * side * w * .3 - .0003 * U, look * .0021 * U); float ir = uFace[8].x, d = length(e) / ir, k = aa / ir; float under = smoothstep(0., .0075 * U, top - q.y);
+      vec3 ball = uTints[0] * mix(.52, .92, under) * (1. - .2 * u * u); ball = mix(ball, skin * vec3(.95, .66, .62), .6 * smoothstep(-.74, -.98, u) + .22 * smoothstep(.8, 1., u));
+      vec3 iris = uTints[1] * mix(1.2, .5, smoothstep(-.75, .6, e.y / ir)) * mix(1., .5, smoothstep(.66, .98, d)); iris = mix(iris, vec3(.006, .005, .005), smoothstep(.46 + k, .46 - k, d));
+      ball = mix(ball, iris, smoothstep(1. + k, 1. - k, d)); vec2 l = abs(e - vec2(-.3 * side, .3) * ir); float spark = smoothstep(.2 * ir + aa, .2 * ir - aa * .4, max(l.x, l.y)); ball = mix(ball, vec3(.8), spark * mix(.85, .34, smoothstep(.0007 * U, .0018 * U, aa)));
+      c = mix(c, ball, in_); r = mix(r, .34, in_); gleam = mix(1., .7 + spark * 1.2, in_);
+    }
+    // Lashes: a soft line along the upper lid, thicker towards the outside. The lower one is barely there
+    float th = mix(.0009, .0019, smoothstep(-.8, .9, u)) * U * (1. + .35 * uFace[9].w), line = smoothstep(th + aa, th - aa * .6, abs(q.y - top - th * .35)) * smoothstep(1.12, 1.02, abs(u)); c = mix(c, uTints[2], line * .86); r = mix(r, .7, line);
+    c = mix(c, uTints[2], .16 * smoothstep(.0004 * U + aa, 0., abs(q.y - lo)) * smoothstep(-.7, .7, u) * smoothstep(1.08, .96, abs(u)));
   } else if (what == 3) {   // the mouth
-    vec2 q = vec2(p.x - uFace[2].x, p.y - uFace[2].y); float w = uFace[2].w * (1. + .1 * uFace[7].y), u = q.x / w; if (abs(u) > 1.1) return; float a = max(0., 1. - u * u), line = (uFace[3].z + uFace[7].y * .0042 * U) * u * u - uFace[7].y * .0008 * U, open = uFace[7].x * .0075 * U * sqrt(a), y = q.y - line;
-    float up = uFace[3].x * pow(a, .62) * (1. - .2 * exp(-u * u * 46.)) + open * .3, dn = -uFace[3].y * pow(a, .75) - open; if (y > up || y < dn) { return; } c = mix(c, uTints[4], .8); r = .42;
-    float gap = max(open, 0.); if (y < open * .3 + s * .38 && y > -gap - s * .62) { c = open > s * .5 ? uTints[5] : mix(c, uTints[5], .7); if (open > s * 1.3 && y > open * .3 - s * .9 && abs(u) < .7) c = uTints[0] * .75; r = .5; }
+    vec2 q = vec2(p.x - uFace[2].x, p.y - uFace[2].y); float smile = uFace[7].y, w = uFace[2].w * (1. + .09 * smile), u = q.x / w; if (abs(u) > 1.25) return; float a = max(0., 1. - u * u), bow = exp(-u * u * 38.);
+    float line = (uFace[3].z + .0006 * U + smile * .0034 * U + uFace[9].y * u * .0026 * U) * pow(abs(u), 2.3) - smile * .0006 * U - .00045 * U * bow, open = uFace[7].x * .0072 * U * sqrt(a), y = q.y - line, up = uFace[3].x * pow(a, .72) * (1. - .2 * bow) + open * .3, dn = -uFace[3].y * pow(a, .85) - open;
+    float ends = smoothstep(1.03, .9, abs(u)), in_ = smoothstep(-aa, aa, up - y) * smoothstep(-aa, aa, y - dn) * ends; vec3 lip = uTints[4] * mix(.98, .84, smoothstep(-aa, aa, y)); c = mix(c, lip, in_ * mix(.74, .93, uFace[8].w)); r = mix(r, mix(.6, .45, uFace[8].w), in_);
+    float mid = (open * .3 - open) * .5, half_ = open * .65, seam = smoothstep(half_ + .0004 * U + aa, half_ - aa * .3, abs(y - mid)) * smoothstep(1.04, .8, abs(u)); vec3 dark = mix(lip * .36, uTints[5], smoothstep(.0008, .003, open / U)); if (open > .0026 * U) dark = mix(dark, uTints[0] * .72, smoothstep(aa, -aa, open * .3 - .0021 * U - y) * smoothstep(.78, .6, abs(u)));
+    c = mix(c, dark, seam * mix(.86 - .3 * abs(u), 1., smoothstep(.0008, .003, open / U)));
   } else if (what == 4 || what == 5) {   // a brow
-    float side = what == 4 ? 1. : -1.; vec2 q = vec2(p.x * side - uFace[4].x, p.y - uFace[4].y); float w = uFace[4].w, u = q.x / w; if (abs(u) > 1.) return; float mood = uFace[7].z, lift = uFace[7].w * .0045 * U; float line = uFace[5].y * (1. - (u - .25) * (u - .25) * 1.5) + lift - mood * .0038 * U * (.5 - u) , th = uFace[5].x * (1.05 - .55 * smoothstep(-.2, 1., u)) * smoothstep(-1.08, -.8, u);
-    if (abs(q.y - line) < th) { c = mix(c, uTints[3], .88); r = .8; }
+    float side = what == 4 ? 1. : -1.; vec2 q = vec2(p.x * side - uFace[4].x, p.y - uFace[4].y); float w = uFace[4].w, u = q.x / w; if (abs(u) > 1.05) return; float mood = uFace[7].z, lift = (uFace[7].w + max(0., uFace[9].z * side)) * .0042 * U, line = uFace[5].y * (1. - (u - .2) * (u - .2) * (u < .2 ? .72 : 1.7)) + lift - mood * .0034 * U * (.5 - u), th = uFace[5].x * (1. - .62 * smoothstep(-.1, 1., u)) * smoothstep(-1.12, -.62, u);
+    float on = smoothstep(th + aa, th - aa * 1.2, abs(q.y - line)) * smoothstep(1.02, .82, u); c = mix(c, uTints[3], on * (.78 + .16 * grain)); r = mix(r, .85, on);
   }
 }
 `;
@@ -82,12 +94,12 @@ const LOOK = /* glsl */`
   vxTint = vec4(0.); vxHair = 0.; vxRelief = 0.; float bodyAO = 1., bodyUp = 1.; vec4 vxC; vec4 vxM = vec4(0.);
   { vec4 at = uAt[vRegion]; vec3 d = normalize(vRay), o = (vRest - at.xyz) / at.w; ivec3 cell; vec3 face; int id = march(o - d * 2.6, d, uDim[vRegion], cell, face); if (id < 0 || distance(vec3(cell) + .5, o) > 6.5) { id = vNear; cell = ivec3(floor(o)); face = vec3(0.); }
     uvec4 k = texelFetch(uBlock, ivec2(id & 1023, id >> 10), 0); int m = int(k.x >> 8u) * 3; float sh = float(k.x & 255u) / 255.; vec4 A = uPaints[m], C = uPaints[m + 1], P = uPaints[m + 2]; vec3 h = dice3(cell); float px = length(fwidth(vRest)) / at.w, near = smoothstep(1.3, .45, px);
-    vxC = vec4(mix(A.rgb, C.rgb, sh), A.a); bodyGleam = 1.; if (k.w > 0u) features(int(k.w), at.xyz + (vec3(cell) + .5) * at.w, vxC.rgb, vxC.a, bodyGleam);
+    vxC = vec4(mix(A.rgb, C.rgb, sh), A.a); bodyGleam = 1.; if (k.w > 0u) { vec3 hit = o; float ahead = dot(d, face); if (abs(ahead) > 1e-4) hit += d * dot(vec3(cell) + .5 + .5 * face - o, face) / ahead; hit = (floor(clamp(hit, vec3(cell) + .01, vec3(cell) + .99) * 2.) + .5) * .5; features(int(k.w), at.xyz + hit * at.w, at.w * .5, at.w * max(.24, px * .55), h.z, vxC.rgb, vxC.a, bodyGleam); }
     vxC.rgb *= 1. + (h.x - .5) * 2. * P.x * mix(.35, 1., near); vxC.a = clamp(vxC.a + (h.y - .5) * P.x * .8, .05, 1.); vxM.a = C.a;
-    vec3 n = unfold(k.y), f = dot(face, face) > 0. ? face : n; n = normalize(n + (h - .5) * P.y * near + f * .16 * near * (1. - P.w)); bodyN = normalize(vTurn * n); bodyF = normalize(vTurn * f); bodyAO = .14 + .86 * float(k.z >> 8u) / 255.; bodyUp = float(k.z & 255u) / 255.; bodyRim = P.z; bodySoft = P.w; }
+    vec3 n = unfold(k.y), f = dot(face, face) > 0. ? face : n; n = normalize(n + (h - .5) * P.y * near + f * .16 * near * (1. - P.w)); bodyN = normalize(vTurn * n); bodyF = normalize(vTurn * f); bodyAO = .14 + .86 * float(k.z >> 8u) / 255.; bodyUp = float(k.z & 255u) / 255.; bodyRim = P.z; bodySoft = P.w; bodyAO = mix(bodyAO, 1., .3 * bodySoft); bodyUp = mix(bodyUp, 1., .24 * bodySoft); if (k.w == 1u || k.w == 2u) { bodyAO = mix(bodyAO, 1., .45); bodyUp = mix(bodyUp, 1., .35); } }   // end of the block
   if (!gl_FrontFacing) { bodyN = -bodyN; bodyF = -bodyF; bodyAO *= .45; bodyUp = 0.; bodyRim = 0.; vxC.rgb *= .6; }   // the inside of a skirt, a coat or a trouser seat is in the dark
   vWN = bodyN; vec3 vxAO = pow(vec3(max(bodyAO, .02)), mix(vec3(1.), vec3(.8, 1.02, 1.08), bodySoft));
-  vec3 vxB = vxAO; vxBaked = air(bodyN, vWP.y - vFoot, bodyUp); if (bodySoft > 0.) { vec3 r = air(normalize(bodyN + vec3(0., .35, 0.)), vWP.y - vFoot, mix(bodyUp, 1., .3)); vxBaked = mix(vxBaked, r, vec3(.45, .22, .16) * bodySoft); }
+  vec3 vxB = vxAO; vxBaked = air(bodyN, vWP.y - vFoot, bodyUp); if (bodySoft > 0.) { vec3 r = air(normalize(bodyN + vec3(0., .35, 0.)), vWP.y - vFoot, mix(bodyUp, 1., .3)); vxBaked = mix(vxBaked, r, vec3(.32, .24, .21) * bodySoft); }
   { vec3 v = normalize(cameraPosition - vWP); float e = pow(1. - max(dot(bodyN, v), 0.), 3.); vxBaked *= 1. + bodyRim * e * 1.6; }
   vxBaked *= vxB; vxSky = vxB * uHere * mix(1., bodyUp, .5); diffuseColor.rgb = vxC.rgb;
 `;
@@ -95,7 +107,7 @@ const LOOK = /* glsl */`
 export function skinMaterial(R: RoomUniforms, U: SkinUniforms, o: { weather?: boolean; sunny?: boolean } = {}): THREE.MeshStandardMaterial { const m = bodyMaterial(R, U as unknown as Record<string, { value: unknown }>, { vertex: VERT, move: MOVE, fragment: FRAG, look: LOOK }, o); m.side = THREE.DoubleSide; return m; }
 /** For smooth things thinner than a block: jewellery, spectacles, buttons. */
 export function trimMaterial(R: RoomUniforms, U: SkinUniforms, o: { weather?: boolean; sunny?: boolean; glass?: boolean } = {}): THREE.MeshStandardMaterial {
-  const m = bodyMaterial(R, U as unknown as Record<string, { value: unknown }>, { vertex: `${VERT}\nvarying vec3 vSmooth;`, move: `{ mat4 K = bonesHere(); transformed = (K * vec4(position, 1.)).xyz; vSmooth = mat3(modelMatrix) * mat3(K) * normal; vNear = int(nearest + .5); }`, fragment: `${FRAG}\nvarying vec3 vSmooth;`, look: LOOK.replace(/\{ vec4 at = uAt[\s\S]*?bodySoft = P\.w; \}/, `{ int m = vNear * 3; vec4 A = uPaints[m], C = uPaints[m + 1], P = uPaints[m + 2]; vxC = A; vxM.a = C.a; bodyN = normalize(vSmooth) * (gl_FrontFacing ? 1. : -1.); bodyF = bodyN; bodyUp = .85; bodyAO = .9; bodyRim = 0.; bodySoft = 0.; diffuseColor.a = ${o.glass ? 'P.w' : '1.'}; }`) }, o);
+  const m = bodyMaterial(R, U as unknown as Record<string, { value: unknown }>, { vertex: `${VERT}\nvarying vec3 vSmooth;`, move: `{ mat4 K = bonesHere(); transformed = (K * vec4(position, 1.)).xyz; vSmooth = mat3(modelMatrix) * mat3(K) * normal; vNear = int(nearest + .5); }`, fragment: `${FRAG}\nvarying vec3 vSmooth;`, look: LOOK.replace(/\{ vec4 at = uAt[\s\S]*?\/\/ end of the block\n/, `{ int m = vNear * 3; vec4 A = uPaints[m], C = uPaints[m + 1], P = uPaints[m + 2]; vxC = A; vxM.a = C.a; bodyN = normalize(vSmooth) * (gl_FrontFacing ? 1. : -1.); bodyF = bodyN; bodyUp = .85; bodyAO = .9; bodyRim = 0.; bodySoft = 0.; diffuseColor.a = ${o.glass ? 'P.w' : '1.'}; }`) }, o);
   const key = m.customProgramCacheKey; m.customProgramCacheKey = () => `${key()}|trim${o.glass ? 'glass' : ''}`; if (o.glass) { m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide; } return m;
 }
 /** For the sun's shadow: the same bones, nothing else. */

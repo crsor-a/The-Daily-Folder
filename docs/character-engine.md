@@ -68,6 +68,7 @@ woman, late 60s, tiny, plump, olive skin, silver beehive, huge round glasses, sa
 | Colour | 89, from `oxblood` to `pistachio` |
 | Extras | Hats, glasses, monocle, scarves, stoles, gloves, bags, canes, watches, pearls, earrings, brooches, tiara |
 | Bearing | `upright` `stooped`, `glides` `struts` `shuffles` `sashays`, `hands in pockets`, `arms folded`, `hand on hip`, `fidgety` |
+| Resting face | `friendly` `amused` `cheerful` `aloof` `stern` `thoughtful` `shy` `weary` `sceptical` `composed` |
 
 The full list is in `src/people/words.ts`. To teach it a word, add it there; the tests read every word it claims to know.
 
@@ -112,6 +113,18 @@ Seats are 0.46 m high. Clutches and canes disappear while someone sits, and bigg
 
 ---
 
+## Faces
+
+*Proposed 2026-12-23, waiting for the owner's verdict.* Clearly stylized, never halfway to realistic: halfway is where uncanny lives. What keeps a face from being scary:
+
+- **Eyes** sit just under a soft brow, never in a pit. The lids always rest on the iris; white showing above or below it is a stare.
+- **One mask from forehead to chin.** The chin is the end of the jaw, never a lump on it. Thin people get a narrower face, never hollow cheeks.
+- **A small, simple nose,** and a short distance from nose to mouth.
+- **Age is tone, not grooves:** smile lines, under the eyes, crow's feet and forehead, building up from about 40, with heavier lids and a softer jaw. Carving lines into a face made old people frightening.
+- **The whole face turns with the skull,** down to the edge of the jaw. Only the neck underneath twists.
+- **Everyone has their own resting face** (`mood.ts`), from the description or picked to suit them.
+- The eyes, lips and brows are painted in tiles half a block across, with soft edges. Judge a change at the distance the game shows people from, in the game's own light, and turned as well as straight on.
+
 ## How it works
 
 1. `words.ts` reads the description. `stylist.ts` turns it into a complete **person**: every measurement, garment and colour.
@@ -139,6 +152,7 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `sdf.ts` | The smooth shapes everything is made of |
 | `fabrics.ts` | How each cloth takes light, and the patterns |
 | `bones.ts` | The skeleton, and what each part of the body follows |
+| `mood.ts` | What each resting face does. Every one is small on purpose |
 | `figure.ts`, `sculpt.ts` | From a person to something that can be drawn |
 | `studio.ts`, `worker.ts` | The background workers. A game calls `openStudio()` first, and what it returns when it closes |
 
