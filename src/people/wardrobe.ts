@@ -27,6 +27,8 @@ const tucks = (o: Outfit) => !!o.trousers && (o.shoes.kind === 'knee boots' || (
 /** How much wider than the leg each cut is: at the knee, and at the hem. */
 const WIDE: Record<string, [number, number]> = { slim: [0, 0], straight: [0.006, 0.018], wide: [0.03, 0.048], flared: [-0.001, 0.052], cropped: [0.008, 0.012] };
 
+/** Where something this long ends: 0 the waist, 0.25 the crotch, 0.5 the knee, 1 the floor. */
+export const hemOf = ({ y: Y }: Body, long: number) => (long <= 0.25 ? mix(Y.waist, Y.crotch, long / 0.25) : long <= 0.5 ? mix(Y.crotch, Y.knee, (long - 0.25) / 0.25) : mix(Y.knee, 0.024, (long - 0.5) / 0.5));
 export function dress(o: Outfit, b: Body, h: Head, add: (p: Paint) => number, seed: number, crown: Layer[] = []): Dressed {
   const A = b.bones.at, H = b.shape.height, Y = b.y, U = b.unit, out: Dressed = { body: [], head: [], hands: [], over: [], fine: [], bag: [], extras: [], gloved: false }, floor = 0.012, bl = b.shape.bust > 0 ? { at: bust(b), size: bustSize(b) } : null;
   const armR = b.arm.max(), put = (l: Layer | null) => { if (l) out.body.push(l); }, small = (l: Layer) => out.fine.push(l);   // small things get smaller blocks
@@ -37,7 +39,7 @@ export function dress(o: Outfit, b: Body, h: Head, add: (p: Paint) => number, se
     const k = y > A.shinL[1], u = k ? clamp((A.thighL[1] - y) / (A.thighL[1] - A.shinL[1])) : clamp((A.shinL[1] - y) / (A.shinL[1] - A.footL[1])), over = Math.max(0, y - A.thighL[1]), cut = o.trousers && !tucks(o) ? WIDE[o.trousers.cut] : [0, 0], r0 = k ? b.thigh.at(u) + 0.012 * (o.trousers ? u : 0) + cut[0] * u : Math.max(b.shin.at(u) + cut[0] * (1 - u) + cut[1] * u, cut[1] ? b.thigh.at(1) + cut[0] : 0), r = Math.sqrt(Math.max(0, r0 * r0 - over * over)), x = k ? mix(A.thighL[0], A.shinL[0], u) : mix(A.shinL[0], A.footL[0], u), sway = k ? 0.007 : 0.004, l: [number, number, number] = r > 0 ? [x + r, r + sway, r + (k ? 0.002 : 0.012)] : [0, 0, 0];
     if (y < Y.crotch - 0.03) return l; const c = b.trunk.at(y, 3); return [Math.max(l[0], b.trunk.at(y, 0)), Math.max(l[1], b.trunk.at(y, 1) + c), Math.max(l[2], b.trunk.at(y, 2) - c)];
   };
-  const hemAt = (long: number) => (long <= 0.25 ? mix(Y.waist, Y.crotch, long / 0.25) : long <= 0.5 ? mix(Y.crotch, Y.knee, (long - 0.25) / 0.25) : mix(Y.knee, floor + 0.012, (long - 0.5) / 0.5));
+  const hemAt = (long: number) => hemOf(b, long);
   /** Rows for a garment that hangs from the shoulders (or the waist) down to its hem. */
   const outline = (g: { room: number; long: number; fit?: number; flare?: number; shoulders?: number }, ease: number, top: number, hem = hemAt(g.long)): number[][] => {
     const fit = g.fit ?? 0.5, fl = g.flare ?? 0, room = ease + 0.009 * g.room, rows: number[][] = [], n = 20; let wx = 0, wf = 0, wb = 0;

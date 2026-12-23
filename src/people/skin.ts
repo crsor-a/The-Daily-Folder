@@ -85,7 +85,7 @@ const LOOK = /* glsl */`
     vxC = vec4(mix(A.rgb, C.rgb, sh), A.a); bodyGleam = 1.; if (k.w > 0u) features(int(k.w), at.xyz + (vec3(cell) + .5) * at.w, vxC.rgb, vxC.a, bodyGleam);
     vxC.rgb *= 1. + (h.x - .5) * 2. * P.x * mix(.35, 1., near); vxC.a = clamp(vxC.a + (h.y - .5) * P.x * .8, .05, 1.); vxM.a = C.a;
     vec3 n = unfold(k.y), f = dot(face, face) > 0. ? face : n; n = normalize(n + (h - .5) * P.y * near + f * .16 * near * (1. - P.w)); bodyN = normalize(vTurn * n); bodyF = normalize(vTurn * f); bodyAO = .14 + .86 * float(k.z >> 8u) / 255.; bodyUp = float(k.z & 255u) / 255.; bodyRim = P.z; bodySoft = P.w; }
-  if (!gl_FrontFacing) { bodyAO *= .3; bodyUp = 0.; }   // the inside of a skirt or a coat
+  if (!gl_FrontFacing) { bodyN = -bodyN; bodyF = -bodyF; bodyAO *= .45; bodyUp = 0.; bodyRim = 0.; vxC.rgb *= .6; }   // the inside of a skirt, a coat or a trouser seat is in the dark
   vWN = bodyN; vec3 vxAO = pow(vec3(max(bodyAO, .02)), mix(vec3(1.), vec3(.8, 1.02, 1.08), bodySoft));
   vec3 vxB = vxAO; vxBaked = air(bodyN, vWP.y - vFoot, bodyUp); if (bodySoft > 0.) { vec3 r = air(normalize(bodyN + vec3(0., .35, 0.)), vWP.y - vFoot, mix(bodyUp, 1., .3)); vxBaked = mix(vxBaked, r, vec3(.45, .22, .16) * bodySoft); }
   { vec3 v = normalize(cameraPosition - vWP); float e = pow(1. - max(dot(bodyN, v), 0.), 3.); vxBaked *= 1. + bodyRim * e * 1.6; }
