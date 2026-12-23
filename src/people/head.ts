@@ -46,7 +46,7 @@ export function makeHead(b: Body, f: Face): Head {
   o.push(limb([-mw * 0.6, my + lu * 0.3, 0.0738], [mw * 0.6, my + lu * 0.3, 0.0738], [lu * 0.66, lu * 0.66], { k: 0.009, bow: [0, 0.0006, 0.0058], chain: 'head' }), limb([-mw * 0.5, my - ll * 0.5, 0.0732], [mw * 0.5, my - ll * 0.5, 0.0732], [ll * 0.68, ll * 0.68], { k: 0.009, bow: [0, -0.0006, 0.006], chain: 'jaw' }));
   if (fat > 0.25) o.push(egg([0, Y(-0.094), 0.032], [0.036 * wide, 0.011 + 0.011 * fat, 0.034], { k: 0.03, chain: 'head' }));
   // Years: the jaw softens. No lines are carved into anybody
-  if (old > 0.05) { o.push(...both(egg([X(0.033), Y(-0.0745), 0.0435], [0.012, 0.0125 + 0.0035 * old, 0.0165 + 0.002 * old], { k: 0.022, chain: 'head' }))); }
+  if (old > 0.05) { o.push(...both(egg([X(0.033), Y(-0.0745), 0.0435], [0.012, 0.0125 + 0.0035 * old, 0.0165 + 0.002 * old], { k: 0.03, chain: 'head' }))); }
   // Ears
   const er = 1 + 0.16 * f.ears + 0.1 * old; o.push(...both(egg([X(0.0705), -0.006, -0.0075], [0.0062, 0.0285 * er, 0.0165 * er], { k: 0.005, turn: [-12, 24, -5], chain: 'head' })), ...both(egg([X(0.0775), -0.003, -0.0035], [0.0052, 0.0185 * er, 0.0095 * er], { how: 'cut', k: 0.003, turn: [-12, 24, -5], chain: 'head' })), ...both(ball([X(0.069), -0.0305 * er, 0.0005], 0.0055, { k: 0.006, chain: 'head' })));
 

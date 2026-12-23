@@ -114,7 +114,7 @@ Bloom from bright lamps only, a fixed exposure indoors, the engine's own colour 
 
 ### People
 
-**An expensive sculpted collectible,** made of the same tiny blocks (owner's pick). Tall adult proportions, clean planes for nose, brow and cheekbones, simple dark eyes, great hair, rich modern clothes. No pores, no wet eyes, no realism: an earlier realistic attempt was "scary" and was deleted. Everyone comes from the [Character Engine](character-engine.md).
+**An expensive sculpted collectible,** made of the same tiny blocks (owner's pick). Believable adult proportions, soft stylized faces, calm eyes, great hair, rich modern clothes. No pores, no wet eyes, no realism: an earlier realistic attempt was "scary" and was deleted, and the first block faces were still uncanny. [Faces](character-engine.md#faces) says what keeps them friendly. Everyone comes from the [Character Engine](character-engine.md).
 
 ## How it's built
 

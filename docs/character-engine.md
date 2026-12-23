@@ -115,14 +115,14 @@ Seats are 0.46 m high. Clutches and canes disappear while someone sits, and bigg
 
 ## Faces
 
-*Proposed 2026-12-23, waiting for the owner's verdict.* Clearly stylized, never halfway to realistic: halfway is where uncanny lives. What keeps a face from being scary:
+Chosen by the owner on 2026-12-23. Clearly stylized, never halfway to realistic: halfway is where uncanny lives. What keeps a face from being scary:
 
 - **Eyes** sit just under a soft brow, never in a pit. The lids always rest on the iris; white showing above or below it is a stare.
 - **One mask from forehead to chin.** The chin is the end of the jaw, never a lump on it. Thin people get a narrower face, never hollow cheeks.
 - **A small, simple nose,** and a short distance from nose to mouth.
 - **Age is tone, not grooves:** smile lines, under the eyes, crow's feet and forehead, building up from about 40, with heavier lids and a softer jaw. Carving lines into a face made old people frightening.
 - **The whole face turns with the skull,** down to the edge of the jaw. Only the neck underneath twists.
-- **Everyone has their own resting face** (`mood.ts`), from the description or picked to suit them.
+- **Everyone has their own resting face** (`mood.ts`), from the description or picked to suit them. Heads barely lean while idle: a level mouth on a leaning head reads as a smirk.
 - The eyes, lips and brows are painted in tiles half a block across, with soft edges. Judge a change at the distance the game shows people from, in the game's own light, and turned as well as straight on.
 
 ## How it works
@@ -171,7 +171,8 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | Check | Catches |
 |---|---|
 | `npx vitest run tests/people.test.ts` | Words that don't work, people who aren't the same twice, look-alikes, bad sizes, too many blocks |
-| `/people.html?day=…` | Anything that looks wrong |
+| `npx vitest run tests/faces.test.ts` | A chin that doesn't turn with the head, staring eyes, odd proportions, everyone wearing the same expression |
+| `/people.html?day=…` | Anything that looks wrong. Add `&shot&face` for faces only, then `&yaw=60` for turned, `&talk=1`, `&smile=1`, or `&blink` for shut eyes |
 | The game itself | How they sit, walk through doors and take the light |
 
 ## Good to know

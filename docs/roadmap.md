@@ -34,7 +34,7 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 3. **Next:** four Graphical games, one chat each, all in [the Graphical look](graphical-style.md).
    1. **Crawford** ([reference](crawford-plan.md)): built, people included. It joins the released lineup when this branch is merged to `main`.
    2. ~~The [Fine Voxel Engine](fine-voxel-engine.md)~~: one kit, one look and one set of tools for every Graphical game, so the next ones take far less time (2026-12-22). Crawford runs on it.
-   3. ~~The [Character Engine](character-engine.md)~~: describe somebody in plain words and they walk in, dressed, never the same person twice (2026-12-23). New faces are proposed on the branch and waiting for the owner's verdict ([Faces](character-engine.md#faces)). *(Suggested, not confirmed: waiters as a permanent staff, and only Graphical games use it.)*
+   3. ~~The [Character Engine](character-engine.md)~~: describe somebody in plain words and they walk in, dressed, never the same person twice (2026-12-23). Its faces were redesigned the same day ([Faces](character-engine.md#faces)). *(Suggested, not confirmed: waiters as a permanent staff, and only Graphical games use it.)*
    4. ~~Crawford gets its people.~~
    5. **Next:** the second Graphical game, which is the engines' real test. Then two more. None picked yet.
 4. The first 3D game. It also sets up controls, cosmetic customization that carries over between days, and pausing with a 3-2-1.

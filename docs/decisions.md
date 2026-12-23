@@ -110,6 +110,7 @@ The style itself: [graphical-style.md](graphical-style.md).
 | People, before the Character Engine (owner) | *Superseded 2026-12-23 by the next lines.* Left out of Crawford for now. How they look is settled later, by the owner. **Everything around them is built:** they arrive, talk, walk off and sit, but have no body, so "all that is needed is an import to plug them in". |
 | Crawford is always night (owner) | The one exception to the real-clock rule. Always 21:30. Date, moon and weather stay real. |
 | How people look (owner) | "An expensive sculpted collectible": tall adult proportions, clean planes, simple dark eyes, great hair, rich modern clothes, in the same tiny blocks. Never realistic. |
+| Faces (owner, 2026-12-23) | Clearly stylized and soft, chosen from old and new side by side. This replaces the "clean planes" and "simple dark eyes" above, which came out uncanny: deep sockets, hollow cheeks, chins like bulbs, one shared smirk. Age shows as soft tone, never carved lines, and everyone has their own resting expression. The rules are in [Faces](character-engine.md#faces). |
 | Nobody is designed (owner) | People are used for one day's puzzle and never again, so the engine makes them from plain words in the day file, almost never repeated. |
 | Staff and strangers | Crawford's waiters are permanent; the people in the lounge are different every night. *Suggested, never objected to.* |
 | A word it doesn't know | An error while writing a day, skipped in front of a player. A typo can cost a hat, never the day. |
