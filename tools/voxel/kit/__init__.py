@@ -15,3 +15,4 @@ from .tableware import *
 from .lamps import *
 from .plants import *
 from .outdoors import *
+from .gothic import *
