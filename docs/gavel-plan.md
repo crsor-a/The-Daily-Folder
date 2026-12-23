@@ -187,19 +187,19 @@ They come back for months. **Learning who to trust becomes a skill that carries 
 | Who | Job | How they are | What a regular learns |
 |---|---|---|---|
 | **Mags Osei** | Your clerk, 60s | Dry, runs everything | Only interrupts when it matters |
-| **Teddy Lindqvist** | Junior assistant, 20s | Out of breath, always | Brings real news with the wrong emphasis |
+| **Teddy Sandoval** | Junior assistant, 20s | Out of breath, always | Brings real news with the wrong emphasis |
 | **Lt. Ruth Calloway** | Homicide | Slow, exact, says "I don't know" | When she's sure, listen |
 | **Det. Dominic Farro** | Major crimes | Fast, charming | Falls in love with his first theory |
 | **Insp. Howard Baek** | Financial crime | Reads footnotes for pleasure | Right about money, poor about people |
 | **Agent Noor Haddad** | National Bureau | Courteous, unhelpful | What she won't say is the clue |
-| **Dr. Alma Whitlock** | Medical examiner | Alarmingly cheerful | Never wrong, sometimes not finished |
+| **Dr. Alma Reyes** | Medical examiner | Alarmingly cheerful | Never wrong, sometimes not finished |
 | **Constance Vail** | District Attorney, running for governor | Perfect hair | Overcharges |
 | **Elias Adeyemi** | Prosecutor | Tired, decent | Drops hints when the case is weak |
 | **Sterling Roque** | Celebrity defence lawyer | Suits with their own publicist | Loudest when the client is guilty. Usually |
 | **Beatrix Nakamura** | Public defender, 140 open cases | Brilliant if she's slept | Her one-line appeals are worth ten of his |
 | **Mr. Lovelace** | A fixer. Nobody knows whose | Beautiful manners | Everything he brings is true, and never complete |
 | **Officer Moreau** | Bailiff | Four lines a year | |
-| **Cleo Vance**, **Gus Pemberton** | *The Courier*, *The Whisper* | Rivals, share a lighter | |
+| **Cleo Varga**, **Gus Pemberton** | *The Courier*, *The Whisper* | Rivals, share a lighter | |
 
 - **"Usually" is a rule.** Each one breaks their habit about one time in five, or the cast becomes an answer key.
 - **At most five of them have lines on one day,** and nobody works two days running without a reason.
@@ -252,7 +252,7 @@ This is the sample day, and proof the design holds.
 | Farro's report | Fired at four, dead by ten. Revenge | His first theory |
 | Calloway's report | "The fall looks unplanned. The next forty minutes don't." | The whole case in a sentence |
 | **Interruption, 3:40 left:** Mr. Lovelace | A copy of the ledger with the hole in it | She was telling the truth about the money. That isn't what she's charged with |
-| **Interruption, 1:50 left:** Teddy | "Dr. Whitlock says the time of death is wrong!" | It's late, not wrong. Ask her |
+| **Interruption, 1:50 left:** Teddy | "Dr. Reyes says the time of death is wrong!" | It's late, not wrong. Ask her |
 | **Action, revealing:** time of death | 22:35 | Help would have saved him |
 | **Action, revealing:** Voss, in holding | "He was breathing. I told myself someone would come." | |
 | **Action, useful:** Pell | He never went near the stairs. His lawyer coughs | Executive 2 |
@@ -315,7 +315,7 @@ pell, witness: Conrad Pell, 51 | man, 50s, silver quiff, navy chalk stripe suit,
 6 Theft of trade secrets
 
 ## Interruption 1:50 teddy
-TEDDY: Dr. Whitlock says the time of death is wrong!
+TEDDY: Dr. Reyes says the time of death is wrong!
 JUDGE: Wrong how?
 
 ## Action revealing: nadia   [proves: alive]
