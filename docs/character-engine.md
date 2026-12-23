@@ -85,7 +85,7 @@ The full list is in `src/people/words.ts`. To teach it a word, add it there; the
 - **The stylist** (`stylist.ts`) fills in what you didn't say from 28 ways of dressing, fitted to the person's age, build and colouring. It keeps one bold idea per person, so nothing clashes by accident. The less you say, the more it adds.
 - **The same words and id make the same person** on every computer, every time. Nothing is downloaded or stored.
 - **`party()`** compares everyone with everyone: outline, colours, hair, skin, age and extras. If two could be mixed up, it makes one of them again.
-- **Other days count too.** Give `party()` or `alike()` the marks of recent guests. For Crawford a test compares every day file with every other.
+- **Other days count too.** Give `party()` or `alike()` the marks of recent guests. For Crawford, `tests/people.test.ts` compares each day's guests with every other day's, and fails if somebody comes back.
 
 Out of 400 random strangers, two at random score about 0.2 on that scale. The limit is 0.62.
 
@@ -101,7 +101,11 @@ Standing, walking, sitting, looking, talking, blinking and smiling, all worked o
 | Where they look | `look(point)`, or `look(null)` |
 | Talking and smiling | `pose.talk`, `pose.smile`, 0 to 1 |
 
-Seats are 0.46 m high. Bags and canes are put away while someone sits.
+Seats are 0.46 m high. Clutches and canes disappear while someone sits, and bigger bags go on the floor beside them. Somebody asked to look behind them turns at the waist first, then the neck.
+
+**Film them with `follow()`** (`src/voxel/film.ts`), which keeps a person in the picture as they walk. A camera aimed at a fixed spot cuts the head off anyone taller than you planned for. In `walkers.ts`, `at` is where their feet are.
+
+**Hats press the hair flat** where they sit. A new hat needs its line in `PRESS` (`wardrobe.ts`), or hair grows through it.
 
 **Wait for `person.dressed`** before showing anyone. It settles when their body is ready.
 

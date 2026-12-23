@@ -176,7 +176,7 @@ studio.lay(element, 'laptop');                // live HTML on a screen from the 
 
 | File | Gives you |
 |---|---|
-| `film.ts` | `Reel` (moves, waits, skipping), `Rig` (cut, glide, drift), `Curtain` (cuts through black), `ease` |
+| `film.ts` | `Reel` (moves, waits, skipping), `Rig` (cut, glide, drift), `shot` / `heading` / `follow` (a camera that stays on somebody walking), `Curtain` (cuts through black), `ease` |
 | `screens.ts` | HTML laid exactly on a tablet, laptop or paper; the camera that reads it; labels floating over things |
 | `useScreens.ts` | Which screen the game is on, with a guard against late clicks. `calm()` |
 | `Skip.tsx` | The Skip button |

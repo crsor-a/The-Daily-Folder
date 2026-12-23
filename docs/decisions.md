@@ -114,6 +114,8 @@ The style itself: [graphical-style.md](graphical-style.md).
 | Staff and strangers | Crawford's waiters are permanent; the people in the lounge are different every night. *Suggested, never objected to.* |
 | A word it doesn't know | An error while writing a day, skipped in front of a player. A typo can cost a hat, never the day. |
 | The photograph | Guests with their back to the camera turn round in their chairs, and the camera is wide enough for both ends of the table. The whole point of the picture is seeing everyone. |
+| Cutscene cameras | They follow whoever is walking, so a tall guest never loses their head. They were framed before anyone was visible. The desk camera is a little closer, because faces are worth seeing. |
+| The staff's clothes | Black jacket and turtleneck, black trousers, long ivory apron. The same on every day; only the names on a day file change who is working. |
 | Crawford's release | Registered as a game and in the sample day, but held out of the released site by `src/games/release.ts` until it has people, because its ending is a group photo. It then joins by itself. **It has people now, so it joins the released lineup when this work is merged.** It also plays at `/crawford.html`. This replaces "not registered at all", so both computers could be tested. |
 | Crawford's seats | 5, 6 and 7 are near the doors; 1, 2 and 10 near the fire; 5 under the vent. |
 | How it's drawn | Merged blocks with light baked in Blender, not rays traced through volumes. Chosen for ordinary laptops; not yet proven on one. Colour is one dot per block, painted in the browser while loading; only light is downloaded. |

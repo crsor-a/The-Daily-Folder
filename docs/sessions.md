@@ -49,7 +49,7 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 **Done**
 - **Crawford plays from start to finish** on both computers: opening, ten arrivals, names, wishes, the one-minute seating, the walk to the table, the photograph, saving. How it works: [crawford-plan.md](crawford-plan.md).
-- **Nobody is drawn, on purpose.** Guests, waiters and other diners walk their real paths and doors open for them, but they have no body. One file, `src/games/crawford/people/index.ts`, plugs them in; [its guide](../src/games/crawford/people/README.md) says what it must provide.
+- **Nobody is drawn, on purpose.** Guests, waiters and other diners walk their real paths and doors open for them, but they have no body. One file, `src/games/crawford/people/index.ts`, plugs them in; the [Character Engine](character-engine.md) fills it now.
 - **The look was sharpened by the owner mid-build:** far smaller blocks, more realistic, modern new money. [graphical-style.md](graphical-style.md) is rewritten to match.
 - **The block kit** (now the [Fine Voxel Engine](fine-voxel-engine.md)) and an **indoor mode** in the Environment Engine ([Looking out from indoors](environment-engine.md#looking-out-from-indoors)). Outdoor scenes draw exactly as before, checked pixel for pixel in sun, rain and snow.
 
