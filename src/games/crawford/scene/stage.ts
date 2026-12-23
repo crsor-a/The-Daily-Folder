@@ -5,18 +5,18 @@ import type { World } from '../../../world';
 import type { CrawfordPuzzle } from '../data';
 import { playCrawford, type CrawfordSound } from '../sound';
 import { buildCity, type City } from './city';
-import { ease, heading, Reel, Rig, shot, type Ease, type Shot } from '../../../voxel/film';
+import { ease, follow, heading, Reel, Rig, shot, type Ease, type Shot } from '../../../voxel/film';
 import type { Place } from '../../../voxel/place';
 import { layOver, readShot } from '../../../voxel/screens';
 import { Cast, type Person } from './cast';
 import { buildPlace } from './place';
-import { closeStudio } from '../../../people';
+import { openStudio } from '../../../people';
 import { Table } from './table';
 import { Life } from './life';
 
 const F = -0.45, V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
-export const DESK = heading([0, 1.55, 0], 0, -8, 45, 70);
+export const DESK = heading([0, 1.55, 0], 0, -6.5, 40, 58);
 const DOORS = heading([0.25, 1.6, -0.3], -24, -7, 40, 62);
 /** Where everyone goes. Floor height included. */
 const PATH = {
@@ -34,6 +34,7 @@ export class Stage {
   /** The tablet's page, laid over its glass every frame. */
   tablet: HTMLElement | null = null;
   constructor(readonly world: World, private o: StageOptions) { this.rig = new Rig(world, this.reel, o.calm); this.rig.view = DESK; }
+  private studio = openStudio();
   sound = (n: CrawfordSound) => { if (!this.reel.rushing) playCrawford(n, this.o.sounds()); };
 
   async load(p: CrawfordPuzzle) {
@@ -95,10 +96,11 @@ export class Stage {
     const lift: 'A' | 'B' = 'A', guest = this.cast.person({ id: g.id, role: 'guest', guest: g }, this.hall);
     return this.reel.play(async () => {
       this.enter('hall'); this.mode = 'free'; guest.into(this.hall); guest.put(...PATH.lift[lift], 0).stand(); guest.look(null); const side = i % 3;
-      const near = [shot([-2.3, 0.75, -9.0], [-5.5, 0.72, -10.7], 36, 50), shot([-3.5, 0.0, -9.45], [-5.45, 0.55, -11.1], 40, 54), shot([-1.6, 1.5, -8.6], [-5.6, 0.6, -10.6], 34, 48)][side], after = [shot([-2.1, 0.8, -8.8], [-5.0, 0.72, -10.5], 36, 50), shot([-3.2, 0.05, -9.35], [-5.2, 0.55, -10.9], 40, 54), shot([-1.5, 1.35, -8.4], [-5.1, 0.62, -10.4], 34, 48)][side];
+      const see = (from: [number, number, number], up: number, fov: number, wide: number) => follow(from, { get at() { return guest.at.clone().setZ(Math.max(guest.at.z, -10.25)); } }, up, fov, wide);   // the camera stays on them, and on the elevator's doorway until they step out
+      const near = [see([-1.2, 1.3, -9.35], 1.15, 36, 50), see([-2.0, 0.25, -9.5], 1.1, 40, 56), see([-0.6, 1.6, -9.2], 1.12, 32, 42)][side], after = [see([-1.05, 1.1, -10.0], 1.2, 36, 50), see([-1.2, 0.2, -10.2], 1.1, 40, 54), see([-0.3, 1.45, -9.4], 1.15, 32, 42)][side];
       this.cut(near); ready(); const push = this.glide(after, 5.2, ease.line); await this.callLift(lift, 1.7); await guest.dressed; await this.reel.wait(0.25); const doors = this.liftDoors(lift, true); await this.reel.wait(0.55); const walk = guest.walk(this.reel, [PATH.out[lift], PATH.lounge[0]], { each: this.passing }); await Promise.all([doors, push, walk]); void this.liftDoors(lift, false, this.reel, true);
       // The walk across: the camera keeps pace, low, with the city behind them
-      const track = [[shot([1.6, 0.35, -5.3], [-2.6, 0.95, -10.2], 36, 54), shot([1.1, 0.4, -4.9], [0.1, 0.95, -9], 36, 54)], [shot([-0.4, 1.25, -4.9], [-3.2, 0.9, -10], 40, 58), shot([0.7, 1.2, -4.4], [0, 0.95, -9], 40, 58)], [shot([3.4, 1.9, -10.6], [-2.8, 0.7, -9.2], 36, 54), shot([3.0, 1.7, -10.2], [0, 0.75, -7.2], 36, 54)]][side];
+      const track = [[see([1.6, 0.35, -5.3], 1.25, 34, 48), see([1.1, 0.4, -4.9], 1.25, 34, 48)], [see([-0.4, 1.25, -4.9], 1.15, 36, 50), see([0.7, 1.2, -4.4], 1.15, 36, 50)], [see([3.4, 1.5, -10.6], 1.15, 34, 48), see([3.0, 1.4, -10.2], 1.15, 34, 48)]][side];
       this.cut(track[0]); await Promise.all([this.glide(track[1], 3.4, ease.io), guest.walk(this.reel, [PATH.lounge[1], PATH.lounge[2]], { each: this.passing })]);
       // Back to where you stand, before they reach you: you never see yourself
       this.cut({ ...DESK, p: DESK.p.clone().add(V(0, 0.02, -0.25)) }); guest.put(0, F, -6.6); guest.look(DESK.p); await Promise.all([this.glide(DESK, 2.6, ease.out), guest.walk(this.reel, PATH.up, { each: this.passing })]); await guest.face(this.reel, 0, 0.3);
@@ -148,5 +150,5 @@ export class Stage {
   /** Lights down. */
   async dim() { await this.reel.move(this.o.calm ? 0 : 2.4, (k) => { this.room.dim = 1 - 0.86 * k; this.city.level.value = 1 - 0.5 * k; }); }
   pick(x: number, y: number): number | null { return this.table.pick(x, y); }
-  dispose() { this.reel.close(); this.stops.forEach((f) => f()); this.life?.close(); this.cast?.dispose(); closeStudio(); this.table?.dispose(); this.hall?.dispose(); this.room?.dispose(); this.city?.dispose(); }
+  dispose() { this.reel.close(); this.stops.forEach((f) => f()); this.life?.close(); this.cast?.dispose(); this.studio(); this.table?.dispose(); this.hall?.dispose(); this.room?.dispose(); this.city?.dispose(); }
 }

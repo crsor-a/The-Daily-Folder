@@ -135,7 +135,7 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `fabrics.ts` | How each cloth takes light, and the patterns |
 | `bones.ts` | The skeleton, and what each part of the body follows |
 | `figure.ts`, `sculpt.ts` | From a person to something that can be drawn |
-| `studio.ts`, `worker.ts` | The background workers. Call `closeStudio()` when a game closes |
+| `studio.ts`, `worker.ts` | The background workers. A game calls `openStudio()` first, and what it returns when it closes |
 
 ---
 

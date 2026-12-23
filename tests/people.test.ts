@@ -57,5 +57,6 @@ describe('sculpting', () => {
 describe('Crawford', () => {
   const days = fs.readdirSync('public/days').filter((f) => f.endsWith('.json') && f !== 'index.json').map((f) => [f, JSON.parse(fs.readFileSync(`public/days/${f}`, 'utf8')).games?.crawford] as const).filter((d): d is readonly [string, CrawfordPuzzle] => !!d[1]);
   it('can dress everybody in every day file, and nobody looks like anybody else', () => { expect(days.length).toBeGreaterThan(0); for (const [f, p] of days) { const n = tonight(p), m = [...n.guests, ...n.others].map(mark); expect(n.guests).toHaveLength(p.guests.length); m.forEach((a, i) => m.slice(0, i).forEach((b, j) => expect(alike(a, b), `${f}: ${i} and ${j}`).toBeLessThan(ALIKE))); } });
+  it('never brings somebody back on another day', () => { const all = days.flatMap(([f, p]) => tonight(p).guests.map((g) => [f, mark(g)] as const)); all.forEach(([f, a], i) => all.slice(0, i).forEach(([e, b]) => { if (e !== f) expect(alike(a, b), `${e} and ${f}`).toBeLessThan(ALIKE); })); });
   it('has staff in uniform who never change', () => { for (const n of [...Object.keys(STAFF), 'Somebody New']) { const p = staff(n); expect(p.outfit.apron, n).toBeTruthy(); expect(p.outfit.jacket?.collar, n).toBe('stand'); expect(same(p, staff(n))).toBe(true); } });
 });

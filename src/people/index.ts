@@ -7,5 +7,5 @@
 export { embody, Actor } from './actor';
 export { alike, ALIKE, mark, party, style, type Mark } from './stylist';
 export { read, sift, Unknown, vocabulary } from './words';
-export { closeStudio, commission } from './studio';
+export { commission, openStudio } from './studio';
 export type { Person } from './sculpt';

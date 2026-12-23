@@ -4,6 +4,25 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-23: The Character Engine, and Crawford gets its people
+
+**Done**
+- **The third shared engine:** [character-engine.md](character-engine.md). Describe somebody in plain words and they walk in: body, face, hair, clothes, bearing, all in the same tiny blocks. Nothing is downloaded, and nobody is designed by hand.
+- **Never the same person twice.** A stylist fills in what the day file doesn't say, and a repeat checker remakes anyone who could be mistaken for somebody else.
+- **A lineup page** (`/people.html`): type a description and see them, or press a button for ten strangers.
+- **Crawford is populated:** ten guests from the day file, permanent staff, strangers in the lounge and the elevator. The photograph was reframed so all ten faces are in it, and guests with their back to the camera turn round in their chairs.
+
+**Next:** the owner looks at the people. Then the second Graphical game, which is the real test of all three engines ([roadmap](roadmap.md#stage-1-games)).
+
+**Watch out**
+- **Merging this puts Crawford in the released lineup.** Nothing holds it back any more.
+- A new day with Crawford needs ten `look` lines. Open `/people.html?day=…` and look at them before shipping it.
+- Changing how the engine fills things in changes everyone who was only half described, on every day. Say more in the day file if somebody has to stay exactly as they are.
+
+@@CHECKED@@
+
+---
+
 ## 2026-12-22: The Fine Voxel Engine
 
 **Done**

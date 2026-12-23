@@ -37,25 +37,28 @@ export class Curtain {
   drop() { this.n++; }
 }
 
-export interface Shot { p: THREE.Vector3; q: THREE.Quaternion; fov: number; /** Never narrower than this from side to side, in degrees: for wide, short windows. */ wide: number; /** How much the camera breathes: 1, or 0 to hold still over something being read. */ sway?: number }
+export interface Shot { p: THREE.Vector3; q: THREE.Quaternion; fov: number; /** Never narrower than this from side to side, in degrees: for wide, short windows. */ wide: number; /** How much the camera breathes: 1, or 0 to hold still over something being read. */ sway?: number; /** Keeps this point in the middle of the picture, wherever it goes. */ aim?: () => THREE.Vector3 }
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), R = Math.PI / 180;
 /** A camera at one point looking at another. */
 export function shot(from: [number, number, number], to: [number, number, number], fov = 42, wide = 0, up = V(0, 1, 0)): Shot { const p = V(...from), m = new THREE.Matrix4().lookAt(p, V(...to), up); return { p, q: new THREE.Quaternion().setFromRotationMatrix(m), fov, wide }; }
+/** A camera at one point that keeps somebody in the picture while they move. up: how far above their feet to look. */
+export function follow(from: [number, number, number], who: { at: THREE.Vector3 }, up = 1.2, fov = 42, wide = 0): Shot { const aim = () => who.at.clone().setY(who.at.y + up), a = aim(); return { ...shot(from, [a.x, a.y, a.z], fov, wide), aim }; }
 /** A camera at one point turned by yaw (left is +) and pitch (up is +), in degrees. */
 export const heading = (p: [number, number, number], yaw: number, pitch: number, fov: number, wide = 0): Shot => ({ p: V(...p), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch * R, yaw * R, 0, 'YXZ')), fov, wide });
 
 /** Holds the camera. `calm`: the player asked for less movement, so long glides become cuts and it never sways. */
 export class Rig {
-  view: Shot = heading([0, 1.6, 0], 0, 0, 45); private take = 0; private t = 0;   // a new shot always wins over a move still running from the last one
+  view: Shot = heading([0, 1.6, 0], 0, 0, 45); private take = 0; private t = 0; private aimed = V(0, 0, 0); private fresh = true; private turned = new THREE.Matrix4();   // a new shot always wins over a move still running from the last one
   constructor(private world: World, private reel: Reel, readonly calm: boolean) {}
   /** Points the real camera. Call every frame, with `view` or a shot of your own. */
   frame(s: Shot = this.view, t = this.t) {
-    this.t = t; const c = this.world.camera, k = this.calm ? 0 : (s.sway ?? 1) * 0.0022; c.position.copy(s.p); c.quaternion.copy(s.q); if (k) { c.position.x += Math.sin(t * 0.47) * k; c.position.y += Math.sin(t * 0.61 + 2) * k; }
+    const dt = Math.min(0.1, Math.max(0, t - this.t)); this.t = t; const c = this.world.camera, k = this.calm ? 0 : (s.sway ?? 1) * 0.0022; c.position.copy(s.p); c.quaternion.copy(s.q); if (k) { c.position.x += Math.sin(t * 0.47) * k; c.position.y += Math.sin(t * 0.61 + 2) * k; }
+    if (s.aim) { const to = s.aim(); if (this.fresh) this.aimed.copy(to); else this.aimed.lerp(to, 1 - Math.exp(-dt * 6)); this.fresh = false; c.quaternion.setFromRotationMatrix(this.turned.lookAt(c.position, this.aimed, c.up)); }
     const fov = Math.max(s.fov, s.wide ? (2 * Math.atan(Math.tan((s.wide * R) / 2) / c.aspect)) / R : 0); if (Math.abs(c.fov - fov) > 1e-4) { c.fov = fov; c.updateProjectionMatrix(); } c.updateMatrixWorld();
   }
-  cut(s: Shot) { this.take++; this.view = s; this.world.cut(); this.frame(s); }
+  cut(s: Shot) { this.take++; this.fresh = true; this.view = s; this.world.cut(); this.frame(s); }
   /** Glides from wherever the camera is. */
-  async glide(s: Shot, seconds: number, e: Ease = ease.soft) { const a = this.view, mine = ++this.take, b: Required<Shot> = { p: V(0, 0, 0), q: new THREE.Quaternion(), fov: 0, wide: 0, sway: 1 }; await this.reel.move(this.calm ? Math.min(seconds, 0.4) : seconds, (k) => { if (mine !== this.take) return; b.p.lerpVectors(a.p, s.p, k); b.q.slerpQuaternions(a.q, s.q, k); b.fov = a.fov + (s.fov - a.fov) * k; b.wide = a.wide + (s.wide - a.wide) * k; b.sway = (a.sway ?? 1) + ((s.sway ?? 1) - (a.sway ?? 1)) * k; this.view = k >= 1 ? s : { ...b, p: b.p.clone(), q: b.q.clone() }; }, e); }
+  async glide(s: Shot, seconds: number, e: Ease = ease.soft) { const a = this.view, mine = ++this.take, b: Required<Omit<Shot, 'aim'>> = { p: V(0, 0, 0), q: new THREE.Quaternion(), fov: 0, wide: 0, sway: 1 }; await this.reel.move(this.calm ? Math.min(seconds, 0.4) : seconds, (k) => { if (mine !== this.take) return; b.p.lerpVectors(a.p, s.p, k); b.q.slerpQuaternions(a.q, s.q, k); b.fov = a.fov + (s.fov - a.fov) * k; b.wide = a.wide + (s.wide - a.wide) * k; b.sway = (a.sway ?? 1) + ((s.sway ?? 1) - (a.sway ?? 1)) * k; this.view = k >= 1 ? s : { ...b, p: b.p.clone(), q: b.q.clone(), aim: s.aim }; }, e); }
   /** Cuts to one shot and creeps to another: most of a cutscene is this. Held still when calm. */
   drift(a: Shot, b: Shot, seconds: number) { this.cut(a); return this.glide(b, this.calm ? 0 : seconds, ease.line).then(() => (this.calm ? this.reel.wait(seconds * 0.7) : undefined)); }
 }
