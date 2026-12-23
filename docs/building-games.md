@@ -58,6 +58,20 @@ You get these for free from the hosts: the program in both OSes, the launch gate
 - Sounds are synthesized, original, and only play when `host.sounds()` is true.
 - No dead UI: don't draw a control that does nothing.
 
+## The Graphical look
+
+Every Graphical game is drawn in very small blocks under realistic light: **[graphical-style.md](graphical-style.md)**. They're all built with the **[Fine Voxel Engine](fine-voxel-engine.md)** (`src/voxel/`, `tools/voxel/`), and everyone in them comes from the **[Character Engine](character-engine.md)** (`src/people/`). Start with:
+
+```bash
+python tools/voxel/new.py mygame kitchen
+```
+
+That writes the room, its cameras, its scenes and the React part that shows them. Crawford is the full-size example. Don't write a second engine.
+
+**Showing something unfinished:** add the game to `src/games/release.ts`. It then works while developing and in tests, and stays out of the released site.
+
+**A game on its own page:** `/crawford.html` runs Crawford without either computer, with its own saved state. `?again` starts over. While developing, `?at=seat&guest=4` jumps into the night.
+
 ## Using the shared world
 
 Every Graphical and 3D game gets its sky, weather, light and time of day from the **Environment Engine** (`src/world/`). Wrap the game in `WorldView`, add ordinary three.js objects, and never make a second sun, sky or fog.
@@ -76,5 +90,6 @@ The example to copy, every hint and method, and what to check are in **[environm
 - **Minimized windows stay loaded,** so loops and timers keep going. Pause them yourself. (`WorldView` stops its own drawing and sound, not your timers.)
 - **A drawn picture vanishes when copied.** Minimizing photographs the window, and a WebGL canvas comes out blank unless it draws again first. The shared world handles it; a canvas of your own must too.
 - **Our test browser draws 3D in software,** at a few frames a second. It can prove a scene works and take pictures. It can't tell you whether it's smooth.
+- **Old buttons outlive their screen.** After `setState` from a timer, the previous buttons stay clickable until React draws, which is long on a slow computer. Crawford lost its tablet for a whole minute that way. Use `useScreens` from `src/voxel/`, and check `on('…')` first in every click. Play through once with the processor swamped.
 - **Global shortcuts listen on the window.** Call `stopPropagation` on keys your game uses.
 - **Pick files by name in scripts,** not by position.

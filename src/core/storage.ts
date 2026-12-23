@@ -1,6 +1,7 @@
 import { createJSONStorage } from 'zustand/middleware';
 
-export const PREFIX = 'fruitx:v1:';
+/** Everything saved starts with this. A game's own page (crawford.html) adds a word, so trying it there never touches the real computers' files. */
+export const PREFIX = `fruitx:v1:${(globalThis as { __apart?: string }).__apart ?? ''}`;
 
 const memory = new Map<string, string>();
 function backend(): Storage | null {

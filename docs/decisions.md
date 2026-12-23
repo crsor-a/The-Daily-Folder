@@ -83,7 +83,7 @@ How it works: [The Daily Folder Environment Engine](environment-engine.md).
 
 | Topic | Decision |
 |---|---|
-| Classes redefined (owner) | **3D:** full photorealistic games where you control the character. **Graphical:** the same picture, with one action for the player; the rest is animation, cutscene and scenery. Before this, Graphical meant 2D. |
+| Classes redefined (owner) | **3D:** full photorealistic games where you control the character. **Graphical:** a 3D scene with one action for the player; the rest is animation, cutscene and scenery. Before this, Graphical meant 2D. *Its look was then changed the same day; see [The Graphical look](#the-graphical-look).* |
 | One environment for both (owner) | Built first, on its own, as `src/world/`. Every Graphical and 3D game uses it. One line in the day file sets the weather. |
 | Time of day (owner) | The player's own clock, moving at real speed. It never runs faster during play. |
 | Target computer (owner) | Smooth on ordinary laptops with built-in graphics. Extras (reflections of nearby things, light shafts, finer clouds) switch on only when there's measured time to spare. |
@@ -96,6 +96,40 @@ How it works: [The Daily Folder Environment Engine](environment-engine.md).
 | Northern lights | They hang ahead of the way the game faces, not always north, so nobody misses them. |
 | Stars | 5,080 real ones, from the Yale Bright Star Catalogue (public domain), packed by `scripts/make-stars.mjs`. Everything else in the sky is made in code. |
 
+## The Graphical look
+
+The style itself: [graphical-style.md](graphical-style.md).
+
+| Topic | Decision |
+|---|---|
+| Look (owner) | **Every Graphical game** uses Teardown's approach: small blocks, realistic light, rich surfaces. It covers ground, buildings, interiors and props. **Only 3D games are fully realistic.** |
+| Look, sharpened (owner) | After seeing the first render: "way smaller blocks and a far more realistic look, based off the same core… realistic, modern, fresh-looking, passes as a 2026 game." Blocks are now 5 mm to 1 cm indoors. |
+| Crawford's style (owner) | Modern, minimalist new money. The panelled walnut, gilt and leather version was turned down as "more 2000s". |
+| Sky and weather (owner) | Still the Environment Engine's, unchanged, in both classes. |
+| First Crawford attempt (owner) | **Scrapped and deleted:** the realistic people, their assets and tools, and the indoor changes to `src/world/`. Don't restore them. (The engine's indoor mode today was written fresh.) |
+| People, before the Character Engine (owner) | *Superseded 2026-12-23 by the next lines.* Left out of Crawford for now. How they look is settled later, by the owner. **Everything around them is built:** they arrive, talk, walk off and sit, but have no body, so "all that is needed is an import to plug them in". |
+| Crawford is always night (owner) | The one exception to the real-clock rule. Always 21:30. Date, moon and weather stay real. |
+| How people look (owner) | "An expensive sculpted collectible": tall adult proportions, clean planes, simple dark eyes, great hair, rich modern clothes, in the same tiny blocks. Never realistic. |
+| Nobody is designed (owner) | People are used for one day's puzzle and never again, so the engine makes them from plain words in the day file, almost never repeated. |
+| Staff and strangers | Crawford's waiters are permanent; the people in the lounge are different every night. *Suggested, never objected to.* |
+| A word it doesn't know | An error while writing a day, skipped in front of a player. A typo can cost a hat, never the day. |
+| The photograph | Guests with their back to the camera turn round in their chairs, and the camera is wide enough for both ends of the table. The whole point of the picture is seeing everyone. |
+| Cutscene cameras | They follow whoever is walking, so a tall guest never loses their head. They were framed before anyone was visible. The desk camera is a little closer, because faces are worth seeing. |
+| The staff's clothes | Black jacket and turtleneck, black trousers, long ivory apron. The same on every day; only the names on a day file change who is working. |
+| Crawford's release | Registered as a game and in the sample day, but held out of the released site by `src/games/release.ts` until it has people, because its ending is a group photo. It then joins by itself. **It has people now, so it joins the released lineup when this work is merged.** It also plays at `/crawford.html`. This replaces "not registered at all", so both computers could be tested. |
+| Crawford's seats | 5, 6 and 7 are near the doors; 1, 2 and 10 near the fire; 5 under the vent. |
+| How it's drawn | Merged blocks with light baked in Blender, not rays traced through volumes. Chosen for ordinary laptops; not yet proven on one. Colour is one dot per block, painted in the browser while loading; only light is downloaded. |
+| Three engines (owner) | Everything shared by Graphical games lives in one of three: the Environment Engine (outside), the **Fine Voxel Engine** (everything built), and the **Daily Folder Character Engine** (everyone in it). |
+| The Daily Folder Character Engine (owner, 2026-12-23) | The standard for people, as the other two are for places and skies. Every Graphical game makes its people with it; no game writes its own. It lives in `src/people/`, has its own reference (`docs/character-engine.md`) and its own test page (`/people.html`). Built from scratch: no downloaded bodies, scans or recorded motion. |
+| Same look, different games | Blocks, quality of light and materials are shared and can't be redefined by a game. Colour, place, camera, mood and pace are each game's own. |
+| Crawford on the engine | Moved over with nothing visibly changed, compared picture by picture. Its light didn't need baking again. |
+| What the showroom is | A development page. The flat and the street in it are test scenes, never games, and don't ship. |
+| Lamps | Real units, checked: 100 candela at 2 m gives 25 lux. |
+| Phones | Not supported, and not tested (owner, confirmed). Desktop only for now. |
+| Light files | Lossless. Compressed ones banded in the dark, and saved little. |
+| Height of The Crawford | About 90 m above the river. Any higher and the floor hides the water from the desk. |
+| Originality | Nothing of Teardown's is used: no textures, models, palettes or names. |
+
 ## Testing
 
 | Command | What it does |
@@ -103,6 +137,8 @@ How it works: [The Daily Folder Environment Engine](environment-engine.md).
 | `npm test` | Vitest: no-dead-menus for both OSes (every menu bar, context, Dock and clock menu; every GlassPanes window menu, window menu, Start menu cascade, taskbar, desktop and item menu, in several states), settings tests (each System Configuration control, and each GlassPanes setting, changes stored state that something else reads), virtual file system, RTF reader/writer, day files. |
 | `npm run visual` | Playwright screenshots of every major surface of both OSes compared with `tests/visual/baseline` (start `npm run dev` first). `npm run visual:update` accepts changes. Baselines are taken on Linux with the DejaVu fallback font. Game screenshots are taken with reduced motion so they're stable. Note: text-only changes can fall under the 0.2% threshold. |
 | `tests/games.test.ts` | Game files (encoding, extension, saves), seeding, and each game's logic: Sorts' folder, Chesser's undo and lock-in, Autocomplete's clock and away rule. |
+| `npm run voxel` | Opens every place built with the Fine Voxel Engine, stands at every camera by day, on a wet night and in low sun, and reports shader errors, heavy views and black or burnt pictures. Runs its own server. |
+| `tests/voxel.test.ts` | The material library, every baked place (no drafts, within limits), screens, skipping, walking and late clicks. |
 | `tests/world.test.ts` | The weather line and its typos, changes through the day, seasonal odds, sun and moon times, and the frame-rate keeper. The picture itself is checked by eye at `/weather.html`. |
 | Overlay tool | Dev only: **Ctrl+Alt+O** lays a reference screenshot over the screen. Put screenshots in `reference/` (git-ignored) or pick a file. Alt-drag or arrow keys to align. |
 

@@ -18,6 +18,8 @@ export interface WorldViewProps {
   label: string;
   /** Which way the camera starts facing: 0 north, 180 south (into the noon sun), 270 west (into the sunset). */
   facing?: number;
+  /** Holds the clock at one time of day, such as "21:30". The date, moon and weather stay real. */
+  hour?: string;
   /** Whether sounds are on: pass the game host's `sounds`. */
   sounds?: () => boolean;
   /** Holds the picture still, for a pause menu. */
@@ -41,7 +43,7 @@ const SAYS = {
   broken: ['The graphics stopped working.', 'Close this window and open the file again. If it keeps happening, restart your browser.'],
 } as const;
 
-export function WorldView({ build, label, facing, sounds, paused = false, className, children }: WorldViewProps) {
+export function WorldView({ build, label, facing, hour, sounds, paused = false, className, children }: WorldViewProps) {
   const host = useRef<HTMLDivElement>(null), world = useRef<World | null>(null), seen = useRef(true), held = useRef(paused);
   const latest = useRef({ build, sounds }); latest.current = { build, sounds };
   const [phase, setPhase] = useState<Phase>('loading'), [done, setDone] = useState(0), [attempt, setAttempt] = useState(0);
@@ -57,7 +59,7 @@ export function WorldView({ build, label, facing, sounds, paused = false, classN
       const kit = await import('./world'); if (gone) return;
       const t = trial();
       w = new kit.World(el, {
-        weather: t.weather ?? day.content?.weather, seed: day.today, facing, clock: t.clock, quality: t.quality,
+        weather: t.weather ?? day.content?.weather, seed: day.today, facing, hour, clock: t.clock, quality: t.quality,
         gentle: matchMedia('(prefers-reduced-motion: reduce)').matches, sound: () => latest.current.sounds?.() ?? false,
         onProgress: (n) => { if (!gone) setDone(n); },
         onLost: () => { if (gone) return; if (attempt < 2) setAttempt(attempt + 1); else setPhase('broken'); },
@@ -69,7 +71,7 @@ export function WorldView({ build, label, facing, sounds, paused = false, classN
     })().catch((e) => { if (gone) return; console.error('[world]', e); setPhase(e?.name === 'WorldUnsupported' ? 'unsupported' : 'broken'); });
     return () => { gone = true; world.current = null; undo?.(); w?.dispose(); };
     // The weather line and seed are read once: a game left open past midnight keeps its own day's sky.
-  }, [loaded, facing, attempt]);
+  }, [loaded, facing, hour, attempt]);
 
   // Minimized, hidden or scrolled away: draw nothing at all
   useEffect(() => {

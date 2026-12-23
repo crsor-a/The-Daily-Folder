@@ -126,6 +126,7 @@ uniform vec3 uLampC[WX_LAMPS];
 uniform sampler2D uMap;
 uniform vec2 uFogDrift;
 uniform vec3 uDustTint;
+uniform vec4 uCity;       // a city's glow on low cloud (colour), and how much of it fog catches
 vec3 airGlow(vec3 d) { vec3 f = normalize(vec3(d.x, max(d.y, .025), d.z)); return mix(skyLight(f), shRadiance(f), uGrey); }
 float fogDepth(vec3 o, vec3 d, float t) {
   float k = d.y * t / uFog.y, b = uFog.x * exp(-max(o.y - uFog.z, -uFog.y) / uFog.y);
@@ -142,7 +143,7 @@ vec3 throughAir(vec3 col, vec3 o, vec3 p) {
   }
   float ft = exp(-fd), c = dot(d, uKeyDir);
   vec3 lit = uKeyE * uKeyVis;
-  vec3 fogCol = (shRadiance(d) * .55 + uSH[0] * .13 + lit * (.6 * hg(c, .72) + .4 * .0796) * 1.2) * uDustTint;
+  vec3 fogCol = (shRadiance(d) * .55 + uSH[0] * .13 + lit * (.6 * hg(c, .72) + .4 * .0796) * 1.2) * uDustTint + uCity.rgb * uCity.w;
   col = col * hz * ft + glow * (1. - hz) * ft + fogCol * (1. - ft);
   for (int i = 0; i < WX_LAMPS; i++) {
     if (uLampP[i].w <= 0.) continue;

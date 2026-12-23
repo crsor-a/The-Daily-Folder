@@ -56,13 +56,14 @@ const STATES: Record<string, () => void> = {
   'InText document': () => { useWM.getState().open({ type: 'intext', app: 'intext', title: 'Untitled', w: 500, h: 400, props: { rich: true, docId: null, meta: {}, deftab: 560 } }); },
   'Sahara window': () => { useWM.getState().open({ type: 'sahara', app: 'sahara', title: 'x', w: 800, h: 600, props: { tabs: [{ id: 't', url: 'http://submitfolder.org/', pending: null, back: [], forward: [], title: 'x', progress: 0 }], active: 0, zoom: 1, encoding: 'utf8' } }); },
   'About/Help windows in front of every app': () => {
-    for (const app of ['seeker', 'intext', 'sahara', 'sysprefs', 'sorts', 'chesser', 'autocomplete', 'pretenses'] as const) {
+    for (const app of ['seeker', 'intext', 'sahara', 'sysprefs', 'sorts', 'chesser', 'autocomplete', 'pretenses', 'crawford'] as const) {
       useWM.getState().open({ type: 'help', app, title: 'Help', w: 400, h: 300, props: { app, topic: 'x' } });
       useWM.getState().open({ type: 'about-app', app, title: '', w: 300, h: 250, props: { app } });
     }
   },
   'Sorts window': () => { useWM.getState().open({ type: 'game-sorts', app: 'sorts', title: 'Sorts', w: 540, h: 662, props: { day: '2026-12-19', game: 'sorts' } }); },
   'Sorts running with no window': () => { useWM.getState().launch('sorts'); },
+  'Crawford window': () => { useWM.getState().open({ type: 'game-crawford', app: 'crawford', title: 'Crawford', w: 1060, h: 662, props: { day: '2026-12-19', game: 'crawford' } }); },
   'Pretenses window': () => { useWM.getState().open({ type: 'game-pretenses', app: 'pretenses', title: 'Pretenses', w: 920, h: 632, props: { day: '2026-12-19', game: 'pretenses' } }); },
   'Autocomplete window': () => { useWM.getState().open({ type: 'game-autocomplete', app: 'autocomplete', title: 'Autocomplete', w: 780, h: 582, props: { day: '2026-12-19', game: 'autocomplete' } }); },
   'Chesser window': () => { useWM.getState().open({ type: 'game-chesser', app: 'chesser', title: 'Chesser', w: 520, h: 702, props: { day: '2026-12-19', game: 'chesser' } }); },
@@ -86,7 +87,7 @@ describe('no dead menus', () => {
   }
   it('actually walked the menus', () => { expect(visited).toBeGreaterThan(600); });
   it('registers all four apps and every game', () => {
-    expect(allRegisteredApps().sort()).toEqual(['autocomplete', 'chesser', 'intext', 'pretenses', 'sahara', 'seeker', 'sorts', 'sysprefs']);
+    expect(allRegisteredApps().sort()).toEqual(['autocomplete', 'chesser', 'crawford', 'intext', 'pretenses', 'sahara', 'seeker', 'sorts', 'sysprefs']);
   });
   it('desktop, item, Dock, Trash and stack menus are all live', () => {
     resetState();
@@ -98,7 +99,7 @@ describe('no dead menus', () => {
     const game = useFS.getState().createFile('desktop', 'Sorts.sort', 'x');
     if (game.ok) walk(itemContextMenu({ winId: null, folder: 'desktop', selection: game.ids!, scope: 'desktop' }), 'Item (game file)', problems);
     walk(itemContextMenu({ winId: null, folder: 'desktop', selection: ['root'], scope: 'desktop' }), 'Fruit HD', problems);
-    for (const app of ['seeker', 'sahara', 'intext', 'sysprefs', 'sorts', 'chesser', 'autocomplete', 'pretenses'] as const) {
+    for (const app of ['seeker', 'sahara', 'intext', 'sysprefs', 'sorts', 'chesser', 'autocomplete', 'pretenses', 'crawford'] as const) {
       walk(dockAppMenu(app, false, false), `Dock ${app} (not running)`, problems);
       walk(dockAppMenu(app, true, false), `Dock ${app} (running)`, problems);
       walk(dockAppMenu(app, true, true), `Dock ${app} (hidden)`, problems);

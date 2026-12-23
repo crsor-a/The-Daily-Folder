@@ -8,6 +8,7 @@ import { gpOpen, gpClose } from '../../windows/gpWindows';
 import { useGpUI } from '../../gpUI';
 import { GpIcon } from '../../icons/GpIcon';
 import type { MenuDef } from '../../../../menus/types';
+import { HELD_BACK } from '../../../../games/release';
 
 type Topics = Record<string, string[]>;
 export const GP_HELP: Record<string, { title: string; icon: string; topics: Topics }> = {
@@ -29,6 +30,12 @@ export const GP_HELP: Record<string, { title: string; icon: string; topics: Topi
   'Playing Pretenses': ['Pretenses arrives as a Pretenses file in C:\\Tasks on days it’s in the lineup. Double-click it and walk in.', 'Everyone at the gallery is talking about one word. You’re the only one who doesn’t know it. In each of three rounds they all say something about it, and you pick the line that fits best.', 'The word has nothing to do with the shape under the cloth.'],
   'Naming the piece': ['After three rounds, type the word you think they mean and click Engrave it. Plurals and small typos are fine.', 'What you say and what you engrave can’t be taken back.'],
   'Saving your answer': ['Choose File ▸ Save (or click Save Pretenses). Your answers are saved inside the Pretenses file itself.', 'Put the file in Finished and submit your folder. Everyone nods whatever you say, so don’t read anything into it.'],
+  } },
+  crawford: { title: 'Crawford', icon: 'crawford', topics: {
+  'Playing Crawford': ['Crawford arrives as a Crawford file in C:\\Tasks on days it’s in the lineup. Double-click it and start the evening.', 'You run the desk at a very expensive restaurant. Ten guests come up in the elevator, one at a time. Ask each one’s name, find it on the tablet, and listen to where they’d like to sit.', 'It is always night at the Crawford, but the weather is today’s.'],
+  'Seating a guest': ['Once you’ve heard what a guest wants, you have a minute. Click Look at the table, then look around the room or see it from above. Pick a free chair, go back to the desk and click Submit.', 'The name on a chair is who already sits there. Everything guests care about is in the room: the window, the fire, the doors, the air vent, the painting and each other.', 'A chair can’t be changed once it’s submitted. Not everyone can be happy.'],
+  'Pausing': ['The minute stops whenever you switch to another window. The table is hidden until you come back.'],
+  'Saving the photograph': ['After the tenth guest you take a photograph. Choose File ▸ Save (or click Save the photograph) to keep it inside the Crawford file.', 'Put the file in Finished and submit your folder.'],
   } },
   autocomplete: { title: 'Autocomplete', icon: 'autocomplete', topics: {
     'Playing Autocomplete': ['Autocomplete arrives as an Autocomplete file in C:\\Tasks on days it’s in the lineup. Double-click it and click Start.', 'There are three chats. Each opens with thirty seconds to read the history before the other side starts texting.'],
@@ -68,6 +75,7 @@ export const GP_HELP: Record<string, { title: string; icon: string; topics: Topi
     'Processes and performance': ['The Processes tab lists everything running. System processes can’t be ended. The Performance tab graphs CPU and page file use.'],
   } },
 };
+for (const id of HELD_BACK) delete GP_HELP[id];   // no help for a game nobody can open yet
 
 export function openGpHelp(app = 'desktop') {
   const ex = useWM.getState().wins.find((w) => w.type === 'gp-help');

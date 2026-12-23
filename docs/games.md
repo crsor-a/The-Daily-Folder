@@ -8,7 +8,7 @@ This is the source of truth for the *game*: the daily loop, the rules every game
 - Writing a day's puzzles: [daily-content.md](daily-content.md)
 - The plan, and ideas for more games: [roadmap.md](roadmap.md)
 
-**Status (alpha):** the daily loop works end to end, and four games, **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**, are built and playable on both OSes. Scoring, rotation and the daily feed are not built yet (see the roadmap).
+**Status (alpha):** the daily loop works end to end, and four games, **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**, are built and playable on both OSes. The first Graphical game, **Crawford**, is built too, people included. It reaches players when its branch is merged. Scoring, rotation and the daily feed are not built yet (see the roadmap).
 
 ## The idea in one breath
 
@@ -28,18 +28,18 @@ Inspired by Krillion (seven open-ended prompts a day, rarer answers score higher
 
 **Six games a day: 2 3D, 2 Graphical, 2 Puzzle**, drawn from a **rotating pool** (not the same six every day). Every day is a shared experience: everyone gets the same six games and the same puzzles.
 
-Rotation is not built yet. For now the day file lists which games appear (`games` field); four puzzle games exist so far.
+Rotation is not built yet. For now the day file lists which games appear (`games` field).
 
 ## The three classes
 
-Every game is **Puzzle** (think), **Graphical** (feel) or **3D** (do). It's an internal blueprint that players never see. What each one is and how to build it: [game-classes.md](game-classes.md).
+Every game is **Puzzle** (think), **Graphical** (feel) or **3D** (do). It's an internal blueprint that players never see. What each one is and how to build it: [game-classes.md](game-classes.md). Graphical games share one look, [very small blocks under realistic light](graphical-style.md); only 3D games are fully realistic.
 
 ## Rules for every game
 
 - **Original.** Mechanics can be familiar genres; names, art, colours and copy are our own.
 - **OS-independent.** A game uses only the shared file system, its saved state and the day's puzzle data. It never asks which OS is running. The shell hands it a `GameHost` (file browser name, Trash name, how to reveal or open a folder, whether sounds are on).
 - **Installed everywhere, playable only from today's file.** Every game is a program on both computers: `Sorts` in `/Applications` on Fruit X, `C:\Games\Sorts.exe` on GlassPanes (each computer sees only its own copy). **Opening the program never starts a game:** it shows an Open dialog filtered to the game's own files, starting in Tasks. Only today's file has anything to play. No practice rounds, no playing favourites.
-- **One file type per game.** Each game owns an extension (`.sort` for Sorts; `.chsr` Chesser, `.acmp` Autocomplete, `.prtn` Pretenses). The file shows the game's document icon (each OS's own style: a page with the app's icon on it). **Double-click opens the game.** Open With offers it, and GlassPanes' Properties says what opens it.
+- **One file type per game.** Each game owns an extension (`.sort` for Sorts; `.chsr` Chesser, `.acmp` Autocomplete, `.prtn` Pretenses, `.crfd` Crawford). The file shows the game's document icon (each OS's own style: a page with the app's icon on it). **Double-click opens the game.** Open With offers it, and GlassPanes' Properties says what opens it.
 - **Game files are binary to everything else.** The file names its game and day in an encoded mark; text editors see gibberish (Fruit X's InText refuses the type; GlassPanes' Scratchpad shows the noise, as a 2002 editor would).
 - **State lives in the game, not the file.** Each game's state is saved per game per day (`src/games/state.ts`). Every copy of a day's file opens the same game, and leaving never loses progress (a race resumes with 3-2-1; a finished game still says it's finished). Duplicating files to cheat is pointless.
 - **The file's badge tells the truth about progress:** no badge (untouched), a grey ring filled to how far you've got (never how well), a green check (done). Each OS draws its own badge.
@@ -125,6 +125,28 @@ After the third chat, the finish page lists the chats (each one rereadable) and 
 - The progress bar counts steps, never points.
 
 **Scoring** (`scorePretenses` in `logic.ts`; never shown in the game, for the submission stage): half for the three lines, averaged, and half for the word. Lines are worth 100, 60, 30, 10 or 0, one of each per round. The word and its synonyms are worth 100, the listed words 70 down to 1 in order, anything else 0. Plurals always count. One slip is forgiven in words of five letters or more, unless it spells another listed word.
+
+## Crawford
+
+**Class:** Graphical. **File:** `Crawford.crfd`. **Icon:** a glass of red wine and a camera flash. The full reference is [crawford-plan.md](crawford-plan.md).
+
+**The rule:** ten guests, ten chairs. Seat each one as they arrive.
+
+**Signature:** the group photo at the end, which shows exactly what you did.
+
+**The guests** are ten people described in the day file, dressed like money, and never seen again. The [Character Engine](character-engine.md) makes them.
+
+**How it plays.** You work the desk of a steak restaurant 41 floors above the river, always at night. The elevator opens and someone very rich crosses the lounge. Ask their name, find it on the tablet, and hear the one thing they want. Then you have **one minute** to look at the table (from inside the room or from above) and pick a chair. Nobody can be moved. After ten, they ask you to take the photograph.
+
+**Rules it lives by**
+- **Every guest gets the same reply,** wherever you put them. No verdict.
+- **A perfect night is impossible,** and the day checker proves it.
+- **The minute is never warned about.** When it runs out, a random free chair is taken and your line changes to "the best seat in the house".
+- **Looking away stops the minute** and hides the wish and the table. Coming back counts 3-2-1.
+- **The room states facts, never advice:** "Seat 4: back to the window, faces the painting."
+- The joke is the money, never anyone's background. Nobody will admit it's in New Jersey.
+
+**Scoring** (`scoreCrawford` in `logic.ts`; never shown in the game): how many guests got their wish, judged at the moment they sat down.
 
 ## Sharing
 

@@ -1,0 +1,26 @@
+// One person in a scene: their sculpture, the way they move, and the light of the room they are in. This is what walks about.
+import * as THREE from 'three';
+import { moveBody } from '../voxel/material';
+import type { Place } from '../voxel/place';
+import type { Body, Pose } from '../voxel/walkers';
+import { Figure } from './figure';
+import { Puppet } from './puppet';
+import type { Person, Sculpt } from './sculpt';
+import { commission } from './studio';
+
+type Sky = { weather: boolean; sunny: boolean };
+const skyOf = (p: Place): Sky => ({ weather: p.kind === 'open', sunny: p.kind === 'room' && p.room.head.groups.includes('day') });
+/** Above this, light on people climbs slowly: right under a lamp a pale face would lose its features. */
+const BRIGHT = 1.35;
+export class Actor implements Body {
+  readonly object = new THREE.Group(); readonly step: number; readonly pace: number; figure: Figure; private puppet: Puppet; private sky: Sky;
+  constructor(readonly s: Sculpt, place: Place, seed = 0) { this.sky = skyOf(place); this.figure = new Figure(s, place.room.U, this.sky); this.object.add(this.figure.object); this.puppet = new Puppet(s.bones, s.shape, s.manner, s.build, seed); this.step = this.puppet.step; this.pace = s.manner.pace; }
+  enter(place: Place) {
+    const sky = skyOf(place); if (sky.weather === this.sky.weather && sky.sunny === this.sky.sunny) { this.figure.materials.forEach((m) => moveBody(m, place.room.U)); return; }
+    this.sky = sky; this.figure.dispose(); this.figure = new Figure(this.s, place.room.U, sky); this.object.add(this.figure.object);
+  }
+  update(pose: Pose, light: THREE.Vector3[], dt: number, sky: THREE.Vector3) { const U = this.figure.U; U.uAir.value.forEach((v, i) => { const l = light[i], b = l.x * 0.3 + l.y * 0.6 + l.z * 0.1; v.copy(l).multiplyScalar(b > BRIGHT ? (BRIGHT + (b - BRIGHT) * 0.28) / b : 1); }); U.uHere.value.copy(sky); this.object.updateMatrixWorld(); this.puppet.update(pose, this.object, dt, U); }
+  dispose() { this.object.removeFromParent(); this.figure.dispose(); }
+}
+/** Someone ready to walk into a place. */
+export async function embody(p: Person, place: Place): Promise<Actor> { return new Actor(await commission(p), place, p.seed); }

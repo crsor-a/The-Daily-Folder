@@ -19,6 +19,12 @@ export interface SurfaceHints {
   water?: boolean;
   /** Not touched by weather at all: things indoors, screens. Still gets the light and the air. */
   dry?: boolean;
+  /** Indoors, with light worked out beforehand: takes no sky, sun, fog or contact shadow from the world. The material supplies its own light. */
+  baked?: boolean;
+  /** With `baked`: sunlight through the windows still falls on it, with real shadows. See `Room.sun`. */
+  sunny?: boolean;
+  /** It already knows how much sky it can see (worked out beforehand), so the world doesn't guess. */
+  known?: boolean;
   /** On an object, not a material: false means rain and snow pass straight through it. */
   shelter?: boolean;
   /** On an InstancedMesh, not a material: slower computers may draw fewer of them (grass, pebbles). Never on anything that matters to play. */
@@ -71,7 +77,7 @@ const FRAG_HEAD = NOISE + SKY_READ + AMBIENT + AIR + /* glsl */`
 varying vec3 vWxP;
 uniform sampler2D uShelter, uCloudShadow, uAO;
 uniform vec4 uShelterAt;      // centre x, centre z, half-width, top
-uniform float uShelterDeep, uTime, uWet, uPuddles, uSettled, uFrost, uRain, uAOon, uCloudy, uIce, uGate;
+uniform float uShelterDeep, uTime, uWet, uPuddles, uSettled, uFrost, uRain, uAOon, uCloudy, uIce, uGate, uSunIn;
 uniform vec3 uCloudShadowAt;
 uniform vec4 uWindV;
 uniform vec2 uRes;
@@ -139,7 +145,7 @@ float wxGlint(vec3 p, vec3 n, vec3 v, float scale) {
 const SURFACE = /* glsl */`
 vec3 wxV = normalize(cameraPosition - vWxP), wxN = normalize((vec4(normal, 0.) * viewMatrix).xyz), wxG = normalize((vec4(nonPerturbedNormal, 0.) * viewMatrix).xyz);
 float wxSee = 1., wxPool = 0., wxGlitter = 0., wxSnowed = 0.;
-#ifndef WX_FAR
+#if !defined( WX_FAR ) && !defined( WX_BAKED ) && !defined( WX_KNOWN )
 wxSee = wxSkySeen(vWxP, wxG);
 #ifdef WX_LEAF
 wxSee = mix(1., wxSee, .3);
@@ -200,13 +206,19 @@ wxSee = mix(1., wxSee, .3);
 }
 #endif
 normal = normalize((viewMatrix * vec4(wxN, 0.)).xyz);
+#if defined( WX_SUNNY )
+float wxLit = wxSun(vWxP) * uSunIn;
+#elif defined( WX_BAKED )
+float wxLit = 0.;
+#else
 float wxLit = wxSun(vWxP);
+#endif
 `;
 
 const AFTER_LIGHT = /* glsl */`
 {
   float ao = 1.;
-  #ifndef WX_FAR
+  #if !defined( WX_FAR ) && !defined( WX_BAKED )
   if (uAOon > 0.) { vec4 c = uPrevVP * vec4(vWxP, 1.); vec2 uv = c.xy / c.w * .5 + .5; if (c.w > 0. && all(greaterThan(uv, vec2(0.))) && all(lessThan(uv, vec2(1.)))) ao = textureLod(uAO, uv, 0.).r; }
   #endif
   ao *= wxSee;
@@ -252,7 +264,7 @@ export function weatherize(mat: THREE.Material, mesh: THREE.Mesh, U: Uniforms, s
   if (h.sway) { mesh.geometry.computeBoundingBox(); tall = Math.max(0.01, mesh.geometry.boundingBox!.max.y); }
   const f = (n: number) => n.toFixed(3);
   const defs = () => swayDefs(h, tall) + `#define WX_TAPS ${state.taps}\n#define WX_SOAK ${f(h.soak ?? -1)}\n#define WX_PUDDLES ${f(h.puddles ?? 1)}\n#define WX_SNOW ${f(h.snow ?? 1)}\n`
-    + (h.leaf ? '#define WX_LEAF\n' : '') + (h.water ? '#define WX_WATER\n' : '') + (h.dry ? '#define WX_DRY\n' : '') + (mat.userData.far ? '#define WX_FAR\n' : '') + (state.ssr && !mat.userData.far ? '#define WX_SSR\n' : '');
+    + (h.leaf ? '#define WX_LEAF\n' : '') + (h.water ? '#define WX_WATER\n' : '') + (h.dry || h.baked ? '#define WX_DRY\n' : '') + (h.baked ? '#define WX_BAKED\n' : '') + (h.sunny ? '#define WX_SUNNY\n' : '') + (h.known ? '#define WX_KNOWN\n' : '') + (mat.userData.far ? '#define WX_FAR\n' : '') + (state.ssr && !mat.userData.far && !h.baked ? '#define WX_SSR\n' : '');
   const own = mat.onBeforeCompile;
   mat.onBeforeCompile = (s, r) => {
     own.call(mat, s, r); const d = defs();
@@ -265,7 +277,7 @@ export function weatherize(mat: THREE.Material, mesh: THREE.Mesh, U: Uniforms, s
       .replace('#include <clearcoat_normal_fragment_begin>', `${SURFACE}\n#include <clearcoat_normal_fragment_begin>`)
       .replace('#include <lights_fragment_begin>', lightsBegin)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${AFTER_LIGHT}`)
-      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = min(throughAir(gl_FragColor.rgb, cameraPosition, vWxP), vec3(30000.));');
+      .replace('#include <opaque_fragment>', h.baked ? '#include <opaque_fragment>\ngl_FragColor.rgb = min(gl_FragColor.rgb, vec3(30000.));' : '#include <opaque_fragment>\ngl_FragColor.rgb = min(throughAir(gl_FragColor.rgb, cameraPosition, vWxP), vec3(30000.));');
   };
   const key = mat.customProgramCacheKey();
   mat.customProgramCacheKey = () => `${key}|wx|${defs()}`;

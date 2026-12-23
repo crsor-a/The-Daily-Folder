@@ -4,6 +4,79 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-23: The Character Engine, and Crawford gets its people
+
+**Done**
+- **The third shared engine:** [character-engine.md](character-engine.md). Describe somebody in plain words and they walk in: body, face, hair, clothes, bearing, all in the same tiny blocks. Nothing is downloaded, and nobody is designed by hand.
+- **Never the same person twice.** A stylist fills in what the day file doesn't say, and a repeat checker remakes anyone who could be mistaken for somebody else.
+- **A lineup page** (`/people.html`): type a description and see them, or press a button for ten strangers.
+- **Crawford is populated:** ten guests from the day file, permanent staff, strangers in the lounge and the elevator. The arrival cameras now follow whoever is walking, and the photograph was reframed so all ten faces are in it, and guests with their back to the camera turn round in their chairs.
+
+**Next:** the owner looks at the people. Then the second Graphical game, which is the real test of all three engines ([roadmap](roadmap.md#stage-1-games)).
+
+**Watch out**
+- **Merging this puts Crawford in the released lineup.** Nothing holds it back any more.
+- A new day with Crawford needs ten `look` lines. Open `/people.html?day=…` and look at them before shipping it.
+- Changing how the engine fills things in changes everyone who was only half described, on every day. Say more in the day file if somebody has to stay exactly as they are.
+
+**Checked:** types, all unit tests, the build, every screen of both computers against its baseline, and all 72 Fine Voxel Engine views. Crawford was played from the opening to the saved photograph by a script, all ten guests, by mouse and by keyboard, with no errors. About 380 random strangers were made without a failure, though only a few dozen were looked at. With all ten guests in view: 413,000 triangles and 104 draws, inside the limits.
+
+**Not checked:** a real graphics card (so no frame rate, and no measurement of graphics memory: people add an estimated 20 to 35 MB to Crawford's 128), Safari, Firefox, and anything by ear.
+
+---
+
+## 2026-12-22: The Fine Voxel Engine
+
+**Done**
+- **Every Graphical game now shares one engine:** [fine-voxel-engine.md](fine-voxel-engine.md). About 140 materials, 100 props and building pieces, standard lamps, daylight and sunlight through windows, outdoor places, cutscene tools, screens with live HTML, and loose things that take their light from wherever they are.
+- **One command starts a game's scene** (`tools/voxel/new.py`), indoors or out. Tried for real: the example room and street came out right, and its opening plays and skips.
+- **A showroom** (`/voxel.html`) with every material and prop, a test flat, a test street, and every game's rooms.
+- **Automatic checks:** warnings while making a place, `npm run voxel` in a browser, and new tests.
+- **Crawford runs on it** and looks the same.
+
+**Next:** the Character Engine, once the owner says go. The whole order is in the [roadmap](roadmap.md#stage-1-games).
+
+**Watch out**
+- The flat and the street are for testing the engine. The owner asked why time was going into them, so leave them alone.
+- Only commit final bakes. The tests refuse drafts.
+- Changing a kit function Crawford uses means baking Crawford again (about half an hour a room) at its next edit.
+
+**Checked:** every screenshot of both computers matches the ones taken before the engine existed, Crawford's included. Crawford was played by script through all ten guests, by mouse and keyboard, then through the photograph and the paper (in three parts, not one unbroken run). Every camera of every place passed `npm run voxel`.
+
+**Not checked:** a computer with a real graphics card, Safari, Firefox, sounds by ear.
+
+---
+
+## 2026-12-22: Crawford built, with everyone in it invisible
+
+**Done**
+- **Crawford plays from start to finish** on both computers: opening, ten arrivals, names, wishes, the one-minute seating, the walk to the table, the photograph, saving. How it works: [crawford-plan.md](crawford-plan.md).
+- **Nobody is drawn, on purpose.** Guests, waiters and other diners walk their real paths and doors open for them, but they have no body. One file, `src/games/crawford/people/index.ts`, plugs them in; the [Character Engine](character-engine.md) fills it now.
+- **The look was sharpened by the owner mid-build:** far smaller blocks, more realistic, modern new money. [graphical-style.md](graphical-style.md) is rewritten to match.
+- **The block kit** (now the [Fine Voxel Engine](fine-voxel-engine.md)) and an **indoor mode** in the Environment Engine ([Looking out from indoors](environment-engine.md#looking-out-from-indoors)). Outdoor scenes draw exactly as before, checked pixel for pixel in sun, rain and snow.
+
+**Held back:** Crawford isn't in the released lineup until it has people (`src/games/release.ts`). Play it at `/crawford.html`.
+
+**Next:** the owner decides how people look. Then the next Graphical game.
+
+**Watch out**
+- Baking needs Blender's Python package and takes about half an hour a room. Moving furniture means baking again; changing colours doesn't.
+- After moving furniture, [check the cutscene cameras](fine-voxel-engine.md#the-checks). One had ended up inside a sofa.
+
+---
+
+## 2026-12-22: The Graphical look decided, Crawford planned, first attempt scrapped
+
+**Done**
+- **The owner set one look for every Graphical game:** tiny blocks under realistic light, after Teardown. Sky and weather stay with the Environment Engine. Only 3D games are realistic. Written up in [graphical-style.md](graphical-style.md); every guide updated to match.
+- **Crawford's full plan:** [crawford-plan.md](crawford-plan.md).
+- **Four research reports** behind both: [the research](library/research/teardown-look/README.md).
+- **Scrapped, on the owner's word:** the realistic people (`src/people/`, `public/people/`, `tools/people/`, `people.html`) and the indoor changes to `src/world/`, which is back to exactly what it was. No game code exists for Crawford.
+
+**Next:** build Crawford from its plan. **Leave people out completely;** the owner settles those later. Step 1 is a single test picture for the owner to judge before anything else is built.
+
+**Watch out:** nothing in this look has been rendered or timed. Most research came from search extracts because websites were blocked, and interior colours are guesses. The room layout was worked out on paper.
+
 ## 2026-12-22 — The shared world: sky, weather, light and time for every Graphical and 3D game
 
 **Done:** the owner redefined Graphical and 3D, and asked for one environment both rely on before any game. Built `src/world/`: real sun, moon and stars, moving clouds, 21 kinds of weather, wet ground, puddles, snow, frost, lightning, northern lights, live weather sounds, and quality that adapts to the computer. Plugged into day files as one `weather` line. `WorldView` is the only component a game needs. The weather range (`/weather.html`) shows it all on a lakeside road. Classes, guides and the roadmap rewritten to match.

@@ -22,7 +22,7 @@ For whoever (or whatever) writes the daily puzzles. Game code never changes from
 
 The spirit is NYT Games plus Google Doodles: a new wallpaper, "Happy last day of finals" on a sticky note, patch notes for something that didn't need patching.
 
-**Lineup goal:** six games, 2 of each class. Nothing enforces this yet, and only Puzzle games exist so far.
+**Lineup goal:** six games, 2 of each class. Nothing enforces this yet, and the only Graphical game so far, Crawford, isn't released yet.
 
 ## The weather
 
@@ -52,7 +52,7 @@ And any amount can be adjusted (the full list is in [environment-engine.md](envi
 | Cold | `sleet` `flurries` `snow` `blizzard` |
 
 - **Leave it out most days.** The date then picks something that suits the season, the same for everyone. Write a line when the day wants a mood.
-- **Day and night aren't set here.** They follow each player's own clock.
+- **Day and night aren't set here.** They follow each player's own clock. (Crawford is always half past nine at night. Its weather still comes from this line.)
 - **Mind the season.** Snow in July is a joke you can make once.
 - **A typo fails the day-file test.** If one ever got through, the game would use the season's weather instead of breaking.
 
@@ -173,3 +173,55 @@ Everything in `public/` can be read by anyone, tomorrow's answers included. That
 - **Talk around the word,** about feelings, habits and small embarrassments, never its parts or its definition.
 - **Pick everyday words** people have opinions about. Singular, correctly spelled.
 - **Rank the list by meaning,** closest first. The first entry is worth 70. Synonyms go in `same`, not here. No need for plurals or misspellings; the game handles them.
+
+## Crawford
+
+```json
+"crawford": {
+  "party": "Hale",
+  "notes": ["Two of this party are suing each other. Both asked for the good wine."],
+  "waiters": ["Julian", "Odessa", "Marcel"],
+  "groups": [{ "name": "Marchetti", "size": 4, "state": "seated" }],
+  "guests": [ {
+    "id": "preston", "first": "Preston", "last": "Hale",
+    "says": {
+      "greeting": "Good evening. There are ten of us tonight. I’m the first nine.",
+      "name": "Hale. Preston Hale. It’s on the building. Not this one, a better one.",
+      "wish": "The view. I want to be looking right at it. I paid for part of it.",
+      "parting": "You’ve been very brave about all this."
+    },
+    "wants": { "faces": "window" }
+  } ]
+}
+```
+
+(Shortened: a real night has ten guests. `default.json` has a whole one.)
+
+**Guests are in arrival order.** What someone can want:
+
+| `wants` | Means | Chairs |
+|---|---|---|
+| `{ "faces": "window" }` | A view of the city | 7, 8, 9, 10 |
+| `{ "faces": "bull" }` | A view of the painting | 2, 3, 4, 5 |
+| `{ "near": "fire" }` | Warm | 1, 2, 10 |
+| `{ "near": "door" }` | A quick way out | 5, 6, 7 |
+| `{ "near": "vent" }` | Under the air vent | 5 |
+| `{ "head": true }` | Head of the table | 1, 6 |
+| `{ "beside": "preston" }`, `{ "opposite": "preston" }` | Someone **already seated** | |
+| `{ "empty": "beside" }` | A free chair next to them, for now | |
+| `{ "any": true }` | "Surprise me." | all |
+| `{ "not": { … } }` | The opposite of any of these except `any` and `empty` | |
+
+**Checked:** ten guests with different first and last names; each name line says both names; each wish about a person names them; no line over 150 characters or used twice; 1 to 4 notes; up to 6 other groups. Optional: `wrong`, said after a wrong name.
+
+**Fairness is checked too** (`check.ts`, run by the tests): nobody can please all ten, at least 7 can be pleased, and careful play beats guessing by 2 or more on average.
+
+**The craft:**
+- **Put the flexible people late and the fussy ones in the middle.** Early guests should be tempted into chairs someone will need.
+- **Seat a feud or a crush early.** A wish about another guest only works once they've sat down.
+- **Beside the window is not facing it.** Chairs 2–5 are closest to the glass and have their backs to it. Use that.
+- **Notes are vague but true,** so a careful reader gets a hint.
+- **Never make a wish about what can be seen outside.** In fog there's no skyline.
+- **One idea per line, said aloud.** Nobody explains themselves.
+- **Names are modern and moneyed** (Preston, Cosima), not Victorian. Every brand and company is invented.
+- **`look` is what they look like, wear and walk like,** in plain words: `"woman, 40s, tall, black sharp bob, huge emerald fur, tiny dark glasses, glides"`. How to write a good one, and every word it knows: [character-engine.md](character-engine.md#describing-somebody). Leave it out and they're a stranger. See them at `/people.html?day=…` before you ship the day.

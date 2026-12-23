@@ -1,11 +1,12 @@
 // Every installed game. Shells read this to install the programs, open game files and draw badges.
-import { GAME_FILE_TYPES, type FsNode, type GameId, type Nodes } from '../core/fs';
+import { GAME_FILE_TYPES, GAME_IDS, type FsNode, type GameId, type Nodes } from '../core/fs';
 import type { GameDef, TicketBadge } from './types';
 import { ticketOf } from './tickets';
 import { sortsBadge } from './sorts/logic';
 import { chesserBadge, canSave, saveChesser } from './chesser/logic';
 import { autocompleteBadge, canSave as acCanSave, saveAutocomplete } from './autocomplete/logic';
 import { pretensesBadge, canSave as prCanSave, savePretenses } from './pretenses/logic';
+import { crawfordBadge, canSave as cfCanSave, saveCrawford } from './crawford/logic';
 
 export const GAMES: Record<GameId, GameDef> = {
   sorts: {
@@ -31,9 +32,16 @@ export const GAMES: Record<GameId, GameDef> = {
     save: { can: prCanSave, run: savePretenses },
     view: () => import('./pretenses/PretensesView'),
   },
+  crawford: {
+    id: 'crawford', name: GAME_FILE_TYPES.crawford.name, cls: 'graphical', size: { w: 1060, h: 640 },
+    badge: crawfordBadge,
+    save: { can: cfCanSave, run: saveCrawford },
+    view: () => import('./crawford/CrawfordView'),
+  },
 };
 export const gameDef = (id: GameId) => GAMES[id];
-export const allGames = () => Object.values(GAMES);
+/** Games players can have. One that is built but held back (see release.ts) isn't among them. */
+export const allGames = () => GAME_IDS.map((id) => GAMES[id]);
 
 /** The corner badge for a game file, or null if the node isn't one. */
 export function ticketBadge(n: FsNode | undefined, nodes: Nodes): TicketBadge | null {

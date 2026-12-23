@@ -230,6 +230,29 @@ const pretenses: Draw = (g) => (
     </g>
   </>
 );
+/** Crawford: a glass of red wine in front of a snapshot of the city at night, with the flash going off on its rim. */
+const crawford: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('cs'), [[0, '#0c1630'], [0.7, '#2b3a66'], [1, '#7a5a5c']])}{lin(g('cp'), [[0, '#ffffff'], [1, '#e2ddd3']])}{lin(g('cw'), [[0, '#a3122c'], [0.55, '#6d0719'], [1, '#33030b']])}{lin(g('cg'), [[0, 'rgba(255,255,255,.75)'], [0.25, 'rgba(255,255,255,.12)'], [0.75, 'rgba(255,255,255,.08)'], [1, 'rgba(255,255,255,.55)']], 0, 0, 1, 0)}
+      {rad(g('cf'), [[0, '#ffffff'], [0.25, 'rgba(255,246,220,.95)'], [1, 'rgba(255,214,140,0)']])}{rad(g('cq'), [[0, 'rgba(0,0,0,.42)'], [1, 'rgba(0,0,0,0)']])}
+    </defs>
+    <ellipse cx="66" cy="119" rx="50" ry="7" fill={`url(#${g('cq')})`} />
+    <g transform="rotate(-9 58 60)">
+      <rect x="16" y="14" width="86" height="92" rx="2.500" fill={`url(#${g('cp')})`} stroke="#a7a196" strokeWidth="1" />
+      <rect x="23" y="21" width="72" height="66" fill={`url(#${g('cs')})`} />
+      <path d="M23 87 V60 h8 v-6 h8 v-6 h3 v-4 h6 v14 h1 V36 h3 l1.500 -8 l1.500 8 h3 v-5 h9 v26 h3 v-14 h9 v12 h4 v-8 h9 v6 h3 V87 Z" fill="#0a0f1e" />
+      <path d="M38 52h2v2.200h-2z M43 47h2v2.200h-2z M43 56h2v2.200h-2z M50 40h2v2.200h-2z M50 47h2v2.200h-2z M54 44h2v2.200h-2z M54 55h2v2.200h-2z M60 34h2v2.200h-2z M60 42h2v2.200h-2z M64 38h2v2.200h-2z M64 50h2v2.200h-2z M71 48h2v2.200h-2z M75 52h2v2.200h-2z M75 44h2v2.200h-2z M82 54h2v2.200h-2z M87 50h2v2.200h-2z" fill="#ffcf7d" />
+    </g>
+    <path d="M59 58 C56 82 62 95 77 97 L77 113 C68 114 61 116 60 119 H100 C99 116 92 114 83 113 L83 97 C98 95 104 82 101 58 Z" fill="rgba(235,242,250,.28)" stroke="rgba(255,255,255,.9)" strokeWidth="1.600" />
+    <path d="M59.500 73 C60 87 66 94.500 80 95 C94 94.500 100 87 100.500 73 Z" fill={`url(#${g('cw')})`} />
+    <ellipse cx="80" cy="73" rx="20.500" ry="3.600" fill="#b8213c" /><ellipse cx="80" cy="58" rx="21" ry="3.600" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.95)" strokeWidth="1.300" />
+    <path d="M59 58 C56 82 62 95 77 97 H83 C98 95 104 82 101 58 Z" fill={`url(#${g('cg')})`} opacity=".55" />
+    <path d="M64 64 C63 78 66 86 71 90" stroke="#fff" strokeWidth="2.400" fill="none" strokeLinecap="round" opacity=".75" />
+    <circle cx="99" cy="56" r="25" fill={`url(#${g('cf')})`} />
+    <path d="M99 26 L101.500 53.500 L127 56 L101.500 58.500 L99 86 L96.500 58.500 L71 56 L96.500 53.500 Z" fill="#fff" />
+  </>
+);
 /** A Fruit X document owned by an app: a dog-eared page with the app's icon on it. */
 function docWithApp(app: Draw): Draw {
   return (g, u) => (
@@ -665,7 +688,7 @@ const DRAWS: Record<string, Draw> = {
   cornucopia, 'cornucopia-mono': cornucopiaMono,
   accounts, appearance, wallpaper: wallpaperIcon, startupdisk: startupDisk, aboutsystem: aboutSystem,
   'downloads-stack': downloadsStack, 'lock-closed': lockClosed, 'lock-open': lockOpen, caution, glasspanes,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses),
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses), crawford, 'doc-crawford': docWithApp(crawford),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 USER_PICTURES.forEach((p, i) => { DRAWS[`user-${i}`] = p.draw; });

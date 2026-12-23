@@ -2,7 +2,7 @@
 
 A daily puzzle game that happens inside a parody computer. Two parody operating systems take turns, one per local day: **Fruit X Tabby** (Snow Leopard era) and **GlassPanes RT** (early-2000s era). Each day, files arrive in **Tasks**, including one file per game in the day's lineup; the player opens them, plays, puts the results in **Finished**, and submits the folder at **submitfolder.org** (the only site the in-game browsers can reach). The folder *is* the answer: the fake OS is part of the puzzle, not a skin.
 
-**Where it stands:** both OSes are built, and so are four puzzle games: **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: puzzles are done, and so is the shared world (sky, weather, light, time of day) that every Graphical and 3D game plugs into. Those games are next.
+**Where it stands:** both OSes are built, and so are four puzzle games (**Sorts**, **Chesser**, **Autocomplete**, **Pretenses**) and the first Graphical game, **Crawford**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: puzzles are done, and so are the three engines every Graphical game is made with: the Environment Engine (sky, weather, light, time of day), the Fine Voxel Engine (everything built) and the Character Engine (everyone in it). Three more Graphical games are next, then 3D. Crawford joins the released site when this work is merged to `main`; it also has its own page, `/crawford.html`.
 
 ## Where things are written down
 
@@ -10,6 +10,10 @@ A daily puzzle game that happens inside a parody computer. Two parody operating 
 |---|---|---|
 | `docs/making-a-game.md` | The whole process: the brief, defaults for everything unsaid, what "finished" means, what the owner wants | **Before making any game** |
 | `docs/game-classes.md` | What Puzzle, Graphical and 3D games are, and how to build each | Before making any game |
+| `docs/graphical-style.md` | The one look every Graphical game uses: very small blocks, realistic light, modern | Before making anything visible in a Graphical game |
+| `docs/fine-voxel-engine.md` | The Daily Folder Fine Voxel Engine: starting a game's scene, the materials and props, light, cameras, checks | Building anything visible in a Graphical game |
+| `docs/character-engine.md` | The Daily Folder Character Engine: describing people in plain words, never the same person twice, putting them in a game | Before anyone appears in a Graphical game, or writing a day file with people in it |
+| `docs/crawford-plan.md` | Crawford, the first Graphical game: how it plays, the place, the code, the people | Building or changing Crawford |
 | `docs/games.md` | Daily loop, rules for every game, each built game, judging ideas, tone | Any game work or brainstorm |
 | `docs/building-games.md` | How games plug in, the steps to add one, traps already hit | Before writing game code |
 | `docs/environment-engine.md` | The Daily Folder Environment Engine: using, changing and testing the shared sky, weather, light and time | Before making a Graphical or 3D game, or touching `src/world/` |
@@ -40,18 +44,22 @@ At the end of every chat that changed something, add an entry to the top of `doc
 - **Everything is original.** No Apple or Microsoft logos, icons, wallpapers, sounds, fonts or copy. Parody names only. The GlassPanes logo is a see-through sash window and is **never** a waving four-pane flag or four floating tiles.
 - **Games don't know which OS they run on.** They work only with the shared file system, their saved state and the day file, through the `GameHost` each shell provides; each shell decides how the frame looks.
 - **The frame is old, the game is new.** Window frames and menus belong to 2002 or 2009; everything inside a game looks modern. Neither style leaks into the other.
+- **Only 3D games are realistic.** Every Graphical game uses the block look in `docs/graphical-style.md`; its sky and weather still come from the Environment Engine.
 - **No verdict inside a game.** Show progress and what physically happened, never whether it was right. Results come only after submitting.
 - **Games only open from today's file.** Opening a game program asks for a file; there is no practice mode.
 - **No real-world tracking or personal data** leaves the player's browser. Everything is saved locally (`localStorage`, prefix `fruitx:v1:`).
-- **Time of day in games is the player's real clock,** never sped up, and the day's weather comes from the day file or the date, never the player's location.
+- **Time of day in games is the player's real clock,** never sped up (one exception, by the owner: Crawford is always night), and the day's weather comes from the day file or the date, never the player's location.
+- **Desktop only, for now.** Don't design or test for phones; the smallest screen is 1024×700.
 - **Daily reset is local midnight** for each player, not coordinated. Version stays **Alpha** (no start date yet).
 
 ## How the code is laid out
 
 - `src/core/` — shared engine: virtual file system (`fs.ts`), settings, day loader (`day.ts`), history, scoring runner (`scoring.ts`), OS choice (`os.ts`), storage, version.
 - `src/wm/` — window manager shared by both shells. `src/menus/` — menus as data. `src/ui/` — alerts, context menus, drag.
-- `src/games/` — the games (OS-neutral): registry, game files, per-day state, and one folder per game (`sorts/`, `chesser/`, `autocomplete/`, `pretenses/`). Each shell hosts them from `apps/games/`.
+- `src/games/` — the games (OS-neutral): registry, game files, per-day state, and one folder per game (`sorts/`, `chesser/`, `autocomplete/`, `pretenses/`, `crawford/`). Each shell hosts them from `apps/games/`.
 - `src/world/` — the Environment Engine, the shared world for Graphical and 3D games: `WorldView.tsx` is what a game uses; `forecast.ts` reads the day file's `weather` line. Never build a second sky, sun or weather. `range/` and `weather.html` are its test page.
+- `src/voxel/` + `tools/voxel/` — the Fine Voxel Engine every Graphical game is built with. Start a scene with `python tools/voxel/new.py <game> <place>`; never write a second engine. `voxel.html` is its showroom (development only). `tools/crawford/` builds Crawford's two rooms and skyline into `public/crawford/`.
+- `src/people/` — the Character Engine: makes everyone in a Graphical game from a plain description. Never model a person by hand. `people.html` is its lineup page (development only).
 - `src/sites/submitfolder/` — submitfolder.org, shared by Sahara (Fruit X) and Internet Ruminator (GlassPanes).
 - `src/shells/fruitx/` and `src/shells/glasspanes/` — the two OSes. GlassPanes CSS is scoped under `.gp`; Fruit X CSS is global.
 - `public/days/` — daily content (`default.json`, optional `YYYY-MM-DD.json`, listed in `index.json`).
@@ -66,6 +74,7 @@ npx vitest run      # unit tests: no dead menus, settings, file system, RTF, day
 npm run build       # production build
 npm run dev         # then, in another terminal:
 npm run visual      # screenshots of both OSes vs tests/visual/baseline
+npm run voxel       # only after touching src/voxel, tools/voxel or a Graphical game's places
 ```
 
 - `npm run visual:update` rewrites **every** baseline. Afterwards, restore the ones you didn't mean to change with `git checkout -- <files>` so the diff only holds intended changes.
