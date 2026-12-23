@@ -70,6 +70,8 @@ That writes the room, its cameras, its scenes and the React part that shows them
 
 **Showing something unfinished:** add the game to `src/games/release.ts`. It then works while developing and in tests, and stays out of the released site.
 
+**Looking at it and playing it by script:** [testing-graphical-games.md](testing-graphical-games.md).
+
 **A game on its own page:** `/crawford.html` runs Crawford without either computer, with its own saved state. `?again` starts over. While developing, `?at=seat&guest=4` jumps into the night.
 
 ## Using the shared world

@@ -8,7 +8,7 @@ This is the source of truth for the *game*: the daily loop, the rules every game
 - Writing a day's puzzles: [daily-content.md](daily-content.md)
 - The plan, and ideas for more games: [roadmap.md](roadmap.md)
 
-**Status (alpha):** the daily loop works end to end, and four games, **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**, are built and playable on both OSes. The first Graphical game, **Crawford**, is built too, people included. It reaches players when its branch is merged. Scoring, rotation and the daily feed are not built yet (see the roadmap).
+**Status (alpha):** the daily loop works end to end, and four games, **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**, are built and playable on both OSes. The first Graphical game, **Crawford**, is built too, people included. All five are in the lineup, but the website [isn't switched on yet](roadmap.md#stage-6-launch). Scoring, rotation and the daily feed are not built yet (see the roadmap).
 
 ## The idea in one breath
 

@@ -11,7 +11,7 @@ The master reference for the sky, weather, light and time of day in every Graphi
 | Know why it is the way it is | [decisions.md](decisions.md#the-shared-world) |
 | Change the engine itself | [How it works](#how-it-works) onward |
 
-**Status (2026-12-22):** built, and used by its first game, [Crawford](crawford-plan.md), which looks out at it from indoors. See [Limits and what's untested](#limits-and-whats-untested).
+**Status (2026-12-23):** built, and used by its first game, [Crawford](crawford-plan.md), which looks out at it from indoors. See [Limits and what's untested](#limits-and-whats-untested).
 
 **The sky and weather look the same in both classes.** Graphical games are made of blocks and 3D games are realistic, but both stand under this sky, and its rain, puddles and snow land on either.
 

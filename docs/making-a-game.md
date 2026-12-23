@@ -104,6 +104,7 @@ Go round at least twice: look, list what's weakest, fix it, look again.
 - [ ] Played start to finish in a real browser on **both** computers, with real clicks and keys
 - [ ] One deliberate mess: undo, a wrong move, leaving halfway, a deleted file
 - [ ] Played at 1280 × 700
+- [ ] Graphical games: pictures taken inside the game and really looked at ([how](testing-graphical-games.md))
 - [ ] Nothing gives away how the player did
 - [ ] Icons, Help, sample puzzle, docs and the session log are done
 - [ ] Committed and pushed
@@ -130,7 +131,9 @@ Taken from what they've actually said, not guessed.
 - **Difficulty from subtlety.** The worry about Autocomplete was that the right answers would be too obvious.
 - **Modern above all.** The old computer is the joke; the game isn't.
 - **Personality.** Edgy and funny is welcome where it fits.
-- **No uncanny people.** Realistic guests for Crawford came out "scary" and were scrapped, after a lot of work. Everyone now comes from [the Character Engine](character-engine.md), as sculpted collectibles. Show the riskiest visual early, as one picture.
+- **No uncanny people.** Realistic guests for Crawford came out "scary" and were scrapped, after a lot of work. Everyone now comes from [the Character Engine](character-engine.md), as sculpted collectibles. Its first faces were still uncanny, and the owner named each fault: chins, cheeks, necks, hairlines, one shared smirk. [Faces](character-engine.md#faces) is the answer. Show the riskiest visual early, as one picture.
+- **Compare, then choose.** For a matter of taste, send old and new side by side and wait for the pick. That's how the faces were settled.
+- **Nobody should look like anybody else.** "Why don't they have varying body types?" was one of the first complaints.
 - **Realistic, modern, fresh.** They love how Teardown's blocks take realistic light, but turned down a version with big blocks, wood panelling and gilt: "it's more 2000s than a 2026 game." They want "way smaller blocks and a far more realistic look". That's now [the Graphical look](graphical-style.md).
 - **Clean light.** They spotted patchy, spotted lighting at once in a rough preview. Say when a picture is a preview, and never ship one.
 - **An engine is an engine.** While the Fine Voxel Engine was being made they asked "why are you doing the exterior? I asked you to build an engine, is this just a demo?" Say what a test scene is for, and stop dressing it once it has done its job.

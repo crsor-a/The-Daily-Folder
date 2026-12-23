@@ -98,7 +98,7 @@ How it works: [The Daily Folder Environment Engine](environment-engine.md).
 
 ## The Graphical look
 
-The style itself: [graphical-style.md](graphical-style.md).
+The style itself: [graphical-style.md](graphical-style.md). The story behind these: [graphical-history.md](graphical-history.md).
 
 | Topic | Decision |
 |---|---|
@@ -117,7 +117,7 @@ The style itself: [graphical-style.md](graphical-style.md).
 | The photograph | Guests with their back to the camera turn round in their chairs, and the camera is wide enough for both ends of the table. The whole point of the picture is seeing everyone. |
 | Cutscene cameras | They follow whoever is walking, so a tall guest never loses their head. They were framed before anyone was visible. The desk camera is a little closer, because faces are worth seeing. |
 | The staff's clothes | Black jacket and turtleneck, black trousers, long ivory apron. The same on every day; only the names on a day file change who is working. |
-| Crawford's release | Registered as a game and in the sample day, but held out of the released site by `src/games/release.ts` until it has people, because its ending is a group photo. It then joins by itself. **It has people now, so it joins the released lineup when this work is merged.** It also plays at `/crawford.html`. This replaces "not registered at all", so both computers could be tested. |
+| Crawford's release | Registered as a game and in the sample day, but held out of the released site by `src/games/release.ts` until it has people, because its ending is a group photo. It then joins by itself. **It has had people since 2026-12-23, so it's in the released lineup,** merged with pull request 5. It also plays at `/crawford.html`. This replaces "not registered at all", so both computers could be tested. |
 | Crawford's seats | 5, 6 and 7 are near the doors; 1, 2 and 10 near the fire; 5 under the vent. |
 | How it's drawn | Merged blocks with light baked in Blender, not rays traced through volumes. Chosen for ordinary laptops; not yet proven on one. Colour is one dot per block, painted in the browser while loading; only light is downloaded. |
 | Three engines (owner) | Everything shared by Graphical games lives in one of three: the Environment Engine (outside), the **Fine Voxel Engine** (everything built), and the **Daily Folder Character Engine** (everyone in it). |
@@ -139,13 +139,17 @@ The style itself: [graphical-style.md](graphical-style.md).
 | `npm run visual` | Playwright screenshots of every major surface of both OSes compared with `tests/visual/baseline` (start `npm run dev` first). `npm run visual:update` accepts changes. Baselines are taken on Linux with the DejaVu fallback font. Game screenshots are taken with reduced motion so they're stable. Note: text-only changes can fall under the 0.2% threshold. |
 | `tests/games.test.ts` | Game files (encoding, extension, saves), seeding, and each game's logic: Sorts' folder, Chesser's undo and lock-in, Autocomplete's clock and away rule. |
 | `npm run voxel` | Opens every place built with the Fine Voxel Engine, stands at every camera by day, on a wet night and in low sun, and reports shader errors, heavy views and black or burnt pictures. Runs its own server. |
+| `tests/crawford.test.ts` | Seats and wishes, whether a night is fair, the steps of the night, running out of time, the photo in the file. |
+| `tests/people.test.ts` | Every word the Character Engine knows, the same people every time, no look-alikes within a party or between days, sizes. |
+| `tests/faces.test.ts` | The chin turns with the head, proportions, resting expressions. |
+| By eye, and by script | What none of these can see, and how to look at it: [testing-graphical-games.md](testing-graphical-games.md). |
 | `tests/voxel.test.ts` | The material library, every baked place (no drafts, within limits), screens, skipping, walking and late clicks. |
 | `tests/world.test.ts` | The weather line and its typos, changes through the day, seasonal odds, sun and moon times, and the frame-rate keeper. The picture itself is checked by eye at `/weather.html`. |
 | Overlay tool | Dev only: **Ctrl+Alt+O** lays a reference screenshot over the screen. Put screenshots in `reference/` (git-ignored) or pick a file. Alt-drag or arrow keys to align. |
 
 ## Deploying
 
-`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`. Pages must be switched on once in the repo settings (Settings ▸ Pages ▸ Source: GitHub Actions). `ci.yml` runs typecheck, tests and build on other branches.
+`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`. Pages must be switched on once in the repo settings (Settings ▸ Pages ▸ Source: GitHub Actions). **It isn't yet (checked 2026-12-23), so every deploy so far has built, then failed at its last step.** Once it's on, run the latest one again. `ci.yml` runs typecheck, tests and build on other branches.
 
 ## Daily content
 

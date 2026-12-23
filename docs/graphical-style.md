@@ -6,7 +6,7 @@ The one visual style for **every Graphical game**: very small blocks, realistic 
 - **The blocks cover everything we build:** ground, buildings, rooms, furniture, props.
 - **The sky and the weather are not ours to restyle.** They come from the [Environment Engine](environment-engine.md) exactly as they are.
 - **First game to use it:** [Crawford](crawford-plan.md). Most numbers below come from it.
-- **The evidence** is in [the research](library/research/teardown-look/README.md).
+- **The evidence** is in [the research](library/research/teardown-look/README.md). **The story,** with what was tried and turned down, is in [graphical-history.md](graphical-history.md).
 
 **Study Teardown, never take from it.** No Teardown textures, models, palettes or names in our files or on screen. Make every texture ourselves or start from CC0 photographs.
 

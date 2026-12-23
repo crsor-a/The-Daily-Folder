@@ -32,9 +32,9 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 1. ~~The fourth puzzle~~ (Pretenses).
 2. ~~The shared world~~: sky, light, weather and day and night for every Graphical and 3D game ([Environment Engine](environment-engine.md), 2026-12-22). The owner ran the weather range on their own computer and got 60 frames a second in every view. Which computer that was isn't written down yet, so the slowest laptop it suits is still unknown *(ask, or test one with built-in graphics)*.
 3. **Next:** four Graphical games, one chat each, all in [the Graphical look](graphical-style.md).
-   1. **Crawford** ([reference](crawford-plan.md)): built, people included. It joins the released lineup when this branch is merged to `main`.
+   1. **Crawford** ([reference](crawford-plan.md)): built, people included, and on `main` (pull request 5).
    2. ~~The [Fine Voxel Engine](fine-voxel-engine.md)~~: one kit, one look and one set of tools for every Graphical game, so the next ones take far less time (2026-12-22). Crawford runs on it.
-   3. ~~The [Character Engine](character-engine.md)~~: describe somebody in plain words and they walk in, dressed, never the same person twice (2026-12-23). Its faces were redesigned the same day ([Faces](character-engine.md#faces)). *(Suggested, not confirmed: waiters as a permanent staff, and only Graphical games use it.)*
+   3. ~~The [Character Engine](character-engine.md)~~: describe somebody in plain words and they walk in, dressed, never the same person twice (2026-12-23). Its faces were redesigned the same day ([Faces](character-engine.md#faces); pull request 6). *(Suggested, not confirmed: waiters as a permanent staff, and only Graphical games use it.)*
    4. ~~Crawford gets its people.~~
    5. **Next:** the second Graphical game, which is the engines' real test. Then two more. None picked yet.
 4. The first 3D game. It also sets up controls, cosmetic customization that carries over between days, and pausing with a 3-2-1.
@@ -46,6 +46,8 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 - In Chesser and Autocomplete, deleting the file and then using File ▸ Save saves to a new file, but the window doesn't notice, and saving again makes another. Pretenses remembers the file it saved to; do the same.
 - Autocomplete on GlassPanes: the messenger screen runs about 20 pixels past the bottom of its window.
 - Chesser's sample boards are all mate in one and nearly empty. Use richer ones.
+- Crawford's playthrough script isn't in the project. [The recipe](testing-graphical-games.md#playing-the-whole-night-by-script) is; make it a command (say, `npm run play`) *(suggested)*. The next Graphical game will want one too.
+- Crawford's graphics memory is over the target by our estimate, people included. Measure it on a real graphics card before trimming anything.
 - Crawford's reception: high up by the ceiling at both side walls (y 4.31, z −10.4), the plaster and the panel beside it share a face, so a thin strip could flicker. Nobody has seen it do so. Move one by half a block the next time that room is baked.
 
 **Done when:**
@@ -162,8 +164,8 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 *(suggested)*
 
 - **Pick the start date.** Turns on day numbers ("Day 132") and moves the version out of alpha.
-- **Hosting:** GitHub Pages is off (as of 2026-12-21); switch it on in Settings ▸ Pages ▸ Source: GitHub Actions, or move elsewhere if Stage 3 added a server. A real web address.
-- **Repository:** make `main` the default branch (it's still `claude/tender-edison-sb7jgk`), and merge the work in. `main` is what deploys.
+- **Hosting:** GitHub Pages is still off (checked 2026-12-23), so no deploy has ever finished. Switch it on in Settings ▸ Pages ▸ Source: GitHub Actions, then run the latest deploy again. Or move elsewhere if Stage 3 added a server. A real web address.
+- ~~**Repository:** make `main` the default branch.~~ Done. `main` is what deploys.
 - **The page around the game:** title, description, and the picture people see when a link is shared.
 - **A way to report problems,** and to notice when a day is broken.
 - **A content note** for Autocomplete's swearing.

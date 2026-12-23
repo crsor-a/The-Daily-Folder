@@ -204,7 +204,7 @@ python tools/voxel/check.py tools/crawford/dining.py src/games/crawford/scene/st
 
 **In `npm test`:** no drafts, sizes within limits, every material exists, and every baked place is listed for the showroom.
 
-**By eye:** [the look's own list](graphical-style.md#is-it-right-check-every-scene).
+**By eye:** [the look's own list](graphical-style.md#is-it-right-check-every-scene). **Inside the game,** by script: [testing-graphical-games.md](testing-graphical-games.md).
 
 ---
 

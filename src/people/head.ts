@@ -1,4 +1,4 @@
-// The head: a sculpture made of clean planes, not a copy of a real face. The eyes, brows and mouth are painted on its blocks by the shader (skin.ts), so they can move without anything stretching.
+// The head: a soft, stylized sculpture, not a copy of a real face. The eyes, brows and mouth are painted on its blocks by the shader (skin.ts), so they can move without anything stretching.
 // Written for a head 23 cm tall, with the eyes at y = 0, then scaled to the person.
 import type { Body } from './body';
 import { Curve, clamp, ball, both, egg, limb, mix, noise, smooth, stack, type Op, type P3 } from './sdf';
