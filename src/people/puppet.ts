@@ -7,7 +7,7 @@ import { B, BONES, PARENT, type Bone, type Bones } from './bones';
 import type { Shape } from './body';
 import { clamp, mix, noise, smooth, type P3 } from './sdf';
 import type { SkinUniforms } from './skin';
-import { Acting, still, type Limb, type Rest } from './acting';
+import { Acting, still, type Limb, type Rest, type Thing } from './acting';
 import { SHAPES } from './fingers';
 import { fingerBone } from './bones';
 import { GRIP, type Grip } from './held';
@@ -81,7 +81,7 @@ export class Puppet {
   private act(pose: Pose, dt: number, where: THREE.Object3D, w: number, sit: number): Acting | null {
     if (!this.acting) { if (!(pose.lively || pose.feel || pose.act || pose.doing || pose.holds || pose.bound || pose.haste)) return null; this.acting = new Acting(this.seed, this.m); this.weight = this.m.lean; }
     const A = this.acting, T = this.t, G = this.ground, at = va.setFromMatrixPosition(where.matrixWorld).clone(), yaw = Math.atan2(where.matrixWorld.elements[8], where.matrixWorld.elements[10]), c = Math.cos(yaw), s = Math.sin(yaw), m = pose.mate, d = m && { x: (m.at.x - at.x) * c - (m.at.z - at.z) * s, z: (m.at.x - at.x) * s + (m.at.z - at.z) * c };
-    A.update({ feel: pose.feel, act: pose.act, doing: pose.doing, holds: pose.holds, bound: pose.bound, talk: this.talk, sit, walk: w, laden: !!this.o.bag, mate: d, table: pose.table !== undefined }, dt); this.haste = chase(this.haste, pose.haste ?? 0, 5, dt); this.long = pose.step ?? this.step * (1 + 0.22 * this.haste);
+    A.update({ feel: pose.feel, act: pose.act, doing: pose.doing, holds: ((h) => (h === 'pen' ? null : h))(this.has(pose)), bound: pose.bound, talk: this.talk, sit, walk: w, laden: !!this.o.bag, tied: this.o.bag === 'cane' && sit < 0.5 || this.o.bag === 'briefcase' && sit < 0.5, mate: d, table: pose.table !== undefined }, dt); this.haste = chase(this.haste, pose.haste ?? 0, 5, dt); this.long = pose.step ?? this.step * (1 + 0.22 * this.haste);
     this.breathes += dt * 1.35 * Math.max(0.3, 1 + A.now.rate); this.air = Math.sin(this.breathes) * 0.8 + 0.2 * Math.sin(this.breathes * 2 - 0.6); const sob = smooth(0.15, 0.6, noise(T * 0.55, 61, 0)) * Math.sin(T * 13); G.shiver = A.now.shake * (0.03 * sob + 0.012 * noise(T * 9, 63, 0)); this.beat = Math.max(A.stroke, this.beat * Math.exp(-dt * 6));
     // Weight goes from one leg to the other now and then, and more often on nerves
     if (T > this.swap) { this.weight = -Math.sign(this.weight || 1) * (0.35 + 0.6 * A.r(T)); this.swap = T + (4 + 6 * A.r(T + 1)) / (0.7 + 0.8 * this.m.nerves); }
@@ -91,12 +91,14 @@ export class Puppet {
       const n = Math.max(1, Math.ceil(dt / 0.02)), e = dt / n, a = this.stride * Math.PI * 4; for (let i = 0; i < n; i++) { const tx = -F.x * 0.05, tz = -F.z * 0.05 * (1 + 0.35 * this.haste) + Math.sin(a) * 0.012 * w; G.blown.x += (55 * (tx - G.sway.x) - 5.2 * G.blown.x) * e; G.blown.z += (55 * (tz - G.sway.z) - 5.2 * G.blown.z) * e; G.sway.addScaledVector(G.blown, e); } }
     return A;
   }
+  /** What's really in their hands: filming or writing with nothing to do it with brings its own. */
+  has(pose: Pose): Thing | 'pen' | null { return pose.holds ?? (pose.doing === 'film' ? 'phone' : pose.doing === 'write' ? (pose.table === undefined ? 'notebook' : 'pen') : null); }
   get lively() { return !!this.acting; }
   /** Where a bone is, in the space they stand in. */
   joint(n: Bone, out = new THREE.Vector3()) { return out.copy(this.p[n]); }
   /** Where whatever they hold is, in the space they stand in. */
   readonly held = new THREE.Matrix4();
-  private acting: Acting | null = null; private haste = 0; private long = 0; private weight = 0; private swap = 5; private breathes = 0; private air = 0; private beat = 0; private away = 1; private tall = 0;
+  private acting: Acting | null = null; private haste = 0; private long = 0; private weight = 0; private swap = 5; private breathes = 0; private air = 0; private beat = 0; private away = 1; private tall = 0; private crook = 0;
   private ground: Ground = { at: new THREE.Vector3(), yaw: 0, seen: false, was: false, vel: new THREE.Vector3(), spin: 0, pitch: 0, bank: 0, shift: 0, drop: 0, shiver: 0, sway: new THREE.Vector3(), blown: new THREE.Vector3(), feet: [0, 1].map(() => ({ at: new THREE.Vector3(), from: new THREE.Vector3(), last: new THREE.Vector3(), yaw: 0, yaw0: 0, t: 1, long: 0.3, high: 0.03, known: false })) };
 
   update(pose: Pose, where: THREE.Object3D, dt: number, U: SkinUniforms) {
@@ -107,6 +109,8 @@ export class Puppet {
 
     // Hips: they drop, roll and turn with each step
     const lean = (A ? this.weight : m.lean) * idle, drift = noise(T * 0.22, 3, 1) * (0.4 + m.nerves), hip = p.hips.copy(r.hips), legL = r.thighL.y - r.footL.y; hip.x += lean * 0.026 * H * 0.6 + drift * 0.006 * idle + Math.cos(a) * -(0.008 + 0.012 * sw) * w; hip.y += w * (-0.027 * this.small + (0.017 + 0.006 * m.bounce) * this.small * -Math.cos(a * 2 - 0.69)) - Math.abs(lean) * 0.007 * H - m.stoop * 0.012 * H * (1 - sit);
+    // To reach a table they bend as far as their own arms need, which is further for the tall
+    if (A && sit < 0.5) { let w2 = 0; for (const a of A.arms) for (const l of a) if (l.s === 'table') w2 = Math.max(w2, l.w * smooth(0.25, 0.05, l.v[1])); if (w2 > 0) { const high = (pose.table ?? 0.76) + 0.02 + 0.86 * (r.foreL.distanceTo(r.armL) + r.handL.distanceTo(r.foreL)), body = r.armL.y - r.hips.y, need = Math.acos(clamp((high - r.hips.y + 0.03) / body, 0.4, 1)) * 1.05; D.bend = Math.max(D.bend, mix(D.bend, need, w2)); } }
     if (A) { hip.x += D.shift + G.shift; hip.z -= Math.sin(D.bend) * 0.13 * H * (1 - sit) - h * 0.02 * w; const down = D.sink * H * (1 - sit) + G.drop; { const high = this.within(feet, hip, 0.998, 0); this.tall = this.tall && w < 0.9 ? chase(this.tall, high, 14, dt) : high; } if (sit < 1) hip.y = mix(mix(this.tall, Math.min(hip.y, this.within(feet, hip, 0.992, 1)), smooth(0, 0.6, w)), hip.y, sit) - down; }
     const seat = 0.46 + 0.05 * H + 0.012 * Math.max(0, s.weight), hy = seat + (r.hips.y - r.thighL.y); hip.y = mix(hip.y, hy, sit); hip.z = mix(hip.z - 0.02 * m.stoop, -0.075, sit) - Math.sin(Math.PI * this.sit) * 0.06;
     const e = new THREE.Euler(), roll = (sl * (0.035 + 0.055 * sw) * w + lean * 0.05 * (0.6 + sw)) * 1, hipTurn = Math.cos(a) * (0.08 + 0.05 * sw) * w; q.hips.setFromEuler(e.set(-0.06 * sit + D.bend * 0.42 + G.pitch * 0.5, hipTurn * (1 + 0.5 * h), -roll - D.list * 0.2 * (1 - sit) - G.bank));
@@ -153,9 +157,11 @@ export class Puppet {
 
     // Whatever they carry hangs from the hand, or waits on the floor
     if (o.bag) {
-      const g = this.gripAt.set(0, 0, 0).copy(r.fingR).lerp(V(b.tip.handR), 0.2).sub(r.fingR).applyQuaternion(q.fingR).add(p.fingR), bagP = p.bag.copy(g); q.bag.identity(); if (o.bag === 'cane') { const d = g.clone().sub(this.cane); q.bag.setFromUnitVectors(Y, d.normalize()); if (sit > 0.5) p.bag.y = -50; } else if (o.bag === 'clutch') { q.bag.copy(q.chest).multiply(k(0, Math.PI / 2 - 0.25, 0)); bagP.y += 0.04; bagP.addScaledVector(Z.clone().applyQuaternion(q.chest), 0.012); } else q.bag.setFromEuler(e.set(0.12 * Math.sin(a - 0.6) * w, -0.12, 0)); if (o.bag === 'clutch' && sit > 0.5) p.bag.y = -50; else if (A && (pose.holds === 'notebook' || pose.holds === 'camera')) p.bag.y = -50; else if (sit > 0 && o.bag !== 'cane') bagP.lerp(new THREE.Vector3(-0.36, (o.bagTall ?? 0.3) + 0.004, 0.02), sit);
+      const g = this.gripAt.set(0, 0, 0).copy(r.fingR).lerp(V(b.tip.handR), 0.2).sub(r.fingR).applyQuaternion(q.fingR).add(p.fingR), bagP = p.bag.copy(g); q.bag.identity(); if (o.bag === 'cane') { const d = g.clone().sub(this.cane); q.bag.setFromUnitVectors(Y, d.normalize()); if (sit > 0.5) p.bag.y = -50; } else if (o.bag === 'clutch') { q.bag.copy(q.chest).multiply(k(0, Math.PI / 2 - 0.25, 0)); bagP.y += 0.04; bagP.addScaledVector(Z.clone().applyQuaternion(q.chest), 0.012); } else q.bag.setFromEuler(e.set(0.12 * Math.sin(a - 0.6) * w, -0.12, 0)); if (o.bag === 'clutch' && sit > 0.5) p.bag.y = -50; else if (A && ['notebook', 'camera'].includes(this.has(pose) ?? '')) p.bag.y = -50; else if (sit > 0 && o.bag !== 'cane') bagP.lerp(new THREE.Vector3(-0.36, (o.bagTall ?? 0.3) + 0.004, 0.02), sit);
     }
     if (A) this.carrying(pose, A, U);
+    // A bag slides up into the crook of an arm that's needed for something else
+    if (A && o.bag && ['handbag', 'tote', 'clutch'].includes(o.bag) && sit < 0.5) { let busy = 0; for (const l of A.arms[1]) busy = Math.max(busy, l.w * (l.v[1] > -0.75 || l.s !== 'chest' ? 1 : 0)); this.crook = chase(this.crook, busy, 7, dt); if (this.crook > 0.01) { if (o.bag === 'clutch') { if (this.crook > 0.5) p.bag.y = -50; } else { const c = p.foreR.clone().lerp(p.handR, 0.2); c.y -= 0.035; p.bag.lerp(c, smooth(0, 1, this.crook)); } } }
     // Into the shader: three rows for each bone
     const R = U.uBones.value, M = m1; for (const n of BONES) { const i = B[n] * 3, c = r[n], w2 = p[n]; M.makeRotationFromQuaternion(q[n]); const E = M.elements; for (let j = 0; j < 3; j++) R[i + j].set(E[j], E[4 + j], E[8 + j], w2.getComponent(j) - E[j] * c.x - E[4 + j] * c.y - E[8 + j] * c.z); }
 
@@ -172,8 +178,8 @@ export class Puppet {
   // ————— acting —————
   /** A feeling lies over the resting face, which gives way to it. */
   private feel(D: ReturnType<typeof still>, M0: (typeof MOODS)[Mood], up: number, F: THREE.Vector4[], U: SkinUniforms) {
-    const much = clamp(Math.max(Math.abs(D.brow), Math.abs(D.mouth), Math.abs(D.lift), Math.abs(D.lids), D.press)), own = (1 - 0.75 * much) * (1 - this.smile), s = this.smile, lids = M0.lids * (1 - 0.75 * much) + D.lids, lid = up * clamp(1 - 0.36 * lids - 0.05 * s - 0.64 * smooth(0.72, 1, D.lids), 0, 1.12); F[6].z = F[6].w = lid;
-    const loud = 1 + 0.35 * clamp(D.press * Math.max(0, D.brow)) + 0.25 * Math.max(0, D.mouth); F[7].set(Math.min(1.25, this.open * loud + D.part), clamp(M0.mouth * own + s + D.mouth * (1 - 0.5 * s), -0.8, 1.05), clamp(M0.brow * own + D.brow * (1 - 0.4 * s), -1.15, 1.1), M0.lift * (0.3 + 0.7 * own) + D.lift + 0.18 * s + 0.4 * this.busy);
+    const much = clamp(Math.max(Math.abs(D.brow), Math.abs(D.mouth), Math.abs(D.lift), Math.abs(D.lids), D.press)), own = (1 - 0.92 * much) * (1 - this.smile), s = this.smile, lids = M0.lids * (1 - 0.75 * much) + D.lids, lid = up * clamp(1 - 0.36 * lids - 0.05 * s - 0.64 * smooth(0.72, 1, D.lids), 0, 1.12); F[6].z = F[6].w = lid;
+    const loud = 1 + 0.35 * clamp(D.press * Math.max(0, D.brow)) + 0.25 * Math.max(0, D.mouth); F[7].set(Math.min(1.25, this.open * loud + D.part), clamp(M0.mouth * own + s + D.mouth * (1 - 0.5 * s), -0.8, 1.05), clamp(M0.brow * own + D.brow * (1 - 0.4 * s), -1.45, 1.35), M0.lift * (0.3 + 0.7 * own) + D.lift + 0.18 * s + 0.4 * this.busy);
     F[9].x = clamp(M0.under * own + D.under + 0.55 * s, 0, 0.8); F[9].y = M0.side * own + D.side; F[9].z = M0.quirk * own + D.quirk; F[5].z = D.press * (1 - clamp(this.open * 2.5)) * (1 - 0.6 * s); F[5].w = D.wide * (1 - s); F[10]?.set(D.flush, D.wet, 0, 0); U.uSway?.value.set(this.ground.sway.x, 0, this.ground.sway.z, Math.min(0.03, Math.abs(this.ground.spin) * 0.008)).multiplyScalar(1 - this.sit);
   }
   /** The old single measure of how closed a hand is, as seven. */
@@ -185,8 +191,9 @@ export class Puppet {
     else if (l.s === 'face') { const U = (b.tip.crown[1] - b.mouth[1]) / 0.1725, eye = b.tip.crown[1] - 0.115 * U; at.set(v[0] * side * U, eye + v[1] * U - r.head.y, 0.012 + v[2] * U - r.head.z).applyQuaternion(q.head).add(p.head); palm.applyQuaternion(q.head); along.applyQuaternion(q.head); pole.applyQuaternion(cq); }
     else if (l.s === 'table') at.set(v[0] * side, (pose.table ?? 0.76) + v[1], v[2]);
     else if (l.s === 'aim') { const d = pose.gaze ? where.worldToLocal(pose.gaze.clone()).sub(p[arm]) : new THREE.Vector3(-side * 0.05, -0.04, 1); d.z = Math.max(d.z, 0.35 * Math.hypot(d.x, d.y)); d.normalize(); const x = new THREE.Vector3().crossVectors(Y, d).normalize(), y = new THREE.Vector3().crossVectors(d, x), to = (n: THREE.Vector3) => n.set(n.x * x.x + n.y * y.x + n.z * d.x, n.x * x.y + n.y * y.y + n.z * d.y, n.x * x.z + n.y * y.z + n.z * d.z); at.set(v[0] * side, v[1], v[2]).multiplyScalar(R); to(at).add(p[arm]); to(palm); }
-    else { const m = pose.mate; if (!m) return; const yaw = m.yaw, c = Math.cos(yaw), s = Math.sin(yaw), me = va.setFromMatrixPosition(where.matrixWorld), dx = me.x - m.at.x, dz = me.z - m.at.z, lx = dx * c - dz * s, near = Math.abs(lx) > 0.16 ? Math.sign(lx) : -side, spin = (n: THREE.Vector3) => { const { x, z } = n; n.x = x * c + z * s; n.z = -x * s + z * c; return n; }, low = m.sits ? 0.53 * m.tall - (0.46 + 0.08 * m.tall) : 0; at.set(v[0] * m.tall * near, v[1] * m.tall - low, v[2] < 0 ? v[2] * m.back - 0.012 : v[2] * m.front); spin(at).add(new THREE.Vector3(m.at.x, m.at.y, m.at.z)); where.worldToLocal(at); palm.set(v[3] * near, v[4], v[5]); spin(palm).transformDirection(new THREE.Matrix4().copy(where.matrixWorld).invert()); pole.applyQuaternion(cq); }
+    else { const m = pose.mate; if (!m) return; const yaw = m.yaw, c = Math.cos(yaw), s = Math.sin(yaw), me = va.setFromMatrixPosition(where.matrixWorld), dx = me.x - m.at.x, dz = me.z - m.at.z, lx = dx * c - dz * s, near = Math.abs(lx) > 0.16 ? Math.sign(lx) : -side, spin = (n: THREE.Vector3) => { const { x, z } = n; n.x = x * c + z * s; n.z = -x * s + z * c; return n; }, low = m.sits ? 0.53 * m.tall - (0.46 + 0.08 * m.tall) : 0; at.set(v[0] * m.tall * near, v[1] * m.tall - low, v[2] < 0 ? v[2] * m.back - 0.012 : v[2] * m.front); spin(at).add(new THREE.Vector3(m.at.x, m.at.y, m.at.z)); where.worldToLocal(at); palm.set(v[3] * near, v[4], v[5]); const back = new THREE.Matrix4().copy(where.matrixWorld).invert(); spin(palm).transformDirection(back); if (along.lengthSq() > 0) { along.set(v[17] * near, v[18], v[19]); spin(along).transformDirection(back); } pole.applyQuaternion(cq); }
     // The shoulder goes along with a long reach
+    if (l.s === 'table') { const S0 = p[arm], dy = at.y - S0.y, far = Math.sqrt(Math.max(0.01, (R * 1.02) ** 2 - dy * dy)), dx = at.x - S0.x, dz = at.z - S0.z, f = Math.hypot(dx, dz); if (f > far) { at.x = S0.x + (dx * far) / f; at.z = S0.z + (dz * far) / f; } }   // no further across the table than an arm goes
     const S = p[arm], d = at.distanceTo(S), more = clamp((d - 0.9 * R) / (0.25 * R)) * 0.05 * H * 0.6 * l.w; if (more > 0) S.addScaledVector(at.clone().sub(S).normalize(), more); void clav;
     const el = new THREE.Vector3(); reach(S, at, uL, fL, pole, el); const bent = new THREE.Vector3(0, 0, -1), qa = turn(new THREE.Quaternion(), r[fore].clone().sub(r[arm]), bent, el.clone().sub(S), pole), qf = turn(new THREE.Quaternion(), r[hand].clone().sub(r[fore]), bent, at.clone().sub(el), pole);
     const wish = palm.clone(), F = at.clone().sub(el).normalize(), N = palm.addScaledVector(F, -palm.dot(F)); if (N.lengthSq() < 0.01) N.set(-side, 0, 0).addScaledVector(F, side * F.x); N.normalize(); const [u0, n0] = this.palms(side), was = n0.clone().applyQuaternion(qf); was.addScaledVector(F, -was.dot(F)).normalize(); const roll = Math.atan2(vb.crossVectors(was, N).dot(F), was.dot(N)); qf.premultiply(new THREE.Quaternion().setFromAxisAngle(F, clamp(roll, -2.6, 2.6) * 0.55));
@@ -211,7 +218,7 @@ export class Puppet {
       if (g.as) { y = new THREE.Vector3(0, 1, 0); z = new THREE.Vector3(0, 0, 1).applyQuaternion(g.as === 'eyes' ? this.q.head : this.q.hips); if (g.as === 'eyes') y.applyQuaternion(this.q.head); else z.setY(0).normalize(); m = 1; }
       const x = new THREE.Vector3().crossVectors(y, z), M = new THREE.Matrix4().makeBasis(x, y, z).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(g.turn[0], g.turn[1] * m, g.turn[2] * m, 'YXZ'))).setPosition(o), E = M.elements; into?.copy(M); for (let j = 0; j < 3; j++) R[bone * 3 + j].set(E[j], E[4 + j], E[8 + j], E[12 + j]);
     };
-    const h = pose.holds && GRIP[pose.holds]; if (h) { put(B.held, A.side, h[0], this.held); put(B.held2, -A.side, h[1]); }
+    const has = this.has(pose), h = has && GRIP[has]; if (h) { put(B.held, A.side, h[0], this.held); put(B.held2, -A.side, h[1]); }
     if (pose.bound) { const w = (n: 'handL' | 'handR', f: 'foreL' | 'foreR') => this.p[n].clone().lerp(this.p[f], 0.1), l = w('handL', 'foreL'), r = w('handR', 'foreR'), x = l.clone().sub(r), long = x.length() || 1; x.divideScalar(long); const y = new THREE.Vector3(0, 1, 0).addScaledVector(x, -x.y).normalize(), z = new THREE.Vector3().crossVectors(x, y), o = l.add(r).multiplyScalar(0.5); for (let j = 0; j < 3; j++) R[B.held2 * 3 + j].set(x.getComponent(j) * long, y.getComponent(j), z.getComponent(j), o.getComponent(j)); }
   }
 }

@@ -27,7 +27,7 @@ export class Actor implements Body {
   heldAt(out = new THREE.Matrix4()) { return out.multiplyMatrices(this.object.matrixWorld, this.puppet.held); }
   /** How big they are, for anybody who holds them. */
   get size() { const b = this.s.build; return { tall: this.s.height, front: b.front, back: b.back }; }
-  update(pose: Pose, light: THREE.Vector3[], dt: number, sky: THREE.Vector3) { const U = this.figure.U; U.uAir.value.forEach((v, i) => { const l = light[i], b = l.x * 0.3 + l.y * 0.6 + l.z * 0.1; v.copy(l).multiplyScalar(b > BRIGHT ? (BRIGHT + (b - BRIGHT) * 0.28) / b : 1); }); U.uHere.value.copy(sky); this.object.updateMatrixWorld(); this.puppet.update(pose, this.object, dt, U); if (this.puppet.lively) { this.figure.acting(true); const has = `${pose.holds ?? ''}${pose.bound ? '+' : ''}`; if (has !== this.had) { this.had = has; this.figure.carry(this.room.room.U, pose.holds ?? null, !!pose.bound); } } }
+  update(pose: Pose, light: THREE.Vector3[], dt: number, sky: THREE.Vector3) { const U = this.figure.U; U.uAir.value.forEach((v, i) => { const l = light[i], b = l.x * 0.3 + l.y * 0.6 + l.z * 0.1; v.copy(l).multiplyScalar(b > BRIGHT ? (BRIGHT + (b - BRIGHT) * 0.28) / b : 1); }); U.uHere.value.copy(sky); this.object.updateMatrixWorld(); this.puppet.update(pose, this.object, dt, U); if (this.puppet.lively) { this.figure.acting(true); const thing = this.puppet.has(pose), has = `${thing ?? ''}${pose.bound ? '+' : ''}`; if (has !== this.had) { this.had = has; this.figure.carry(this.room.room.U, thing, !!pose.bound); } } }
   dispose() { this.object.removeFromParent(); this.figure.dispose(); }
 }
 /** Someone ready to walk into a place. */
