@@ -83,7 +83,7 @@ function wrap(G: Grid, region: number, h: number, bones: Bones, nearest: (p: P3,
 /** Where two limbs merely touch as they are sculpted, the skin is left open, so they can part. */
 function torn(o: Part, v: number[], b: Bones): boolean {
   const kind = (c: string) => (c === 'legL' || c === 'footL' ? 1 : c === 'legR' || c === 'footR' ? 2 : c === 'armL' || c === 'handL' ? 4 : c === 'armR' || c === 'handR' ? 8 : 16); let k = 0, y = -9; for (const i of v) { k |= kind(o.limb[i]); y = max(y, o.at[i * 3 + 1]); }
-  if ((k & 3) === 3) return y < b.at.thighL[1] - 0.036 * b.height - 0.03; if (k & 3 && k & 28) return y < b.at.thighL[1] - 0.16; return !!(k & 12) && !!(k & 16) && y < b.at.armL[1] - 0.13;
+  if ((k & 3) === 3) return y < b.at.thighL[1] - 0.036 * b.height - 0.013; if (k & 3 && k & 28) return y < b.at.thighL[1] - 0.16; return !!(k & 12) && !!(k & 16) && y < b.at.armL[1] - 0.13;
 }
 /** Which limb this spot of a layer belongs to: the nearest thing it was made from. */
 function chain(n: Near, p: P3): Chain { let best = 9, c: Chain = 'torso'; for (const o of n.ops) if (o.how === 'add') { const d = o.f(p[0], p[1], p[2]); if (d < best) { best = d; c = o.chain; } } return c; }

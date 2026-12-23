@@ -55,7 +55,7 @@ export function skin(b: Body): Op[] {
   const A = b.bones.at, H = b.shape.height, o: Op[] = [stack(b.rows)]; const s = b.shape;
   const trap = both(limb([0.012, b.y.neck + 0.012, -0.02], add3(A.armL, [-0.012, 0.012 * H, -0.006]), [0.018 * H, 0.013 * H], { k: 0.05 })); o.push(...trap);
   o.push(...both({ ...limb(A.armL, A.foreL, b.arm, { k: 0.045, chain: 'armL' }) }), ...both(limb(A.foreL, A.handL, b.fore, { k: 0.015, chain: 'armL', flat: 0.86, across: [0, 0, 1] })));
-  if (s.bust > 0) o.push(...both(egg(bust(b), bustSize(b), { k: 0.03 + 0.01 * s.bust, turn: [8, 14, 0] })));
+  if (s.bust > 0) o.push(...both(egg(bust(b), bustSize(b), { k: 0.045, turn: [8, 14, 0] })));
   if (s.muscle > 0.25) o.push(...both(egg([0.048 * H * (0.9 + 0.1 * s.frame), b.y.chest + 0.012 * H, 0.043 * H], [0.045 * H, 0.03 * H, 0.02 * H], { k: 0.04 })));
   o.push(...legs(b), ...foot(b)); return o;
 }
