@@ -13,7 +13,7 @@ function trims(list: Extra[]): THREE.BufferGeometry | null {
   const g = new THREE.BufferGeometry(), n = at.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nm, 3)); g.setAttribute('bone', new THREE.BufferAttribute(Uint8Array.from(bn), 4)); g.setAttribute('hold', new THREE.BufferAttribute(hold(n), 4, true)); g.setAttribute('region', new THREE.BufferAttribute(new Uint8Array(n), 1)); g.setAttribute('nearest', new THREE.BufferAttribute(Float32Array.from(pt), 1)); g.setIndex(ix); return g;
 }
 /** How far away someone is before the lighter skin takes over, in metres. */
-export const FAR_AWAY = 6.5;
+export const FAR_AWAY = 4.4;
 export class Figure {
   readonly object = new THREE.Group(); readonly U: SkinUniforms; readonly s: Sculpt; triangles = 0; /** What moves when they change rooms. */ readonly materials: THREE.Material[] = []; private made: { dispose(): void }[] = [];
   constructor(s: Sculpt, R: RoomUniforms, o: { weather?: boolean; sunny?: boolean; far?: boolean } = {}) {

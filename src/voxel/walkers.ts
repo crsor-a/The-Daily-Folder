@@ -6,7 +6,7 @@ import type { Reel } from './film';
 import { Shades } from './fx';
 import type { Place } from './place';
 
-export interface Pose { gait: 'stand' | 'walk' | 'sit'; stride: number; speed: number; gaze: THREE.Vector3 | null; talk: number; smile: number }
+export interface Pose { gait: 'stand' | 'walk' | 'sit'; stride: number; speed: number; gaze: THREE.Vector3 | null; talk: number; smile: number; /** Posing for a picture: nobody blinks. */ still?: boolean }
 export interface Body {
   /** Standing at the origin with its feet at y = 0, facing +z. */
   object: THREE.Object3D;

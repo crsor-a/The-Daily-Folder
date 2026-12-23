@@ -124,9 +124,9 @@ With the **[Fine Voxel Engine](fine-voxel-engine.md)**, which every Graphical ga
 
 | | Most | Crawford |
 |---|---|---|
-| Triangles in view, reflections included | 500,000 | 223,000 |
-| Draw calls, all passes | 120 indoors, 250 outdoors | 83 |
-| Graphics memory for the scene | 130 MB (80 was the guess before anything was built; two rooms at these block sizes need more) | about 128 MB |
+| Triangles in view, reflections included | 500,000 | 223,000 empty, 413,000 with all ten guests at the table |
+| Draw calls, all passes | 120 indoors, 250 outdoors | 83 empty, 104 with everyone |
+| Graphics memory for the scene | 130 MB (80 was the guess before anything was built; two rooms at these block sizes need more) | about 128 MB, and an estimated 20 to 35 MB more for its people, so it is over. Not measured on a real graphics card yet |
 | Download | 15 MB; aim for under 8 | about 6 MB |
 
 ## Is it right? Check every scene

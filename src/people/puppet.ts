@@ -46,15 +46,15 @@ export class Puppet {
     const seat = 0.46 + 0.05 * H + 0.012 * Math.max(0, s.weight), hy = seat + (r.hips.y - r.thighL.y); hip.y = mix(hip.y, hy, sit); hip.z = mix(hip.z - 0.02 * m.stoop, -0.075, sit) - Math.sin(Math.PI * this.sit) * 0.06;
     const e = new THREE.Euler(), roll = (sl * (0.035 + 0.055 * sw) * w + lean * 0.05 * (0.6 + sw)) * 1, hipTurn = Math.cos(a) * (0.08 + 0.05 * sw) * w; q.hips.setFromEuler(e.set(-0.06 * sit, hipTurn, -roll));
     // The back: a curve for the old, a lift for the proud, and a bow as they sit down
-    const bow = Math.sin(Math.PI * this.sit) * 0.42, st = m.stoop, pr = m.proud, k = (x: number, y: number, z: number) => new THREE.Quaternion().setFromEuler(e.set(x, y, z));
+    const bow = Math.sin(Math.PI * this.sit) * 0.42, up = 1 - 0.9 * Math.min(1, Math.abs(this.twist) / 0.6), st = m.stoop * up, pr = m.proud * up, k = (x: number, y: number, z: number) => new THREE.Quaternion().setFromEuler(e.set(x, y, z));
     // Where they are looking
     let gy = 0, gp = 0; const eye = V([0, b.at.head[1] + 0.045 * (H / 1.7), 0.08]), look = pose.gaze ? where.worldToLocal(pose.gaze.clone()) : null; if (look) { eye.y += hip.y - r.hips.y; const dx = look.x - eye.x, dz = look.z - eye.z + 0.08; gy = Math.atan2(dx, dz); gp = Math.atan2(look.y - eye.y, Math.hypot(dx, dz)); if (Math.abs(gy) > (sit > 0.5 ? 2.1 : 1.9)) { gy = Math.sign(gy) * 0.5; gp = 0; } }
     else { if (T > this.glance.until) { const n = (v: number) => noise(T * 3.1, v, 7); this.glance = { x: n(1) * (0.35 + 0.3 * m.nerves), y: n(5) * 0.1 - 0.03, until: T + 1.6 + 3 * Math.abs(n(9)) }; } gy = this.glance.x * (1 - 0.7 * w); gp = this.glance.y; }
-    const far = sit * clamp(Math.abs(gy) - 1.1, 0, 0.9) * Math.sign(gy); this.twist = go(this.twist, far, 4); gy = clamp(gy - far, -1.25, 1.25);   // sitting down, they turn from the waist to look behind them
+    const far = sit * clamp(Math.abs(gy) - 1.1, 0, 0.9) * Math.sign(gy); this.twist = go(this.twist, far, 4); gy = clamp(gy - far, -1.25, 1.25);   // sitting down, they turn from the waist to look behind them, and sit up to do it: a stoop turned sideways looks like falling over
     gp = clamp(gp, -0.55, 0.45); this.yaw = go(this.yaw, clamp(gy * 0.86, -1.1, 1.1), 5); this.pitch = go(this.pitch, gp * 0.8, 5); this.ex = go(this.ex, clamp((gy - this.yaw) / 0.45, -1, 1), 22); this.ey = go(this.ey, clamp((gp - this.pitch) / 0.35, -1, 1), 22);
     const nod = this.talk * (noise(T * 2.3, 11, 0) * 0.055), tilt = noise(T * 0.35, 21, 0) * 0.05 + this.talk * noise(T * 1.7, 31, 0) * 0.05, yw = this.yaw, pt = this.pitch;
     const bend: Partial<Record<Bone, THREE.Quaternion>> = {
-      belly: k(0.05 * st + 0.03 * w - 0.03 * pr + bow * 0.5 + 0.04 * sit, yw * 0.07 + this.twist * 0.45 - hipTurn * 0.9, roll * 0.75), chest: k(0.3 * st - 0.07 * pr + bow * 0.5 + 0.006 * breath + (s.age > 60 ? 0.03 : 0), yw * 0.11 + this.twist * 0.55 - hipTurn * 0.8 * m.swing, roll * 0.45 - lean * 0.012), neck: k(0.24 * st + 0.02 - 0.02 * pr - bow * 0.3 - pt * 0.3, yw * 0.34, tilt * 0.4), head: k(-0.5 * st - bow * 0.35 + 0.02 * pr * -1 - pt * 0.7 + nod, yw * 0.48, tilt - roll * 0.25),
+      belly: k(0.05 * st + 0.03 * w - 0.03 * pr + bow * 0.5 + 0.04 * sit, yw * 0.07 + this.twist * 0.45 - hipTurn * 0.9, roll * 0.75 * up), chest: k(0.3 * st - 0.07 * pr + bow * 0.5 + 0.006 * breath + (s.age > 60 ? 0.03 : 0), yw * 0.11 + this.twist * 0.55 - hipTurn * 0.8 * m.swing, (roll * 0.45 - lean * 0.012) * up), neck: k(0.24 * st + 0.02 - 0.02 * pr - bow * 0.3 - pt * 0.3, yw * 0.34, tilt * 0.4), head: k(-0.5 * st - bow * 0.35 + 0.02 * pr * -1 - pt * 0.7 + nod, yw * 0.48, tilt - roll * 0.25),
       jaw: k(this.open * 0.09, 0, 0),
     };
     const put = (n: Bone, l?: THREE.Quaternion) => { const f = PARENT[n]!; q[n].copy(q[f]); if (l) q[n].multiply(l); p[n].copy(r[n]).sub(r[f]).applyQuaternion(q[f]).add(p[f]); };
@@ -94,7 +94,7 @@ export class Puppet {
     const R = U.uBones.value, M = m1; for (const n of BONES) { const i = B[n] * 3, c = r[n], w2 = p[n]; M.makeRotationFromQuaternion(q[n]); const E = M.elements; for (let j = 0; j < 3; j++) R[i + j].set(E[j], E[4 + j], E[8 + j], w2.getComponent(j) - E[j] * c.x - E[4 + j] * c.y - E[8 + j] * c.z); }
 
     // The face
-    if (T > this.nextBlink) { this.blink = 1; this.nextBlink = T + 1.8 + 4 * Math.abs(noise(T * 7, 2, 2)); } this.blink = Math.max(0, this.blink - dt / 0.17); const shut = Math.sin(Math.PI * Math.min(1, this.blink)) ** 0.6 * (this.blink > 0 ? 1 : 0), F = U.uFace.value, lid = clamp(1 - shut - 0.12 * this.smile + (this.ey < 0 ? this.ey * 0.18 : 0));
+    if (T > this.nextBlink) { this.blink = 1; this.nextBlink = T + 1.8 + 4 * Math.abs(noise(T * 7, 2, 2)); } if (pose.still) this.blink = 0; this.blink = Math.max(0, this.blink - dt / 0.17); const shut = Math.sin(Math.PI * Math.min(1, this.blink)) ** 0.6 * (this.blink > 0 ? 1 : 0), F = U.uFace.value, lid = clamp(1 - shut - 0.12 * this.smile + (this.ey < 0 ? this.ey * 0.18 : 0));
     const beat = Math.max(0, noise(T * 7.5, 41, 0) * 0.9 + 0.35) * smooth(-0.5, 0.1, noise(T * 1.6, 43, 0)); this.open = go(this.open, this.talk * beat, 24); this.busy = go(this.busy, this.talk * noise(T * 1.1, 51, 0), 6); F[6].set(this.ex, this.ey, lid, lid); F[7].set(this.open, 0.3 + this.smile * 0.95, pr * 0.12, 0.25 * this.smile + 0.5 * this.busy);
   }
   private twist = 0; private cane = new THREE.Vector3(); private gripAt = new THREE.Vector3(); private axes: Partial<Record<number, THREE.Vector3>> = {};

@@ -100,6 +100,7 @@ Standing, walking, sitting, looking, talking, blinking and smiling, all worked o
 | Where they go, and when they sit | `Person` in `walkers.ts`: `walk`, `face`, `sit`, `stand`, `put`, `into` |
 | Where they look | `look(point)`, or `look(null)` |
 | Talking and smiling | `pose.talk`, `pose.smile`, 0 to 1 |
+| Holding still for a photograph | `pose.still`: nobody blinks |
 
 Seats are 0.46 m high. Clutches and canes disappear while someone sits, and bigger bags go on the floor beside them. Somebody asked to look behind them turns at the waist first, then the neck.
 

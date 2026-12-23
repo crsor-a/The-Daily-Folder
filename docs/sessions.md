@@ -10,7 +10,7 @@ Newest entry at the top. At the end of every chat that changed something, add an
 - **The third shared engine:** [character-engine.md](character-engine.md). Describe somebody in plain words and they walk in: body, face, hair, clothes, bearing, all in the same tiny blocks. Nothing is downloaded, and nobody is designed by hand.
 - **Never the same person twice.** A stylist fills in what the day file doesn't say, and a repeat checker remakes anyone who could be mistaken for somebody else.
 - **A lineup page** (`/people.html`): type a description and see them, or press a button for ten strangers.
-- **Crawford is populated:** ten guests from the day file, permanent staff, strangers in the lounge and the elevator. The photograph was reframed so all ten faces are in it, and guests with their back to the camera turn round in their chairs.
+- **Crawford is populated:** ten guests from the day file, permanent staff, strangers in the lounge and the elevator. The arrival cameras now follow whoever is walking, and the photograph was reframed so all ten faces are in it, and guests with their back to the camera turn round in their chairs.
 
 **Next:** the owner looks at the people. Then the second Graphical game, which is the real test of all three engines ([roadmap](roadmap.md#stage-1-games)).
 
@@ -19,7 +19,9 @@ Newest entry at the top. At the end of every chat that changed something, add an
 - A new day with Crawford needs ten `look` lines. Open `/people.html?day=…` and look at them before shipping it.
 - Changing how the engine fills things in changes everyone who was only half described, on every day. Say more in the day file if somebody has to stay exactly as they are.
 
-@@CHECKED@@
+**Checked:** types, all unit tests, the build, every screen of both computers against its baseline, and all 72 Fine Voxel Engine views. Crawford was played from the opening to the saved photograph by a script, all ten guests, by mouse and by keyboard, with no errors. About 380 random strangers were made without a failure, though only a few dozen were looked at. With all ten guests in view: 413,000 triangles and 104 draws, inside the limits.
+
+**Not checked:** a real graphics card (so no frame rate, and no measurement of graphics memory: people add an estimated 20 to 35 MB to Crawford's 128), Safari, Firefox, and anything by ear.
 
 ---
 
