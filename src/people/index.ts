@@ -6,6 +6,6 @@
 // Words are optional: whatever isn't said is decided by the stylist, and the same words always make the same person. See docs/character-engine.md.
 export { embody, Actor } from './actor';
 export { alike, ALIKE, mark, party, style, type Mark } from './stylist';
-export { read, Unknown, vocabulary } from './words';
+export { read, sift, Unknown, vocabulary } from './words';
 export { closeStudio, commission } from './studio';
 export type { Person } from './sculpt';

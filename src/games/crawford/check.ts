@@ -3,6 +3,7 @@
 import type { CrawfordPuzzle, Want } from './data';
 import { pleases, SEATS, type Seated } from './seats';
 import { seeded } from '../tickets';
+import { sift } from '../../people/words';
 
 export interface Fairness { /** The most guests anyone could please. */ best: number; /** Average for someone thinking ahead a little. */ careful: number; /** Average for someone clicking anything. */ guessing: number; /** One seating that reaches the best, in arrival order. */ seating: number[] }
 export const LIMITS = { best: 7, lead: 2 };
@@ -37,6 +38,7 @@ export function fairness(p: CrawfordPuzzle, games = 3000): Fairness {
 export function checkCrawford(p: CrawfordPuzzle): string[] {
   const f = fairness(p), out: string[] = [], n = p.guests.length, seen: Seated = {};
   p.guests.forEach((g) => { const any = 'beside' in g.wants || 'opposite' in g.wants || NS.some((s) => pleases(g.wants, s, seen)); if (!any) out.push(`No chair could ever please ${g.first}.`); });
+  for (const g of p.guests) for (const b of sift(g.look ?? '').bad) out.push(`${g.first}’s look: ${b}.`);
   if (f.best >= n) out.push(`Everyone can be pleased at once (${f.seating.join(', ')}). A perfect night has to be impossible.`);
   if (f.best < LIMITS.best) out.push(`At most ${f.best} guests can be pleased, which only feels unfair. It should be at least ${LIMITS.best}.`);
   if (f.careful - f.guessing < LIMITS.lead) out.push(`Thinking barely helps: careful play pleases ${f.careful.toFixed(1)} on average, guessing ${f.guessing.toFixed(1)}. The gap should be at least ${LIMITS.lead}.`);

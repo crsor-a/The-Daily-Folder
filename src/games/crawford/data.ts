@@ -57,6 +57,7 @@ export function validateCrawford(p: unknown): string[] {
     for (const k of ['greeting', 'name', 'wish', 'parting'] as const) { line(g?.says?.[k], `${at}’s ${k} line`); const t = g?.says?.[k]; if (typeof t === 'string') { if (said.has(plain(t))) out.push(`${at}’s ${k} line repeats something already said.`); said.add(plain(t)); } }
     if (g?.says?.wrong !== undefined) line(g.says.wrong, `${at}’s wrong-name line`);
     if (typeof g?.says?.name === 'string' && !(plain(g.says.name).includes(plain(g.first ?? '')) && plain(g.says.name).includes(plain(g.last ?? '')))) out.push(`${at}’s name line has to say their first and last name.`);
+    if (g?.look !== undefined && typeof g.look !== 'string') out.push(`${at}’s look has to be a plain sentence.`);
     const bad = one(g?.wants); if (bad) out.push(`${at}’s wish ${bad}.`);
     else { const who = about(g.wants); if (who && !ids.includes(who)) out.push(`${at}’s wish names “${who}”, who isn’t seated by then.`); else if (who) { const f = q.guests.find((x) => x.id === who)!; if (typeof g.says?.wish === 'string' && !plain(g.says.wish).includes(plain(f.first)) && !plain(g.says.wish).includes(plain(f.last))) out.push(`${at}’s wish is about ${f.first}, but the line never says so.`); } }
     if (g?.id) ids.push(g.id);
