@@ -50,7 +50,8 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 - Crawford's playthrough script isn't in the project. [The recipe](testing-graphical-games.md#playing-the-whole-night-by-script) is. Gavel has one, `npm run play`; teach it Crawford too *(suggested)*.
 - Crawford's graphics memory is over the target by our estimate, people included. Measure it on a real graphics card before trimming anything.
 - **Gavel on a real computer:** nobody has run it on a real graphics card, or listened to its sounds. Check first: the night (traffic, city and lamps at once), the full courtroom, and that the gavel lands with the sound. Then Safari and Firefox.
-- **Gavel's download is 15.5 MB** before compression, right at the aim of 15. Ask before adding a place.
+- **Gavel's speed:** the hall, hearing, order, verdict and night still pass 500,000 triangles at their worst moments (590,000 at most), and draw calls pass the engine's own limits because rooms come in pieces. Pictures take up to 518 MB on the first day. If a real laptop struggles, cut the first day's pictures first.
+- **Gavel's download is 15.8 MB** before compression, a little over the aim of 15. Ask before adding a place.
 - **Gavel's people, small things:** a sling hangs empty (no named set gives anyone one), strangers' clothes look blocky within five metres, seated skirts have ragged dark hems, and a hand in a pocket can poke through the trousers. Heritage clothes should be looked at by people who wear them before launch.
 - **Gavel's regulars** have habits that give them away, and most were invented while building ([list](writing-a-case.md)). The owner should read them before they become permanent *(suggested)*.
 - **Gavel needs cases.** Three exist (`voss`, `pym`, `jessop`), and a daily game eats one each time it's in the lineup. The automatic writing of them belongs to a later stage.
