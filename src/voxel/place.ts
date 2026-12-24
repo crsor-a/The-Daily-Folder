@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { pane, type World } from '../world';
 import { clearMaterial, roomReads } from './clear';
 import { breath, buildFire, FLAME, flicker, stutter, type Fire } from './fx';
-import { grow } from './grown';
+import { grow, growSplit } from './grown';
 import type { Glass, How } from './load';
 import { ROOM_READ } from './material';
 import { Mirror } from './mirror';
@@ -41,6 +41,8 @@ export class Place {
   stale = true;
   /** Air stirred by someone passing: makes the candles lean for a moment. */
   stir = 0;
+  /** Whether it is drawn in pieces, which also asks people in it to go easy on the graphics card. */
+  get split() { return !!this.o.split; }
   /** Fades the whole room: 1 is as it should be. */
   dim = 1;
   /** Takes over the exposure: how bright the camera sees the room's own light. Normally the room's script says, or it follows the light by itself. */
@@ -86,7 +88,7 @@ export class Place {
     clear.forEach(({ name, block: b, geometry }, i) => { const m = new THREE.Mesh(geometry, clearMaterial(world, U, { tint: b.tint, body: b.body, glow: b.warm ? this.warm : undefined })); m.name = name; m.renderOrder = 955 + i; m.userData.weather = { shelter: false }; g.add(m); });
     for (const f of Object.values(room.flames)) (f.material as THREE.MeshBasicMaterial).color.copy(FLAME);
     for (const f of h.fires ?? []) { const x = buildFire(world, V(f.a), V(f.b), f.h); this.fires.push(x); g.add(x.group); }
-    for (const x of h.grown ?? []) { const m = grow(x); g.add(m); this.stops.push(() => m.dispose()); }
+    for (const x of h.grown ?? []) for (const m of o.split ? growSplit(x) : [grow(x)]) { g.add(m); this.stops.push(() => m.dispose()); }
     for (const b of h.beacons ?? []) { const l = world.lamp(V(b.at), b.cd, new THREE.Color(...(b.colour as [number, number, number])), this.how[b.group]?.like !== 'steady', true); l.visible = false; this.lights.push(l); }
     if (p.mirror !== undefined) { this.mirror = new Mirror(world.gl, new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, p.mirror, 0), 0.5, ['weather']); U.uMirrorAt.value.set(0, p.mirror, 0, 1); }
     if (typeof this.exposure === 'number') U.uRoomK.value = this.exposure; for (const n of h.groups) room.lamps[n].level = this.dials[n];
