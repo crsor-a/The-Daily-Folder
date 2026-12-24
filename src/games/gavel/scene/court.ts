@@ -52,7 +52,7 @@ export class Court {
   /** Everybody where they belong. */
   private fill() {
     const s = this.s; this.plan(); for (const id of this.seats.keys()) this.seat(id); const d = this.everyone('defendant')[0], who = d ? s.cast.everyone.get(d) : null; who?.feel('tense', 0.5);
-    this.seating(); if (this.room && s.here) this.room.into(s.here); this.props();
+    this.seating(); if (this.room && s.here) this.room.into(s.here); this.props(); for (const k of ['doorL', 'doorR']) if (s.here?.parts[k]) s.here.parts[k].rotation.y = 0;
   }
   private props() { const s = this.s; this.arm?.into(null); this.stopArm?.(); this.stopArm = null; s.lay(...FOLDER, false); if (!s.here) return; this.base?.into(s.here).put(...BLOCK); const R = this.reach; this.gavel?.into(s.here).put(BLOCK[0] + 0.02, BLOCK[1] + R.rest, BLOCK[2] + R.reach + 0.12, 0.35); this.gavel?.lift(0); }
   private get reach() { const g = this.gavel?.room.head as unknown as { reach?: number; rest?: number } | undefined, b = this.base?.room.head as unknown as { height?: number } | undefined; return { reach: g?.reach ?? 0.205, rest: g?.rest ?? 0.0525, height: b?.height ?? 0.035 }; }
@@ -83,7 +83,7 @@ export class Court {
   /** You take your place, and then everybody else may. */
   private async sitDown(walked: boolean) {
     const s = this.s, view = s.shot('bench'); if (walked && !s.calm) { s.sit({ ...view, p: spot([0.3, 2.72, 0.35]) }).look(spot([0, 1.6, -12]), 0.8); this.look(spot(BENCH)); await s.reel.wait(0.5); void s.eye.shift(BENCH, 1.1); await s.reel.wait(0.8); s.sound.play('chair', 0.8); } else s.sit(view).look(spot([0, 1.5, -10]), 0.7);
-    s.sound.play('rise', 0.7); this.room?.mood('state', 'hush'); this.room?.mood('defence', 'hush'); this.up(false); s.sound.people(0.35); s.eye.lean(46); await s.reel.wait(1.3);
+    void s.reel.wait(0.5).then(() => { s.sound.play('great', 0.35); void s.swing('doorL', 0, 1.6, ease.io); return s.swing('doorR', 0, 1.7, ease.io); }); s.sound.play('rise', 0.7); this.room?.mood('state', 'hush'); this.room?.mood('defence', 'hush'); this.up(false); s.sound.people(0.35); s.eye.lean(46); await s.reel.wait(1.3);
   }
 
   // ————— the hearing —————
