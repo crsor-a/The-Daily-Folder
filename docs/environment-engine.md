@@ -285,6 +285,8 @@ At normal speed none of this runs, and the picture is exactly what it was before
 - **Exposure follows that measurement,** as a camera would, but lets night stay darker than day. Moonlight is boosted, and moonless nights keep a faint glow. Lamps near the camera count too, and in thick fog so does the glowing air round them, or a foggy street at night would burn out white.
 - **White balance** corrects grey days more than colourful ones, and is capped. If a scene needs more than the cap, the light itself is wrong: fix that instead.
 
+- **Shadows of things that never move can be kept.** Anything with `userData.still = true` is drawn into the sun's shadow once, and each frame adds only the rest (`still.ts`). Off until something asks. Places loaded with `split` do it by themselves.
+
 ### The sky
 
 - **Air:** scattering tables after Hillaire (2020), driven by `haze` and `dust`.
