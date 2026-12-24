@@ -45,6 +45,8 @@ export class Lane {
     const last = this.cars[this.cars.length - 1], clear = last ? last.s - last.long / 2 : 1e3;
     if (clear > this.wait) { const c = this.make(0); c.s = -c.long / 2; if (last) c.v = Math.min(c.v, Math.max(last.v, 2)); if (clear > c.long / 2 + GAP + 2) { this.cars.push(c); this.wait = this.room(thick); } }
   }
+  /** Whether somebody could cross just past the first line now: nothing is there, and nothing is coming too fast to stop. past: metres beyond the line that have to be free. */
+  clear(past: number) { const at = this.stops[0]; return at === undefined || this.cars.every((c) => { const nose = c.s + c.long / 2, d = at - nose; return d > -0.4 ? c.v * c.v < 2 * HARDEST * 0.75 * Math.max(d, 0.05) + 0.5 : c.s - c.long / 2 > at + past; }); }
   private go(dt: number, held: boolean) {
     this.cars.forEach((c, i) => {
       let gap = 1e3, closing = 0; const f = this.cars[i - 1]; if (f) { gap = f.s - f.long / 2 - c.s - c.long / 2; closing = c.v - f.v; }

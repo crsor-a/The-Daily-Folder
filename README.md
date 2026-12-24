@@ -28,7 +28,7 @@ npm run dev
 
 Open http://localhost:5173 and press the power button. Today's OS is chosen by date; add `?os=glasspanes` or `?os=fruitx` to the address to pick one.
 
-Other pages: `/crawford.html` plays Crawford without either OS. While developing there are also `/people.html` (everyone the Character Engine can make), `/voxel.html` (materials, props and places) and `/weather.html` (sky and weather).
+Other pages: `/crawford.html` and `/gavel.html` play those games without either OS. While developing there are also `/people.html` (everyone the Character Engine can make), `/voxel.html` (materials, props and places) and `/weather.html` (sky and weather).
 
 ## Check it
 
@@ -49,7 +49,7 @@ src/
 ├─ wm/              window manager shared by both shells (z-order, focus, programs)
 ├─ menus/           menus as data, menu rendering, shortcut matching
 ├─ ui/              transient UI state: alerts, context menus, drag
-├─ games/           the games (Sorts, Chesser, Autocomplete, Pretenses, Crawford), shared by both shells
+├─ games/           the games (Sorts, Chesser, Autocomplete, Pretenses, Crawford, Gavel), shared by both shells
 ├─ world/           the Environment Engine: sky, weather, light and time for Graphical and 3D games
 ├─ people/          the Character Engine: makes everyone in a Graphical game from a plain description
 ├─ voxel/           the Fine Voxel Engine: places, film, screens and light for Graphical games (baked by tools/voxel)
@@ -67,8 +67,8 @@ src/
       ├─ dialogs/   Run, Open/Save As, Open With, Create Shortcut
       ├─ system/    message boxes, balloons, file operations, drag and drop, keyboard
       └─ apps/      explorer, scratchpad, ruminator, cmdpanel, taskmgr, help, games
-public/             fonts, sounds, wallpapers, daily content (days/), Crawford's finished rooms (crawford/), spelling dictionary
-tools/              makes the block-built places: voxel/ is the engine's making side, crawford/ its first game (Python and Blender)
+public/             fonts, sounds, wallpapers, daily content (days/), the Graphical games' finished places (crawford/, gavel/), spelling dictionary
+tools/              makes the block-built places: voxel/ is the engine's making side, crawford/ and gavel/ are its games (Python and Blender). case/ turns a written case into a day of Gavel
 scripts/            screenshots, the voxel check, and one-off makers of fonts, sounds, stars
 tests/              unit tests, and the screenshot baselines (visual/)
 docs/               everything written down; CLAUDE.md says what to read when

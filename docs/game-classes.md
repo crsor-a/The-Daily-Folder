@@ -124,6 +124,14 @@ How to use it and how it works: **[The Daily Folder Environment Engine](environm
 - **Ten minutes is long.** It works because each guest is a small round with a new joke, and every cutscene can be skipped. Aim for three to five.
 - **Test on something slow.** [How](testing-graphical-games.md).
 
+### What Gavel taught us
+
+- **Play it as plain pages first.** The whole case worked with no pictures at all (`?plain`), so the story, clocks and saving were settled before a room existed. It's still the fastest way to test.
+- **Write down every size, mark and name before splitting the work.** [The agreement](gavel-agreement.md) is why rooms made by strangers fitted the scenes made by others.
+- **Build with rough bakes, finish with final ones.** Scenes were filmed in draft rooms for a day before the good light arrived, and nothing had to be redone.
+- **Watch it play itself.** Single pictures looked fine while a lawyer stood for the whole hearing and a door hung open on black. Only [a full play-through](testing-graphical-games.md#gavel-plays-itself) showed it.
+- **First person needs a head, not a camera.** Weight, a late start and a small settle are the difference (`scene/eye.ts`).
+
 **Checklist before showing it**
 - [ ] The whole game fits in one verb
 - [ ] It passes [the look's own checks](graphical-style.md#is-it-right-check-every-scene)

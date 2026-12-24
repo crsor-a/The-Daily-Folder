@@ -26,7 +26,10 @@ export async function title(s: FilmSet, day: number, hour: number) { await s.cut
 /** Off the bench, over the road between two cars, up nineteen steps and in through the doors. Nobody has ever been this keen to get to work. */
 export async function dash(s: FilmSet) {
   if (s.where !== 'street') return; const road = cars(s); if (road) road.hold = true; s.sound.room('street'); s.sound.play('bell', 0.5); if (s.calm) { await s.black(true); return; }
-  const e = s.see(), G = ground(s), from = e.at.clone(); e.look(spot([0, 5.2, -29]), 0.8).lean(66); s.sound.play('rush'); const went = e.walk([[from.x * 1.2, 0, 12], [2.2, 0, 2], [3.1, 0, -9], [3.0, 0, -16], [1.5, 0, -23.5], [0, 0, -30.4]], 0, { ground: G, tall: 1.62, run: 1, seconds: 4.7, ends: (x) => (x < 0.18 ? (x * x) / (0.36 * 0.91) : (x - 0.09) / 0.91) });
+  const e = s.see(), G = ground(s), from = e.at.clone();
+  // You look before you cross, like anybody. If something's coming, you let it go by
+  for (let i = 0; road && i < 5 && !road.clear() && !s.reel.rushing; i++) { e.look(spot(i % 2 ? [15, 1.4, -1] : [-13, 1.4, 1]), 1.25); await s.reel.wait(0.55); }
+  e.look(spot([0, 5.2, -29]), 0.95).lean(66); s.sound.play('rush'); const went = e.walk([[from.x * 1.2, 0, 12], [2.2, 0, 2], [3.1, 0, -9], [3.0, 0, -16], [1.5, 0, -23.5], [0, 0, -30.4]], 0, { ground: G, tall: 1.62, run: 1, seconds: 4.7, ends: (x) => (x < 0.18 ? (x * x) / (0.36 * 0.91) : (x - 0.09) / 0.91) });
   await s.reel.wait(4.25); void s.black(true); await went; if (!s.reel.rushing) s.sound.play('great', 0.8);
 }
 
