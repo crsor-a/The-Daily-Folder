@@ -148,6 +148,31 @@ After the third chat, the finish page lists the chats (each one rereadable) and 
 
 **Scoring** (`scoreCrawford` in `logic.ts`; never shown in the game): how many guests got their wish, judged at the moment they sat down.
 
+## Gavel
+
+**Class:** Graphical. **File:** `Gavel.gvel`. **Icon:** a gavel on its block. The full reference is [gavel-plan.md](gavel-plan.md); how to write a day of it is [writing-a-case.md](writing-a-case.md).
+
+**The rule:** one case. A day to investigate it, a day to rule on it.
+
+**Signature:** you bring the gavel down, and half the room cheers while the other half falls apart. It's the same size whichever way you ruled.
+
+**Who you are:** the most famous judge in the Continental States, at the Rumour County Courthouse. You never see your own face, only a sleeve and a hand.
+
+**How it plays.** Start the Day, and you're across the street and at your desk. Five minutes with a folder nobody could finish in five minutes, while people burst in to lobby you. Then half a minute to choose **three** people to question or things to look at closely. Night falls on the street in twelve seconds. The next day you walk into a full courtroom, hear both sides, and rule: guilty of which charges, or not guilty and who should be looked at next.
+
+**Rules it lives by**
+- **Nobody ever says whether you were right.** The room's reaction has two equal halves, and both families are given the same time on the way home.
+- **You can't take notes.** Remembering is the game (owner).
+- **No pictures in the folder.** Evidence is a paragraph by an investigator, and which investigator wrote it matters (owner). One face is allowed: the defendant's, on the page you sign.
+- **Three Actions, out of about twelve.** Every important fact is given away in at least two places, so no single missed page loses the case.
+- **Interruptions stop the clock,** never come in the last minute, and are the same for everyone.
+- **Looking away closes the folder** and stops the clock. Coming back counts 3-2-1.
+- **Every cutscene can be skipped.**
+- **The joke is the institution,** never the people hurt by it. No sexual violence, and no children as victims.
+- **Regulars come back.** About fourteen people work in or around the building, always the same, and careful players learn who to trust.
+
+**Scoring** (`score.ts`; never shown in the game): 50 for the verdict. The other 50 is how close the sentence is to what the county would accept if it knew everything, or, for not guilty, who you sent them after.
+
 ## Sharing
 
 Results copy as an emoji grid, Wordle style:
