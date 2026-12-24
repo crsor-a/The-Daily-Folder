@@ -1,6 +1,6 @@
 // The second day: the Great Hall, the doors, the walk in with every head turning, the hearing from the bench, and the gavel.
 import * as THREE from 'three';
-import { Crowd, party, wield, type Side, type Spot, type Wielding } from '../../../people';
+import { commission, Crowd, party, seated, wield, type Side, type Spot, type Wielding } from '../../../people';
 import { ease, shot, type Shot } from '../../../voxel/film';
 import { loadLoose, type Loose } from '../../../voxel/loose';
 import type { Beat, GavelCase } from '../data';
@@ -34,13 +34,13 @@ export class Court {
     put(d, 'defence1'); this.everyone('defence').slice(0, 2).forEach((id, i) => put(id, `defence${i + 2}`)); this.everyone('state').slice(0, 3).forEach((id, i) => put(id, `state${i + 1}`)); put(MAGS, 'clerk'); put(MOREAU, 'bailiff');
     const L: string[] = [], R: string[] = []; for (const p of this.c.people) if (!p.dead && this.s.looks.has(p.id) && !this.seats.has(p.id) && !['teddy', MAGS, MOREAU].includes(p.id)) (p.side === 'state' ? L : R).push(p.id); const row = (ids: string[], side: 'L' | 'R') => ids.slice(0, 10).forEach((id, i) => put(id, `row${1 + Math.floor(i / 5)}.${side}${1 + (i % 5)}`)); row(L, 'L'); row(R, 'R');
     // Whoever sits at the aisle is a metre from your elbow on the way in, so they're made as carefully as anybody in the case
-    const free = ['row3', 'row4', 'row5', 'row6'].flatMap((r) => (['L', 'R'] as const).map((side) => Object.keys(m).filter((k) => k.startsWith(`${r}.${side}`) && !taken().has(k)).sort((a, b) => Math.abs(m[a][0]) - Math.abs(m[b][0]))[0]).filter(Boolean)); party(free.map((k) => ({ id: `gavel-${this.c.id}-${k}`, words: 'no cane, no bag' })), { set: 'court' }).forEach((p, i) => { this.s.looks.set(`aisle${i}`, p); put(`aisle${i}`, free[i]); });
+    const free = ['row3', 'row4', 'row5', 'row6'].flatMap((r) => (['L', 'R'] as const).map((side) => Object.keys(m).filter((k) => k.startsWith(`${r}.${side}`) && !taken().has(k)).sort((a, b) => Math.abs(m[a][0]) - Math.abs(m[b][0]))[0]).filter(Boolean)); party(free.map((k) => ({ id: `gavel-${this.c.id}-${k}`, words: 'no cane, no bag' })), { set: 'court' }).forEach((p, i) => { this.s.looks.set(`aisle${i}`, seated(p)); put(`aisle${i}`, free[i]); });
   }
   private seat(id: string) { const m = this.seats.get(id); if (!m) return null; const p = this.s.person(id, m, id !== MOREAU); if (!p) return null; p.keep(null); p.look(null); if (/^(state|defence)/.test(this.nameOf(m))) p.table(0.76); return p; }
   private nameOf(m: Mark) { return Object.entries(this.s.marks('court')).find(([, x]) => x === m)?.[0] ?? ''; }
   /** Strangers in the seats nobody has a better claim to. */
   private seating() {
-    const s = this.s, m = s.marks('court'); if (this.room || !m['row1.L1']) return; this.plan(); s.early(...this.seats.keys()); const taken = new Set([...this.seats.values()]), spots: Spot[] = [];
+    const s = this.s, m = s.marks('court'); if (this.room || !m['row1.L1']) return; this.plan(); s.early(...this.seats.keys()); for (const id of this.seats.keys()) { const l = s.looks.get(id); if (l && seated(l) !== l) void commission(seated(l)).catch(() => {}); } const taken = new Set([...this.seats.values()]), spots: Spot[] = [];
     for (const [k, v] of Object.entries(m)) { if (taken.has(v)) continue; const r = /^row(\d)\.([LR])(\d)$/.exec(k); if (r) { if (+r[1] === 1 && +r[3] > 4) continue; spots.push({ at: v, sits: true, side: r[2] === 'L' ? 'state' : 'defence' }); } else if (/^press\d$/.test(k)) spots.push({ at: v, sits: false, side: 'press' }); }
     this.room = new Crowd(s.world, { id: `gavel-${this.c.id}`, spots: thin(spots, s.calm ? 30 : 45) }); void this.room.ready.catch((e) => console.error('Gavel: no crowd', e));
   }
@@ -52,7 +52,7 @@ export class Court {
   private full = () => this.room?.ready ?? Promise.resolve();
   /** Everybody where they belong. */
   private fill() {
-    const s = this.s; this.standing = false; this.risen.clear(); this.plan(); for (const id of this.seats.keys()) this.seat(id); const d = this.everyone('defendant')[0], who = d ? s.cast.everyone.get(d) : null; who?.feel('tense', 0.5);
+    const s = this.s; this.standing = false; this.risen.clear(); this.plan(); for (const id of this.seats.keys()) { /* a backpack comes off before its owner sits */ const l = s.looks.get(id); if (l && seated(l) !== l) { s.looks.set(id, seated(l)); s.cast.everyone.get(id)?.dispose(); s.cast.everyone.delete(id); } this.seat(id); } const d = this.everyone('defendant')[0], who = d ? s.cast.everyone.get(d) : null; who?.feel('tense', 0.5);
     this.seating(); if (this.room && s.here) this.room.into(s.here); this.props(); for (const k of ['doorL', 'doorR']) if (s.here?.parts[k]) s.here.parts[k].rotation.y = 0;
   }
   private props() { const s = this.s; this.arm?.into(null); this.stopArm?.(); this.stopArm = null; s.lay(...FOLDER, false); if (!s.here) return; this.base?.into(s.here).put(...BLOCK); const R = this.reach; this.gavel?.into(s.here).put(BLOCK[0] + 0.02, BLOCK[1] + R.rest, BLOCK[2] + R.reach + 0.12, 0.35); this.gavel?.lift(0); }
