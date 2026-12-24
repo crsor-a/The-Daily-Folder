@@ -3,7 +3,7 @@ import numpy as np
 from smooth import *
 from .shapes import *
 
-class Arch:
+class PointedArch:
     """The outline of a pointed opening. w: how wide. rise: how far the point stands above where the curve begins (.87 of the width is the classic one). y: the height where the curve begins.
     flat=True: the low, broad arch of the late Gothic, for fireplaces and ceilings."""
     def __init__(s, w, rise, y=0.0, flat=False): s.a, s.rise, s.y, s.flat = w / 2, rise, y, flat; s.c = (s.a ** 2 - rise ** 2) / (2 * s.a); s.R = s.a - s.c
@@ -34,13 +34,13 @@ def _reveal(f, a, A, y0, deep, orders, step, trim, hood):
 def pointed_window(s, f, a, w, h, sill=.5, rise=None, trim='hearsaySmooth', post='smoothBronze', deep=None, orders=3, step=.05, hood=.09, lancets=2, bars=(1.0, 2.0), glass=True, day=True, back=.1):
     """A tall pointed window in a wall made by room(). a: its middle. h: from the sill to the point. lancets: 2 splits it with one thin post into two pointed halves; 1 leaves it whole. bars: heights of the crossbars above the sill.
     The glass, daylight and the shape of the sun it lets in are taken care of. The wall should be .35 thick or more."""
-    deep = f.thick if deep is None else deep; rise = w * .87 if rise is None else rise; y0 = f.y0 + sill; y1 = y0 + h; A = Arch(w, rise, y1 - rise); a0, a1 = a - w / 2, a + w / 2; g = -deep + back
+    deep = f.thick if deep is None else deep; rise = w * .87 if rise is None else rise; y0 = f.y0 + sill; y1 = y0 + h; A = PointedArch(w, rise, y1 - rise); a0, a1 = a - w / 2, a + w / 2; g = -deep + back
     _reveal(f, a, A, y0, deep, orders, step, trim, hood); W = w / 2 + orders * step + hood + .04; f.box(a - W, a + W, y0 - .07, y0, -deep, .1, trim)
     P = lambda x, y: f.pt(a + x, y, g); T = lambda pts, q=.013: s.smooth(post, pipe(pts, q, 8, .12)); e = w / 2 - .04
     T([P(x * .985, y) for x, y in [(-w / 2, y0 + .015), *A.points(14, -.012), (w / 2, y0 + .015)]] + [P(-w / 2, y0 + .015)], .026)
     if lancets == 2:
         T([P(0, y0 + .04), P(0, A.y)], .018); r = rise / 2 * .98; k = A.y + rise * .63; c = np.linspace(0, 2 * np.pi, 25)
-        for q in (-1, 1): T([P(q * w / 4 + x * .97, y) for x, y in Arch(w / 2, r, A.y).points(9)], .015)
+        for q in (-1, 1): T([P(q * w / 4 + x * .97, y) for x, y in PointedArch(w / 2, r, A.y).points(9)], .015)
         T([P(w * .115 * np.cos(u), k + w * .115 * np.sin(u)) for u in c], .013)
     for b in bars: T([P(-e, y0 + b), P(e, y0 + b)], .011)
     f.cuts.append((a0, a1, y0, y1)); n = 14; X = np.linspace(0, w / 2, n + 1)
@@ -49,13 +49,14 @@ def pointed_window(s, f, a, w, h, sill=.5, rise=None, trim='hearsaySmooth', post
         for e in (-1, 1): c = [f.pt(a + e * p, t, -.04), f.pt(a + e * q, y1, -deep)]; s.shade(np.min(c, 0), np.max(c, 0))
     if glass: s.window(w - .04, h - .04, f.pt(a, (y0 + y1) / 2, g - .008), f.turn, bay=w / lancets)
     if day:
-        s.daylight(f.pt(a, (y0 + A.y) / 2, -deep - .02), f.out(), w, A.y - y0); H = np.linspace(A.y, y1, 5)
-        for p, q in zip(H, H[1:]): x = np.linspace(0, w / 2, 200); k = float(x[A.top(x) >= (p + q) / 2].max()) * 2; s.daylight(f.pt(a, (p + q) / 2, -deep - .02), f.out(), k, float(q - p))
+        sky = lambda y, wide, tall: s.daylight(f.pt(a, y, -deep - .02), f.out(), *((tall, wide) if f.axis == 'x' else (wide, tall)))     # a lamp aimed along x lies on its side: its first size is its height
+        sky((y0 + A.y) / 2, w, A.y - y0); H = np.linspace(A.y, y1, 5)
+        for p, q in zip(H, H[1:]): x = np.linspace(0, w / 2, 200); k = float(x[A.top(x) >= (p + q) / 2].max()) * 2; sky((p + q) / 2, k, float(q - p))
     return A
 
 def pointed_doorway(s, f, a, w=1.2, h=3.0, rise=None, trim='hearsaySmooth', orders=3, step=.05, hood=.09, beyond='dark'):
-    """A pointed opening for a door. Returns its Arch, for pointed_door(). beyond=None: the wall is open behind it, and what's there is yours to build."""
-    rise = w * .87 if rise is None else rise; A = Arch(w, rise, f.y0 + h - rise); _reveal(f, a, A, f.y0, f.thick, orders, step, trim, hood); W = w / 2 + .02
+    """A pointed opening for a door. Returns its PointedArch, for pointed_door(). beyond=None: the wall is open behind it, and what's there is yours to build."""
+    rise = w * .87 if rise is None else rise; A = PointedArch(w, rise, f.y0 + h - rise); _reveal(f, a, A, f.y0, f.thick, orders, step, trim, hood); W = w / 2 + .02
     if beyond: f.box(a - W, a + W, f.y0, f.y0 + h + .02, -f.thick, -f.thick + .02, beyond)
     else: f.cuts.append((a - w / 2, a + w / 2, f.y0, f.y0 + h))
     return A
@@ -63,7 +64,7 @@ def pointed_doorway(s, f, a, w=1.2, h=3.0, rise=None, trim='hearsaySmooth', orde
 def pointed_door(s, f, a, A, hinge=1, back=-.3, open_=0, mat='walnut', metal='brass', handle='smoothBrass', part='', leaves=3, b=.01, thick=.06):
     """The leaf that fills a pointed doorway: tall flat boards with a thin metal line between them. hinge: which end it hangs from, along the wall. open_: degrees, into the room. Its origin is its hinge."""
     w = 2 * A.a - .02; turn = f.turn; o = f.pt(a + hinge * w / 2, f.y0 + .005, back); right = 1 if turn in (0, -90) else -1; q = -hinge * right; h = A.y + A.rise - f.y0 - .015; lo, hi = sorted((0, q * w))
-    v = s.vol((lo, 0, -thick / 2), (hi, h, thick / 2 + .02), b, turn=turn - q * open_, at=o, part=part, bottom=True); B = Arch(w, A.rise - .01, A.y - f.y0 - .005); L = lambda t: (lambda x, y, z: t(x - q * w / 2, y)); all_ = ((lo, 0, -thick / 2), (hi, h, thick / 2))
+    v = s.vol((lo, 0, -thick / 2), (hi, h, thick / 2 + .02), b, turn=turn - q * open_, at=o, part=part, bottom=True); B = PointedArch(w, A.rise - .01, A.y - f.y0 - .005); L = lambda t: (lambda x, y, z: t(x - q * w / 2, y)); all_ = ((lo, 0, -thick / 2), (hi, h, thick / 2))
     v.fn(*all_, L(lambda x, y: B.within(x, y)), mat); e = .1; z0, z1 = thick / 2 - .01, thick / 2
     for c, d in ((z0, z1), (-z1, -z0)):
         v.fn((lo, 0, c), (hi, h, d), L(lambda x, y: B.within(x, y, -e) & (y > .22) & ~(B.within(x, y, -e - .01) & (y > .23))), metal)
@@ -73,7 +74,7 @@ def pointed_door(s, f, a, A, hinge=1, back=-.3, open_=0, mat='walnut', metal='br
     for z in (-1, 1): m += [bar(P(hx, .92, z * (z1 + .055)), P(hx, 1.42, z * (z1 + .055)), .011, seg=14)] + [bar(P(hx, y, z * (z1 + .002)), P(hx, y, z * (z1 + .055)), .008, seg=10, each=.02) for y in (.98, 1.36)]
     s.smooth(handle, join(m), part=part); return o
 
-def shafts(s, at, turn=0, h=3.3, r=.12, mat='hearsaySmooth', b=.01, foot=.42, cap=.2, light=.04):
+def pier_shafts(s, at, turn=0, h=3.3, r=.12, mat='hearsaySmooth', b=.01, foot=.42, cap=.2, light=.04):
     """A cluster of three slim columns against a wall, on one foot and under one plain capital. Its back goes to the wall; faces +z before turning. h: to the top of the capital."""
     w = r * 2.1 + .06; d = r * 2.2; v = s.vol((-w - .06, 0, 0), (w + .06, h, d + .1), b, turn=turn, at=at, soft=.03, light=light)
     v.box((-w - .02, 0, 0), (w + .02, foot - .08, d + .04), mat); v.box((-w - .04, 0, 0), (w + .04, .14, d + .06), mat); v.box((-w, foot - .08, 0), (w, foot - .03, d + .02), mat); v.box((-w + .02, 0, 0), (w - .02, h - cap, .06), mat)
@@ -84,7 +85,7 @@ def shafts(s, at, turn=0, h=3.3, r=.12, mat='hearsaySmooth', b=.01, foot=.42, ca
 def ceiling_arch(s, x0, x1, z, y, top, rise=None, wide=.26, mat='hearsaySmooth', b=.01):
     """A low pointed arch across a room from x0 to x1, solid up to the ceiling at `top`. y: where it springs from, on top of the capitals. In two steps, the lower one thinner."""
     rise = top - y - .12 if rise is None else rise; w = x1 - x0; c = (x0 + x1) / 2; v = s.vol((x0, y, z - wide / 2), (x1, top + .04, z + wide / 2), b, bottom=True, soft=.05, light=.08)
-    A = Arch(w - .5, rise, y, flat=True); B = Arch(w - .74, rise - .12, y, flat=True)
+    A = PointedArch(w - .5, rise, y, flat=True); B = PointedArch(w - .74, rise - .12, y, flat=True)
     v.fn((x0, y, z - wide / 2), (x1, top + .04, z + wide / 2), lambda x, yy, zz: ~A.within(x - c, yy), mat); v.fn((x0, y, z - wide * .27), (x1, top + .04, z + wide * .27), lambda x, yy, zz: ~B.within(x - c, yy), mat); return v
 
 def law_library(s, at, turn=0, w=2.2, h=4.4, d=.36, columns=3, low=.86, gap=.36, mat='walnut', metal='brass', sets=('cognacLeather', 'paintedGreen', 'blackLeather'), title=('bone', 'paintedRed', 'brass'), seed=1, full=.93, b=.01, open_=()):
