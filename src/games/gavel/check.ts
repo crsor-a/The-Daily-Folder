@@ -1,6 +1,6 @@
 // Is a case any good? Two lists come out: what must be fixed (a case with any of these never reaches a player), and what's worth a second look.
 // The game runs the first list too, in the browser, so nothing in here may need Node or draw anything. What people look like is checked in tools/case/looks.ts: a typo there costs a hat, never the day.
-import { FEELINGS, GESTURES, THINGS } from '../../people/acting';
+import { FEELINGS, GESTURES, THINGS } from '../../people/directions';
 import { regular } from './cast';
 import { actionId, JUDGE, LIFE, person, said, yearsOf, type Action, type GavelCase, type Line, type Moment, type Talk } from './data';
 

@@ -52,6 +52,9 @@
 .gv .gv-exhibit { display: inline-block; margin-bottom: 9px; padding: 3px 10px 0; background: var(--ink); color: #fff; font-family: var(--type); font-size: 15px; } .gv-sheet.is-scene header { padding-right: 118px; } .gv-sheet.is-scene .gv-stamp { right: -6px; top: 0; }
 .gv-sheet > footer { margin-top: 20px; font-size: 14.5px; color: var(--faint); } 
 .gv .gv-sheet > .gv-signed + .gv-btn { margin-top: 26px; } .gv .gv-sheet > .gv-signed { font-family: var(--say); font-style: italic; font-size: 22px; color: var(--ink); }
+/* long pages: the typing gets a little smaller, never the paper longer */
+.gv .gv-page.is-tight .gv-script { gap: 5px; font-size: 16.5px; line-height: 1.27; } .gv .gv-page.is-tight .gv-sheet > p:not(.gv-small) { font-size: 17px; line-height: 1.34; } .gv .gv-page.is-tight .gv-sheet header { margin-bottom: 12px; } .gv .gv-page.is-tight .gv-sheet > footer { margin-top: 12px; }
+.gv .gv-page.is-tighter .gv-script { gap: 4px; font-size: 15.5px; line-height: 1.22; } .gv .gv-page.is-tighter .gv-sheet > p:not(.gv-small) { font-size: 16px; line-height: 1.3; }
 .gv .gv-script { display: grid; gap: 7px; font-family: var(--type); font-size: 17.5px; line-height: 1.33; } .gv-script > div { display: grid; grid-template-columns: 106px 1fr; } .gv .gv-script dt { font-weight: 700; } .gv .gv-script dd { text-wrap: pretty; }
 .gv-turn { margin-top: 26px; } .gv .gv-turn p { margin-bottom: 14px; font-size: 16px; color: var(--faint); }
 .gv-empty { display: grid; align-content: center; gap: 6px; height: 100%; padding: 0 30px; text-align: center; } .gv .gv-empty p:first-child { font-family: var(--head); font-size: 34px; font-weight: 700; } .gv .gv-empty p { color: var(--faint); text-wrap: balance; }

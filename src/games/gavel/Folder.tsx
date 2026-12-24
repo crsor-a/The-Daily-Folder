@@ -1,6 +1,6 @@
 // The manila folder: real type on real paper. Every page the judge ever reads is here. It's laid over the folder on the desk (scene/stage.ts), and multiplied into it, so the ink takes the paper's own light.
 // Always 1180 × 730 of its own pixels, so its layout never depends on the window. Words only: there are no pictures in a case.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ACTIONS, actionId, person, type Action, type GavelCase, type Line } from './data';
 import { sections, type Sheet } from './pages';
 import { complete, tick, type GavelRecord } from './logic';
@@ -34,7 +34,11 @@ function Page({ c, s }: { c: GavelCase; s: Sheet }) {
 
 export function Folder(o: FolderProps) {
   const { c, r, leaf, clock, live, page } = o, all = useMemo(() => sections(c, r.cut ?? 0), [c, r.cut]), sheet = all.flatMap((s) => s.sheets).find((s) => s.id === page), right = useRef<HTMLDivElement>(null), defendant = c.people.find((p) => p.role === 'defendant')!;
-  useEffect(() => { right.current?.scrollTo({ top: 0 }); }, [page, leaf]);
+  // A long page is typed a little smaller, so that nobody has to scroll with the clock running
+  useLayoutEffect(() => {
+    const e = right.current; if (!e) return; const fit = () => { e.classList.remove('is-tight', 'is-tighter'); for (const k of ['is-tight', 'is-tighter']) if (e.scrollHeight > e.clientHeight + 1) e.classList.add(k); };
+    e.scrollTo({ top: 0 }); fit(); let on = true; void document.fonts.ready.then(() => on && fit()); return () => { on = false; };
+  }, [page, leaf, sheet]);
   const Clock = ({ of }: { of: string }) => <div className={`gv-clock${parseInt(clock) === 0 ? ' is-short' : ''}`} role="timer" aria-label={`${clock} left`}><b>{clock}</b><span>{of}</span></div>;
   let L: ReactNode = null, R: ReactNode = null;
 

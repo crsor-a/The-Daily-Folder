@@ -1,7 +1,7 @@
 // Reads a case written as plain text (docs/writing-a-case.md) and turns it into what the game plays.
 // Forgiving about how it's typed: blank lines, capitals, straight or curly quotes, the order of the parts. Never about what it means: anything it doesn't understand is a sentence with a line number.
 // Nothing in here needs Node, so a page can read a .case file by itself.
-import { FEELINGS, GESTURES, THINGS, type Feeling, type Gesture, type Thing } from '../../src/people/acting';
+import { FEELINGS, GESTURES, THINGS, type Feeling, type Gesture, type Thing } from '../../src/people/directions';
 import { REGULARS } from '../../src/games/gavel/cast';
 import { JUDGE, type Action, type Beat, type Charge, type Evidence, type GavelCase, type GavelPerson, type Line, type Moment, type Paper, type Referral, type Role, type Side, type Talk, type Worth } from '../../src/games/gavel/data';
 

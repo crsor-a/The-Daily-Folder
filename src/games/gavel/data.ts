@@ -1,6 +1,6 @@
 // A case, as it appears in a day file under `games.gavel`. Nobody writes this by hand: it's made from a plain text file (docs/writing-a-case.md) by tools/case.
 // Words only. There are no pictures in a case, and nothing on screen may ever say what `truth`, `just`, `worth` or `proves` say.
-import type { Feeling, Gesture, Thing } from '../../people/acting';
+import type { Feeling, Gesture, Thing } from '../../people/directions';
 
 /** The person playing. Never named, never described. */
 export const JUDGE = 'judge';

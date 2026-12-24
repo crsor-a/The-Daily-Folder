@@ -7,7 +7,7 @@ import { regular, REGULARS } from '../src/games/gavel/cast';
 import { advice, closeness, faults, folder, LIMITS, reviewGavel, rulings, told, total, validateGavel } from '../src/games/gavel/check';
 import { said, type GavelCase, type GavelPerson } from '../src/games/gavel/data';
 import { dress, own, seedOf } from '../src/games/gavel/dress';
-import { DOINGS, FEELINGS, GESTURES, THINGS } from '../src/people/acting';
+import { DOINGS, FEELINGS, GESTURES, THINGS } from '../src/people/directions';
 import { party } from '../src/people/stylist';
 import { sift } from '../src/people/words';
 import { across } from '../tools/case/across';
@@ -80,7 +80,7 @@ describe('what the check refuses', () => {
   it('agrees with the plan about points', () => { const score = (y: number) => Math.round(50 + closeness(y, 14)); expect([14, 9, 30, 42].map(score)).toEqual([100, 86, 75, 64]); });
   it('knows every way of ticking the charges', () => { const r = rulings(GOOD); expect(r).toHaveLength(3 * 2 ** 4 - 1); expect(r.some((x) => x.ids.includes(GOOD.charges[0].id) && x.ids.includes(GOOD.charges[1].id))).toBe(false); expect(Math.max(...r.map((x) => x.years))).toBe(total(GOOD.charges) - 6); });
   it('counts a word once, and a visit and what it leaves as one place', () => { expect(folder(GOOD).reduce((t, x) => t + x.words, 0)).toBeGreaterThan(LIMITS.folder[0]); const c = structuredClone(GOOD); c.interruptions[0].proves = ['seat']; c.interruptions[0].leaves = { title: 'A note', text: ['A note.'], proves: ['seat'] }; expect(told(c).seat.filter((x) => x.at === 'interruptions.0')).toHaveLength(1); });
-  it('never needs Node or a graphics card: the game runs it too', () => { for (const f of ['src/games/gavel/check.ts', 'src/games/gavel/cast.ts', 'src/games/gavel/data.ts', 'src/people/acting.ts', 'tools/case/parse.ts']) for (const [, from] of read(f).matchAll(/^import (?!type)[^;]*from '([^']+)'/gm)) expect(from, f).toMatch(/\/(acting|cast|data)$/); });
+  it('never needs Node or a graphics card: the game runs it too', () => { for (const f of ['src/games/gavel/check.ts', 'src/games/gavel/cast.ts', 'src/games/gavel/data.ts', 'src/people/directions.ts', 'tools/case/parse.ts']) for (const [, from] of read(f).matchAll(/^import (?!type)[^;]*from '([^']+)'/gm)) expect(from, f).toMatch(/\/(acting|cast|data|directions)$/); });
 });
 
 describe('what the check advises', () => {
