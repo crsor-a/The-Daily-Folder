@@ -20,3 +20,7 @@ The owner asked for judgement calls to be made without stopping to ask, and writ
 - **Lawyers walk round their table.** The old route went through its corner. The nearest chair goes past the end; the others go behind their neighbours.
 - **After the defence's own witness you look at the state's table,** not the defendant. It's the side that was hurt, and it keeps the empty stand and the witness's own seat out of the picture while they go back.
 - **Coming back to the game during the night, the great hall's crowd is made before the courtroom's.** Otherwise you waited in the dark for people you couldn't see yet. That wait is now 12 seconds at most.
+- **The last word waits until the lawyer is back in their chair.** Their back used to cross the picture just as the defendant stood up.
+- **The witness's close-up follows how tall they are.** It was framed for one person, and cut the heads off taller ones.
+- **Everyone with a name on the winning side claps.** One in four used to do nothing, and in Pym's case that was the defendant's own daughter.
+- **At the end, passers-by leave by the sides of the steps or over the road.** They used to walk through the picture of the two people holding each other.
