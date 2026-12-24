@@ -14,7 +14,7 @@ export class Finish {
   scene: THREE.WebGLRenderTarget; prev: THREE.WebGLRenderTarget | null = null;
   readonly ao = [picture(1, 1, { type: THREE.UnsignedByteType, format: THREE.RedFormat }), picture(1, 1, { type: THREE.UnsignedByteType, format: THREE.RedFormat })];
   private shaft = picture(1, 1, HDR); private mips: THREE.WebGLRenderTarget[] = []; private p: Record<string, Pass> = {}; private w = 1; private h = 1;
-  readonly local: Uniforms = { uDepth: { value: null }, uFrom: { value: null }, uTexel: { value: new THREE.Vector2() }, uBloom: { value: null }, uShaft: { value: null }, uKeyShadow: { value: null }, uKeyShadowM: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() }, uShafts: { value: 0 }, uFade: { value: 0 }, uFrame: { value: 0 } };
+  readonly local: Uniforms = { uDepth: { value: null }, uFrom: { value: null }, uTexel: { value: new THREE.Vector2() }, uBloom: { value: null }, uShaft: { value: null }, uKeyShadow: { value: null }, uKeyShadowM: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() }, uShafts: { value: 0 }, uFade: { value: 0 }, uFrame: { value: 0 }, uHeld: { value: null }, uHold: { value: 0 } };
   constructor(readonly gl: THREE.WebGLRenderer, readonly U: Uniforms, private samples: number, private double: boolean) {
     this.scene = this.target(1, 1); if (double) this.prev = this.target(1, 1);
     const u = { ...U, ...this.local }, P = this.p;
@@ -36,7 +36,7 @@ export class Finish {
       void main() { outColor = vec4((g(0., 0.) * 4. + (g(-1., 0.) + g(1., 0.) + g(0., -1.) + g(0., 1.)) * 2. + g(-1., -1.) + g(1., -1.) + g(-1., 1.) + g(1., 1.)) / 16., uFade); }`, u, { blending: THREE.NormalBlending });
     P.up.material.transparent = true;
     P.last = new Pass(gl, `${NOISE}${AMBIENT}${DEPTH}` + /* glsl */`
-      uniform sampler2D uFrom, uBloom, uShaft; uniform mat4 uViewInv; uniform vec3 uKeyDir, uKeyE, uSunDir, uWB; uniform float uTime, uKeyVis, uRainbow, uHeat, uDusk, uShafts, uFrame, uDustV; uniform vec4 uFog;
+      uniform sampler2D uFrom, uBloom, uShaft; uniform mat4 uViewInv; uniform vec3 uKeyDir, uKeyE, uSunDir, uWB; uniform float uTime, uKeyVis, uRainbow, uHeat, uDusk, uShafts, uFrame, uDustV, uHold; uniform sampler2D uHeld; uniform vec4 uFog;
       vec3 bow(float a) { vec3 c = vec3(0.); vec3 r1 = vec3(42.3, 41.5, 40.7), r2 = vec3(50.4, 51.7, 53.); c += exp(-pow((a - r1) / vec3(.52, .5, .55), vec3(2.))) + .3 * exp(-pow((a - r2) / vec3(.9, .85, .9), vec3(2.))); c += .13 * smoothstep(41.5, 34., a) * smoothstep(0., 30., a); return c - .1 * smoothstep(42.6, 44., a) * smoothstep(50.5, 48.5, a); }
       vec3 agx(vec3 c) {
         c = mat3(.842479062253094, .0423282422610123, .0423756549057051, .0784335999999992, .878468636469772, .0784336, .0792237451477643, .0791661274605434, .879142973793104) * c;
@@ -55,7 +55,7 @@ export class Finish {
         vec2 q = vUv - .5; c *= 1. - dot(q, q) * .42;
         c = agx(c);
         float n = h12(gl_FragCoord.xy + fract(uFrame * .618) * 311.) + h12(gl_FragCoord.yx + fract(uFrame * .381) * 173.) - 1.; c += n * (.0035 + .012 * uDusk + .006 * (1. - lum(c)));
-        outColor = vec4(c, 1.);
+        outColor = vec4(uHold > 0. ? mix(c, texture(uHeld, vUv).rgb, uHold) : c, 1.);
       }`, u, { name: 'final' });
   }
   private target(w: number, h: number) {
@@ -65,6 +65,13 @@ export class Finish {
     this.w = w; this.h = h; this.scene.setSize(w, h); this.prev?.setSize(w, h); const hw = Math.ceil(w / 2), hh = Math.ceil(h / 2); for (const t of this.ao) t.setSize(hw, hh); this.shaft.setSize(hw, hh);
     for (const m of this.mips) m.dispose(); this.mips = []; let a = hw, b = hh; for (let i = 0; i < 6 && Math.min(a, b) > 5; i++) { this.mips.push(picture(a, b, HDR)); a = Math.ceil(a / 2); b = Math.ceil(b / 2); }
   }
+  /** Keeps the picture that is on screen, so the next ones can fade up through it: `fade` 1 is all old, 0 all new. */
+  hold() {
+    if (!this.p.last || !this.local.uFrom.value) return; const [a, b] = this.held, t = a && this.local.uHeld.value === a.texture ? (this.held[1] = b ?? picture(this.w, this.h, { type: THREE.UnsignedByteType })) : (this.held[0] = a ?? picture(this.w, this.h, { type: THREE.UnsignedByteType }));
+    if (t.width !== this.w || t.height !== this.h) t.setSize(this.w, this.h); this.p.last.run(t); this.local.uHeld.value = t.texture; this.fade = 1;
+  }
+  private held: (THREE.WebGLRenderTarget | undefined)[] = [];
+  set fade(k: number) { this.local.uHold.value = k; }
   swap() { if (this.prev) [this.scene, this.prev] = [this.prev, this.scene]; }
   run(out: THREE.WebGLRenderTarget | null, o: { ao: boolean; shafts: boolean; shadow: THREE.DepthTexture | null }) {
     const L = this.local, P = this.p; L.uDepth.value = this.scene.depthTexture; L.uFrame.value = (L.uFrame.value + 1) % 1024;
@@ -74,5 +81,5 @@ export class Finish {
     for (let i = this.mips.length - 1; i > 0; i--) { L.uFrom.value = this.mips[i].texture; L.uTexel.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); L.uFade.value = 0.62; P.up.run(this.mips[i - 1]); }
     L.uBloom.value = this.mips[0].texture; L.uFrom.value = this.scene.texture; P.last.run(out);
   }
-  dispose() { for (const p of Object.values(this.p)) p.dispose(); for (const t of [this.scene, this.prev, ...this.ao, this.shaft, ...this.mips]) { t?.depthTexture?.dispose(); t?.dispose(); } }
+  dispose() { for (const p of Object.values(this.p)) p.dispose(); for (const t of [this.scene, this.prev, ...this.held, ...this.ao, this.shaft, ...this.mips]) { t?.depthTexture?.dispose(); t?.dispose(); } }
 }
