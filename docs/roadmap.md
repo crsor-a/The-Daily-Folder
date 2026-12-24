@@ -137,6 +137,10 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 
 **Goal:** the massive test of everything, after development is finished. No new features; only fixes and tuning.
 
+**Found while testing Gavel, not fixed yet**
+- **Crawford's minute** has the gap Gavel's clock had: by its code it only stops for clicks outside, `blur` and minimising, so switching windows by keyboard leaves it running. The `front` prop ([building-games.md](building-games.md)) fixes it in a few lines. Read in the code, not tried.
+- **At 1024×700 on Fruit X**, a full-size game window's bottom edge slides a few pixels behind the Dock. Nothing you can press is covered in Gavel.
+
 **What gets tested**
 
 | Area | Ease of use | Difficulty | Bugs |
