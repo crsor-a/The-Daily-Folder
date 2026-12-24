@@ -91,6 +91,7 @@ It reads the weather line and the seed once, when it opens. A game left open pas
 | `daylight(direction)` | The sky's and the sun's light on something facing that way, in lux |
 | `evening` | 0–1: how far on the lamps that come on at dusk are |
 | `perLux` | What one lux looks like at the camera's exposure right now |
+| `lampTone` | Multiply the colour of anything lit up outdoors by this (`uLampTone` in a shader). It undoes the camera's white balance, which would turn orange lamps olive at dusk. The Fine Voxel Engine and `world.lamp` do it for you |
 | `flash` | How strongly lightning is lighting things right now (0–1), and from where |
 | `shader({ … })` | A shader of your own that sits in the same air and can read the sky's light |
 | `exposure` | Nudges brightness, in stops |

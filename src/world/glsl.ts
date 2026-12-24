@@ -116,6 +116,7 @@ export const AIR = /* glsl */`
 #ifndef WX_AIR
 #define WX_AIR
 #define WX_LAMPS 4
+uniform vec3 uLampTone;   // lamplight times this looks the same at dusk as it does at night, whatever the camera's white balance is doing
 uniform vec4 uFog;        // per metre at the ground, height scale m, ground level y, patchiness
 uniform vec3 uHazeB;      // per metre, by colour
 uniform float uGrey;      // how much the cloud layer replaces the clear sky's colour

@@ -117,6 +117,7 @@ export class Place {
       const l = r.lamps[n], d = this.dials[n]; if (h.like === 'candle') { const b = calm ? 1 : breath(t, h.phase, s); l.level = d * b; if (first) { this.warm.value = d * b; first = false; } }
       else if (h.like === 'fire') { l.level = d * (calm ? 1 : flicker(t)); this.fires.forEach((f) => { f.level.value = d; f.group.visible = d > 0.01; }); } else if (h.like === 'flash') l.level = d * w.flash.level; else if (h.like === 'dusk') l.level = d * w.evening; else if (h.like === 'broken') l.level = d * (calm ? 1 : stutter(t, h.phase)); else if (h.like === 'steady') l.level = d;
       else if (h.like === 'day') { const c = this.sky(); const k = Math.max(luma(c), 1e-9); l.level = (d * k) / 1000; l.colour.setRGB(c.x / k, c.y / k, c.z / k); }
+      if (this.kind === 'open' && h.like !== 'day') { const q = w.lampTone; l.colour.setRGB(h.colour[0] * q.x, h.colour[1] * q.y, h.colour[2] * q.z); }
     }
     for (const [n, f] of Object.entries(r.flames)) { const h = this.how[n], d = this.dials[n] ?? 1; f.visible = d > 0.01; (f.material as THREE.MeshBasicMaterial).color.copy(FLAME).multiplyScalar(calm ? 1 : breath(t, h?.phase ?? 1.3, s)); }
     if (this.kind === 'open') { U.uLampK.value = w.perLux * this.dim; U.uGlowK.value = this.glows() * this.dim; } else { this.adapt(dt); U.uRoomK.value = this.k * this.dim; }
