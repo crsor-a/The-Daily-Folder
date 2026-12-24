@@ -46,7 +46,9 @@ for a, c in ((N - .6, N - .04), (S + .04, S + .3)):
     for p, r in zip(H, H[1:]): y = float(np.interp(r, [k[0] for k in PTS[::-1]], [k[1] for k in PTS[::-1]])); [s.shade((min(w * p, w * r), 0, a), (max(w * p, w * r), y, c)) for w in (-1, 1)]
 
 # ——— two lines of lamplight, for dark days: under the bench, and along the top of the solid wall ———
-strip(s, (3.6, .345, -6.3), (3.6, .345, 1.0), 420, 5000); strip(s, (X - .03, E - .035, N + .1), (X - .03, E - .035, S - .1), 1300, 5000, w=.03)
+strip(s, (3.6, .345, -6.3), (3.6, .345, 1.0), 700, 3600); strip(s, (X - .03, E - .035, N + .1), (X - .03, E - .035, S - .1), 2400, 3600, w=.03)
+# and one over the table, hung from the middle rib, so that after dark nobody's face is in shadow
+strip(s, (-1.7, 2.55, -1.25), (1.7, 2.55, -1.25), 3600, 3600, w=.02); h = s.vol((-1.72, 2.56, -1.27), (1.72, 2.6, -1.23), .01, light=.05, bottom=True); h.fill(STEEL); s.smooth('smoothBlack', join([bar((q * 1.5, 2.6, -1.25), (q * 1.5, float(np.interp(1.5, [p[0] for p in PTS[::-1]], [p[1] for p in PTS[::-1]])) - .03, -1.25), .003, seg=6) for q in (-1, 1)]))
 
 # ——— the table: long, pale, and nothing on it you could hide behind ———
 TY = .74; t = s.vol((-2.3, 0, -1.65), (2.3, TY, -.75), .01, light=.03, bottom=True); t.box((-2.3, TY - .05, -1.65), (2.3, TY, -.75), 'paleTable'); [t.box((q * 1.5 - .04, 0, -1.55), (q * 1.5 + .04, TY - .05, -.85), 'paleTable') for q in (-1, 1)]; t.box((-1.46, .3, -1.22), (1.46, .36, -1.18), STEEL)
