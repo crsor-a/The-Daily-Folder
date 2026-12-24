@@ -21,7 +21,9 @@ export interface GavelPerson {
   /** Defendant only: not in custody, so an interview happens in the Glass Room and there are no handcuffs. */
   bail?: true;
 }
-export interface Line { /** 'judge', or somebody's id. */ who: string; text: string; feel?: Feeling; act?: Gesture; /** The same breath going on, after something changes in them. */ then?: { text: string; feel?: Feeling; act?: Gesture }[] }
+export interface Moment { text: string; feel?: Feeling; act?: Gesture }
+/** Something said. then: the rest of the same line, after the face or the hands change partway through. The player reads it as one line, so use said(). */
+export interface Line extends Moment { /** 'judge', or somebody's id. */ who: string; then?: Moment[] }
 /** A page of plain words. proves: the ids of facts it gives away. For the checks only. */
 export interface Paper { title: string; text: string[]; proves?: string[] }
 /** by: the investigator who wrote the description. */
@@ -30,7 +32,7 @@ export interface Evidence extends Paper { id: string; by: string }
 export interface Talk { who: string; asks: string; lines: Line[]; proves?: string[] }
 export interface Report { by: string; leans: 'guilty' | 'innocent' | 'unsure'; text: string[]; proves?: string[] }
 export interface Appeal { by: string; side: Side; text: string[]; proves?: string[] }
-export interface Interruption { /** Seconds left on the clock when the door opens. */ at: number; who: string; lines: Line[]; /** What they're holding when they come in. */ carries?: Thing; /** What they drop on the desk. It goes under Interruptions. */ leaves?: Paper; proves?: string[] }
+export interface Interruption { /** Seconds left on the clock when the door opens. */ at: number; who: string; /** What's in their hands as they come in. */ carries?: Thing; lines: Line[]; /** What they drop on the desk. It goes under Interruptions. */ leaves?: Paper; proves?: string[] }
 export type Worth = 'revealing' | 'useful' | 'thin';
 /** One thing that can be queued. Everybody who can be interviewed has one, and so has every piece of evidence. */
 export type Action =
@@ -64,6 +66,8 @@ export const CLOCK = 5 * 60, QUEUE = 30, ACTIONS = 3;
 /** Life counts as this many years when sentences are compared. */
 export const LIFE = 60;
 export const yearsOf = (c: Charge) => (c.years === 'life' ? LIFE : c.years);
+/** A whole line as it's read, however many moments it's acted in. */
+export const said = (l: Line) => [l, ...(l.then ?? [])].map((m) => m.text).join(' ');
 export const person = (c: GavelCase, id: string) => c.people.find((p) => p.id === id);
 /** What identifies an action: "interview:nadia", "evidence:phone". */
 export const actionId = (a: Action) => `${a.kind}:${a.of}`;
