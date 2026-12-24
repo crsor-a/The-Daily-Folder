@@ -174,6 +174,8 @@ export class World {
   /** Where the main light is: the sun, or at night the moon. */
   get sunward(): THREE.Vector3 { return this.U.uKeyDir.value; }
   /** For a room with `sun`: how strongly sunlight shows on `sunny` materials, as a share of how it looks outside. */
+  /** How much of the sun (or moon, or a flash) gets past the clouds and hills, 0 to 1. */
+  get sunOut(): number { return this.U.uKeyVis.value; }
   set sunIn(k: number) { this.U.uSunIn.value = k; }
   /** How strongly lightning is lighting things right now, 0–1, and where from (degrees clockwise from −z). For a room's own window light. */
   get flash(): { level: number; bearing: number } { const s = this.lightning.current; return { level: s ? Math.min(1, this.lightning.level * (s.bolt ? 1 : 0.6) * (1.6 / (1 + s.km * 0.3))) : 0, bearing: s?.bearing ?? 0 }; }
