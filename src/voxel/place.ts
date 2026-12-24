@@ -26,6 +26,8 @@ export interface PlaceOptions {
   outside?: { code: string; uniforms?: Record<string, { value: unknown }> };
   /** The player asked for less movement: candles hold still. */
   calm?: boolean;
+  /** Draw it in pieces, leaving out whatever the camera can't see. The picture is the same; worth it for a big place. */
+  split?: boolean;
 }
 const V = (a: number[]) => new THREE.Vector3(a[0], a[1], a[2]), smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, luma = (v: THREE.Vector3) => v.x * 0.2126 + v.y * 0.7152 + v.z * 0.0722;
 /** Which way a sheet of glass faces the world outside. */
@@ -60,7 +62,7 @@ export class Place {
     // The thickness of the walls, for the sun's shadow only: what you see of a wall is a thin skin, and light would creep in where two of them meet
     if (h.shades?.length && (this.sunny || this.kind === 'open')) {
       const one = new THREE.BoxGeometry(), solid = new THREE.InstancedMesh(one, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: THREE.FrontSide }), h.shades.length), m = new THREE.Matrix4(), at = new THREE.Vector3(), size = new THREE.Vector3(), q = new THREE.Quaternion();
-      h.shades.forEach(([a, b], i) => solid.setMatrixAt(i, m.compose(at.set(a[0] + b[0], a[1] + b[1], a[2] + b[2]).multiplyScalar(0.5), q, size.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])))); solid.castShadow = true; solid.frustumCulled = false; solid.name = 'shades'; solid.userData.weather = false; g.add(solid);
+      h.shades.forEach(([a, b], i) => solid.setMatrixAt(i, m.compose(at.set(a[0] + b[0], a[1] + b[1], a[2] + b[2]).multiplyScalar(0.5), q, size.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])))); solid.castShadow = true; solid.frustumCulled = false; solid.name = 'shades'; solid.userData.weather = false; if (o.split) solid.userData.still = true; g.add(solid);
     }
     // Outdoors, the same bit of code that fills a window paints the far distance: a town, hills, the sea
     if (this.kind === 'open' && out) {
@@ -140,5 +142,5 @@ const day = { sky: new THREE.Vector3(), sun: new THREE.Vector3() };
 const pics = new Map<string, Promise<THREE.Texture>>();
 export async function loadPlace(world: World, o: PlaceOptions): Promise<Place> {
   const own = o.own as Blocks | undefined, url = o.pictures ? o.base + o.pictures : '', art = url ? await (pics.get(url) ?? pics.set(url, picture(url, true)).get(url)!) : undefined;
-  const { room, raw } = await loadRoom(world.gl, { base: o.base, name: o.name, own, pictures: art, pics: o.pics, look: (h) => (h.kind === 'open' ? { weather: true } : { sunny: h.groups.includes('day') }) }); const p = new Place(world, room, Room.clear(raw, own), o); world.add(p.group); return p;
+  const { room, raw } = await loadRoom(world.gl, { base: o.base, name: o.name, own, pictures: art, pics: o.pics, split: o.split, look: (h) => (h.kind === 'open' ? { weather: true } : { sunny: h.groups.includes('day') }) }); const p = new Place(world, room, Room.clear(raw, own), o); world.add(p.group); return p;
 }
