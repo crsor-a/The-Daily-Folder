@@ -42,14 +42,16 @@ async function snap(name) {
   else results.push([name, 'ok']);
 }
 // Crawford's picture is live 3D and never the same twice, so only what's laid over it is compared.
-// Gavel's picture is live 3D too, so only its pages and words are compared
+// Gavel's picture is live 3D too, so only its pages and words are compared. The paper under them is part of the picture, so they get a plain sheet instead
 const openGavel = async (open) => {
   await page.evaluate(async () => { const { useWM } = await import('/src/wm/wm.ts'), st = useWM.getState(); st.wins.filter((w) => /game-crawford$/.test(w.type)).forEach((w) => st.destroy(w.id)); });
   const was = page.url(); await page.evaluate(() => { const u = new window.URL(location.href); u.searchParams.set('quality', 'low'); history.replaceState(null, '', u); });
-  await page.addStyleTag({ content: '.gv .world canvas{visibility:hidden!important}' });
+  await page.addStyleTag({ content: '.gv .world canvas{visibility:hidden!important}.gv .gv-paper{mix-blend-mode:normal!important;background:var(--paper)!important}' });
   await open(); await page.waitForSelector('.gv-title .gv-press', { timeout: 180000 }); await page.waitForTimeout(600); await page.evaluate((u) => history.replaceState(null, '', u), was);
 };
 const gavelTo = (ui) => page.waitForFunction((k) => { if (document.querySelector(`.gv-on-${k}`)) return true; window.__stage?.skip(); return false; }, ui, { timeout: 180000, polling: 400 });
+// The hidden picture still draws, and can keep a slow computer too busy to take a screenshot. Hold it still first
+const holdGavel = () => page.evaluate(() => { window.__world?.pause(); });
 const openCrawford = async (open) => {
   const was = page.url(); await page.evaluate(() => { const u = new window.URL(location.href); u.searchParams.set('quality', 'low'); history.replaceState(null, '', u); });
   await open(); await page.waitForSelector('.cf-title', { timeout: 180000 }); await page.evaluate((u) => history.replaceState(null, '', u), was);
@@ -135,7 +137,7 @@ await openGavel(() => page.evaluate(async () => {
   (await import('/src/shells/fruitx/system/actions.ts')).openNode(t.id);
 }));
 await snap('27-gavel-title');
-await page.click('.gv-title .gv-press'); await gavelTo('folder'); await snap('28-gavel-cover');
+await page.click('.gv-title .gv-press'); await gavelTo('folder'); await holdGavel(); await snap('28-gavel-cover');
 await page.click('.gv-paper .gv-btn'); await page.waitForTimeout(150); await page.evaluate(() => { document.querySelectorAll('.gv-clock').forEach((e) => { e.style.visibility = 'hidden'; }); }); await snap('29-gavel-folder');
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 
@@ -208,7 +210,7 @@ await openGavel(() => page.evaluate(async () => {
   const t = childrenOf(useFS.getState().nodes, 'tasks').find((n) => n.name === 'Gavel.gvl');
   (await import('/src/shells/glasspanes/system/gpActions.ts')).gpOpenNode(t.id);
 }));
-await snap('gp-16g-gavel');
+await holdGavel(); await snap('gp-16g-gavel');
 await page.evaluate(async () => { const { useWM } = await import('/src/wm/wm.ts'); const st = useWM.getState(); st.wins.filter((w) => w.type === 'gp-game-sorts' || w.type === 'gp-game-chesser' || w.type === 'gp-game-autocomplete' || w.type === 'gp-game-pretenses' || w.type === 'gp-game-crawford' || w.type === 'gp-game-gavel' || (w.type === 'gp-explorer' && w.props.folder === 'games')).forEach((w) => st.destroy(w.id)); const tm = useWM.getState().wins.find((w) => w.type === 'gp-taskmgr'); if (tm) useWM.getState().focus(tm.id); });
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 await page.waitForTimeout(300);

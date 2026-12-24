@@ -51,9 +51,10 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 - Crawford's graphics memory is over the target by our estimate, people included. Measure it on a real graphics card before trimming anything.
 - **Gavel on a real computer:** nobody has run it on a real graphics card, or listened to its sounds. Check first: the night (traffic, city and lamps at once), the full courtroom, and that the gavel lands with the sound. Then Safari and Firefox.
 - **Gavel's download is 15.5 MB** before compression, right at the aim of 15. Ask before adding a place.
-- **Gavel's people, small things:** a sling hangs empty when its owner sits, backpacks stay on when seated, and there's a thin dark line under some V-necks. Heritage clothes should be looked at by people who wear them before launch.
+- **Gavel's people, small things:** a sling hangs empty (no named set gives anyone one), and strangers' clothes look blocky within five metres. Heritage clothes should be looked at by people who wear them before launch.
 - **Gavel's regulars** have habits that give them away, and most were invented while building ([list](writing-a-case.md)). The owner should read them before they become permanent *(suggested)*.
-- **Gavel needs cases.** Two exist, and a daily game eats one each time it's in the lineup. The automatic writing of them belongs to a later stage.
+- **Gavel needs cases.** Three exist (`voss`, `pym`, `jessop`), and a daily game eats one each time it's in the lineup. The automatic writing of them belongs to a later stage.
+- **Gavel's places, small things** *(suggested)*: the office bakes to 3.2 MB and the street to 4.6 MB, over the usual 2.5; dotted edges on sun patches up close; faint steps on car bonnets; and `src/voxel/outlook.ts` may have the dark outlines in fog that were fixed in `vantage.ts`. The old `window()` in `tools/voxel/kit/building.py` lays its panels sideways on east and west walls.
 - Crawford's reception: high up by the ceiling at both side walls (y 4.31, z −10.4), the plaster and the panel beside it share a face, so a thin strip could flicker. Nobody has seen it do so. Move one by half a block the next time that room is baked.
 
 **Done when:**

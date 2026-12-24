@@ -12,7 +12,7 @@ import { commission } from './studio';
 type Sky = { weather: boolean; sunny: boolean; lean: boolean };
 const skyOf = (p: Place): Sky => ({ weather: p.kind === 'open', sunny: p.kind === 'room' && p.room.head.groups.includes('day'), lean: !!p.split });
 /** Above this, light on people climbs slowly: right under a lamp a pale face would lose its features. */
-const BRIGHT = 1.35;
+const BRIGHT = 1.35, chest = new THREE.Vector3();
 export class Actor implements Body {
   readonly object = new THREE.Group(); readonly step: number; readonly pace: number; figure: Figure; private puppet: Puppet; private sky: Sky;
   private had = ''; private room: Place;
@@ -27,7 +27,7 @@ export class Actor implements Body {
   heldAt(out = new THREE.Matrix4()) { return out.multiplyMatrices(this.object.matrixWorld, this.puppet.held); }
   /** How big they are, for anybody who holds them. */
   get size() { const b = this.s.build; return { tall: this.s.height, front: b.front, back: b.back }; }
-  update(pose: Pose, light: THREE.Vector3[], dt: number, sky: THREE.Vector3) { const U = this.figure.U; U.uAir.value.forEach((v, i) => { const l = light[i], b = l.x * 0.3 + l.y * 0.6 + l.z * 0.1; v.copy(l).multiplyScalar(b > BRIGHT ? (BRIGHT + (b - BRIGHT) * 0.28) / b : 1); }); U.uHere.value.copy(sky); this.object.updateMatrixWorld(); this.puppet.update(pose, this.object, dt, U); if (this.puppet.lively) { this.figure.acting(true); const thing = this.puppet.has(pose), has = `${thing ?? ''}${pose.bound ? '+' : ''}`; if (has !== this.had) { this.had = has; this.figure.carry(this.room.room.U, thing, !!pose.bound); } } }
+  update(pose: Pose, light: THREE.Vector3[], dt: number, sky: THREE.Vector3) { const U = this.figure.U; U.uAir.value.forEach((v, i) => { const l = light[i], b = l.x * 0.3 + l.y * 0.6 + l.z * 0.1; v.copy(l).multiplyScalar(b > BRIGHT ? (BRIGHT + (b - BRIGHT) * 0.28) / b : 1); }); U.uHere.value.copy(sky); this.object.updateMatrixWorld(); if (this.sky.lean && this.sky.sunny) this.figure.sunlit(this.room.sunlit(chest.setFromMatrixPosition(this.object.matrixWorld).setY(chest.y + 0.9), 1.15)); this.puppet.update(pose, this.object, dt, U); if (this.puppet.lively) { this.figure.acting(true); const thing = this.puppet.has(pose), has = `${thing ?? ''}${pose.bound ? '+' : ''}`; if (has !== this.had) { this.had = has; this.figure.carry(this.room.room.U, thing, !!pose.bound); } } }
   dispose() { this.object.removeFromParent(); this.figure.dispose(); }
 }
 /** Someone ready to walk into a place. */

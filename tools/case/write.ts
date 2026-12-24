@@ -31,14 +31,14 @@ ___
 
 ## People
 // label, part: Name, age, who they are | what they look like
-// Say woman or man first, then four to eight things with commas between them (docs/character-engine.md).
+// Say woman, man or androgynous first, then four to eight things with commas between them (docs/character-engine.md).
 
-${me}, defendant: ${name}, 40, ___ | woman, ___
+${me}, defendant: ${name}, 40, ___ | ___, ___
 victim, victim, dead: ___, 50, ___
-family, family: ___, 50, ___ | woman, ___
-witness1, witness: ___, 40, ___ | man, ___
-witness2, witness: ___, 30, ___ | woman, ___
-witness3, witness, for the defence: ___, 60, ___ | man, ___
+family, family: ___, 50, ___ | ___, ___
+witness1, witness: ___, 40, ___ | ___, ___
+witness2, witness: ___, 30, ___ | ___, ___
+witness3, witness, for the defence: ___, 60, ___ | ___, ___
 // The regulars need only their name. These have been away longest.
 ${one.id}
 ${two.id}

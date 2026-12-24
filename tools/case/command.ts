@@ -4,6 +4,7 @@ import path from 'node:path';
 import { advice, clock, count, faults, folder, isCase, nameOf, type Fault } from '../../src/games/gavel/check';
 import { regular } from '../../src/games/gavel/cast';
 import type { GavelCase } from '../../src/games/gavel/data';
+import { STEPS } from '../../src/games/gavel/logic';
 import { across } from './across';
 import { lineup, looks } from './looks';
 import { nearest, parseCase, type Parsed } from './parse';
@@ -17,7 +18,7 @@ const HELP = `Writing a day of Gavel. The guide is docs/writing-a-case.md.
   npm run case check               the same for every case, and whether they lean
   npm run case read voss           the whole case as a player meets it, with the answers last
   npm run case look voss           an address that shows everybody in it, side by side
-  npm run case play voss           an address that plays it (add a moment: hearing)
+  npm run case play voss           an address that plays it (add a moment: info, hearing…)
   npm run case build voss 2027-01-14     puts it in that day's file (or: default)`;
 const HOST = 'http://localhost:5173', SERVER = '(Needs the dev server: npm run dev)';
 
@@ -60,8 +61,8 @@ export function run(args: string[], { root, out, env = {} }: World): number {
       return bad ? 1 : 0;
     }
     case 'read': { const s = open(rest[0]); if (!s) return 1; const k = check(s.source, s.id); if (k.p.blanks.length || k.p.problems.length || !isCase(k.p.c)) { out(`This one isn’t finished enough to read. Run: npm run case check ${s.id}`); return 1; } out(readThrough(k.p.c)); return 0; }
-    case 'look': { const s = open(rest[0]); if (!s) return 1; const c = parseCase(s.source, s.id).c; if (!c.people.length) { out('There’s nobody in this case yet.'); return 1; } const f = looks(c); out(`${HOST}${lineup(c)}\n\n${SERVER}\nAdd &face to the end for faces only. The case’s own people come first, exactly as in the game. The regulars come after, dressed right, but their faces are only settled in the game.`); for (const x of f.faults) out(`  ${x.say}`); return f.faults.length ? 1 : 0; }
-    case 'play': { const s = open(rest[0]); if (!s) return 1; out(`${HOST}/gavel.html?case=${s.id}${rest[1] ? `&at=${encodeURIComponent(rest[1].replace(/^at=/, ''))}` : ''}\n\n${SERVER}`); return 0; }
+    case 'look': { const s = open(rest[0]); if (!s) return 1; const c = parseCase(s.source, s.id).c; if (!c.people.length) { out('There’s nobody in this case yet.'); return 1; } const f = looks(c); out(`${HOST}${lineup(c)}\n\n${SERVER}\nAdd &face to the end for faces only. The case’s own people come first, exactly as in the game. The regulars come after, dressed right, but their faces are only settled in the game. The page stays empty until everybody is made, which can take a minute.`); for (const x of f.faults) out(`  ${x.say}`); return f.faults.length ? 1 : 0; }
+    case 'play': { const s = open(rest[0]); if (!s) return 1; const at = rest[1]?.replace(/^at=/, '').toLowerCase(), all = STEPS.map(String); if (at && !all.includes(at)) { const n = nearest(at, all); out(`There’s no moment called “${rest[1]}”.${n ? ` Did you mean “${n}”?` : ''} There are: ${all.join(', ')}.`); return 1; } out(`${HOST}/gavel.html?case=${s.id}${at ? `&at=${at}` : ''}\n\n${SERVER}`); return 0; }
     case 'build': {
       const s = open(rest[0]); if (!s) return 1; const day = (rest[1] ?? 'default').replace(/\.json$/, ''), real = /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(`${day}T00:00:00Z`)) && new Date(`${day}T00:00:00Z`).toISOString().startsWith(day); if (day !== 'default' && !real) { out(`“${day}” isn’t a day. Write it as 2027-01-14, or say default.`); return 1; }
       const k = check(s.source, s.id); if (k.must.length) { report(s.id, k); out(`\nNot built. Fix the list above first.`); return 1; }
