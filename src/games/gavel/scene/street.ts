@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { party } from '../../../people';
 import { ease, shot, type Shot } from '../../../voxel/film';
+import { Traffic } from '../../../voxel/traffic';
 import { overnight } from '../../../world';
 import type { GavelCase } from '../data';
 import { spot, type P3 } from './eye';
@@ -12,18 +13,26 @@ export function ground(s: FilmSet) { const g = s.extra<[number, number][]>('grou
 /** Creeps to and fro for as long as anybody cares to look. */
 const breathe = (s: FilmSet, base: Shot, wide: number, slow = 46) => { let t = 0; const p = base.p.clone(), side = new THREE.Vector3(1, 0, 0).applyQuaternion(base.q); s.watch((dt) => { t += dt; const k = s.calm ? 0 : Math.sin((t / slow) * Math.PI * 2) * wide; return { ...base, p: p.clone().addScaledVector(side, k) }; }); };
 
-export async function title(s: FilmSet, day: number, hour: number) { await s.cutTo('street', day, hour, () => breathe(s, s.shot('front'), 0.55), true); passers(s).open(day === 0 && hour < 10 ? 'morning' : 'day'); }
+/** Cars on the road outside. They're there as long as the street is. */
+const roads = new WeakMap<FilmSet, Traffic>();
+function cars(s: FilmSet): Traffic | null {
+  const have = roads.get(s); if (have || !s.here || s.where !== 'street') return have ?? null;
+  const t = new Traffic(s.world, s.here, { base: s.o.base, seed: s.o.c.id, density: s.calm ? 0.5 : 1, lanes: [{ points: [[-60, 0, 2.75], [60, 0, 2.75]], stops: [51] }, { points: [[-60, 0, -2.75], [60, 0, -2.75]], way: -1, stops: [51] }], walks: [{ points: [[-46, 0.125, -8.5], [46, 0.125, -8.5]] }, { points: [[-46, 0.125, 7.6], [46, 0.125, 7.6]], crowd: 0.5 }] });
+  roads.set(s, t); t.ready.catch((e) => console.error('Gavel: no cars', e)); s.every((dt) => { if (s.where === 'street') t.tick(dt); }); s.onEnd(() => t.dispose()); return t;
+}
+
+export async function title(s: FilmSet, day: number, hour: number) { await s.cutTo('street', day, hour, () => breathe(s, s.shot('front'), 0.55), true); const road = cars(s); if (road) road.hold = false; passers(s).open(day === 0 && hour < 10 ? 'morning' : 'day'); }
 
 /** Off the bench, over the road between two cars, up nineteen steps and in through the doors. Nobody has ever been this keen to get to work. */
 export async function dash(s: FilmSet) {
-  if (s.where !== 'street') return; s.sound.room('street'); s.sound.play('bell', 0.5); if (s.calm) { await s.black(true); return; }
+  if (s.where !== 'street') return; const road = cars(s); if (road) road.hold = true; s.sound.room('street'); s.sound.play('bell', 0.5); if (s.calm) { await s.black(true); return; }
   const e = s.see(), G = ground(s), from = e.at.clone(); e.look(spot([0, 5.2, -29]), 0.8).lean(66); s.sound.play('rush'); const went = e.walk([[from.x * 1.2, 0, 12], [2.2, 0, 2], [3.1, 0, -9], [3.0, 0, -16], [1.5, 0, -23.5], [0, 0, -30.4]], 0, { ground: G, tall: 1.62, run: 1, seconds: 4.7, ends: (x) => (x < 0.18 ? (x * x) / (0.36 * 0.91) : (x - 0.09) / 0.91) });
   await s.reel.wait(4.25); void s.black(true); await went; if (!s.reel.rushing) s.sound.play('great', 0.8);
 }
 
 /** The sun goes behind the tower, the windows come on, the city carries on without you, and it's tomorrow. */
 export async function night(s: FilmSet, day: string) {
-  const ok = await s.cutTo('street', 0, 16.5, () => { const a = s.shot('front'); s.cut({ ...a, p: a.p.clone().add(new THREE.Vector3(2.8, 0.1, 3.4)), fov: 58, wide: 84 }); }); if (!ok) return; passers(s).open('rush'); s.title('That night', 'Nobody in the building is asleep');
+  const ok = await s.cutTo('street', 0, 16.5, () => { const a = s.shot('front'); s.cut({ ...a, p: a.p.clone().add(new THREE.Vector3(2.8, 0.1, 3.4)), fov: 58, wide: 84 }); }); if (!ok) return; const road = cars(s); if (road) road.hold = false; passers(s).open('rush'); s.title('That night', 'Nobody in the building is asleep');
   const long = s.calm ? 5 : 12, go = overnight({ day: 0, hour: 16.5 }, { day: 1, hour: 8.67 }, day); void s.glide({ ...s.shot('front'), fov: 58, wide: 84 }, long, ease.io); await s.reel.move(long, (u) => { const n = go(u); s.day = n.day; s.hour = n.hour; s.world.at(n.day, n.hour); }, ease.line); passers(s).open('morning'); await s.reel.wait(0.6);
 }
 
@@ -37,7 +46,7 @@ export async function home(s: FilmSet, c: GavelCase, guilty: boolean, at_once = 
     const [won, lost] = guilty ? [[...find('family'), ...find('state')], [...find('defence')]] : [[...find('defendant'), ...find('defence')], [...find('family'), ...find('state')]];
     const A = put(won[0], -2.15, -12.2, 80), B = put(won[1], -2.15 + 0.95, -12.25, -95); if (A && B) { A.feel('relief', 1); B.feel('relief', 0.7); if (at_once) { A.keep('embrace', B); B.keep('embrace', A); } else void s.life.wait(0.9).then(() => A.embrace(s.life, B)); }
     const C = put(lost[0], 2.5, -12.5, 25), D = put(lost[1], 2.5 + far * 0.5, -12.2, -50); if (C) { C.feel(guilty ? 'weary' : 'grief', 0.9); if (!guilty) C.keep('slump'); } if (C && D) { D.feel('weary', 0.7); D.keep('comfort', C); }
-  }, at_once); if (!ok) return; s.sound.people(1.6); if (at_once) { breathe(s, end, 0.4, 60); return; }
+  }, at_once); if (!ok) return; const road = cars(s); if (road) road.hold = false; s.sound.people(1.6); if (at_once) { breathe(s, end, 0.4, 60); return; }
   s.title('Rumour County Courthouse', 'Nearly half past four'); await s.glide(shot([0.95, 1.8, -7.2], [-1.35, 1.45, -12.2], 34, 52), 3, ease.soft); await s.glide(end, s.calm ? 2 : 6.5, ease.io); breathe(s, end, 0.4, 60);
 }
 /** Early enough that a summer sun is still up, late enough that in winter the lamps are coming on. */
