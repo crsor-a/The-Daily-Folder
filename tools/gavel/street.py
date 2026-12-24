@@ -55,7 +55,7 @@ for q in (-1, 1):
     sd = s.vol((min(q * W2, q * (W2 - .3)), Y0, ZW - 16), (max(q * W2, q * (W2 - .3)), ET + .6, ZW - 1.4), .1, light=.25); sd.fill(A)
 
 # ——— the block behind the pediment ———
-u = s.vol((-15.6, 19, ZB - 2.4), (15.6, 32.4, ZB + 1.3), .06, light=.15); u.box((-15.2, 19, ZB - 2.4), (15.2, 30.6, ZB), A); u.box((-15.4, 29.9, ZB - 2.4), (15.4, 30.6, ZB + .42), P)
+u = s.vol((-15.6, 19, ZB - 2.4), (15.6, 32.4, ZB + 1.3), .075, light=.15); u.box((-15.2, 19, ZB - 2.4), (15.2, 30.6, ZB), A); u.box((-15.4, 29.9, ZB - 2.4), (15.4, 30.6, ZB + .42), P)
 for i, x in enumerate(np.arange(-5.5, 6) * 2.6): bay(u, x, .72, 23.0, 27.4, ZB, k=1.15, deep=.6, glass='courtGlassDim' if i in (1, 6, 10) else 'courtGlass')
 for x in np.arange(-6, 7) * 2.6: pier(u, float(np.clip(x, -14.8, 14.8)), .78 if abs(x) > 15 else .5, .78, ZB, 19, (26.2, 30.6), .9 if abs(x) > 15 else .6)
 
@@ -74,7 +74,7 @@ c.fn((-PB, ET, ZP), (PB, 28.2, ZC + 1.5), lambda x, y, z: (y - ET < slope(x)) & 
 c.box((-PW, CT - .3, ZP), (PW, CT, ZC - 1.5), P)
 fr = s.vol((-14.8, 18.7, ZC + 1.04), (14.8, 20.5, ZC + 1.13), .0605, light=.1); letter(fr, 'courthouse', 0, 19.05, ZC + 1.05, 'gilt', .0605)
 # the crowd in the pediment: they lean towards the middle, listening
-rl = s.vol((-14.2, ET, ZC + .28), (14.2, 27, ZC + 1.1), .07, light=.1, soft=.12); rq = np.random.default_rng(3)
+rl = s.vol((-14.2, ET, ZC + .28), (14.2, 27, ZC + 1.1), .075, light=.1, soft=.12); rq = np.random.default_rng(3)
 for x in (-11.6, -10.2, -8.8, -7.4, -5.9, -4.4, -2.9, -1.4, 0, 1.4, 2.9, 4.4, 5.9, 7.4, 8.8, 10.2, 11.6):
     hh = (slope(x) - .9) * (.92 + .08 * rq.random()); le = -np.sign(x) * .16 * hh; hd = .15 + .035 * hh; br = .22 + .075 * hh; zz = ZC + .3
     rl.fn((x - 1.4, ET, zz - .02), (x + 1.4, ET + hh, ZC + 1.1), lambda X_, Y_, Z_: (np.hypot((X_ - x - le * ((Y_ - ET) / hh) ** 1.6) / np.interp((Y_ - ET) / hh, [0, .5, .72, .8, .82], [br * 1.05, br * .8, br, br * .5, .001]), (Z_ - zz) / .5) < 1) | (((X_ - x - le * .86) / hd) ** 2 + ((Y_ - ET - hh * .9) / (hd * 1.2)) ** 2 + ((Z_ - zz - .16) / .3) ** 2 < 1), P)
@@ -116,11 +116,12 @@ t.box((-4.0, TT + 6.4, cz - 4.0), (4.0, TT + 7.0, cz + 4.0), P); t.box((-2.6, TT
 # ——— the steps, and its own grounds ———
 fc = s.vol((-SX - 1.6, 0, ZA - .1), (SX + 1.6, Y0, ZS), .05, light=.2); fc.fill('paving')          # it runs in under the nose of the first step, or the sky shows through
 st = s.vol((-SX - 1.6, Y0, ZC - 1.6), (SX + 1.6, FL, ZA), .05, light=.14)
-for i in range(10): st.box((-SX, Y0, ZC - 1.6), (SX, Y0 + (i + 1) * .15 - .05, ZA - i * .35 - .05), 'stepRiser'); st.box((-SX, Y0 + (i + 1) * .15 - .05, ZC - 1.6), (SX, Y0 + (i + 1) * .15, ZA - i * .35), 'stepStone')
-for i in range(20): st.box((-SX, Y0, ZC - 1.6), (SX, L1 + (i + 1) * .15 - .05, Z2 - i * .35 - .05), 'stepRiser'); st.box((-SX, L1 + (i + 1) * .15 - .05, ZC - 1.6), (SX, L1 + (i + 1) * .15, Z2 - i * .35), 'stepStone')
+# from 0, not Y0: that isn't a whole number of blocks, and would leave a slit of sky under the first step
+for i in range(10): st.box((-SX, 0, ZC - 1.6), (SX, Y0 + (i + 1) * .15 - .05, ZA - i * .35 - .05), 'stepRiser'); st.box((-SX, Y0 + (i + 1) * .15 - .05, ZC - 1.6), (SX, Y0 + (i + 1) * .15, ZA - i * .35), 'stepStone')
+for i in range(20): st.box((-SX, 0, ZC - 1.6), (SX, L1 + (i + 1) * .15 - .05, Z2 - i * .35 - .05), 'stepRiser'); st.box((-SX, L1 + (i + 1) * .15 - .05, ZC - 1.6), (SX, L1 + (i + 1) * .15, Z2 - i * .35), 'stepStone')
 st.box((-SX, L1 - .05, Z2), (SX, L1, ZA - 3.2), 'paving'); po = s.vol((-PW, FL - .1, ZP), (PW, FL + .02, ZC + 1.5), .05, light=.14); po.fill('paving')
 for q in (-1, 1):
-    a, b = sorted((q * SX, q * (SX + 1.5))); st.box((a, Y0, ZC - 1.6), (b, FL, Z2 - 2.0), A); st.box((a, Y0, Z2 - 2.0), (b, 2.9, ZA), A)
+    a, b = sorted((q * SX, q * (SX + 1.5))); st.box((a, 0, ZC - 1.6), (b, FL, Z2 - 2.0), A); st.box((a, 0, Z2 - 2.0), (b, 2.9, ZA), A)
     for lo, hi in (((a - .1, 2.9, Z2 - 2.1), (b + .1, 3.1, ZA + .1)), ((a - .1, FL, ZC + 1.5), (b + .1, FL + .2, Z2 - 1.9))): ck = s.vol(lo, hi, .05, light=.1); ck.fill(P)
     for z, y in ((ZA - 1.5, 3.1), (Z2 - 3.4, FL + .2)):                # great lamps on the walls: a bronze post, four lights round one
         o = (q * (SX + .75), y, z); H_ = 1.35; post = lathe([(0, 0), (.3, 0), (.3, .12), (.2, .22), (.13, .5), (.1, 1.6), (.09, 3.0), (.15, 3.1), (.15, 3.2), (0, 3.2)], 24, 35).move(o, scale=H_); arms = []; globes = []
@@ -166,14 +167,14 @@ for i in range(nf):
 
 # ——— what stands on the pavements ———
 TR = [(-36.5, ZS + 2.7, 9.4, 3.2, 3), (36.5, ZS + 2.7, 9.0, 3.1, 12)]
-for x, z, h_, sp, sd in TR: tree(s, (x, Y0, z), h_, sp, seed=sd, b=.14, tb=.05); gr = s.vol((x - .7, Y0 - .1, z - .7), (x + .7, Y0 + .02, z + .7), .04, light=.15); gr.fill('blackSteel'); gr.box((x - .62, Y0, z - .62), (x + .62, Y0 + .02, z + .62), 0); gr.box((x - .62, Y0 - .06, z - .62), (x + .62, Y0, z + .62), 'earth')
+for x, z, h_, sp, sd in TR: tree(s, (x, Y0, z), h_, sp, seed=sd, b=.15, tb=.05); gr = s.vol((x - .7, Y0 - .1, z - .7), (x + .7, Y0 + .02, z + .7), .04, light=.15); gr.fill('blackSteel'); gr.box((x - .62, Y0, z - .62), (x + .62, Y0 + .02, z + .62), 0); gr.box((x - .62, Y0 - .06, z - .62), (x + .62, Y0, z + .62), 'earth')
 for x in (-33.8, -20.5, 20.5, 33.8): street_lamp(s, (x, Y0, ZS + 3.4), 0, h=5.4, cd=900)
 for x in (-21, -7.4, 10.4, 24): street_lamp(s, (x, Y0, RW / 2 + .6), 180, h=5.4, cd=900)
 [bollard(s, (x, Y0, ZS + 3.5), 1.0) for x in np.arange(-15, 15.1, 2.5)]; bin_(s, (17.6, Y0, ZS + 3.2)); hydrant(s, (-18.2, Y0, ZS + 3.4)); park_bench(s, (-25.2, Y0, ZS + .5), 0); park_bench(s, (24.6, Y0, ZS + .5), 0); post_box(s, (-31.2, Y0, ZS + 3.3), mat='enamelBlack')
 # ——— the square on this side ———
 ZQ = RW / 2 + WALK; [ground(s, (min(q * 33, q * X), NZ - 14), (max(q * 33, q * X), ZS), 'paving', y=Y0, b=.08) for q in (-1, 1)]; ground(s, (-X, ZQ), (-3.2, ZQ + 14), 'grass', y=.1, b=.05); ground(s, (3.6, ZQ), (X, ZQ + 14), 'grass', y=.1, b=.05); pth = s.vol((-3.2, .0, ZQ - .02), (3.6, .11, ZQ + 13.99), .025, light=.2); pth.fill('paving')
 lawn(s, (-13, ZQ + .5), (13, ZQ + 7), .1, per=26, tall=.1, where=lambda x, z: (x < -3.4) | (x > 3.8)); [hedge(s, (x, .1, ZQ + .6), 0, w_, .8, .6, sd, b=.04) for x, w_, sd in ((-9.4, 11.4, 2), (10.0, 11.6, 5), (-21.6, 12, 7), (22.2, 12, 9))]
-tree(s, (-8.4, .1, ZQ + 1.9), 9.4, 3.2, seed=21, b=.11, tb=.035); tree(s, (12.4, .1, ZQ + 2.4), 9.0, 3.0, seed=31, b=.12, tb=.035); park_bench(s, (6.4, .1, ZQ + 2.2), 180); leaf_litter(s, (-13, ZQ + .6), (-4, ZQ + 6), .1, 160)
+tree(s, (-8.4, .1, ZQ + 1.9), 9.4, 3.2, seed=21, b=.115, tb=.035); tree(s, (12.4, .1, ZQ + 2.4), 9.0, 3.0, seed=31, b=.125, tb=.035); park_bench(s, (6.4, .1, ZQ + 2.2), 180); leaf_litter(s, (-13, ZQ + .6), (-4, ZQ + 6), .1, 160)
 
 # ——— the building at night ———
 s.group('flood', 'dusk', lampcol(3000))

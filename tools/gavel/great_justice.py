@@ -19,16 +19,16 @@ def _turn(tilt, turn, nod):
 RH = _turn(7, 20, 9)                                                   # ear to her hand, face to whoever is coming up the steps, eyes down to meet them
 def on_head(u, v, w): return HEAD + HK * (RH @ np.array((u, v, w), float))
 def head_space(x, y, z): d = (x - HEAD[0], y - HEAD[1], z - HEAD[2]); return tuple(sum(RH[k, i] * d[k] for k in range(3)) / HK for i in range(3))
-SHR, SHL, ELL, WRL = (-.165, 1.40, -.01), (.17, 1.40, -.01), (.295, 1.18, .02), (.405, 1.335, .215)
+SHR, SHL, ELL, WRL = (-.165, 1.40, -.01), (.17, 1.40, -.01), (.295, 1.18, .02), (.445, 1.330, .165)
 WRR = tuple(on_head(-.150, -.150, -.045)); ELR = (-.40, 1.285, .085)
 def head(x, y, z):
     p = u, v, w = head_space(x, y, z); sx = np.abs(u); f = (sx, v, w); m = ell(p, (0, .022, -.012), (.077, .09, .092))             # skull
     m = smin(m, ell(p, (0, -.045, .020), (.056, .068, .062)), .03); m = smin(m, ell(p, (0, -.100, .060), (.021, .017, .020)), .018); m = smin(m, cap(f, (.012, -.095, .05), (.066, -.045, -.01), .016, .014), .015)   # jaw, chin
     m = smin(m, ell(f, (.040, -.030, .050), (.024, .022, .022)), .02); m = smin(m, ell(f, (.030, -.060, .036), (.030, .036, .034)), .02)                                                         # cheekbones
-    m = np.maximum(m, -ell(f, (.034, .001, .090), (.0235, .0145, .026)))                                                       # the eyes, set deep
-    m = np.minimum(m, ell(f, (.034, -.001, .0585), (.0165, .0095, .0125))); m = np.minimum(m, cap(f, (.017, .0095, .071), (.050, .004, .060), .0045, .004)); m = smin(m, cap(f, (.012, .022, .080), (.052, .018, .062), .0085, .006), .006)   # eyeballs, upper lids, brows
+    m = np.maximum(m, -ell(f, (.034, .000, .088), (.0245, .0165, .031)))                                                       # the eyes, set deep
+    m = np.minimum(m, ell(f, (.034, -.003, .0535), (.0175, .0105, .0125))); m = np.minimum(m, cap(f, (.016, .0085, .0675), (.051, .0035, .0545), .0052, .0045)); m = smin(m, cap(f, (.012, .0235, .0815), (.052, .0195, .064), .0085, .0065), .005)   # eyeballs, upper lids, brows
     m = smin(m, cap(p, (0, .022, .080), (0, -.030, .102), .0085, .0115), .004); m = np.minimum(m, ell(f, (.0115, -.034, .090), (.0085, .0075, .011)))      # nose
-    m = smin(m, ell(p, (0, -.064, .074), (.026, .017, .013)), .008); m = np.maximum(m, -cap(f, (0, -.0655, .092), (.023, -.0665, .080), .0034, .003)); m = np.minimum(m, np.minimum(ell(p, (0, -.0585, .083), (.020, .0055, .0095)), ell(p, (0, -.0735, .081), (.015, .006, .010))))   # mouth
+    m = smin(m, ell(p, (0, -.064, .074), (.026, .017, .013)), .008); m = np.maximum(m, -cap(f, (0, -.0655, .092), (.024, -.0670, .080), .0042, .0036)); m = np.minimum(m, np.minimum(ell(p, (0, -.0585, .083), (.020, .0055, .0095)), ell(p, (0, -.0735, .081), (.015, .006, .010))))   # mouth
     return np.minimum(m, np.maximum(ell(f, (.081, -.004, -.004), (.013, .032, .020)), -ell(f, (.094, .000, .003), (.010, .019, .010))))   # ears
 def hair(x, y, z):
     """Parted in the middle, drawn back in waves under a band, into a knot."""
@@ -88,12 +88,13 @@ def skin(x, y, z):
 def cloth(x, y, z): return np.minimum(np.minimum(smin(body(x, y, z), sleeves((x, y, z)), .02), mantle(x, y, z)), fall(x, y, z))
 GRIP = (WRL[0] + .012, WRL[1] + .05, WRL[2] + .055)
 
-def great_justice(s, at, h=5.6, skin_b=.024, cloth_b=.034, mat='statue', metal='smoothBrass'):
+def great_justice(s, at, h=5.6, face_b=.018, skin_b=.024, cloth_b=.036, mat='statue', metal='smoothBrass'):
     """at: the middle of what she stands on. h: how tall. She faces +z."""
-    k = h / 1.80; lo, hi = np.array((-.52, 0, -.36)), np.array((.56, 1.86, .42)); out = []
-    for size, fn, light in ((cloth_b, lambda x, y, z: cloth(x, y, z) < 0, .09), (skin_b, lambda x, y, z: (skin(x, y, z) < 0) & (cloth(x, y, z) > -.01), .06)):   # skin is only carved where it shows
-        v = s.vol(lo * k, hi * k, size, at=tuple(at), light=light, soft=.075, bottom=True); v.fn(lo * k, hi * k, lambda x, y, z: fn(x / k, y / k, z / k), mat); out.append(v)
-    G = lambda x, y, z: (at[0] + x * k, at[1] + y * k, at[2] + z * k); x, y, z = GRIP; b = y - .115; ends = ((x - .19, b - .012), (x + .19, b + .012)); m = [bar(G(x, y + .01, z), G(x, b, z), .0045 * k, seg=8, each=.1), bar(G(ends[0][0], ends[0][1], z), G(ends[1][0], ends[1][1], z), .009 * k, seg=10, each=.1), lathe([(0, -.022), (.016, -.012), (.02, 0), (.016, .012), (0, .022)], 14, 50).move(G(x, b, z), scale=k)]
+    k = h / 1.80; lo, hi = np.array((-.52, 0, -.36)), np.array((.56, 1.86, .42)); out = []; near = lambda x, y: (y > 1.2) & (x < .2)     # her head, neck and listening arm: what people look at
+    bare = lambda x, y, z: (skin(x, y, z) < 0) & (cloth(x, y, z) > -.01)                                                                 # skin is only carved where it shows
+    for size, fn, light, a, b in ((cloth_b, lambda x, y, z: cloth(x, y, z) < 0, .07, lo, hi), (skin_b, lambda x, y, z: bare(x, y, z) & ~near(x, y), .05, lo, hi), (face_b, lambda x, y, z: bare(x, y, z) & near(x, y), .036, np.array((lo[0], 1.15, lo[2])), np.array((.24, hi[1], hi[2])))):
+        v = s.vol(a * k, b * k, size, at=tuple(at), light=light, soft=.13 if size > face_b else .07, bottom=True); v.fn(a * k, b * k, lambda x, y, z: fn(x / k, y / k, z / k), mat); out.append(v)
+    G = lambda x, y, z: (at[0] + x * k, at[1] + y * k, at[2] + z * k); x, y, z = GRIP; b = y - .115; ends = ((x - .17, b - .012), (x + .17, b + .012)); m = [bar(G(x, y + .01, z), G(x, b, z), .0045 * k, seg=8, each=.1), bar(G(ends[0][0], ends[0][1], z), G(ends[1][0], ends[1][1], z), .009 * k, seg=10, each=.1), lathe([(0, -.022), (.016, -.012), (.02, 0), (.016, .012), (0, .022)], 14, 50).move(G(x, b, z), scale=k)]
     for ex, ey in ends:
-        m += [bar(G(ex, ey, z), G(ex + .078 * np.cos(a), ey - .27, z + .078 * np.sin(a)), .0024 * k, seg=6, each=.12) for a in (.5, 2.6, 4.7)]; m.append(lathe([(0, -.026), (.04, -.022), (.072, -.008), (.086, .006), (.083, .008), (.068, 0), (.036, -.014), (0, -.018)], 28, 60).move(G(ex, ey - .27, z), scale=k))
+        m += [bar(G(ex, ey, z), G(ex + 0.062 * np.cos(a), ey - .27, z + 0.062 * np.sin(a)), .0024 * k, seg=6, each=.12) for a in (.5, 2.6, 4.7)]; m.append(lathe([(0, -.026), (.034, -.022), (.058, -.009), (.069, .005), (.066, .007), (.054, 0), (.036, -.014), (0, -.018)], 28, 60).move(G(ex, ey - .27, z), scale=k))
     s.smooth(metal, join(m)); return out
