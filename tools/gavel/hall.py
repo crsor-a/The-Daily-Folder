@@ -84,7 +84,7 @@ sign_post(s, (-3.35, 0, -7.0), 25, [('Courtroom One', 'up'), ('Courtrooms 2–9'
 noticeboard(s, copy.copy(L_(1, 1)).__class__(None, 'x', X + .5, -1), MID[1], 1.62, 2.3, 1.35, title='Notices', n=16)
 f = lambda q, i: Face(None, 'x', q * (X + .5), -q)
 office_door(s, f(1, 0), MID[0], text='Registry', light='litWindow'); office_door(s, f(-1, 7), MID[7], text='Courtrooms 2–9', light='litWindow'); office_door(s, f(1, 7), MID[7], text='Robing room'); office_door(s, f(-1, 6), MID[6], text='Counsel')
-office_door(s, f(1, 6), MID[6], text='Jury assembly'); notice(s, Face(None, 'x', X + .4675, -1), MID[6], 1.622, .42, .3, 2, 0, 'manila', head='CLOSED FOR', seed=2); lettering(s, (X + .4605, 1.6, MID[6]), -90, 'THE SUMMER', .046, 'ink', weight=700)
+office_door(s, f(1, 6), MID[6], text='Jury assembly'); notice(s, Face(None, 'x', X + .4675, -1), MID[6], 1.622, .42, .3, 2, 0, 'manila', head='CLOSED FOR', seed=2); lettering(s, (X + .4599, 1.6, MID[6]), -90, 'THE SUMMER', .046, 'ink', weight=700)
 queue_line(s, [(-2.1, -31.2), (-2.1, -33.0)]); queue_line(s, [(2.1, -31.2), (2.1, -33.0)])
 v = s.vol((-.2, 0, -.2), (.2, .82, .2), .01, at=(4.75, 0, LINE[2] + 1.0), light=.05); v.box((-.2, .02, -.2), (.2, .8, .2), 'blackSteel'); v.box((-.18, 0, -.18), (.18, .02, .18), 'dark'); v.box((-.12, .79, -.12), (.12, .8, .12), None)
 
