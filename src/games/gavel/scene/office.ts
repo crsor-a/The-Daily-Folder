@@ -2,7 +2,7 @@
 import { ease } from '../../../voxel/film';
 import type { Interruption } from '../data';
 import { CLOCK } from '../data';
-import { company, gather } from './company';
+import { company, corridor, gather } from './company';
 import { spot, type P3 } from './eye';
 import { guards } from './interviews';
 import { RAD, at, type FilmSet, type Mark, type Walker } from './set';
@@ -40,7 +40,7 @@ function mayGive(s: FilmSet, p: Walker, i: Interruption, nth: number) {
   });
 }
 export async function visit(s: FilmSet, i: Interruption, hour: number, nth = Math.max(0, s.o.c.interruptions.indexOf(i))) {
-  if (s.where !== 'office') { await s.cutTo('office', 0, hour, () => { down(s); s.sit('desk'); }); }
+  corridor(s);   if (s.where !== 'office') { await s.cutTo('office', 0, hour, () => { down(s); s.sit('desk'); }); }
   const p = s.person(i.who); if (!p) return; const first = i.lines.find((l) => l.who === i.who), haste = HURRY[first?.feel ?? 'tense'] ?? 0.6; if (i.carries) p.hold(i.carries); else p.hold(null); if (first?.feel) p.feel(first.feel, 0.7);
   await p.dressed; s.sound.play(haste > 0.6 ? 'barge' : 'door'); const e = s.see(), way = at(s.mark('visitor.door')); s.reading = false; void e.shift(SEAT, 0.5); e.look(spot([way[0], 1.5, way[2]]), 1.25).lean(46); if (haste <= 0.6) p.look(spot([-3.4, 2.4, -4.5])); const coming = comeIn(s, p, haste); await s.reel.wait(0.45); e.look(() => s.face(p, -0.04), 0.9);
   await s.reel.wait(1.1); e.lean(38); await coming; e.lean(36).look(() => s.face(p, -0.17), 0.7); gather(s, p, [], { up: -0.17, lean: 36 }); mayGive(s, p, i, nth); await s.reel.wait(0.2);
