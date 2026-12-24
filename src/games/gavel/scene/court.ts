@@ -59,7 +59,7 @@ export class Court {
   /** Everybody with a name gets up, or sits down again, a heartbeat apart. */
   private up(on: boolean) { const s = this.s; let i = 0; for (const id of this.seats.keys()) { const p = s.cast.everyone.get(id); if (!p || id === MOREAU) continue; void s.reel.wait(((i++ * 7) % 11) * 0.055).then(() => { if (on) { p.table(null); return p.rise(s.reel); } return p.settle(s.reel).then(() => { if (/^(state|defence)/.test(this.nameOf(this.seats.get(id)!))) p.table(0.76); }); }); } }
   private look(p: THREE.Vector3 | null) { this.room?.look(p); for (const id of this.seats.keys()) this.s.cast.everyone.get(id)?.look(p); }
-  private flash() { if (this.s.reel.rushing) return; this.flashes = 1; this.s.sound.play('flash', 0.7); }
+  private flash() { if (this.s.reel.rushing) return; if (!this.s.calm) this.flashes = 1; this.s.sound.play('flash', 0.7); }
 
   // ————— the walk in —————
   async hall() {
@@ -125,7 +125,7 @@ export class Court {
   }
   /** The gavel, held over its block. */
   async block() {
-    const s = this.s, g = this.gavel; if (s.where !== 'court' || !g) return; await s.black(true); this.hold(1); this.arm?.into(s.here); if (this.arm) this.stopArm ??= s.every((dt) => this.arm?.tick(dt)); s.cut(shot([0.25, 2.07, -1.3], [0.6, 2.03, -0.74], 43, 64)); await s.black(false); void s.glide(shot([0.29, 2.05, -1.22], [0.6, 2.03, -0.74], 41, 62), 7, ease.out);
+    const s = this.s, g = this.gavel; if (s.where !== 'court' || !g) return; await s.black(true); this.hold(1); this.arm?.into(s.here); if (this.arm) this.stopArm ??= s.every((dt) => this.arm?.tick(dt)); s.cut(shot([-0.12, 2.24, -0.22], [0.62, 1.99, -1.0], 42, 60)); await s.black(false); void s.glide(shot([-0.05, 2.16, -0.3], [0.56, 2.0, -0.98], 40, 56), 7, ease.out);
   }
   /** How far up it is: 0 on the block, 1 raised. */
   private hold(k: number) { const g = this.gavel, R = this.reach; if (!g) return; g.group.rotation.order = 'YXZ'; g.put(BLOCK[0], BLOCK[1] + R.height + R.rest + k * 0.085, BLOCK[2] + R.reach, 0); g.group.rotation.x = k * 0.42; g.lift(k * 0.13 + R.height); }
