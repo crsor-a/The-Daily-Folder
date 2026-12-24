@@ -29,7 +29,7 @@ export interface PlaceOptions {
 }
 const V = (a: number[]) => new THREE.Vector3(a[0], a[1], a[2]), smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, luma = (v: THREE.Vector3) => v.x * 0.2126 + v.y * 0.7152 + v.z * 0.0722;
 /** Which way a sheet of glass faces the world outside. */
-const outward = (w: Glass) => { const n = new THREE.Vector3(-Math.sin((w.turn * Math.PI) / 180), 0, -Math.cos((w.turn * Math.PI) / 180)); if (!w.lean) return n; const a = (w.lean * Math.PI) / 180; return n.multiplyScalar(Math.cos(a)).setY(Math.sin(a)); };
+export const outward = (w: Glass) => { const n = new THREE.Vector3(-Math.sin((w.turn * Math.PI) / 180), 0, -Math.cos((w.turn * Math.PI) / 180)); if (!w.lean) return n; const a = (w.lean * Math.PI) / 180; return n.multiplyScalar(Math.cos(a)).setY(Math.sin(a)); };
 const NOTHING = 'vec4 outside(vec3 eye, vec3 d, float blur) { return vec4(0.); }';
 const DIMMED = 0.62, HOT = 13;   // how far the camera follows a dark room down, and the brightest a patch of sun may look
 

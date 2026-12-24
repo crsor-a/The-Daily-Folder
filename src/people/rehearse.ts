@@ -2,6 +2,7 @@
 //   ?act=slam&strip=8          a gesture as a film strip, one person to a row        ?act=point&k=0.4   one moment of it
 //   ?feel=angry&much=0.8       a feeling                 ?keep=applaud   something that goes on        ?hold=folder   something in their hands      ?bound   handcuffs
 //   ?route=in&haste=1&strip=10 walking: in, turn, corner, short, back. Every frame follows them, and the floor's lines are half a metre apart
+//   ?crowd=45              a gallery: ?look=doors|bench  ?mood=cheer (the other side does the opposite)  ?at=1.2 (seconds after)  ?strip=6&to=3  ?view=bench|side|near|back
 //   ?table=0.76  ?gait=sit  ?talk=1  ?gaze=1  ?from=0&to=3 (seconds shown)  ?view=face|bust|full  ?yaw=40  ?high=0.3 (camera)  ?pair (two people at a time)
 import * as THREE from 'three';
 import type { RoomUniforms } from '../voxel/material';
@@ -10,6 +11,7 @@ import type { World } from '../world';
 import { Reel } from '../voxel/film';
 import { Cast, type Person } from '../voxel/walkers';
 import { Actor } from './actor';
+import { Crowd, type Mood, type Spot } from './crowd';
 import { GESTURES, naturally, type Doing, type Feeling, type Gesture, type Thing } from './acting';
 import type { Figure } from './figure';
 import { Laid } from './held';
@@ -45,4 +47,18 @@ export async function rehearse(gl: THREE.WebGLRenderer, scene: THREE.Scene, R: R
     }
   }
   Object.assign(window, { __ready: true, __cast: cast, __stats: [], __ms: 0 });
+}
+
+/** Six rows of benches either side of an aisle, and the press standing at the back: the shape of Courtroom One. */
+export async function gallery(gl: THREE.WebGLRenderer, scene: THREE.Scene, R: RoomUniforms) {
+  const shot = has('shot'), n = num('crowd', 45), hall = new THREE.Group(), mat = (c: number) => new THREE.MeshBasicMaterial({ color: c }), box = (w: number, h: number, d: number, x: number, y: number, z: number, c: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); hall.add(m); }; scene.add(hall); for (const e of ['bar', 'tags']) document.getElementById(e)!.style.display = 'none'; box(18, 0.02, 30, 0, -0.01, -12, 0x2c2a2b); box(18, 8, 0.1, 0, 4, -26.6, 0x1b1816); box(3, 3.4, 0.12, 0, 1.7, -26.5, 0x4a3524);
+  const seats: Spot[] = [], press: Spot[] = []; for (let r = 0; r < 6; r++) for (const s of [-1, 1]) { const z = -12.6 - r * 1.8; box(4.6, 0.05, 0.45, s * 3.4, 0.435, z, 0x33241a); box(4.6, 0.55, 0.05, s * 3.4, 0.75, z - 0.27, 0x2a1d15); for (let i = 0; i < 6; i++) seats.push({ at: [s * (1.35 + i * 0.74), 0, z, 0], sits: true, side: s < 0 ? 'state' : 'defence' }); }
+  for (let i = 0; i < 8; i++) press.push({ at: [(i < 4 ? -1 : 1) * (1.6 + (i % 4) * 1.5), 0, -24.4, 0], sits: false, side: 'press' }); const few = Math.min(6, Math.round(n * 0.15)), spots = [...seats.map((s, i) => ({ s, k: Math.sin(i * 91.7) * 1e4 % 1 - (Math.abs(s.at[2]) < 17 ? 0.6 : 0) })).sort((a, b) => a.k - b.k).slice(0, n - few).map((x) => x.s), ...press.slice(0, few)];
+  const place = { kind: 'room', stale: false, group: hall, room: { U: R, head: { groups: [] }, lightAt: (p: THREE.Vector3, out: THREE.Vector3[]) => out.forEach((v, i) => { const e = [2.1, 0.35, 0.12, 1.3, 0.35, 0.75][i] * (0.55 + 0.1 * p.y); v.set(e, e * 0.93, e * 0.84); }) } } as unknown as Place, t0 = performance.now(), crowd = new Crowd(null, { id: q.get('seed') ?? 'gallery', spots }); crowd.into(place); await crowd.ready; const made = performance.now() - t0;
+  const view = q.get('view') ?? 'bench', cam = new THREE.PerspectiveCamera(num('fov', view === 'near' ? 22 : 46), 1, 0.1, 80), aim = { bench: [0, 2.35, 0, 0, 0.9, -15], side: [-7.5, 1.7, -9.5, 2, 0.9, -17], near: [0.6, 1.9, -7, 3.2, 0.85, -14], bare: [-0.6, 1.9, -7, 2.2, 0.75, -12.6], back: [0, 1.62, -26, 0, 1.2, -8] }[view]!; cam.position.set(aim[0], aim[1], aim[2]); cam.lookAt(aim[3], aim[4], aim[5]);
+  let now = 0, cost = 0, ticks = 0; const DT = 1 / 40, run = (t: number) => { while (now < t - 1e-6) { const a = performance.now(); crowd.tick(DT); cost += performance.now() - a; ticks++; now += DT; } }, spotOf = (n: string) => (n === 'doors' ? new THREE.Vector3(0, 1.7, -26.5) : new THREE.Vector3(0, 2.3, 0)), other: Record<Mood, Mood> = { cheer: 'dismay', dismay: 'cheer', murmur: 'murmur', hush: 'hush', stand: 'stand' }, start = () => { if (has('look')) crowd.look(spotOf(q.get('look')!)); const m = q.get('mood') as Mood | null; if (m) { crowd.mood('state', m); crowd.mood('defence', other[m]); crowd.mood('press', m); } };
+  crowd.look(spotOf('bench')); const paint = (x: number, y: number, w: number, h: number) => { cam.aspect = w / h; cam.updateProjectionMatrix(); gl.setViewport(x, y, w, h); gl.setScissor(x, y, w, h); gl.render(scene, cam); };
+  if (!shot) { let last = performance.now(); setTimeout(start, 3000); const loop = (t: number) => { crowd.tick(Math.min(0.1, (t - last) / 1000)); last = t; gl.setSize(innerWidth, innerHeight); paint(0, 0, innerWidth, innerHeight); requestAnimationFrame(loop); }; requestAnimationFrame(loop); Object.assign(window, { __ready: true, __crowd: crowd }); return; }
+  run(3); start(); const strip = num('strip', 1), cols = num('cols', strip > 3 ? 2 : 1), rows = Math.ceil(strip / cols), W = innerWidth / cols, H = innerHeight / rows; gl.setSize(innerWidth, innerHeight); gl.setScissorTest(true); let draws = 0; for (let c = 0; c < strip; c++) { run(3 + (strip > 1 ? ((c + (has('from') ? 0 : 0)) * num('to', 3)) / (strip - 1) : num('at', 0))); paint((c % cols) * W, innerHeight - (Math.floor(c / cols) + 1) * H, W, H); draws = gl.info.render.calls; }
+  Object.assign(window, { __ready: true, __ms: made, __stats: { ...crowd.stats, draws, 'ms a tick': +(cost / ticks).toFixed(2) }, __crowd: crowd });
 }

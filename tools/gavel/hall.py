@@ -22,7 +22,7 @@ LOWS = {(q, i): low_bay(q, i) for q in (-1, 1) for i in range(N)}
 for i in range(N):
     z0, z1, m = LINE[i + 1], LINE[i], MID[i]
     v = s.vol((-X - 1.0, STRING, z0), (-X + .16, H + .2, z1), HIGH, shell=True, light=.1); f = copy.copy(W); f.v = v; f.box(z0, z1, STRING, H + .2, -1.0, 0, STONE)
-    lancet_window(s, f, m, 2.5, 5.88, 11.6, 2.9, deep=1.0, glass_at=.72, splay=.34, panes=(2, 1.45), bar=.06, trim=PALE)
+    lancet_window(s, f, m, 2.5, 5.88, 11.6, 2.9, deep=1.0, glass_at=.72, splay=.34, panes=(2, 1.45), bar=.06, trim=PALE, ease=.08)
     v = s.vol((X - .16, STRING, z0), (X + 2.4, H + .2, z1), HIGH, shell=True, light=.14); f = Face(v, 'x', X, -1); f.box(z0, z1, STRING, H + .2, -2.4, 0, STONE)
     f.box(z0, z1, STRING + .2, 8.88, -2.0, -.48, None); f.box(z0, z1, STRING + .2, 8.88, -2.04, -2.0, SMOOTH); A = Arch(.88, 7.0, 1.5)
     for c in (m - 1.06, m + 1.06): arch_on(f, c, A, STRING + .92, -.52, .1, None); arch_trim(s, f, c, A, STRING + .92, .5, .09, .03, mat=PALE, n=20)
@@ -32,8 +32,8 @@ for i in range(N):
 # ——— piers and vault ———
 for i, z in enumerate(LINE):
     for f, side in ((Face(None, 'x', -X, 1), -1), (Face(None, 'x', X, -1), 1)):
-        a = z - (.36 if i == 0 else -.36 if i == N else 0); shafts(s, f, a, 0, SPRING, mat=SMOOTH, band=PALE, bands=(STRING - .05,), b=.025)
-for i in range(N): vault_bay(s, (-X, LINE[i + 1]), (X, LINE[i]), SPRING, H, web=SMOOTH, rib=PALE, b=.06, start=.42, n=30, ends=(True, i == 0))
+        a = z - (.36 if i == 0 else -.36 if i == N else 0); shafts(s, f, a, 0, SPRING + .05, mat=SMOOTH, band=PALE, bands=(STRING - .05,), b=.025)
+for i in range(N): vault_bay(s, (-X, LINE[i + 1]), (X, LINE[i]), SPRING, H, web=SMOOTH, rib=PALE, b=.06, n=34, ends=(True, i == 0))
 
 # ——— the far end: the doors to Courtroom One ———
 def end_wall(z, side):
@@ -84,13 +84,15 @@ sign_post(s, (-3.35, 0, -7.0), 25, [('Courtroom One', 'up'), ('Courtrooms 2–9'
 noticeboard(s, copy.copy(L_(1, 1)).__class__(None, 'x', X + .5, -1), MID[1], 1.62, 2.3, 1.35, title='Notices', n=16)
 f = lambda q, i: Face(None, 'x', q * (X + .5), -q)
 office_door(s, f(1, 0), MID[0], text='Registry', light='litWindow'); office_door(s, f(-1, 7), MID[7], text='Courtrooms 2–9', light='litWindow'); office_door(s, f(1, 7), MID[7], text='Robing room'); office_door(s, f(-1, 6), MID[6], text='Counsel')
-office_door(s, f(1, 6), MID[6], text='Jury assembly'); notice(s, Face(None, 'x', X + .4675, -1), MID[6], 1.622, .42, .3, 2, 0, 'manila', head='CLOSED FOR', seed=2); lettering(s, (X + .4605, 1.6, MID[6]), -90, 'THE SUMMER', .046, 'ink', weight=700)
+office_door(s, f(1, 6), MID[6], text='Jury assembly'); notice(s, Face(None, 'x', X + .4675, -1), MID[6], 1.622, .42, .3, 2, 0, 'manila', head='CLOSED FOR', seed=2); lettering(s, (X + .4599, 1.6, MID[6]), -90, 'THE SUMMER', .046, 'ink', weight=700)
 queue_line(s, [(-2.1, -31.2), (-2.1, -33.0)]); queue_line(s, [(2.1, -31.2), (2.1, -33.0)])
 v = s.vol((-.2, 0, -.2), (.2, .82, .2), .01, at=(4.75, 0, LINE[2] + 1.0), light=.05); v.box((-.2, .02, -.2), (.2, .8, .2), 'blackSteel'); v.box((-.18, 0, -.18), (.18, .02, .18), 'dark'); v.box((-.12, .79, -.12), (.12, .8, .12), None)
 
 # nothing but dark ground beyond the walls: the floor's mirror looks a little past their feet, and would find the sky there
-DARK = [((-X - 6, Z0 - 6), (-X - .55, Z1 + 6)), ((X + .55, Z0 - 6), (X + 6, Z1 + 6)), ((-X - .55, Z0 - 6), (X + .55, Z0 - 1.02)), ((-X - .55, Z1 + 1.0), (X + .55, Z1 + 6))] + [((min(q * 1.95, q * (X + .5)), min(z, z + d)), (max(q * 1.95, q * (X + .5)), max(z, z + d))) for q in (-1, 1) for z, d in ((Z0 - .01, -1.0), (Z1 + .01, 1.0))] + [((min(q * (X + .01), q * (X + .5)), z - .8), (max(q * (X + .01), q * (X + .5)), z + .8)) for q in (-1, 1) for z in LINE[1:-1]]
-s.smooth('rubberSmooth', join([block((lo[0], .006, lo[1]), (hi[0], .05, hi[1])) for lo, hi in DARK]))
+FAR = 600; DARK = [((-X - FAR, Z0 - FAR), (-X - .55, Z1 + FAR)), ((X + .55, Z0 - FAR), (X + FAR, Z1 + FAR)), ((-X - .55, Z0 - FAR), (X + .55, Z0 - 1.02)), ((-X - .55, Z1 + 1.0), (X + .55, Z1 + FAR))] + [((min(q * 1.95, q * (X + .5)), min(z, z + d)), (max(q * 1.95, q * (X + .5)), max(z, z + d))) for q in (-1, 1) for z, d in ((Z0 - .01, -1.0), (Z1 + .01, 1.0))] + [((min(q * (X + .01), q * (X + .5)), z - .8), (max(q * (X + .01), q * (X + .5)), z + .8)) for q in (-1, 1) for z in LINE[1:-1]]
+def under(lo, hi):   # only its underside, the side the mirror sees: edges would catch a low sun
+    cut = lambda a, b, ends: [a, *[c for c in ends if a + .5 < c < b - .5], b]; xs = cut(lo[0], hi[0], [q * d for d in (150, 40, 12) for q in (-1, 1)]); zs = cut(lo[1], hi[1], [-200, -80, Z0 - 6, -16, Z1 + 6, 50, 180]); xs, zs = sorted(xs), sorted(zs); return [Mesh([(a, .02, c), (b, .02, c), (b, .02, d), (a, .02, d)], [(0, -1, 0)] * 4, [(0, 1, 2), (0, 2, 3)]) for a, b in zip(xs, xs[1:]) for c, d in zip(zs, zs[1:])]
+s.smooth('rubberSmooth', join([m for lo, hi in DARK for m in under(lo, hi)]))
 
 for n, (x, z, a) in enumerate([(2.0, -4.2, 70), (2.75, -3.95, -110), (-2.2, -9.0, 60), (-1.45, -8.7, -100), (-1.9, -9.65, 10), (2.1, -13.6, 95), (2.9, -13.75, -80), (-2.6, -18.6, 50), (-2.0, -18.1, -130), (2.0, -26.2, 80), (2.85, -26.0, -95), (2.45, -26.85, 0)], 1): marks[f'stand{n}'] = [x, 0, z, a]
 marks['you'] = [0, 0, 1.4, 180]; marks['before'] = [0, 0, Z0 + 3, 180]; s.extra['marks'] = marks

@@ -12,6 +12,8 @@ export interface Director {
   skip(): void;
   /** Tells the window where and when a scene is, for a line of type at the foot of the picture. */
   onPlace: (where: string, when: string) => void;
+  /** Fades the picture to black, or back. */
+  onDark: (on: boolean) => void;
   /** Behind the title. */
   title(step: Step): void;
   /** From the square, over the road, through the doors and into your chair; you look round, then down at the folder. */
@@ -58,6 +60,6 @@ export interface Director {
   dispose(): void;
 }
 export class Plain implements Director {
-  onPlace = () => {}; skip() {} title() {} turn() {} after() {} say() {} dispose() {} portrait() { return null; } private soon = () => new Promise<void>((f) => setTimeout(f, 150));
+  onPlace = () => {}; onDark = () => {}; skip() {} title() {} turn() {} after() {} say() {} dispose() {} portrait() { return null; } private soon = () => new Promise<void>((f) => setTimeout(f, 150));
   dash = this.soon; desk = this.soon; visit = this.soon; leave = this.soon; meet = this.soon; part = this.soon; bring = this.soon; night = this.soon; hall = this.soon; bench = this.soon; beat = this.soon; rest = this.soon; order = this.soon; rise = this.soon; block = this.soon; strike = this.soon; home = this.soon;
 }

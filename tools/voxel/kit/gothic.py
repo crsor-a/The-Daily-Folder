@@ -39,11 +39,12 @@ def arch_trim(s, f, a, arch, y0, deep, wide=.1, proud=.03, splay=0.0, over=.02, 
         e = np.array([-(v1 - v0), u1 - u0]) / np.hypot(u1 - u0, v1 - v0); e = e * (1 if i < 3 and e[1] > 0 or i == 3 and e[0] > 0 or i == 4 and e[1] < 0 else -1); nn = S * e[0] + N * e[1]; ms.append(Mesh(np.concatenate([q[i], q[i + 1]]), np.concatenate([nn, nn]), np.concatenate([np.stack([k, k + 1, k + m], 1), np.stack([k + 1, k + m + 1, k + m], 1)])))
     s.smooth(mat, join(ms), part=part)
 
-def lancet_window(s, f, a, w, sill, spring, rise, deep=.9, glass_at=.68, splay=.32, panes=(2, 1.2), frame='smoothBlack', trim='smoothWhite', bar=.05, slope=4, day=True):
+def lancet_window(s, f, a, w, sill, spring, rise, deep=.9, glass_at=.68, splay=.32, panes=(2, 1.2), frame='smoothBlack', trim='smoothWhite', bar=.05, slope=4, day=True, ease=0.0):
     """A tall pointed window in a thick wall: a smooth reveal that opens towards the room, a slim steel grid, clear glass, daylight. a: its middle along the wall. w: the glass. sill: how high it starts above the floor. deep: how thick the wall is there. panes: how many across, and how tall each one is.
-    slope: steps down from the glass into the room, so the light runs in. The wall must be at least `deep` thick; add f to s.walls yourself if room() didn't make it."""
+    slope: steps down from the glass into the room, so the light runs in. The wall must be at least `deep` thick; add f to s.walls yourself if room() didn't make it.
+    ease: cuts the blocks this much bigger behind the lining. A block's width keeps their steps clear of its back edge, which otherwise bakes with dark teeth round the arch."""
     y0 = f.y0 + sill; A = Arch(w / 2, f.y0 + spring, rise); b = f.v.vx; g = splay + .02
-    arch_on(f, a, A, y0, -deep, .3, None); arch_on(f, a, A, y0, -glass_at, .3, None, g); arch_trim(s, f, a, A, y0 - slope * b * 1.5, glass_at, .1, .03, splay, .0, trim)
+    arch_on(f, a, A, y0, -deep, .3, None, ease); arch_on(f, a, A, y0, -glass_at, .3, None, max(g, ease)); arch_trim(s, f, a, A, y0 - slope * b * 1.5, glass_at, .1, .03, splay, .0, trim)
     for i in range(slope): f.box(a - w / 2 - g, a + w / 2 + g, y0 - (i + 1) * b * 1.5, y0 - i * b * 1.5, -glass_at + (i + 1) * glass_at / (slope + 1), .3, None)
     n, tall = panes; ms = []; y1 = A.peak(); z = np.array([-bar / 2, bar / 2]); L = A.line(24, y0); L = np.array(L); I = L.copy(); I[:, 0] *= 1 - bar / (w / 2); I[1:-1, 1] = np.where(L[1:-1, 1] > A.spring, L[1:-1, 1] - bar * .8, L[1:-1, 1]); m = len(L); k = np.arange(m - 1)
     ms.append(Mesh(np.concatenate([np.c_[L, np.full(m, z[1])], np.c_[I, np.full(m, z[1])]]), np.tile([0, 0, 1.], (2 * m, 1)), np.concatenate([np.stack([k, k + 1, k + m], 1), np.stack([k + 1, k + m + 1, k + m], 1)]))); ms.append(block((-w / 2, y0, z[0]), (w / 2, y0 + bar, z[1])))
@@ -82,7 +83,7 @@ def sweep(path, outline, down=(0, -1, 0), side=None):
 def rib_shape(w, d): return [(-w / 2, 0), (-w / 2, d * .52), (-w * .22, d * .8), (-w * .22, d), (w * .22, d), (w * .22, d * .8), (w / 2, d * .52), (w / 2, 0)]
 
 def vault_bay(s, lo, hi, spring, apex, web='plasterWhite', rib='smoothWhite', b=.05, light=.16, cross=(.46, .36), diagonal=(.26, .26), start=0.0, ends=(True, True), n=40, part=''):
-    """One bay of a ribbed pointed vault, spanning x and repeating along z. lo, hi: its (x, z) corners. start: how far the ribs begin inside the walls, where shafts() carry them. ends: which cross ribs to make, at the low z and the high z.
+    """One bay of a ribbed pointed vault, spanning x and repeating along z. lo, hi: its (x, z) corners. start: how far in from the walls the ribs begin. Leave it at 0 when shafts() carry them, so they land on the capitals: the arch is steep there, and 40 cm in is already 2 m up. ends: which cross ribs to make, at the low z and the high z.
     A cross section along either side is a pointed arch, so windows can stand up into it. Returns the arch across x, and the one against the walls."""
     (x0, z0), (x1, z1) = lo, hi; cx, cz, X, Z = (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2; A = Arch(X, spring, apex - spring); k = X / Z; y0 = np.floor(spring / b) * b; y1 = np.ceil(apex / b) * b + b * 2
     v = s.vol((x0, y0, z0), (x1, y1, z1), b, shell=True, light=light, soft=b * 4, part=part); v.fn((x0, y0, z0), (x1, y1, z1), lambda x, y, z: y > A.height(np.minimum(np.abs(x - cx), np.abs(z - cz) * k)), web)

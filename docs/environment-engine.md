@@ -65,6 +65,7 @@ export function build(world: World) {
 | `label` | What the picture shows, for screen readers |
 | `facing` | Which way −z points: 0 north, 180 south (the noon sun), 270 west (the sunset) |
 | `hour` | Holds the clock at one time, `"21:30"`. The date, moon and weather stay real. Needs the owner's say-so; only Crawford has it |
+| `starts` | `{ day: 0, hour: 8.67 }`, for a game that [runs its own clock](#a-game-with-its-own-clock): the moment it opens at. Read once |
 | `sounds` | Pass `host.sounds`. Left out, it's silent |
 | `paused` | Holds the picture still and quiet |
 | `className`, `children` | Styling, and anything drawn on top once it's ready |
@@ -95,9 +96,32 @@ It reads the weather line and the seed once, when it opens. A game left open pas
 | `exposure` | Nudges brightness, in stops |
 | `now` | Time, weather, sun and moon, brightness in lux, quality, frame rate |
 | `picture(w, h, use)` | One frame drawn big enough to keep, whatever quality the game is running at. Copy it from the canvas inside `use` |
+| `at(day, hour)`, `speed`, `rush`, `dissolve(seconds)` | [A game with its own clock](#a-game-with-its-own-clock) |
+| `air(draw)` | Light that hangs in the air, drawn over the finished scene. Sunbeams use it: [fine-voxel-engine.md](fine-voxel-engine.md#sunbeams) |
+| `passing(loud, side, pitch)` | The sound of cars going by. [Traffic](fine-voxel-engine.md#traffic) calls it |
 | `setClock`, `setConditions`, `quality`, `settle(frames)` | For previews and tests, not games |
 
 `WorldView` calls `start`, `pause` and `dispose`; games shouldn't. `dispose` also frees every geometry, material and texture in the scene, so don't share those with another open game.
+
+### A game with its own clock
+
+Needs the owner's say-so, like `hour`. [Gavel](gavel-plan.md) has it, and runs a whole night in twelve seconds.
+
+```ts
+import { overnight } from '../../world';
+
+const night = overnight({ day: 0, hour: 16.5 }, { day: 1, hour: 8.67 });
+world.onFrame((t, dt) => { u = Math.min(1, u + dt / 12); const m = night(u); world.at(m.day, m.hour); });
+```
+
+- **`at(day, hour)`** sets the time. Day 0 is the day being played, 1 the day after; hours run 0–24 with fractions. Call it every frame to run time at any speed: sun, stars, clouds, shadows, colours, lamps and wet ground all follow.
+- **`overnight(from, to)`** eases away, races through the dark, lingers at dusk and dawn, and eases to a stop. Give it 0 to 1. It has its own easing, so give it plain time.
+- **A step of more than 25 minutes in one frame, or backwards, is a cut.** The new moment is simply there, with nothing blending across.
+- **The weather line belongs to day 0 and is used again for day 1.** After midnight the last weather of the evening carries on until the line's first change.
+- **`speed`** is how many times faster than real time the clock is running. **`rush`** is 0 at any ordinary pace and 1 when hours pass in seconds: use it for anything that should blur or quieten meanwhile.
+- **`dissolve(seconds)`** fades from the picture on screen to whatever comes next. Call it, then move the camera or the clock.
+- **With reduced motion** a fast clock becomes a few still moments, each dissolving into the next. The last dissolve can finish up to two seconds after the clock has stopped, so hold the shot that long.
+- **Nothing flashes.** Lightning is soft while time runs, and lamps come on without their flicker.
 
 ### Materials and hints
 
@@ -218,6 +242,7 @@ Adding a new *amount* also means adding it to `CALM`, then reading it in `World.
 | `index.ts` | Exports for code that already loads three.js |
 | `world.ts` | `World`: owns everything, works out each moment, draws each frame |
 | `conditions.ts`, `forecast.ts` | Kinds of weather; the line, the seasons and the changeovers. No three.js |
+| `passage.ts` | Time running fast, and a game's own clock. No three.js |
 | `almanac.ts` | Sun, moon and stars for a clock time. No three.js |
 | `sky.ts` | Air, clouds, stars, moon, aurora, and measuring the light they give |
 | `surfaces.ts` | Patches materials: wet, puddles, snow, frost, water, sway |
@@ -240,12 +265,22 @@ Adding a new *amount* also means adding it to `CALM`, then reading it in `World.
 5. Refresh shadows (every 1, 2 or 4 frames, by quality) and the shelter map (every 40).
 6. Draw the scene, then the finishing passes.
 
+### Time running fast
+
+At normal speed none of this runs, and the picture is exactly what it was before it existed. `passage.ts` holds the sums, with no three.js in it.
+
+- **Light never lags.** The sky's light is measured as a share of what the twilight curve says it should be, smoothed, then multiplied back at this very moment. So it can be calm without trailing behind the sun, and the exposure doesn't pump.
+- **Clouds pour,** but slower than the clock: past a point, more speed only turns them to noise. The last picture of the sky is moved along with them before the new one is blended in, which is why they don't ghost.
+- **Reflections** are redrawn all six ways in one frame, then tinted to keep up until the next.
+- **Stars** become short trails. **Shadows** are redrawn at least every other frame, with softer edges.
+- The quality governor holds still, so nothing changes sharpness halfway through a night.
+
 ### The light
 
 - **One unit is noon sunlight,** about 100,000 lux. Lamps and glows are converted from candela and nits.
 - **One directional light does everything:** the sun, the moon, or a lightning flash, whichever leads. So a flash throws real shadows for free.
 - **The sky lights the scene.** A small cube of the sky (64 pixels a side) is redrawn one face per frame, about every 2.5 seconds. It gives the reflections and the ambient light, and measures how much sun gets through.
-- **Exposure follows that measurement,** as a camera would, but lets night stay darker than day. Moonlight is boosted, and moonless nights keep a faint glow.
+- **Exposure follows that measurement,** as a camera would, but lets night stay darker than day. Moonlight is boosted, and moonless nights keep a faint glow. Lamps near the camera count too, and in thick fog so does the glowing air round them, or a foggy street at night would burn out white.
 - **White balance** corrects grey days more than colourful ones, and is capped. If a scene needs more than the cap, the light itself is wrong: fix that instead.
 
 ### The sky
@@ -315,7 +350,7 @@ Our test browser draws in software at a few frames a second. It proves things wo
 
 ## Limits and what's untested
 
-- **Indoors has only been tried at night.** A daytime room needs sunlight through its windows, which baked light can't follow.
+- **A fast night has only been drawn without a graphics card,** at 12 to 30 frames a second of its own time: how smooth it is on a real one, and what it costs, aren't measured.
 - Hail and blown leaves aren't drawn past a window.
 - Puddles don't reflect a lightning flash; the sky reflection updates too slowly.
 - Only the four nearest lamps make fog glow. Lamps reach 45 m.
