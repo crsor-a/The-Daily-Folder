@@ -9,9 +9,11 @@ export type Ground = 'stone' | 'wood' | 'hard';
 
 /** What a place sounds like while nothing happens. air: the size of its hum. city: traffic through the walls. people: a room full of them. */
 const ROOMS: Record<Where, { air: number; pitch: number; city: number; people: number; fire: number; clock: number; tube: number; echo: number }> = {
-  street: { air: 0, pitch: 200, city: 0.075, people: 0.012, fire: 0, clock: 0, tube: 0, echo: 0.12 }, office: { air: 0.014, pitch: 150, city: 0.012, people: 0, fire: 0.12, clock: 0.05, tube: 0, echo: 0.1 }, glass: { air: 0.012, pitch: 260, city: 0.022, people: 0, fire: 0, clock: 0, tube: 0, echo: 0.16 },
-  wing: { air: 0.03, pitch: 110, city: 0, people: 0.004, fire: 0, clock: 0, tube: 0.011, echo: 0.55 }, cell: { air: 0.026, pitch: 95, city: 0, people: 0, fire: 0, clock: 0, tube: 0.008, echo: 0.3 }, hall: { air: 0.016, pitch: 140, city: 0.008, people: 0.06, fire: 0, clock: 0, tube: 0, echo: 0.8 }, court: { air: 0.014, pitch: 130, city: 0.004, people: 0.02, fire: 0, clock: 0, tube: 0, echo: 0.42 },
+  street: { air: 0, pitch: 200, city: 0.075, people: 0.012, fire: 0, clock: 0, tube: 0, echo: 0.12 }, office: { air: 0.014, pitch: 150, city: 0.012, people: 0, fire: 0.12, clock: 0.05, tube: 0, echo: 0.1 }, glass: { air: 0.026, pitch: 260, city: 0.03, people: 0, fire: 0, clock: 0, tube: 0, echo: 0.16 },
+  wing: { air: 0.03, pitch: 110, city: 0, people: 0.004, fire: 0, clock: 0, tube: 0.011, echo: 0.55 }, cell: { air: 0.05, pitch: 95, city: 0, people: 0, fire: 0, clock: 0, tube: 0.008, echo: 0.3 }, hall: { air: 0.016, pitch: 140, city: 0.008, people: 0.032, fire: 0, clock: 0, tube: 0, echo: 0.8 }, court: { air: 0.014, pitch: 130, city: 0.004, people: 0.02, fire: 0, clock: 0, tube: 0, echo: 0.42 },
 };
+/** How loud each sound is against the way it's written below. Nobody tuned these by ear: they were measured, in every room and every weather (npm run loud; docs/testing-graphical-games.md). The gavel comes first and nothing gets near it. */
+const LEVEL: Partial<Record<Noise, number>> = { page: 1.3, folder: 1.7, door: 1.4, great: 0.7, gateShut: 0.8, stamp: 0.8, gavel: 0.75, cuffs: 2.2, chair: 8, flash: 3.5, gasp: 2.6, cheer: 6, dismay: 8, rise: 2.4, rush: 3, tap: 5 };
 
 export class Sound {
   private c: AudioContext | null = null; private out: GainNode | null = null; private dry: GainNode | null = null; private wet: GainNode | null = null; private beds: Partial<Record<'air' | 'city' | 'people' | 'fire' | 'tube', GainNode>> = {}; private filter: BiquadFilterNode | null = null; private nodes: AudioScheduledSourceNode[] = []; private timer = 0; private now: (typeof ROOMS)[Where] | null = null; private hush = 1; private beat = 0;
@@ -23,7 +25,7 @@ export class Sound {
     const hiss = (seconds: number) => { const s = c.createBufferSource(); s.buffer = noiseBuffer(c, seconds); s.loop = true; return s; }, pass = (type: BiquadFilterType, f: number, q = 0.5) => { const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; };
     this.filter = pass('lowpass', 150, 0.4); bed('air', hiss(5), this.filter); bed('city', hiss(7), pass('lowpass', 210, 0.3), pass('highpass', 38)); const tube = c.createOscillator(); tube.type = 'sawtooth'; tube.frequency.value = 100; bed('tube', tube, pass('bandpass', 420, 1.6));
     // A crowd: a dozen mouthfuls of noise, each opening and closing at the speed of talking, none of it a word
-    const n = c.sampleRate * 9, b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const x = b.getChannelData(ch); for (let k = 0; k < 11; k++) { let y1 = 0, y2 = 0, at = 0, gate = 0, to = 0, f = 300 + Math.random() * 700, F = f; for (let i = 0; i < n; i++) { if (i >= at) { at = i + c.sampleRate * (0.07 + Math.random() * 0.17); to = Math.random() < 0.28 ? 0 : 0.3 + Math.random() * 0.7; F = 260 + Math.random() ** 1.6 * 1300; } gate += (to - gate) * 0.0006; f += (F - f) * 0.0004; const w0 = (2 * Math.PI * f) / c.sampleRate, r = 0.972, y = (Math.random() * 2 - 1) * 0.06 + 2 * r * Math.cos(w0) * y1 - r * r * y2; y2 = y1; y1 = y; x[i] += y * gate * 0.35; } } const e = c.sampleRate * 0.4; for (let i = 0; i < e; i++) { x[i] = x[i] * (i / e) + x[n - e + i] * (1 - i / e); } }
+    const n = c.sampleRate * 9, b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const x = b.getChannelData(ch); for (let k = 0; k < 11; k++) { let y1 = 0, y2 = 0, at = 0, gate = 0, to = 0, f = 300 + Math.random() * 700, F = f; for (let i = 0; i < n; i++) { if (i >= at) { at = i + c.sampleRate * (0.07 + Math.random() * 0.17); to = Math.random() < 0.28 ? 0 : 0.3 + Math.random() * 0.7; F = 260 + Math.random() ** 1.6 * 1300; } gate += (to - gate) * 0.0006; f += (F - f) * 0.0004; const w0 = (2 * Math.PI * f) / c.sampleRate, r = 0.972, y = (Math.random() * 2 - 1) * 0.06 + 2 * r * Math.cos(w0) * y1 - r * r * y2; y2 = y1; y1 = y; x[i] += y * gate * 0.35; } } const e = c.sampleRate * 0.4; for (let i = 0; i < e; i++) { const k = (i / e) * Math.PI / 2; x[i] = x[i] * Math.sin(k) + x[n - e + i] * Math.cos(k); } }
     const crowd = c.createBufferSource(); crowd.buffer = b; crowd.loop = true; crowd.loopEnd = 8.6; bed('people', crowd, pass('lowpass', 1500, 0.4));
     const fb = c.createBuffer(1, c.sampleRate * 6, c.sampleRate), fd = fb.getChannelData(0); for (let k = 0; k < 90; k++) { const at = Math.floor(Math.random() * (fd.length - 900)), v = Math.random() ** 3; for (let i = 0; i < 60 + 500 * v; i++) fd[at + i] += (Math.random() * 2 - 1) * v * Math.exp(-i / (20 + 90 * v)); } const fire = c.createBufferSource(); fire.buffer = fb; fire.loop = true; bed('fire', fire);
     this.timer = window.setInterval(() => this.keep(), 500); return c;
@@ -39,7 +41,7 @@ export class Sound {
   private ok() { return this.on() ? this.start() : null; }
 
   play(name: Noise, much = 1) {
-    const c = this.ok(); if (!c) return; const o = c.createGain(); o.gain.value = much; o.connect(this.dry!); const t = c.currentTime + 0.01, r = 0.94 + Math.random() * 0.12, clank = (f: number, at: number, len: number, v: number) => { for (const k of [1, 1.51, 2.37, 3.93]) tone(c, o, t + at, f * k * r, len / k ** 0.6, v / k); };
+    const c = this.ok(); if (!c) return; const o = c.createGain(); o.gain.value = much * (LEVEL[name] ?? 1); o.connect(this.dry!); const t = c.currentTime + 0.01, r = 0.94 + Math.random() * 0.12, clank = (f: number, at: number, len: number, v: number) => { for (const k of [1, 1.51, 2.37, 3.93]) tone(c, o, t + at, f * k * r, len / k ** 0.6, v / k); };
     switch (name) {
       case 'page': burst(c, o, t, 0.34, 1900 * r, 0.7, 0.12, 3800); burst(c, o, t + 0.24, 0.13, 1100, 0.8, 0.09); return;
       case 'drop': burst(c, o, t, 0.1, 1300 * r, 0.8, 0.22, 500); thump(c, o, t, 150, 70, 0.09, 0.32); burst(c, o, t + 0.08, 0.16, 2400, 0.8, 0.05); return;
@@ -63,7 +65,7 @@ export class Sound {
       case 'rise': for (let i = 0; i < 16; i++) { const a = Math.random() * 0.9; burst(c, o, t + a, 0.26, 260 + Math.random() * 240, 1, 0.035, 200); thump(c, o, t + a + 0.1, 120, 66, 0.06, 0.06); } return;
       case 'stamp': thump(c, o, t, 180, 74, 0.09, 0.6); burst(c, o, t, 0.04, 1100, 0.9, 0.24); return;
       case 'bell': for (const [f, v] of [[220, 0.12], [441, 0.09], [523, 0.05], [659, 0.05], [1108, 0.02]] as const) tone(c, o, t, f, 4.2, v); return;
-      case 'say': thump(c, o, t, 330, 210, 0.04, 0.12); return;
+      case 'say': thump(c, o, t, 345 * r, 240 * r, 0.085, 0.62); tone(c, o, t, 690 * r, 0.06, 0.16, 'triangle'); return;
       case 'tap': burst(c, o, t, 0.02, 2400, 1.5, 0.09); return;
     }
   }

@@ -53,7 +53,7 @@ export async function home(s: FilmSet, c: GavelCase, guilty: boolean, at_once = 
   s.title('Rumour County Courthouse', 'Nearly half past four'); await s.glide(shot([0.95, 1.8, -7.2], [-1.35, 1.45, -12.2], 34, 52), 3, ease.soft); await s.glide(end, s.calm ? 2 : 6.5, ease.io); breathe(s, end, 0.4, 60);
 }
 /** Early enough that a summer sun is still up, late enough that in winter the lamps are coming on. */
-export const LEAVING = 16.45; /** The picture is taken brighter than the evening is: there are faces to see. In stops. */ const DUSK = 1.15;
+export const LEAVING = 16.45; /** The picture is taken brighter than the evening is: there are faces to see. In stops. */ const DUSK = 1.35;
 
 type Hour = 'morning' | 'day' | 'rush' | 'leaving';
 interface Crowded { open(what: Hour): void }
@@ -65,12 +65,13 @@ export function passers(s: FilmSet): Crowded {
   const overSteps = (path: P3[]): P3[] => { const G = ground(s), knots = (s.extra<[number, number][]>('ground') ?? []).map((k) => k[0]), out: P3[] = [path[0]]; for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i]; knots.filter((z) => (z - a[2]) * (z - b[2]) < -1e-6).sort((p, q) => Math.abs(p - a[2]) - Math.abs(q - a[2])).forEach((z) => { const x = a[0] + ((b[0] - a[0]) * (z - a[2])) / (b[2] - a[2]); out.push([x, G(x, z), z]); }); out.push(b); } return out; };
   /** What's left of a way after a share of it has been walked. */
   const rest = (path: P3[], share: number): P3[] => { const len = path.map((p, i) => (i ? Math.hypot(p[0] - path[i - 1][0], p[2] - path[i - 1][2]) : 0)); let go = len.reduce((a, b) => a + b, 0) * share; for (let i = 1; i < path.length; i++) { if (go < len[i]) { const k = go / len[i], a = path[i - 1], b = path[i]; return [[a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k], ...path.slice(i)]; } go -= len[i]; } return path.slice(-2); };
+  // At the end, the foot of the steps belongs to the people it was about. Everybody else leaves by the sides or passes over the road
   const walk = async (id: string, i: number) => {
     const mine = turn; let first = true;
     while (mine === turn) {
       if (s.where !== 'street') return; const G = ground(s), side = Math.random() < 0.5 ? 1 : -1, up = mode === 'morning' ? Math.random() < 0.45 : mode === 'leaving' ? Math.random() < 0.85 : false, p = s.person(id) as Walker | null; if (!p) return; await p.dressed; if (mine !== turn || s.where !== 'street') return; const y = (x: number, z: number): P3 => [x, G(x, z), z], haste = mode === 'rush' ? r(0.2, 0.6) : r(0, 0.35);
-      if (up) { const x = r(-6, 6), doors = [y(x * 0.15, -29.5), y(x * 0.4, -22.5), y(x, -14.6)], far = [y(x + side * 9, -10.8), y(side * 30, r(-10.9, -9.7))], way = overSteps(mode === 'leaving' ? [...doors, ...far] : [...far.reverse(), ...doors.reverse()]), path = first ? rest(way, r(0.02, 0.75)) : way; p.put(...path[0], Math.atan2(path[1][0] - path[0][0], path[1][2] - path[0][2])); await p.walk(s.life, path.slice(1), { haste }); p.into(null); }
-      else { const near = Math.random() < 0.35, z = near ? r(6.6, 8.4) : r(-11.6, -7.4), x0 = first ? r(-20, 20) : -side * r(27, 33); p.put(...y(x0, z), side > 0 ? 90 * RAD : -90 * RAD); await p.walk(s.life, [y(side * 32, z + r(-0.6, 0.6))], { haste }); p.into(null); }
+      if (up) { const x = mode === 'leaving' ? side * r(4.6, 6.2) : r(-6, 6), doors = [y(x * 0.15, -29.5), y(x * 0.4, -22.5), y(x, -14.6)], far = [y(x + side * 9, -10.8), y(side * 30, r(-10.9, -9.7))], way = overSteps(mode === 'leaving' ? [...doors, ...far] : [...far.reverse(), ...doors.reverse()]), path = first ? rest(way, r(0.02, 0.75)) : way; p.put(...path[0], Math.atan2(path[1][0] - path[0][0], path[1][2] - path[0][2])); await p.walk(s.life, path.slice(1), { haste }); p.into(null); }
+      else { const near = mode === 'leaving' || Math.random() < 0.35, z = near ? r(6.6, 8.4) : r(-11.6, -7.4), x0 = first ? r(-20, 20) : -side * r(27, 33); p.put(...y(x0, z), side > 0 ? 90 * RAD : -90 * RAD); await p.walk(s.life, [y(side * 32, z + r(-0.6, 0.6))], { haste }); p.into(null); }
       first = false; await s.life.wait(r(0.5, 5));
     }
   };

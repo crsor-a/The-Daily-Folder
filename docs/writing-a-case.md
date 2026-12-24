@@ -47,9 +47,9 @@ The player is the most famous judge in the country. Every day there's one case. 
 1. **Decide what really happened.** One paragraph, in plain words, before anything else.
 2. `npm run case new "The Continental States v. Nadia Voss"`. This writes `cases/voss.case`, with every part in place and a blank (`___`) wherever words go. For an innocent defendant, add `innocent` at the end.
 3. **Fill it in from the back:** What happened, then Facts, then People. After that, any order.
-4. `npm run case check voss`. It says what's wrong, on which line, and how to fix it. Do this often.
+4. `npm run case check voss`. It says what's wrong, on which line, and how to fix it. Until every blank is filled it only checks how the file is written. After that, do it often.
 5. `npm run case read voss`. Read the whole thing aloud, as a player. Stop at the line that says stop, and rule on it yourself.
-6. `npm run case look voss`. Shows everybody side by side.
+6. `npm run case look voss`. Shows everybody side by side. The page stays empty until they're all made, which can take a minute.
 7. `npm run case build voss 2027-01-14`. Puts it in that day.
 
 | Command | Does |
@@ -57,9 +57,9 @@ The player is the most famous judge in the country. Every day there's one case. 
 | `npm run case new "…"` | A new file to fill in. It picks regulars who haven't been seen lately |
 | `npm run case check voss` | What must be fixed, what's worth a look, and how the case adds up |
 | `npm run case check` | The same for every case, and whether guilt leans towards one kind of person |
-| `npm run case read voss` | The case in playing order, with word counts and reading times. The answers come last |
-| `npm run case look voss` | An address that shows the people. Needs `npm run dev` running |
-| `npm run case play voss` | An address that plays it. Add a moment to jump there: `npm run case play voss hearing` |
+| `npm run case read voss` | The case in playing order, with word counts and reading times. The answers come last, with every place that gives a fact away. Check that you tagged the right ones |
+| `npm run case look voss` | An address that shows the people. Needs `npm run dev` running. Add `&face` to the end for faces only |
+| `npm run case play voss` | An address that plays it. Add a moment to jump there: `npm run case play voss hearing`. The moments are `file` `info` `queue` `acts` `night` `hearing` `ruling` `gavel` `done` |
 | `npm run case build voss 2027-01-14` | Puts it in that day's file and changes nothing else there. `default` instead of a date is the everyday file. It refuses a case with anything left to fix |
 
 Gavel never shares a day with Crawford.
@@ -89,7 +89,7 @@ A fact is something a careful judge has to work out. Have **3 to 5 facts**. Nobo
 
 **No ruling may hang on an exact number or a hard name.** Numbers may be there. They just can't be the only way in. If two times have to match, let somebody say "at the very same minute".
 
-**Every fact is given away in at least two places.** It's best if one of them is somewhere everybody goes: the folder, an interruption or the hearing. The other can be an Action. That way nobody loses because of one page they didn't turn to.
+**Every fact is given away in at least two places.** It's best if one of them is somewhere everybody goes: the folder, an interruption or the hearing. The other can be an Action. That way nobody loses because of one page they didn't turn to. More than three or four that everybody sees, and it's no longer hidden.
 
 ### Hide it in plain sight
 
@@ -163,9 +163,11 @@ Have **5 to 8** charges. One set of them is right.
 | True to the letter, and unjust | 6 Theft of trade secrets, when the secret was a crime |
 
 - **Ticking everything must cost points.** The check tells you what it would score. Aim for 75 or less.
-- **No other set may add up to the right total.** The check tells you.
+- **No other set may add up to the right total.** The check tells you, and suggests a sentence that would fix it.
+- **Don't put `*` on a charge that's plainly true whatever else happened.** It makes Guilty a free answer.
+- **You can have two either-or pairs.** It's the easiest way to a long list with few total sentences.
 - **Mix the right ones in with the others.**
-- What a charge means is one short sentence a child could follow.
+- What a charge means is one short sentence a child could follow. **It's the game speaking,** so it mustn't accuse or clear anybody else. "Blaming an innocent woman" tells the player who didn't do it.
 
 ### An innocent day
 
@@ -314,7 +316,18 @@ man, tall, burly, brown skin, bald, full beard, navy jumper, jeans, brown boots,
 |---|---|
 | `grey suit, oversized` | `oversized grey suit`. A word goes beside its thing |
 | `black tie` is a dinner suit with a bow tie | `black silk tie` |
+| Glasses you didn't ask for. Whatever isn't mentioned is left to chance | `no glasses`, `no jewellery`, `no bag`, `clean shaven` |
+| `smug`, `sad`, `tense` and other feelings from the scripts | A look from the list below. Feelings are for lines |
 | `uniform`, `power suit` and other words it doesn't know | Say what it's made of: `navy wool jacket, white shirt, navy trousers`. All the words are in [character-engine.md](character-engine.md#describing-somebody) |
+
+**Words that always work.** The rest are in [character-engine.md](character-engine.md#describing-somebody).
+
+| | |
+|---|---|
+| Hair, with a colour in front | `crop` `pixie cut` `sharp bob` `waves` `curls` `side part` `quiff` `fade` `high top` `afro` `box braids` `locs` `cornrows` `ponytail` `plait` `messy bun` `low bun` `chignon`. For two more, the colour goes in the middle: `black slicked back hair`, `brown receding hair`. And `bald` |
+| Beards | `clean shaven` `stubble` `short beard` `full beard` `goatee` `moustache` `thin moustache` |
+| How they are | `calm` `composed` `cheerful` `friendly` `amused` `thoughtful` `shy` `nervous` `fidgety` `weary` `bored` `stern` `aloof` `sceptical` `suspicious` |
+| How they carry themselves | `upright` `slouched` `slightly stooped` `struts` `glides` `bouncy` `walks slowly` `walks briskly` |
 
 ### Facts
 
@@ -327,7 +340,7 @@ hole: The money really was missing.
 pell: Conrad Pell opened the same door later, and went back to the party.
 ```
 
-**Then put the name in square brackets on every heading that gives the fact away:** `[alive]`, or `[alive, phone]`. The player never sees brackets or facts. They're how the check knows the case is fair. Be honest: use them only where a careful reader could really get it.
+**Then put the name in square brackets on every heading that gives the fact away:** `[alive]`, or `[alive, phone]`. The player never sees brackets or facts. They're how the check knows the case is fair. Be honest: use them only where a careful reader could really get it. If a clue comes in two halves, tag both.
 
 ### Scene and evidence
 
@@ -493,7 +506,7 @@ fair: nobody
 | `or` | Replaces the one above. Only one of them can be ticked |
 | `*` | The county would convict on this. On an innocent day, nothing has one |
 
-Under `If not guilty`, name who's `right` and anybody who's `fair`. The family, every witness and "nobody" are offered as well, without being written. To offer somebody else, such as an investigator, add `wrong:` and their label.
+Under `If not guilty`, name who's `right` and anybody who's `fair`. `fair: nobody` means that answering "Nobody" is a fair guess. If no other answer is, leave the `fair` line out. The family, every witness and "nobody" are offered as well, without being written. To offer somebody else, such as an investigator, add `wrong:` and their label.
 
 ### After it's over
 
@@ -562,6 +575,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 - **About one time in five, break it.** Farro says "Trust me" and he's right. Otherwise the cast becomes an answer key.
 - **They want something from the judge,** as well as from the case.
 - Don't write about earlier rulings. A case can't know what the player did yesterday.
+- **Don't dress your own people like them.** What each one looks like is in their table. The check refuses two people who could be mixed up, but not two camel coats.
 - Nobody works two days running without a reason, and their own long stories never matter to a case.
 
 ### In your office
@@ -570,6 +584,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Short, stocky, silver afro, round gold glasses, mustard cardigan |
 | Talks | Dry and short. Facts about rooms, lists and kettles |
 | Wants | You to be good at this. She's seen the others |
 | Tell | Says "I'm only the clerk" just before the thing that matters. Without it, it's an errand |
@@ -580,6 +595,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Tall, slim, messy black curls, pale blue shirt, loose scarlet tie |
 | Talks | Out of breath. Starts in the middle, says sorry twice |
 | Wants | To be useful, and for somebody to notice |
 | Tell | **His news is always real, and always put the wrong way round.** The headline misleads. The next thing he says is the news |
@@ -592,6 +608,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Tall, lean, grey shoulder-length hair, long camel coat |
 | Talks | Slow and exact. Not afraid of "I don't know" |
 | Wants | The truth, and then to go home |
 | Tell | Gives times to the minute only when she's sure. When she isn't, it's "about" and "later on" |
@@ -602,6 +619,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Athletic, black slicked-back hair, stubble, oxblood leather jacket |
 | Talks | Fast and charming. Everything's a story, and he's in it |
 | Wants | To be told he was right |
 | Tell | Says "Trust me" when he's guessing. When he's got proof, he just shows you the proof. Falls in love with his first idea |
@@ -612,6 +630,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Short, thin, grey side part, small silver glasses, green argyle sweater vest, bow tie |
 | Talks | Whole, careful sentences. Reads footnotes for pleasure |
 | Wants | Somebody, one day, to read his appendix |
 | Tell | Says where it's written when he's right. Says "I'm told" when it's about people, and then he's usually wrong |
@@ -622,6 +641,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Medium build, black low bun, black suit, white turtleneck, earpiece |
 | Talks | Courteous, complete, and no help |
 | Wants | You to ask the right question, so she doesn't have to offer |
 | Tell | "No" means no. "I can't confirm that" means yes |
@@ -632,6 +652,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Plump, big brown curls, huge round glasses, white coat, coral scrubs, yellow clogs |
 | Talks | Alarmingly cheerful. Very kind. Exact about terrible things |
 | Wants | Somebody to find it as interesting as she does |
 | Tell | Never wrong. Says "so far" when she hasn't finished |
@@ -644,6 +665,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Tall, slim, blonde blowout, ivory skirt suit, pearls |
 | Talks | As if there's a camera on her. There is |
 | Wants | Headlines. She's running for governor |
 | Tell | Says "Judge" instead of "Your Honour" when she knows her case is thin. Always charges too much |
@@ -654,6 +676,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Solid, short black hair, short beard, crumpled dark grey suit, burgundy tie |
 | Talks | Tired, plain and decent |
 | Wants | A case he can believe in, and a weekend |
 | Tell | "The State's position is" means he's been told to say it. "I think" means he means it |
@@ -664,6 +687,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Tall, broad, silver pompadour, burgundy chalk-stripe suit, gold tie |
 | Talks | To the back row. Interrupts himself to enjoy it |
 | Wants | An audience |
 | Tell | Talks about his client's family when the facts are bad. Loudest when the client's guilty. Usually |
@@ -674,6 +698,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Short, slim, black messy bun, navy blazer too big for her, white trainers, olive backpack |
 | Talks | Quickly, on her way somewhere else. Funny without trying |
 | Wants | One afternoon off. She has 140 open cases |
 | Tell | The shorter she is, the surer she is. One line means she believes it |
@@ -686,6 +711,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Slim, short white hair, thin moustache, light grey three-piece, white gloves, cane |
 | Talks | Beautiful manners. Never quite answers |
 | Wants | Nobody knows. Nobody knows who he works for, either |
 | Tell | Everything he brings is true, and never complete. Compliments the room when he's leaving something out |
@@ -696,6 +722,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Towering, bald, grey moustache, bailiff's uniform, ring of keys |
 | Talks | Four lines a year. Use one only when it will be remembered |
 | Wants | Quiet |
 | Tell | Calls people by name when he believes them. Otherwise they're "the witness" |
@@ -706,6 +733,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Lean, sharp oxblood bob, sand trench coat, press pass |
 | Talks | Quick and dry. Asks things she already knows |
 | Wants | It to be right, then first |
 | Tell | "On the record" means it's been checked. "I hear" means she's fishing |
@@ -716,6 +744,7 @@ They come back for months. **Learning who to trust is the long game,** so keep t
 
 | | |
 |---|---|
+| Looks | Stout, ginger receding hair and moustache, rust corduroy jacket, camera |
 | Talks | Warm, rumpled and shameless |
 | Wants | It first |
 | Tell | "My readers feel" means he's got nothing. When he really has something, the jokes stop |

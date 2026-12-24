@@ -124,12 +124,19 @@ export class Place {
     r.tick();
     if (this.mirror) { const e = w.camera; e.updateMatrixWorld(); const moved = !this.cam.equals(e.matrixWorld); if (moved || this.stale) { this.mirror.draw(w.scene, e, U.uMirror); U.uMirrorM.value.copy(this.mirror.matrix); this.cam.copy(e.matrixWorld); this.stale = false; } }
   }
+  /** Whether the sun could reach any part of something this big, through any window. Where it can't, nobody needs a shadow. */
+  sunlit(p: THREE.Vector3, r: number): boolean {
+    const w = this.room.head.windows; if (this.kind === 'open' || !w?.length) return true; if (this.world.sunOut < 0.005) return false; const d = ray.copy(this.world.sunward); if (d.y < 0.06) d.setY(0.06).normalize();   // as the light itself is aimed (world.ts)
+    return w.some((x) => { if (x.lean) return true; const n = outward(x), c = d.dot(n); if (c < 0.01) return false; const t = (n.x * (x.at[0] - p.x) + n.z * (x.at[2] - p.z)) / c, wide = r / c; if (t < -wide) return false; const a = (x.turn * Math.PI) / 180, dx = p.x + d.x * t - x.at[0], dz = p.z + d.z * t - x.at[2]; return Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < x.w / 2 + wide && Math.abs(p.y + d.y * t - x.at[1]) < x.h / 2 + wide; });
+  }
   /** Lit windows across the street come on in the evening. */
   private glows() { const l = this.how.lamps ? this.dials.lamps : 1; return 0.02 + 0.98 * this.world.evening * l; }
   /** The daylight coming in: the sky over each window, and some of the sun after it has bounced off the floor. */
   private sky(): THREE.Vector3 {
     const o = new THREE.Vector3(); let area = 0; for (const w of this.room.head.windows ?? []) { const a = w.w * w.h, d = this.world.daylight(outward(w), day); o.addScaledVector(d.sky, a).addScaledVector(d.sun, a * 0.3); area += a; } return area ? o.multiplyScalar(1 / area) : o;
   }
+  /** The next picture is exposed for the light there is, at once: for a cut, where an eye getting used to it would look like a mistake. */
+  snap() { this.k = 0; }
   /** The camera's exposure: fixed, or following how much light there is, as an eye would. A dark room still looks darker than a bright one. */
   private adapt(dt: number) {
     if (this.exposure !== 'auto') { this.k = this.exposure; return; } const m = this.room.lightAt(this.eye, this.six, 'all', 1).reduce((a, v) => a + luma(v), 0) / 6, want = 0.4 * Math.pow(Math.max(m, 0.02), -DIMMED) * 2 ** (this.world.exposure + (this.room.head.place?.stops ?? 0));
@@ -139,7 +146,7 @@ export class Place {
   dirty = false;
   dispose() { this.stops.forEach((f) => f()); this.fires.forEach((f) => f.dispose()); this.lights.forEach((l) => { l.visible = false; }); this.mirror?.dispose(); this.room.dispose(); this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose()); } }); }
 }
-const day = { sky: new THREE.Vector3(), sun: new THREE.Vector3() };
+const day = { sky: new THREE.Vector3(), sun: new THREE.Vector3() }, ray = new THREE.Vector3();
 
 const pics = new Map<string, Promise<THREE.Texture>>();
 export async function loadPlace(world: World, o: PlaceOptions): Promise<Place> {

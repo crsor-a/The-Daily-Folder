@@ -152,10 +152,10 @@ export class World {
   add(...o: THREE.Object3D[]) { this.scene.add(...o); return this; }
   onFrame(fn: (t: number, dt: number) => void) { this.frames.add(fn); return () => { this.frames.delete(fn); }; }
   /** The part of the scene that gets shadows and shelter from rain: usually around the player. */
-  focus(x: number, z: number, radius = this.spot.r, ground = this.spot.y) { this.spot = { x, y: ground, z, r: radius }; this.kept.changed(); }
+  focus(x: number, z: number, radius = this.spot.r, ground = this.spot.y) { const o = this.spot; if (o.x === x && o.z === z && o.r === radius && o.y === ground) return; this.spot = { x, y: ground, z, r: radius }; this.kept.changed(); }
   /** Puts the camera indoors. The room must bring its own light (materials marked `baked`): see docs/environment-engine.md. Call it from `build`. */
   indoors(room: Room) {
-    this.kept.changed(); this.room = room; this.key.castShadow = !!room.sun; this.U.uSunIn.value = 0; const { x, z, y } = room.roof, c = room.city ?? [0, 0, 0]; this.U.uCity.value.set(c[0], c[1], c[2], 0.5);
+    if (this.room !== room) this.kept.changed(); this.room = room; this.key.castShadow = !!room.sun; this.U.uSunIn.value = 0; const { x, z, y } = room.roof, c = room.city ?? [0, 0, 0]; this.U.uCity.value.set(c[0], c[1], c[2], 0.5);
     if (this.roof) { this.scene.remove(this.roof); this.roof.geometry.dispose(); }   // moving to another room of the same building
     const roof = this.roof = new THREE.Mesh(new THREE.BoxGeometry(x[1] - x[0], 0.5, z[1] - z[0]), new THREE.MeshBasicMaterial()); roof.position.set((x[0] + x[1]) / 2, y, (z[0] + z[1]) / 2); roof.layers.set(9); roof.layers.enable(StillShadow.layer); roof.userData.wx = true; this.scene.add(roof); this.ambience.inside = true;
     if (this.spot.r < 30) this.focus((x[0] + x[1]) / 2, (z[0] + z[1]) / 2, 30, y - 3);
@@ -173,6 +173,8 @@ export class World {
   }
   /** Where the main light is: the sun, or at night the moon. */
   get sunward(): THREE.Vector3 { return this.U.uKeyDir.value; }
+  /** How much of the sun (or moon, or a flash) gets past the clouds and hills, 0 to 1. */
+  get sunOut(): number { return this.U.uKeyVis.value; }
   /** For a room with `sun`: how strongly sunlight shows on `sunny` materials, as a share of how it looks outside. */
   set sunIn(k: number) { this.U.uSunIn.value = k; }
   /** How strongly lightning is lighting things right now, 0–1, and where from (degrees clockwise from −z). For a room's own window light. */
@@ -214,6 +216,8 @@ export class World {
   /** Stops drawing entirely: minimized, covered, or paused. */
   /** What passing cars sound like from here: how loud (0 to 1), how far to the right (-1 to 1), and their pitch. Traffic calls this. */
   passing(loud: number, side = 0, pitch = 1) { Object.assign(this.ambience.road, { loud, side, pitch }); }
+  /** How loud close thunder may be, 0 to 1, for a game with a louder moment of its own. */
+  set thunder(k: number) { this.ambience.storm = k; }
   pause() { this.running = false; cancelAnimationFrame(this.raf); this.ambience.hush(); }
   /** Draws a finished still: enough frames for the clouds to come together. */
   settle(frames = 20, dt = 1 / 30) { for (let i = 0; i < frames; i++) this.step(dt); }
@@ -362,7 +366,7 @@ export class World {
     this.read(dt); sky.prepare(this.t); sky.clouds(this.count ? this.rays.was : this.rays.now, this.count ? this.pre / was : 1);
     if (sky.environment) { this.scene.environment = sky.environment.texture; this.scene.environmentIntensity = (this.pre / sky.envPre) * sky.sinceEnv; sky.tint(U.uEnvTint.value); }
     this.aimLight(); if (this.kept.on ? this.kept.bare : this.count % 40 === 0) this.drawShelter();   // where nothing moves but people, cover from the rain stays where it is
-     if (this.count % (this.rush ? Math.min(2, q.shadowEvery) : q.shadowEvery) === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;
+     if (this.count % (this.rush ? (this.kept.on ? 2 : Math.min(2, q.shadowEvery)) : q.shadowEvery) === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;
     if (this.finish.prev) { this.finish.swap(); U.uPrevColor.value = this.finish.prev.texture; U.uPrevDepth.value = this.finish.prev.depthTexture; }
     U.uPrevVP.value.copy(this.count ? this.rays.vpWas : this.rays.vp); U.uAO.value = this.finish.ao[0].texture; U.uAOon.value = q.ao && !this.room && this.count > 0 ? 1 : 0;
     gl.setRenderTarget(this.finish.scene); gl.clear(); gl.render(this.scene, cam);

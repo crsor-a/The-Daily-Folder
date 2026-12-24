@@ -13,7 +13,7 @@ import type { Person, Sculpt } from './sculpt';
 import { clamp, noise, speck } from './sdf';
 import { faceUniforms, FRAG, LOOK, MOVE, paints, PAINTS, table, VERT, type SkinUniforms } from './skin';
 import { commission } from './studio';
-import { party } from './stylist';
+import { party, seated } from './stylist';
 
 /** How many people are drawn together. */
 const HUDDLE = 7;
@@ -52,7 +52,7 @@ export class Crowd {
   private who: One[] = []; private place: Place | null = null; private t = 0; private n = 0; private gone = false; private live: THREE.DataTexture | null = null; private textures: THREE.Texture[] = []; private material: THREE.MeshStandardMaterial | null = null; private depth: THREE.MeshDepthMaterial | null = null; private uniforms: Record<string, { value: unknown }> = {}; private sky = ''; private toLook: THREE.Vector3 | null = null; private six = Array.from({ length: 6 }, () => new THREE.Vector3()); private m = new THREE.Matrix4();
   /** people: who they are, one for each spot, from party(). Left out, they're strangers, the same ones every time for the same id. */
   constructor(readonly world: World | null, o: { id: string; spots: readonly Spot[]; people?: Person[] }) {
-    const people = o.people ?? strangers(o.id, o.spots); this.mesh.name = 'crowd'; this.mesh.visible = false;
+    const all = o.people ?? strangers(o.id, o.spots), people = o.spots.map((s, i) => (s.sits ? seated(all[i % all.length]) : all[i % all.length])); this.mesh.name = 'crowd'; this.mesh.visible = false;
     this.ready = Promise.all(o.spots.map((s, i) => commission(people[i % people.length], { only: 'crowd' }).then((made) => [s, people[i % people.length], made] as const))).then((all) => { if (!this.gone) this.gather(all, o.id); }); this.ready.catch(() => {});
   }
   private gather(all: (readonly [Spot, Person, Sculpt])[], id: string) {
@@ -73,7 +73,7 @@ export class Crowd {
     const near2 = (ids: number[]): number[][] => { if (ids.length <= HUDDLE) return [ids]; const p = ids.map((i) => all[i][0].at), wide = (a: number) => Math.max(...p.map((v) => v[a])) - Math.min(...p.map((v) => v[a])), a = wide(0) > wide(2) ? 0 : 2, s = [...ids].sort((x, y) => all[x][0].at[a] - all[y][0].at[a]), m = s.length >> 1; return [...near2(s.slice(0, m)), ...near2(s.slice(m))]; }; let triangles = 0;
     for (const ids of near2(all.map((_, i) => i))) {
       const q = new THREE.BufferGeometry(), one = ids.flatMap((i) => fine[i]), two = ids.flatMap((i) => low[i]), box = new THREE.Box3().setFromPoints(ids.map((i) => new THREE.Vector3(all[i][0].at[0], all[i][0].at[1] + 0.9, all[i][0].at[2]))); for (const [n, x] of Object.entries(g.attributes)) q.setAttribute(n, x); q.setIndex(new THREE.BufferAttribute(Uint32Array.from([...one, ...two]), 1)); q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); q.boundingSphere.radius += 1.5; triangles += one.length / 3;
-      const m = new THREE.Mesh(q), rough = (on: boolean) => q.setDrawRange(on ? one.length : 0, on ? two.length : one.length); m.name = 'crowd'; m.onBeforeRender = (_r, _s, cam) => rough(cam.name === 'mirror'); m.onBeforeShadow = () => rough(true); this.clumps.push(m); this.mesh.add(m);
+      const m = new THREE.Mesh(q), rough = (on: boolean) => q.setDrawRange(on ? one.length : 0, on ? two.length : one.length); m.name = 'crowd'; m.onBeforeRender = (_r, _s, cam) => rough(cam.name === 'mirror'); m.onBeforeShadow = () => { if (this.place!.sunlit(q.boundingSphere!.center, q.boundingSphere!.radius)) rough(true); else q.setDrawRange(0, 0); }; this.clumps.push(m); this.mesh.add(m);
     }
     this.textures = [table(index, 1024, THREE.RedIntegerFormat, 'R32UI', 1), table(bricks, 512, THREE.RGBAIntegerFormat, 'RGBA32UI', 4), table(blocks, 1024, THREE.RGBAIntegerFormat, 'RGBA16UI', 4), fixed, live]; this.uniforms = { uIndex: { value: this.textures[0] }, uBrick: { value: this.textures[1] }, uBlock: { value: this.textures[2] }, uStillT: { value: fixed }, uLiveT: { value: live }, uAirY: { value: new THREE.Vector3(...HEIGHTS) } };
     this.stats = { people: N, triangles, megabytes: +((index.byteLength + bricks.byteLength + blocks.byteLength + (F.byteLength + live.image.data!.byteLength) + near.length * 31 + triangles * 18) / 1e6).toFixed(1) };
