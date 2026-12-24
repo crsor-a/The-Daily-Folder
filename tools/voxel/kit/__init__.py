@@ -17,3 +17,4 @@ from .plants import *
 from .outdoors import *
 from .gothic import *
 from .public import *
+from .chambers import *

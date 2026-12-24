@@ -29,6 +29,7 @@ The lineup page makes ten new people each time you press the button. Type descri
 | `/people.html?day=default` | Tonight's guests from a day file (`day=2027-01-14` for another day) |
 | `/people.html?w=man, tall, red velvet jacket\|woman, 80s` | These two people |
 | `/people.html?seed=lilac` | Ten strangers, the same ten every time |
+| `/people.html?seed=lilac&set=court` | Ten strangers off the courthouse steps ([named sets](#named-sets)) |
 
 **Putting people in a game** takes one file:
 
@@ -61,18 +62,23 @@ woman, late 60s, tiny, plump, olive skin, silver beehive, huge round glasses, sa
 | Who | `man` `woman` `androgynous`, `late 40s`, `62`, `old` |
 | Build | `tiny` to `towering`, `gaunt` `lean` `stocky` `curvy` `stout` `fat` `athletic` `burly`, `broad shoulders`, `long legs`, `big belly` |
 | Face | `hooked nose`, `square jaw`, `high cheekbones`, `full lips`, `bushy eyebrows`, `hooded eyes`, `freckles`, `burgundy lipstick` |
-| Skin, eyes, hair colour | `pale` to `very dark brown skin`, `ice blue eyes`, `salt and pepper`, `strawberry blonde`, `pastel pink` |
-| Hair | 32 cuts: `sharp bob` `beehive` `chignon` `afro` `high top` `slicked back` `quiff` `receding` `bald` … and 8 beards |
+| Skin, eyes, hair colour | `pale` to `very dark brown skin`, `golden undertone` `ruddy`, `ice blue eyes`, `salt and pepper`, `strawberry blonde`, `pastel pink` |
+| Hair | 56 cuts: `sharp bob` `beehive` `chignon` `afro` `high top` `slicked back` `quiff` `receding` `bald`, everyday ones like `messy bun` `ponytail` `locs` `cornrows` `fade` `curtain fringe` … and 8 beards |
 | Clothes | Suits, shirts, knitwear, dresses, kaftans, skirts, jackets, coats, capes, aprons |
 | How they're cut | `double breasted` `oversized` `cropped` `floor length` `one shoulder` `puff sleeved` `belted` `with a slit` … |
-| Made of | 24 fabrics: `wool` `vicuña` `velvet` `satin` `fur` `feathers` `sequins` `quilted` `crocodile` `cable knit` … |
-| Pattern | 17: `chalk stripe` `houndstooth` `herringbone` `leopard` `marble` `polka dot` `colour block` … |
+| Made of | 34 fabrics: `wool` `vicuña` `velvet` `satin` `fur` `feathers` `sequins` `quilted` `crocodile` `cable knit` … |
+| Pattern | 24: `chalk stripe` `houndstooth` `herringbone` `leopard` `marble` `polka dot` `colour block` … |
 | Colour | 89, from `oxblood` to `pistachio` |
+| Everyday | `hoodie` `flannel shirt` `polo shirt` `puffer` `duffle coat` `chinos` `joggers` `ripped jeans` `work boots` `slides` … |
+| Uniforms and work, in one word | `judge's robe` `bailiff uniform` `patrol uniform` `scrubs` `paramedic uniform` `chef's whites` `hi vis jacket` `county jumpsuit` `forensic suit` … |
+| Faith and heritage, in one word | `abaya` `hijab` `dastar` `kippah` `tichel` `sari` `salwar kameez` `sherwani` `agbada` `iro and buba` `hanbok` `cassock` `kilt` … |
+| Pinned, slung or carried | `press pass` `visitor sticker` `belt badge` `lanyard` `stethoscope` `medals` `backpack` `camera` `long lens` `arm cast` `ankle monitor` `crutch` `guide cane` … |
+| Fit and wear | `too big` `too small` `borrowed` `crumpled` `faded` `worn out`, `with rolled sleeves`, `loosened tie` `too short tie` `windsor tie` |
 | Extras | Hats, glasses, monocle, scarves, stoles, gloves, bags, canes, watches, pearls, earrings, brooches, tiara |
 | Bearing | `upright` `stooped`, `glides` `struts` `shuffles` `sashays`, `hands in pockets`, `arms folded`, `hand on hip`, `fidgety` |
 | Resting face | `friendly` `amused` `cheerful` `aloof` `stern` `thoughtful` `shy` `weary` `sceptical` `composed` |
 
-About 760 words in all, in `src/people/words.ts`. [Adding to it](#adding-to-it) says how to teach it another.
+About 1,250 words in all, in `src/people/words.ts` and `lexicon.ts`. [Adding to it](#adding-to-it) says how to teach it another.
 
 **Writing a good one**
 - **One bold idea each.** The emerald fur. The very tall man in black leather. Two bold ideas fight.
@@ -80,6 +86,38 @@ About 760 words in all, in `src/people/words.ts`. [Adding to it](#adding-to-it) 
 - **Differ in outline first,** then colour. Height, width, hair and hem read across a room; a tie doesn't.
 - Describe four to eight things. Fewer, and they're a stranger. More, and there's nothing left for luck.
 - Modern money, not costume. The owner's words: "upper class but not victorian".
+
+---
+
+## Named sets
+
+Strangers dress for a dinner party unless you say otherwise. Everywhere else has a **named set**:
+
+```ts
+party(people, { set: 'court' });                   // others: marks to stay away from
+style('juror-4', 'woman, 60s, tired', { set: 'court' });
+```
+
+| Set | Who | Ways of dressing |
+|---|---|---|
+| `court` | Counsel, witnesses, families, jurors, people on their lunch break, people in the only jacket they own | 56 |
+| `press` | Reporters, photographers, camera crews | 10 |
+| `street` | Anyone walking past | 24 |
+| `police` | Uniform, plain clothes, forensics, the front desk | 13 |
+| `custody` | People being held, and the officers holding them | 9 |
+
+- **Always give a set for anyone who isn't at a party,** even if you described all of their clothes. It also turns on the tailoring: seams, pockets, plackets, cuffs, layers that fit over each other, and room for muscle and hips. Without it, clothes are cut the old way, on purpose, so Crawford never changes.
+- What the description says always wins. The set fills in the rest.
+- **No set uses violet or lilac.** In Gavel that colour belongs to the stamp ink. Anyone can still be given it by name.
+- Everything in a set was researched: [court-dress.md](library/research/court-dress.md).
+
+A way of dressing is one line in `sets.ts`, in the engine's own words, with choices in it:
+
+```ts
+{ name: 'borrowed jacket', w: [1, 3], ages: [21, 60], say: '[navy|grey|black] [too big|too small] blazer, white shirt, {bold} [too short|loosened] tie(, white trainers)' }
+```
+
+`[a|b]` is one of these. `(maybe)` happens about one time in three. `{bold}` `{quiet}` `{dark}` `{pale}` are this person's own colours. `w` is how likely, for a woman's frame and a man's. `strict: true` means nothing else is added: it's a uniform.
 
 ---
 
@@ -147,7 +185,51 @@ person.bind();                                       // handcuffs
 - **`much` around 0.5 to 0.8 is a person; 1 is a scene.**
 - **Let feelings overlap lines.** Set the next one half a second before the words: faces move first.
 - `film` and `write` bring their own phone, pad or pen when the hands are empty.
+- **`rise(reel)` and `settle(reel)`** get somebody out of a seat and back, over their own feet. Plain `stand()` leaves them standing in the chair.
 - Without `lively` or any of these words, people move exactly as they did in Crawford. `tests/acting.test.ts` compares every number.
+
+---
+
+## A crowd
+
+`Crowd` (`src/people/crowd.ts`) fills a room with people seen from six metres or more. About 45 people cost one draw, 130,000 triangles and 15 MB.
+
+```ts
+const crowd = new Crowd(world, { id: 'voss', spots, people });   // spots: { at: [x, y, z, yaw°], sits, side }[], people from party()
+crowd.into(place); await crowd.ready;
+crowd.look(point);  crowd.look(null);                            // every head turns, one after another
+crowd.mood('state', 'cheer');  crowd.mood('defence', 'dismay');  // also murmur, hush, stand
+crowd.tick(dt);                                                  // every frame
+```
+
+- **Everybody is somebody.** Each has their own body, face and clothes, compared with everyone else's by `party()`. Give it as many people as spots, or some will be twins.
+- **Ask for it early.** Making 45 people takes 20 to 30 seconds of background work on a slow computer. Open the studio first (`openStudio()`).
+- **Two sides told opposite things react equally:** the same share stands, the same share moves, in the same time. It says who won, never who was right.
+- **Moods spread** from somebody in the middle of it, and last until the next one. `hush` calms people and sits them down. `stand` is all together, in about a second and a half.
+- **Left alone, they live:** they cough, sigh, check the time and whisper to their neighbour. Less so while there's something to watch.
+- **`press` people** stand at the back with cameras, notebooks, phones and recorders, and use them.
+- They don't walk, wear glasses or carry bags. For somebody who does, use a `Person`.
+- **Look at it:** `/people.html?crowd=45`, with `look=doors`, `mood=cheer` (the other side does the opposite), `at=1.2` (seconds after), `strip=4&to=3`, and `view=bench`, `side`, `near`, `bare` or `back`.
+
+---
+
+## The judge's arm
+
+You play the judge, so nobody ever sees one: only a hand on the gavel, a white cuff, and a black sleeve going back to a robed shoulder. It's one fixed model, for one kind of shot, and it has the finest blocks in the engine (1.5 mm).
+
+```ts
+const arm = await wield(null, gavel.group, { home: [0.56, 1.9475, -0.645] });   // early: 2 to 4 seconds on a slow computer, in the background
+arm.into(place);                                       // takes hold
+set.every((dt) => arm.tick(dt));                       // every frame, after the gavel has moved
+arm.into(null);                                        // lets go and is gone. arm.dispose() at the end
+```
+
+- **Move the gavel, never the arm.** The hand is wherever the gavel is, at any height, tilt or turn. The elbow and the cloth follow a little late, which is what bends the wrist when it lands. `home` is where the middle of the grip is with the gavel on its block.
+- **It fits one handle:** the gavel in `tools/gavel/gavel.py`, about 2.6 cm thick where the hand closes. Change that and `arm.ts` has to follow.
+- **There's no head and no neck.** Look at it from in front of the bench, aimed at the gavel or to the side of it away from the judge. Check a very wide window.
+- **It says nothing about the judge:** one medium skin tone (`TONE` in `arm.ts`), no ring, no polish.
+
+![Top of the swing, halfway, and landing](gavel-pictures/movement/judges-arm.jpg)
 
 ---
 
@@ -195,12 +277,19 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `dice.ts` | Chance that always lands the same way |
 | `sdf.ts` | The smooth shapes everything is made of |
 | `fabrics.ts` | How each cloth takes light, and the patterns |
+| `lexicon.ts` | The everyday, work, faith and uniform words. `words.ts` reads them as its own |
+| `sets.ts` | The named sets |
+| `tailoring.ts` | Seams, pockets, zips, cuffs, piping, lettering, creases |
+| `attire.ts` | Everything pinned, slung or draped on top |
+| `headwear.ts` | Head coverings and working hats |
 | `bones.ts` | The skeleton, and what each part of the body follows |
 | `mood.ts` | What each resting face does. Every one is small on purpose |
 | `acting.ts` | What people do when they're directed: feelings, gestures, doings, talking hands |
 | `fingers.ts` | The hands with fingers that move |
 | `held.ts` | Things in hands, handcuffs, and `Laid`: a thing somebody has let go of |
-| `rehearse.ts` | The film strips on the lineup page |
+| `crowd.ts` | A room full of people as one draw |
+| `arm.ts`, `wielding.ts` | The judge's arm: its shape, and how it follows the gavel |
+| `rehearse.ts` | The film strips and the gallery on the lineup page |
 | `figure.ts`, `sculpt.ts` | From a person to something that can be drawn |
 | `studio.ts`, `worker.ts` | The background workers. A game calls `openStudio()` first, and what it returns when it closes |
 
@@ -219,6 +308,8 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | Check | Catches |
 |---|---|
 | `npx vitest run tests/people.test.ts` | Words that don't work, people who aren't the same twice, look-alikes, bad sizes, too many blocks |
+| `npx vitest run tests/acting.test.ts tests/crowd.test.ts` | Sliding feet, staring eyes, gestures that miss the desk, a crowd over its budget, two sides that don't match, and anybody moving differently from before |
+| `npx vitest run tests/wardrobe.test.ts` | A new word that doesn't work, 300 strangers from each set, look-alikes, a layer coming through the one over it, violet in a set, and **Crawford's people changing by a single block** |
 | `npx vitest run tests/faces.test.ts` | A chin that doesn't turn with the head, staring eyes, odd proportions, everyone wearing the same expression |
 | `/people.html?day=…` | Anything that looks wrong. Add `&shot&face` for faces only, then `&yaw=60` for turned, `&talk=1`, `&smile=1`, or `&blink` for shut eyes |
 | The game itself | How they sit, walk through doors and take the light |
@@ -234,6 +325,8 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `seed=lilac`, `n=12`, `from=20` | Strangers: which crowd, how many, starting where |
 | `face` | Faces only, a picture each |
 | `only` | Makes just the heads. Much quicker |
+| `set=court` | Dressed from a named set |
+| `rows=2` | In two rows |
 | `yaw=60` | Turned |
 | `gait=walk` or `gait=sit` | Walking or sitting |
 | `smile=1`, `talk=1`, `blink`, `blink=0.45` | Expressions; `blink` alone is shut eyes |
@@ -263,6 +356,11 @@ Add it here, not in a game, so every game gets it. The tests read every word it 
 | A haircut | `CUTS` in `hair.ts`: thickness, hairline, fringe, sides, bun | It becomes a word by itself |
 | A garment, hat or shoe | Its kind and shape in `wardrobe.ts`, its word in `words.ts` | A hat also needs a line in `PRESS` |
 | Jewellery, glasses or a bag | `trimmings.ts`, and its word | Decide what happens when they sit |
+| A whole outfit in one word | `whole(…)` in `lexicon.ts` | Look at it on two builds, standing and seated |
+| A badge, bag, strap or drape | `WORN` in `attire.ts`, its word in `lexicon.ts` | Look from the front and from 6 m |
+| A working hat or head covering | `HEADWEAR` in `headwear.ts` | `COVERS` if it hides all the hair, `PRESSES` if it flattens it |
+| A pocket, stripe or trim | `Detail` in `tailoring.ts` | Then any garment can ask for it |
+| A way of dressing for a set | `COURTLY` in `sets.ts` | The tests try every choice in it |
 | A resting face | `MOODS` in `mood.ts`, and its word | Keep every number small |
 | A feeling | `FELT` in `acting.ts` | Look at seven strangers at once: `?feel=…&view=face&tall=0.7` |
 | A gesture | `GESTURE` in `acting.ts`: a few moments, each saying how the body stands and where the hands are | Look at a strip from two sides |
@@ -276,11 +374,20 @@ Add it here, not in a game, so every game gets it. The tests read every word it 
 Things that already went wrong once.
 
 **Shapes**
+- **Never feed an angle to noise.** It jumps from +180° to −180° somewhere, and leaves a ragged ridge there. Use its sine and cosine.
 - **A layer needs room.** Where two sit closer than a block apart, the lower one shows through as specks. Give the outer one more.
 - **Short hair takes its scalp from the real head.** With a scalp of its own, skin poked through. Big hair doesn't, or an afro grows a visor.
 - **Beards grow from the big shapes of the face only.** In `head.ts`, a new big shape goes above the `forms` line and a detail goes below it.
 - **The chin belongs to the skull's bone,** not the neck's (`weigh` in `bones.ts`). Otherwise a turned head leaves its chin behind.
 - **Two limbs that touch while being sculpted would fuse.** `torn` in `build.ts` cuts them apart; that's also why everyone is sculpted with their arms and legs a little open.
+
+**Clothes**
+- **Anything worn closed holds in what's under it, and anything open hangs as loosely** (`layered` in `wardrobe.ts`). A loose shirt once came out through a jacket's waist.
+- **Beyond 4.4 m people switch to a lighter shape, and thin things vanish.** So badges, passes and buttons are also painted on the cloth beneath them (`stain` in `attire.ts`).
+- **`turn` spins the space, not the shape,** so its angles are the opposite of the way the shape should face.
+- **Brows are painted over whatever is at their height.** A brim has to stay above them, and a face mask can't be done.
+- **Nothing may lie across the arms.** A cape or poncho tears when they move. The agbada is a very wide shirt with bell sleeves instead.
+- **Something pinned must follow the same limb as the cloth it's on,** or it slides off when the person sits.
 
 **Faces**
 - **Soft light on a face comes from reading its slope over a wider patch** (`gentle` in `build.ts`). Without it every block catches light alone and skin looks pitted.
@@ -291,7 +398,11 @@ Things that already went wrong once.
 - **`new THREE.Vector4()` ends in 1, not 0.** It once blew everybody's coat two metres wide.
 - **Feet are planted in the scene,** not on the body. Moving `person.at` a little makes them step; moving it far makes them appear there.
 - **A gesture that uses the table bends them as far as their own arms need,** so tall people bend more. Tell them there's a table (`table()`) or their hands land at 0.76.
+- **Somebody sitting back from a table needs its distance too:** `table(0.75, 0.55)`, in metres from their feet to its near edge. Without it their hands work in the air in front of it. Somebody with no table before them, like a lawyer past the end of one, gets none: `write` then brings a notebook.
 - **Cloth across the armpit is only drawn for people who act.** Nobody else lifts an arm that far.
+
+**Crowd**
+- **It reuses the ordinary skin shader by rewriting its text** (`mod` in `crowd.ts`): `uPaints[…]` becomes a look-up. Never put one square bracket inside another in `skin.ts`.
 
 **Code**
 - **The comment `// end of the block` in `skin.ts` is used by the code,** and so is the start of that block, `{ vec4 at = uAt`. `trimMaterial` cuts there to draw glasses and jewellery. Move it, and they break.

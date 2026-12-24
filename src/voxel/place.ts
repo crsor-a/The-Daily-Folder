@@ -29,7 +29,7 @@ export interface PlaceOptions {
 }
 const V = (a: number[]) => new THREE.Vector3(a[0], a[1], a[2]), smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, luma = (v: THREE.Vector3) => v.x * 0.2126 + v.y * 0.7152 + v.z * 0.0722;
 /** Which way a sheet of glass faces the world outside. */
-export const outward = (w: Glass) => new THREE.Vector3(-Math.sin((w.turn * Math.PI) / 180), 0, -Math.cos((w.turn * Math.PI) / 180));
+export const outward = (w: Glass) => { const n = new THREE.Vector3(-Math.sin((w.turn * Math.PI) / 180), 0, -Math.cos((w.turn * Math.PI) / 180)); if (!w.lean) return n; const a = (w.lean * Math.PI) / 180; return n.multiplyScalar(Math.cos(a)).setY(Math.sin(a)); };
 const NOTHING = 'vec4 outside(vec3 eye, vec3 d, float blur) { return vec4(0.); }';
 const DIMMED = 0.62, HOT = 13;   // how far the camera follows a dark room down, and the brightest a patch of sun may look
 
@@ -53,7 +53,7 @@ export class Place {
 
     // Windows: rain, frost, the room mirrored in them, and whatever the game says is out there
     const out = o.outside, see = out?.code ?? NOTHING, uniforms = { ...out?.uniforms, ...roomReads(U) };
-    for (const w of windows) { const m = pane(world, { width: w.w, height: w.h, bay: w.bay, first: w.first, outside: see, inside: `${ROOM_READ}\nvec3 inside(vec3 p, vec3 r) { return roomSeen(p, r, .04); }`, uniforms, mirror: w.mirror ?? 0.8 }); m.position.copy(V(w.at)); m.rotation.y = (w.turn * Math.PI) / 180; g.add(m); }
+    for (const w of windows) { const m = pane(world, { width: w.w, height: w.h, bay: w.bay, first: w.first, outside: see, inside: `${ROOM_READ}\nvec3 inside(vec3 p, vec3 r) { return roomSeen(p, r, .04); }`, uniforms, mirror: w.mirror ?? 0.8 }); m.position.copy(V(w.at)); m.rotation.y = (w.turn * Math.PI) / 180; if (w.lean) { m.rotation.order = 'YXZ'; m.rotation.x = (w.lean * Math.PI) / 180; } g.add(m); }
     // Shop windows and the like, seen from the street: dark glass with the sky in it
     for (const w of h.panes ?? []) { const m = world.shader({ name: 'shopfront', transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation, premultipliedAlpha: true, uniforms: roomReads(U), vertex: 'out vec3 vP, vN; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }', fragment: `in vec3 vP, vN; ${ROOM_READ} void main() { vec3 d = normalize(vP - cameraPosition), n = dot(d, vN) < 0. ? normalize(vN) : -normalize(vN), r = reflect(d, n); float f = .06 + .94 * pow(1. - abs(dot(d, n)), 5.); vec3 k = uBoxHi.x < 900. ? roomSeen(vP, r, .05) : skyLight(vec3(r.x, max(r.y, .02), r.z)); outColor = vec4(throughAir(k * f, cameraPosition, vP), f + .04); }` }), q = new THREE.Mesh(new THREE.PlaneGeometry(w.w, w.h), m); q.position.copy(V(w.at)); q.rotation.y = (w.turn * Math.PI) / 180; q.renderOrder = 945; q.userData.weather = { shelter: false }; g.add(q); }
 
@@ -72,6 +72,7 @@ export class Place {
       // Nothing behind the walls: without this, the sky shows through the gap under a door. Sides with a window are left off
       const lo = this.box.min.clone().addScalar(-0.35), hi = this.box.max.clone().addScalar(0.35), open = [false, false, false, false, false, false], sides = new THREE.Vector4(0, 0, 0, 0);   // the box's faces: +x −x +y −y +z −z
       for (const w of windows) {
+        if (w.lean) { [0, 1, 2, 4, 5].forEach((i) => { open[i] = true; }); continue; }   // a glass roof looks out on every side: nothing black but under the floor
         const n = outward(w), f = Math.abs(n.x) > Math.abs(n.z) ? (n.x > 0 ? 0 : 1) : n.z > 0 ? 4 : 5; open[f] = true; const at = V(w.at); if (f === 0) hi.x = Math.min(hi.x, at.x); else if (f === 1) lo.x = Math.max(lo.x, at.x); else if (f === 4) hi.z = Math.min(hi.z, at.z); else lo.z = Math.max(lo.z, at.z);
         const size = this.box.getSize(new THREE.Vector3()), wall = (f < 2 ? size.z : size.x) * size.y; if (w.w * w.h > wall * 0.6) sides.setComponent([3, 2, 0, 0, 1, 0][f], 1);
       }
@@ -127,7 +128,7 @@ export class Place {
   }
   /** The camera's exposure: fixed, or following how much light there is, as an eye would. A dark room still looks darker than a bright one. */
   private adapt(dt: number) {
-    if (this.exposure !== 'auto') { this.k = this.exposure; return; } const m = this.room.lightAt(this.eye, this.six, 'all', 1).reduce((a, v) => a + luma(v), 0) / 6, want = 0.4 * Math.pow(Math.max(m, 0.02), -DIMMED) * 2 ** this.world.exposure;
+    if (this.exposure !== 'auto') { this.k = this.exposure; return; } const m = this.room.lightAt(this.eye, this.six, 'all', 1).reduce((a, v) => a + luma(v), 0) / 6, want = 0.4 * Math.pow(Math.max(m, 0.02), -DIMMED) * 2 ** (this.world.exposure + (this.room.head.place?.stops ?? 0));
     this.k = this.k ? this.k * Math.pow(want / this.k, 1 - Math.exp(-dt * 1.2)) : want; if (this.shone && Math.abs(Math.log(this.k / this.shone)) > 0.5) this.dirty = true;
   }
   /** The light has changed so much that the reflections are out of date: call shine() at the next quiet moment, such as a cut. */

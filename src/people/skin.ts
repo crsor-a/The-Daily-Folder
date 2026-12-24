@@ -15,7 +15,7 @@ export interface SkinUniforms { uIndex: { value: THREE.Texture }; uBrick: { valu
 const REGIONS = 8, ROWS = COUNT * 3;
 export const linear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 export function paints(list: Paint[]): THREE.Vector4[] { return Array.from({ length: PAINTS * 3 }, (_, i) => { const p = list[Math.floor(i / 3)]; if (!p) return new THREE.Vector4(); const b = p.b ?? p.a; return i % 3 === 0 ? new THREE.Vector4(...p.a.map(linear), p.r ?? 0.8) as THREE.Vector4 : i % 3 === 1 ? new THREE.Vector4(...b.map(linear), p.metal ?? 0) as THREE.Vector4 : new THREE.Vector4(p.grain ?? 0.04, p.relief ?? 0, p.rim ?? 0, p.soft ?? 0); }); }
-function table(d: Uint16Array | Uint32Array, wide: number, format: THREE.PixelFormat, internal: string, n: number): THREE.DataTexture {
+export function table(d: Uint16Array | Uint32Array, wide: number, format: THREE.PixelFormat, internal: string, n: number): THREE.DataTexture {
   const h = Math.max(1, Math.ceil(d.length / n / wide)), full = d instanceof Uint16Array ? new Uint16Array(wide * h * n) : new Uint32Array(wide * h * n); full.set(d as never); const t = new THREE.DataTexture(full, wide, h, format, d instanceof Uint16Array ? THREE.UnsignedShortType : THREE.UnsignedIntType); t.internalFormat = internal as THREE.PixelFormatGPU; t.minFilter = t.magFilter = THREE.NearestFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t;
 }
 export function skinUniforms(b: Built, list: Paint[]): SkinUniforms {
@@ -32,14 +32,14 @@ export function faceUniforms(U: SkinUniforms, l: Live, c: { white: [number, numb
   [c.white, c.iris, c.lash, c.brow, c.lip, c.inside].forEach((v, i) => U.uTints.value[i].set(...(v.map(linear) as [number, number, number])));
 }
 
-const VERT = /* glsl */`
+export const VERT = /* glsl */`
 attribute vec4 bone, hold; attribute float region; attribute float nearest; uniform vec4 uBones[${ROWS}]; uniform vec4 uAt[${REGIONS}], uSway; varying vec3 vRest, vRay; varying mat3 vTurn; flat varying int vRegion; flat varying int vNear;
 mat4 bonesHere() { vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.); for (int i = 0; i < 4; i++) { int k = int(bone[i] + .5) * 3; float w = hold[i]; a += uBones[k] * w; b += uBones[k + 1] * w; c += uBones[k + 2] * w; } return mat4(a.x, b.x, c.x, 0., a.y, b.y, c.y, 0., a.z, b.z, c.z, 0., a.w, b.w, c.w, 1.); }
 `;
-const MOVE = /* glsl */`
+export const MOVE = /* glsl */`
   { mat4 K = bonesHere(); vRest = position; transformed = (K * vec4(position, 1.)).xyz; int part = int(region + .5); if (part > 15) { float free = float(part >> 4) / 15.; vec2 out_ = normalize(position.xz + 1e-5); float with_ = dot(uSway.xz, out_); free *= free; transformed += free * (vec3(uSway.xz, 0.).xzy * (with_ < 0. ? .22 : 1.) + vec3(out_ * uSway.w, uSway.y).xzy); } vTurn = mat3(modelMatrix) * mat3(K); vec3 eye = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz; vRay = inverse(mat3(K)) * (transformed - eye); vRegion = part & 15; vNear = int(nearest + .5); }
 `;
-const FRAG = /* glsl */`
+export const FRAG = /* glsl */`
 varying vec3 vRest, vRay; varying mat3 vTurn; flat varying int vRegion; flat varying int vNear;
 uniform highp usampler2D uIndex, uBrick, uBlock; uniform vec4 uAt[${REGIONS}], uDim[${REGIONS}], uPaints[${PAINTS * 3}], uFace[11]; uniform vec3 uAir[18], uTints[6], uAirY;
 int ones(uint v) { v = v - ((v >> 1u) & 0x55555555u); v = (v & 0x33333333u) + ((v >> 2u) & 0x33333333u); return int((((v + (v >> 4u)) & 0x0F0F0F0Fu) * 0x01010101u) >> 24u); }
@@ -97,7 +97,7 @@ void features(int what, vec3 p, float s, float aa, float grain, inout vec3 c, in
   }
 }
 `;
-const LOOK = /* glsl */`
+export const LOOK = /* glsl */`
   vxTint = vec4(0.); vxHair = 0.; vxRelief = 0.; float bodyAO = 1., bodyUp = 1.; vec4 vxC; vec4 vxM = vec4(0.);
   { vec4 at = uAt[vRegion & 7]; int part = vRegion & 7; bool sewn = vRegion > 7; vec3 d = normalize(vRay), o = (vRest - at.xyz) / at.w; ivec3 cell; vec3 face; int id = sewn ? -1 : march(o - d * 2.6, d, uDim[part], cell, face); if (id < 0 || distance(vec3(cell) + .5, o) > 6.5) { id = vNear; cell = ivec3(floor(o)); face = vec3(0.); }
     uvec4 k = texelFetch(uBlock, ivec2(id & 1023, id >> 10), 0); int m = int(k.x >> 8u) * 3; float sh = float(k.x & 255u) / 255.; vec4 A = uPaints[m], C = uPaints[m + 1], P = uPaints[m + 2]; vec3 h = dice3(cell); float px = length(fwidth(vRest)) / at.w, near = smoothstep(1.3, .45, px);
