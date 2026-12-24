@@ -52,3 +52,17 @@ export class Company {
 export const gather = (s: FilmSet, guest: Walker, others: (Walker | null | undefined)[] = [], o?: Manners) => new Company(s, guest, others.filter((p): p is Walker => !!p && p !== guest), o);
 /** Whoever is talking now, if anybody has been brought together. */
 export const company = (s: FilmSet) => running.get(s);
+
+const lit = new WeakSet<FilmSet>();
+/** How bright the corridor looks in the picture. The Glass Room's stands next to a wall of daylight, so it needs more. */
+const GLOW = { office: 0.1, glass: 0.22 };
+/** The corridor's light comes in as far as the door is open, in the office and the Glass Room, whoever swings it and however fast.
+ *  The camera is set for daylight, where an honest corridor lamp comes out black, so the lamp is turned up by as much as the picture is turned down. */
+export function corridor(s: FilmSet) {
+  if (lit.has(s)) return; lit.add(s); let was = -1;
+  s.every(() => {
+    const p = s.where === 'office' || s.where === 'glass' ? s.here : null, d = p?.parts.door; if (!p || !d) { was = -1; return; }
+    const open = Math.sin(Math.min(Math.PI / 2, Math.abs(d.rotation.y))), k = p.room.U.uRoomK.value / Math.max(p.dim, 0.01), level = open < 0.001 ? 0 : open * Math.min(400, Math.max(1, GLOW[s.where as 'office' | 'glass'] / Math.max(k, 1e-6)));
+    if (Math.abs(level - was) <= was * 0.01) return; was = level; p.level({ door: level }); p.stale = true;
+  });
+}

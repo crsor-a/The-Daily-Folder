@@ -270,6 +270,8 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | Graphics memory | 1 to 2.3 MB |
 | Triangles, close / far | 35,000 to 75,000 / 10,000 to 16,000 |
 | Time to make | 1 to 3 seconds each on a slow computer, in the background |
+
+**In a place loaded with `split`,** people are drawn by how big they look, not only how far away they are: the full shape within about 1.7 m, a lighter one to about 7 m, and a third, rougher one beyond that, in mirrors and for shadows. Whoever the sun can't reach throws no shadow. A crowd comes in clumps, so the ones behind the camera are skipped.
 | To download | Nothing. The engine is code |
 
 **Light** comes from where they stand: the room's own baked light at three heights, or the Environment Engine's sky outdoors. A game never lights a person separately.

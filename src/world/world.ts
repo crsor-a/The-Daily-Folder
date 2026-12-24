@@ -60,7 +60,7 @@ export interface Room {
   /** The room's own light falling out through the windows, up to four places: rain and snow passing there light up. */
   spill?: { at: [number, number, number]; colour: [number, number, number] }[];
 }
-export interface Lamp { light: THREE.PointLight; candela: number; auto: boolean; on: number }
+export interface Lamp { light: THREE.PointLight; candela: number; auto: boolean; on: number; /** As it looks to someone standing there; the light itself is tinted against the camera's white balance. */ colour: THREE.Color }
 /** The light on a place right now, in lux. */
 export interface Daylight { sky: THREE.Vector3; sun: THREE.Vector3 }
 export interface Reading { weather: WeatherId; conditions: Conditions; time: Date; heavens: Heavens; lux: number; dark: number; level: Level; fps: number; gpuMs: number | null; pixels: [number, number] }
@@ -127,7 +127,7 @@ export class World {
     this.U = {
       uTime: n(), uPre: n(1), uDpr: n(1), uNightAmt: n(), uDusk: n(), uStarFog: n(1), uHaze: n(1), uDust: n(), uDustV: n(), uSteps: n(30),
       uSunDir: v3(), uSunE: v3(), uMoonDir: v3(), uMoonE: v3(), uGlow: v3(), uKeyDir: v3(), uKeyE: v3(), uKeyVis: n(1), uCloudDir: v3(), uCloudE: v3(),
-      uCloud: v4(), uCloudMore: v3(), uDrift: { value: new THREE.Vector3(drift[0], drift[1], 0) }, uAurora: n(), uCurl: n(rand() * 900), uFlash: v3(), uRainbow: n(), uHeat: n(), uGrey: n(), uCloudy: n(1), uEnvTint: { value: new THREE.Vector3(1, 1, 1) }, uGate: n(1), uOpen: v3(), uWB: { value: new THREE.Vector3(1, 1, 1) }, uSkyline: { value: this.ridgePic },
+      uCloud: v4(), uCloudMore: v3(), uDrift: { value: new THREE.Vector3(drift[0], drift[1], 0) }, uAurora: n(), uCurl: n(rand() * 900), uFlash: v3(), uRainbow: n(), uHeat: n(), uGrey: n(), uCloudy: n(1), uEnvTint: { value: new THREE.Vector3(1, 1, 1) }, uGate: n(1), uOpen: v3(), uWB: { value: new THREE.Vector3(1, 1, 1) }, uLampTone: { value: new THREE.Vector3(1, 1, 1) }, uSkyline: { value: this.ridgePic },
       uFog: { value: new THREE.Vector4(0, 50, 0, 0) }, uHazeB: v3(), uFogDrift: v2(), uDustTint: { value: new THREE.Vector3(1, 1, 1) }, uCity: v4(), uSH: { value: Array.from({ length: 9 }, V) }, uLampP: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uLampC: { value: Array.from({ length: 4 }, V) },
       uShelter: { value: null }, uShelterAt: v4(), uShelterDeep: n(70), uWet: n(), uPuddles: n(), uSettled: n(), uFrost: n(), uIce: n(), uRain: n(), uWindV: { value: new THREE.Vector4(1, 0, 0, 0) }, uBlown: v3(), uFallTime: n(), uSwayFree: n(1), uMotes: v2(), uLeafA: { value: new THREE.Vector3(0.42, 0.13, 0.03) }, uLeafB: { value: new THREE.Vector3(0.5, 0.33, 0.06) }, uSunIn: n(),
       uAO: { value: null }, uAOon: n(), uPrevVP: m4(), uPrevColor: { value: null }, uPrevDepth: { value: null }, uNearFar: v2(), uLens: v4(), uSkyView: m4(), uViewM: m4(), uProj: m4(), uCamPos: v3(),
@@ -152,16 +152,18 @@ export class World {
   add(...o: THREE.Object3D[]) { this.scene.add(...o); return this; }
   onFrame(fn: (t: number, dt: number) => void) { this.frames.add(fn); return () => { this.frames.delete(fn); }; }
   /** The part of the scene that gets shadows and shelter from rain: usually around the player. */
-  focus(x: number, z: number, radius = this.spot.r, ground = this.spot.y) { this.spot = { x, y: ground, z, r: radius }; this.kept.changed(); }
+  focus(x: number, z: number, radius = this.spot.r, ground = this.spot.y) { const o = this.spot; if (o.x === x && o.z === z && o.r === radius && o.y === ground) return; this.spot = { x, y: ground, z, r: radius }; this.kept.changed(); }
   /** Puts the camera indoors. The room must bring its own light (materials marked `baked`): see docs/environment-engine.md. Call it from `build`. */
   indoors(room: Room) {
-    this.kept.changed(); this.room = room; this.key.castShadow = !!room.sun; this.U.uSunIn.value = 0; const { x, z, y } = room.roof, c = room.city ?? [0, 0, 0]; this.U.uCity.value.set(c[0], c[1], c[2], 0.5);
+    if (this.room !== room) this.kept.changed(); this.room = room; this.key.castShadow = !!room.sun; this.U.uSunIn.value = 0; const { x, z, y } = room.roof, c = room.city ?? [0, 0, 0]; this.U.uCity.value.set(c[0], c[1], c[2], 0.5);
     if (this.roof) { this.scene.remove(this.roof); this.roof.geometry.dispose(); }   // moving to another room of the same building
     const roof = this.roof = new THREE.Mesh(new THREE.BoxGeometry(x[1] - x[0], 0.5, z[1] - z[0]), new THREE.MeshBasicMaterial()); roof.position.set((x[0] + x[1]) / 2, y, (z[0] + z[1]) / 2); roof.layers.set(9); roof.layers.enable(StillShadow.layer); roof.userData.wx = true; this.scene.add(roof); this.ambience.inside = true;
     if (this.spot.r < 30) this.focus((x[0] + x[1]) / 2, (z[0] + z[1]) / 2, 30, y - 3);
   }
   /** Back out of doors, after `indoors`. */
   outdoors() { this.kept.changed(); if (!this.room) return; this.room = null; this.key.castShadow = true; this.U.uCity.value.set(0, 0, 0, 0); if (this.roof) { this.scene.remove(this.roof); this.roof.geometry.dispose(); this.roof = null; } this.ambience.inside = false; this.count = 0; this.jump(); }
+  /** Multiply the colour of anything lit up outdoors by this, or the camera's white balance turns it olive at dusk. 1 at night and indoors. */
+  get lampTone() { return this.U.uLampTone.value; }
   /** What one lux looks like at the camera's exposure right now. For light a game has worked out itself. */
   get perLux() { return this.pre / LUX; }
   /** Whether lamps that come on at dusk are on, 0 to 1. Dark weather counts. */
@@ -173,9 +175,9 @@ export class World {
   }
   /** Where the main light is: the sun, or at night the moon. */
   get sunward(): THREE.Vector3 { return this.U.uKeyDir.value; }
-  /** For a room with `sun`: how strongly sunlight shows on `sunny` materials, as a share of how it looks outside. */
   /** How much of the sun (or moon, or a flash) gets past the clouds and hills, 0 to 1. */
   get sunOut(): number { return this.U.uKeyVis.value; }
+  /** For a room with `sun`: how strongly sunlight shows on `sunny` materials, as a share of how it looks outside. */
   set sunIn(k: number) { this.U.uSunIn.value = k; }
   /** How strongly lightning is lighting things right now, 0–1, and where from (degrees clockwise from −z). For a room's own window light. */
   get flash(): { level: number; bearing: number } { const s = this.lightning.current; return { level: s ? Math.min(1, this.lightning.level * (s.bolt ? 1 : 0.6) * (1.6 / (1 + s.km * 0.3))) : 0, bearing: s?.bearing ?? 0 }; }
@@ -205,7 +207,7 @@ export class World {
       `baked`: its light is already in the scene's own picture, so this one only glows in the air, sparkles in the rain and counts towards the exposure. */
   lamp(position: THREE.Vector3Like, candela: number, color: THREE.ColorRepresentation = 0xffc98a, auto = true, baked = false): THREE.PointLight {
     const light = new THREE.PointLight(color, 0, 45, 2); light.position.copy(position); if (!baked) this.scene.add(light);
-    this.lamps.push({ light, candela, auto, on: 0 }); return light;
+    this.lamps.push({ light, candela, auto, on: 0, colour: light.color.clone() }); return light;
   }
   /** Makes a material shine by itself, in nits (a window at night is about 300, a bulb 20,000). */
   glow(m: THREE.MeshStandardMaterial, nits: number, auto = true) { this.glows.push({ m, nits, auto }); return m; }
@@ -216,6 +218,8 @@ export class World {
   /** Stops drawing entirely: minimized, covered, or paused. */
   /** What passing cars sound like from here: how loud (0 to 1), how far to the right (-1 to 1), and their pitch. Traffic calls this. */
   passing(loud: number, side = 0, pitch = 1) { Object.assign(this.ambience.road, { loud, side, pitch }); }
+  /** How loud close thunder may be, 0 to 1, for a game with a louder moment of its own. */
+  set thunder(k: number) { this.ambience.storm = k; }
   pause() { this.running = false; cancelAnimationFrame(this.raf); this.ambience.hush(); }
   /** Draws a finished still: enough frames for the clouds to come together. */
   settle(frames = 20, dt = 1 / 30) { for (let i = 0; i < frames; i++) this.step(dt); }
@@ -295,6 +299,8 @@ export class World {
     const lit = new THREE.Vector3(sky.sh[0].x * 0.886 + sky.sh[1].x * 1.023, sky.sh[0].y * 0.886 + sky.sh[1].y * 1.023, sky.sh[0].z * 0.886 + sky.sh[1].z * 1.023).addScaledVector(keyG, Math.max(dir.y, 0) * over), l1 = Math.max(luma(lit), 1e-9), grey = smooth(0.42, 0.95, c.cover), kw = (0.42 + 0.5 * grey) * smooth(-7, 4, h.sunAlt), cool = grey * 0.05 + c.settled * 0.03; U.uOpen.value.copy(lit).multiplyScalar(pre / Math.PI);
     const bal = (x: number) => Math.min(1.6, Math.max(0.65, (l1 / Math.max(x, 1e-9)) ** kw)); U.uWB.value.set(bal(lit.x) * (1 - cool), bal(lit.y), bal(lit.z) * (1 + cool * 1.4)); if (c.dust > 0.3) U.uWB.value.lerp(new THREE.Vector3(1, 1, 1), c.dust);
     if (this.room) U.uWB.value.set(1, 1, 1);
+    // Balancing for a violet dusk would turn orange lamps olive: lamplight is made in the opposite tint, so the picture shows it as it looks at night (when this is exactly 1)
+    if (this.room) U.uLampTone.value.set(1, 1, 1); else { const off = c.dust > 0.3 ? 1 - c.dust : 1, un = (x: number) => 1 / (1 + (bal(x) - 1) * off); U.uLampTone.value.set(un(lit.x), un(lit.y), un(lit.z)); }
     // Wind: one gust curve that the grass, rain, snow, water and sound all share
     const gust = 0.5 + 0.5 * Math.sin(this.t * 0.23) * Math.sin(this.t * 0.61 + 1.3) + 0.22 * Math.sin(this.t * 1.7), speed = Math.max(0, c.wind * (1 + (gust - 0.5) * c.gusts * 1.1)), aim = this.windAim + 0.25 * Math.sin(this.t * 0.07) * c.gusts, wx = Math.cos(aim), wz = Math.sin(aim);
     Object.assign(this.wind, { x: wx, z: wz, speed }); U.uWindV.value.set(wx, wz, speed, c.gusts); const hurry = dt * (1 + 1.6 * rush), roll = dt * (1 + 24 * rush); U.uBlown.value.x += wx * speed * hurry; U.uBlown.value.z += wz * speed * hurry; U.uFallTime.value += hurry; U.uFogDrift.value.x += wx * (speed + 0.5) * roll * 0.0006; U.uFogDrift.value.y += wz * (speed + 0.5) * roll * 0.0006;
@@ -315,7 +321,7 @@ export class World {
     this.key.color.setRGB(1, 1, 1); const e = U.uKeyE.value, m = Math.max(e.x, e.y, e.z, 1e-9); this.key.color.setRGB(e.x / m, e.y / m, e.z / m); this.key.intensity = m;
     // Lamps
     const wantOn = total < 0.011 ? 1 : total > 0.02 ? 0 : this.lampOn; this.lampOn = wantOn; this.evening = this.jumped ? wantOn : this.evening + (wantOn - this.evening) * Math.min(1, dt * 2.5); const near = [...this.lamps].filter((l) => l.light.visible).sort((a, b) => a.light.position.distanceToSquared(this.camera.position) - b.light.position.distanceToSquared(this.camera.position));
-    for (const l of this.lamps) { const goal = l.auto ? wantOn : 1; l.on = this.jumped ? goal : l.on + (goal - l.on) * Math.min(1, dt * 2.5); const flick = !rush && l.on > 0.05 && l.on < 0.9 ? 0.6 + 0.4 * Math.sin(this.t * 41) : 1; l.light.intensity = (l.candela / LUX) * pre * l.on * flick; }
+    for (const l of this.lamps) { const goal = l.auto ? wantOn : 1; l.on = this.jumped ? goal : l.on + (goal - l.on) * Math.min(1, dt * 2.5); const flick = !rush && l.on > 0.05 && l.on < 0.9 ? 0.6 + 0.4 * Math.sin(this.t * 41) : 1; l.light.intensity = (l.candela / LUX) * pre * l.on * flick; l.light.color.setRGB(l.colour.r * U.uLampTone.value.x, l.colour.g * U.uLampTone.value.y, l.colour.b * U.uLampTone.value.z); }
     const ahead = this.camera.getWorldDirection(V()); // a lamp you're looking at fools the camera more than one behind you
     this.lampGlow = near.slice(0, 4).reduce((n, l) => { const q = l.light.getWorldPosition(V()).sub(this.camera.position), d2 = q.lengthSq(); return n + ((l.on * l.candela) / LUX / (d2 + 16)) * (0.25 + 0.75 * smooth(-0.1, 0.75, q.dot(ahead) / Math.sqrt(d2 + 1e-6))); }, 0) * (this.room ? 0 : 0.4);
     // In thick fog the air round a lamp shines too, and a camera takes that in as well
@@ -364,7 +370,7 @@ export class World {
     this.read(dt); sky.prepare(this.t); sky.clouds(this.count ? this.rays.was : this.rays.now, this.count ? this.pre / was : 1);
     if (sky.environment) { this.scene.environment = sky.environment.texture; this.scene.environmentIntensity = (this.pre / sky.envPre) * sky.sinceEnv; sky.tint(U.uEnvTint.value); }
     this.aimLight(); if (this.kept.on ? this.kept.bare : this.count % 40 === 0) this.drawShelter();   // where nothing moves but people, cover from the rain stays where it is
-     if (this.count % (this.rush ? Math.min(2, q.shadowEvery) : q.shadowEvery) === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;
+     if (this.count % (this.rush ? (this.kept.on ? 2 : Math.min(2, q.shadowEvery)) : q.shadowEvery) === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;
     if (this.finish.prev) { this.finish.swap(); U.uPrevColor.value = this.finish.prev.texture; U.uPrevDepth.value = this.finish.prev.depthTexture; }
     U.uPrevVP.value.copy(this.count ? this.rays.vpWas : this.rays.vp); U.uAO.value = this.finish.ao[0].texture; U.uAOon.value = q.ao && !this.room && this.count > 0 ? 1 : 0;
     gl.setRenderTarget(this.finish.scene); gl.clear(); gl.render(this.scene, cam);

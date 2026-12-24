@@ -3,7 +3,7 @@ import { sift, style } from '../../../people';
 import { ease } from '../../../voxel/film';
 import type { Action, GavelCase } from '../data';
 import { person } from '../data';
-import { company, gather } from './company';
+import { company, corridor, gather } from './company';
 import { spot, type P3 } from './eye';
 import { RAD, type FilmSet } from './set';
 
@@ -15,7 +15,7 @@ export const held = (c: GavelCase, id: string) => { const p = person(c, id); ret
 const GUARDS = { guard1: 'man, 48, stocky, fair skin, brown buzz cut, brown moustache, custody officer uniform, no glasses, no bag, weary', guard2: 'woman, 39, tall, athletic, dark brown skin, black low bun, custody officer uniform, no glasses, no bag, upright, hands clasped, stern' };
 export function guards(s: FilmSet, c: GavelCase) { if (!c.actions.some((a) => a.kind === 'interview' && held(c, a.of))) return; for (const [id, words] of Object.entries(GUARDS)) if (!s.looks.has(id)) s.looks.set(id, style(`gavel-${id}`, sift(words).good, { set: 'court' })); s.early('guard1', 'guard2'); }
 
-export async function meet(s: FilmSet, c: GavelCase, a: Interview, nth: number, hour: number, when: string) { guards(s, c); return held(c, a.of) ? below(s, c, a, hour, when) : above(s, a, nth, hour, when); }
+export async function meet(s: FilmSet, c: GavelCase, a: Interview, nth: number, hour: number, when: string) { guards(s, c); corridor(s); return held(c, a.of) ? below(s, c, a, hour, when) : above(s, a, nth, hour, when); }
 
 /** How far the table's edge is from whoever sits at it. */
 const REACH = 0.6;

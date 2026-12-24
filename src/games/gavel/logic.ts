@@ -16,6 +16,8 @@ export interface GavelRecord {
   left?: number;
   /** How many interruptions are over. */
   cut?: number;
+  /** The folder was closed before the time was up, and stays closed: whoever was still coming comes, one after another. */
+  shut?: boolean;
   /** What was asked for, in order (see actionId). Final once the step is past `queue`. */
   asked?: string[];
   /** How many of those have been done, and how much of the hearing has been heard. */
@@ -43,8 +45,8 @@ export function spend(day: string, c: GavelCase, ms: number): boolean {
   if (r.step === 'info') { const next = c.interruptions[r.cut ?? 0]; if (next) left = Math.max(left, next.at * 1000); if (left > 0) { patch(day, { left }); return false; } patch(day, { step: 'queue', left: QUEUE * 1000 }); return true; }
   if (left > 0) { patch(day, { left }); return false; } send(day); return true;
 }
-/** Finished reading before the clock is. Anybody who was still going to walk in does so now: the clock runs on to them instead. */
-export const closeInfo = (day: string, c: GavelCase) => { const r = record(day); if (r.step !== 'info' || due(c, r) !== null) return; const next = c.interruptions[r.cut ?? 0]; patch(day, next ? { left: next.at * 1000 } : { step: 'queue', left: QUEUE * 1000 }); };
+/** Finished reading before the clock is, for good. Anybody who was still going to walk in does so now: the clock runs on to them instead, and then to the next. */
+export const closeInfo = (day: string, c: GavelCase) => { const r = record(day); if (r.step !== 'info' || due(c, r) !== null) return; const next = c.interruptions[r.cut ?? 0]; patch(day, next ? { shut: true, left: next.at * 1000 } : { shut: true, step: 'queue', left: QUEUE * 1000 }); };
 
 export const action = (c: GavelCase, id: string): Action | undefined => c.actions.find((a) => actionId(a) === id);
 /** Writes a request in, or takes it out again. */

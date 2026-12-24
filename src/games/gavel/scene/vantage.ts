@@ -19,16 +19,16 @@ vec3 towers(vec3 eye, vec3 d, float dist, float seed, float grow, float blur, ou
     vec3 light = shIrradiance(n) * .8 * smoothstep(-10., 25., y) + uKeyE * uKeyVis * max(dot(n, uKeyDir), 0.) * smoothstep(-5., 20., y - (1. - clamp(uKeyDir.y * 1.6, 0., 1.)) * 25.), k = wall * light * .3183;
     vec3 r = reflect(d, n), glass = skyLight(vec3(r.x, abs(r.y) + .1, r.z)) * mix(.12, .3, glassy) + k * .1;
     float busy = h12(vec2(c.y * 3.7 + i, seed)), on = step(h12(c + i * 17.3 + seed), busy > .86 ? .85 : .3 + .1 * h2); float mean = busy > .86 ? .85 : .35; on = mix(on, mean, smoothstep(.5, 1.6, max(soft_.x, soft_.y)));
-    vec3 warm = mix(vec3(1., .66, .34), vec3(.82, .9, 1.), step(.72, h11(c.y * 1.7 + i * 5.))) * (.3 + .7 * h12(c * 1.7 + seed)); k = mix(k, glass + warm * on * uCityLit * .7, win);
-    k += vec3(1., .62, .32) * uCityLit * .10 * exp(-max(y, 0.) * .035) * wall * 5.; k += vec3(1., .72, .42) * uCityLit * .25 * step(.6, h2) * smoothstep(9., 0., top - y) * smoothstep(px, -px, y - top) * wall * 4.;
-    k += vec3(1.1, .05, .03) * uCityLit * step(.72, h4) * smoothstep(1.6 + px, .2, length(vec2(x, y - top - H * .16))) * (.45 + .55 * smoothstep(-.2, .6, sin(uTime * 1.5 + i)));
+    vec3 warm = mix(vec3(1., .66, .34), vec3(.82, .9, 1.), step(.72, h11(c.y * 1.7 + i * 5.))) * (.3 + .7 * h12(c * 1.7 + seed)); k = mix(k, glass + warm * on * uLampTone * uCityLit * .7, win);
+    k += vec3(1., .62, .32) * uLampTone * uCityLit * .10 * exp(-max(y, 0.) * .035) * wall * 5.; k += vec3(1., .72, .42) * uLampTone * uCityLit * .25 * step(.6, h2) * smoothstep(9., 0., top - y) * smoothstep(px, -px, y - top) * wall * 4.;
+    k += vec3(1.1, .05, .03) * uLampTone * uCityLit * step(.72, h4) * smoothstep(1.6 + px, .2, length(vec2(x, y - top - H * .16))) * (.45 + .55 * smoothstep(-.2, .6, sin(uTime * 1.5 + i)));
     best = k; hit = m;
   }
   return hit > 0. ? throughAir(best, eye, eye + d / fl * dist) : vec3(0.);
 }
 vec4 outside(vec3 eye, vec3 d, float blur) {
   vec4 c = vec4(0.); float hit; vec3 k;
-  if (d.y < -.004 && uEyeUp > .5) { float t = min((uEyeUp + eye.y) / -d.y, 4000.); vec3 p = eye + d * t, up = vec3(0., 1., 0.); vec3 g = mix(vec3(.07), vec3(.7, .74, .8), uSettled * .7) * (1. - .4 * uWet) * (shIrradiance(up) * .5 + uKeyE * uKeyVis * max(uKeyDir.y, 0.) * .35) * .3183 + vec3(1., .6, .28) * .02 * uCityLit; c = vec4(throughAir(g, eye, p), 1.); }
+  if (d.y < -.004 && uEyeUp > .5) { float t = min((uEyeUp + eye.y) / -d.y, 4000.); vec3 p = eye + d * t, up = vec3(0., 1., 0.); vec3 g = mix(vec3(.07), vec3(.7, .74, .8), uSettled * .7) * (1. - .4 * uWet) * (shIrradiance(up) * .5 + uKeyE * uKeyVis * max(uKeyDir.y, 0.) * .35) * .3183 + vec3(1., .6, .28) * uLampTone * .02 * uCityLit; c = vec4(throughAir(g, eye, p), 1.); }
   k = towers(eye, d, 1500., uCitySeed + 1., 1.7, blur, hit); c = vec4(mix(c.rgb, k, hit), max(c.a, hit));
   k = towers(eye, d, 820., uCitySeed + 6.3, 1.2, blur, hit); c = vec4(mix(c.rgb, k, hit), max(c.a, hit));
   k = towers(eye, d, 420., uCitySeed + 12.9, .62, blur, hit); c = vec4(mix(c.rgb, k, hit), max(c.a, hit));

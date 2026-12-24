@@ -13,7 +13,7 @@ import type { Person, Sculpt } from './sculpt';
 import { clamp, noise, speck } from './sdf';
 import { faceUniforms, FRAG, LOOK, MOVE, paints, PAINTS, table, VERT, type SkinUniforms } from './skin';
 import { commission } from './studio';
-import { party } from './stylist';
+import { party, seated } from './stylist';
 
 /** How many people are drawn together. */
 const HUDDLE = 7;
@@ -52,7 +52,7 @@ export class Crowd {
   private who: One[] = []; private place: Place | null = null; private t = 0; private n = 0; private gone = false; private live: THREE.DataTexture | null = null; private textures: THREE.Texture[] = []; private material: THREE.MeshStandardMaterial | null = null; private depth: THREE.MeshDepthMaterial | null = null; private uniforms: Record<string, { value: unknown }> = {}; private sky = ''; private toLook: THREE.Vector3 | null = null; private six = Array.from({ length: 6 }, () => new THREE.Vector3()); private m = new THREE.Matrix4();
   /** people: who they are, one for each spot, from party(). Left out, they're strangers, the same ones every time for the same id. */
   constructor(readonly world: World | null, o: { id: string; spots: readonly Spot[]; people?: Person[] }) {
-    const people = o.people ?? strangers(o.id, o.spots); this.mesh.name = 'crowd'; this.mesh.visible = false;
+    const all = o.people ?? strangers(o.id, o.spots), people = o.spots.map((s, i) => (s.sits ? seated(all[i % all.length]) : all[i % all.length])); this.mesh.name = 'crowd'; this.mesh.visible = false;
     this.ready = Promise.all(o.spots.map((s, i) => commission(people[i % people.length], { only: 'crowd' }).then((made) => [s, people[i % people.length], made] as const))).then((all) => { if (!this.gone) this.gather(all, o.id); }); this.ready.catch(() => {});
   }
   private gather(all: (readonly [Spot, Person, Sculpt])[], id: string) {

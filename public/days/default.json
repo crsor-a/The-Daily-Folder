@@ -1560,10 +1560,10 @@
           ]
         },
         {
-          "title": "Her afternoon",
+          "title": "How she got back in",
           "text": [
             "Ms. Voss was called to a meeting at four o’clock. It lasted six minutes. She was given a box, a tissue and a leaflet about her pension.",
-            "Her badge should have been cancelled the same hour. The request is still in a queue. When she came back that night, the door simply let her in."
+            "Her badge should have been cancelled the same hour. The request is still in a queue, so the building thought she worked there, and it may still think so. When she came back that night, the door simply let her in."
           ]
         },
         {
@@ -1652,7 +1652,7 @@
           "asks": "calloway",
           "lines": [
             { "who": "calloway", "text": "Where were you when you heard it?" },
-            { "who": "joaquin", "text": "By the kitchen door, with a tray. I was hiding, a bit. The handshake was melting and they wanted somebody to stand next to it." },
+            { "who": "joaquin", "text": "By the kitchen door, with a tray. I was hiding, a bit. They had a handshake made of ice. It was melting, and they wanted somebody to stand next to it." },
             { "who": "calloway", "text": "What did you hear?" },
             { "who": "joaquin", "text": "A man. He shouted, “Give it back.” Twice. Really angry.", "feel": "tense" },
             { "who": "calloway", "text": "And a woman?" },
@@ -1719,7 +1719,7 @@
           { "who": "farro", "text": "You had two phones on you. His and yours." },
           { "who": "nadia", "text": "I know how many phones I had.", "feel": "tense" },
           { "who": "farro", "text": "When did you know he was dead?" },
-          { "who": "nadia", "text": "On the news. This morning." },
+          { "who": "nadia", "text": "When your sergeant told me. In the car." },
           { "who": "farro", "text": "You didn’t think he was dead before that?" },
           { "who": "nadia", "text": "I’d like my lawyer now.", "feel": "shame" }
         ],
@@ -1822,9 +1822,9 @@
           "at": 110,
           "who": "teddy",
           "lines": [
-            { "who": "teddy", "text": "Your Honour! Sorry. Sorry. Dr. Reyes says the time of death is wrong!", "feel": "tense" },
-            { "who": "judge", "text": "Wrong how?" },
-            { "who": "teddy", "text": "It’s not wrong wrong. It’s later. She said to tell you “later”, and then she said not to run, and I ran." },
+            { "who": "teddy", "text": "Your Honour! Sorry. Sorry. Dr. Reyes says he didn’t die when you think he did!", "feel": "tense" },
+            { "who": "judge", "text": "When do I think he did?" },
+            { "who": "teddy", "text": "When he fell! Everybody does. It was later. She said to tell you “later”, and then she said not to run, and I ran." },
             { "who": "judge", "text": "How much later?" },
             { "who": "teddy", "text": "She wouldn’t say. She said you’d have to ask her properly. Also your ten o’clock has cancelled, and there’s a goat in the car park. It’s evidence. It’s not yours." },
             { "who": "judge", "text": "Thank you, Teddy." }
@@ -2009,7 +2009,7 @@
           "text": [
             "The laboratory has dried it out and opened it.",
             "At 21:55 somebody dialled the first two digits of the emergency number. The third was never pressed. The thumbprint on the screen is Mr. Renner’s. The palm print over it, going the other way, is Ms. Voss’s.",
-            "He was conscious, and he was calling for help, and it was taken out of his hand."
+            "There are no other prints on it. We looked twice."
           ],
           "proves": ["phone", "alive"]
         },
@@ -2117,8 +2117,8 @@
         { "id": "manslaughter", "name": "Manslaughter", "years": 9, "text": "She caused his death without meaning to.", "just": true, "group": "murder" },
         { "id": "abandoning-a-dying-person", "name": "Abandoning a dying person", "years": 3, "text": "She knew he needed help and left him.", "just": true },
         { "id": "destroying-evidence", "name": "Destroying evidence", "years": 2, "text": "She threw his phone away.", "just": true },
-        { "id": "theft-of-trade-secrets", "name": "Theft of trade secrets", "years": 6, "text": "She took the company’s private accounts." },
-        { "id": "trespass", "name": "Trespass", "years": 1, "text": "She went into the building without the right to." }
+        { "id": "theft-of-trade-secrets", "name": "Theft of trade secrets", "years": 6, "text": "She took the company’s secrets to make money out of them." },
+        { "id": "trespass", "name": "Trespass", "years": 1, "text": "She got in with a badge that had been taken away from her." }
       ],
       "referrals": [
         { "who": "ilse", "worth": "wrong" },
@@ -2141,7 +2141,7 @@
       ],
       "county": [
         "Fourteen years. Most people wanted to forgive her for the stairs. Hardly anyone forgave her for the phone.",
-        "They thought murder was a lie, and theft was a joke: you can’t steal the proof of a robbery. They thought nine years for the fall was fair, and that the other five were for the knocking.",
+        "They thought murder was a lie. They thought theft was a joke: she was taking it to the regulator, not to a buyer, and you can’t steal the proof of a robbery. Nobody had ever cancelled her badge. They thought nine years for the fall was fair, and that the other five were for the knocking.",
         "Almost everyone added the same thing at the end. They’d like a word with Conrad Pell."
       ]
     }

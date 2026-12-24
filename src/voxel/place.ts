@@ -108,7 +108,7 @@ export class Place {
   }
   leave() { this.group.visible = false; this.lights.forEach((l) => { l.visible = false; }); }
   /** Photographs the room so shiny things have something to reflect. Call once it is on screen and lit, and again after a big change of light. Outdoors, shiny things reflect the sky and this does nothing. */
-  shine(size = 256) { if (this.kind === 'open') return; this.room.capture(this.world.scene, this.eye, this.box, this.sides, size); this.stale = true; this.shone = this.k; }
+  shine(size = 256, times = 2) { if (this.kind === 'open') return; this.room.capture(this.world.scene, this.eye, this.box, this.sides, size, times); this.stale = true; this.shone = this.k; }
   private shone = 0;
 
   tick(t: number, dt = 1 / 60) {
@@ -117,6 +117,7 @@ export class Place {
       const l = r.lamps[n], d = this.dials[n]; if (h.like === 'candle') { const b = calm ? 1 : breath(t, h.phase, s); l.level = d * b; if (first) { this.warm.value = d * b; first = false; } }
       else if (h.like === 'fire') { l.level = d * (calm ? 1 : flicker(t)); this.fires.forEach((f) => { f.level.value = d; f.group.visible = d > 0.01; }); } else if (h.like === 'flash') l.level = d * w.flash.level; else if (h.like === 'dusk') l.level = d * w.evening; else if (h.like === 'broken') l.level = d * (calm ? 1 : stutter(t, h.phase)); else if (h.like === 'steady') l.level = d;
       else if (h.like === 'day') { const c = this.sky(); const k = Math.max(luma(c), 1e-9); l.level = (d * k) / 1000; l.colour.setRGB(c.x / k, c.y / k, c.z / k); }
+      if (this.kind === 'open' && h.like !== 'day') { const q = w.lampTone; l.colour.setRGB(h.colour[0] * q.x, h.colour[1] * q.y, h.colour[2] * q.z); }
     }
     for (const [n, f] of Object.entries(r.flames)) { const h = this.how[n], d = this.dials[n] ?? 1; f.visible = d > 0.01; (f.material as THREE.MeshBasicMaterial).color.copy(FLAME).multiplyScalar(calm ? 1 : breath(t, h?.phase ?? 1.3, s)); }
     if (this.kind === 'open') { U.uLampK.value = w.perLux * this.dim; U.uGlowK.value = this.glows() * this.dim; } else { this.adapt(dt); U.uRoomK.value = this.k * this.dim; }
@@ -135,6 +136,8 @@ export class Place {
   private sky(): THREE.Vector3 {
     const o = new THREE.Vector3(); let area = 0; for (const w of this.room.head.windows ?? []) { const a = w.w * w.h, d = this.world.daylight(outward(w), day); o.addScaledVector(d.sky, a).addScaledVector(d.sun, a * 0.3); area += a; } return area ? o.multiplyScalar(1 / area) : o;
   }
+  /** The next picture is exposed for the light there is, at once: for a cut, where an eye getting used to it would look like a mistake. */
+  snap() { this.k = 0; }
   /** The camera's exposure: fixed, or following how much light there is, as an eye would. A dark room still looks darker than a bright one. */
   private adapt(dt: number) {
     if (this.exposure !== 'auto') { this.k = this.exposure; return; } const m = this.room.lightAt(this.eye, this.six, 'all', 1).reduce((a, v) => a + luma(v), 0) / 6, want = 0.4 * Math.pow(Math.max(m, 0.02), -DIMMED) * 2 ** (this.world.exposure + (this.room.head.place?.stops ?? 0));

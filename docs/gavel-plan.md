@@ -415,6 +415,7 @@ Checked against the code on 2026-12-23. Everything here goes in the shared engin
 | Hole | Closed by |
 |---|---|
 | Closing the window to get more reading time | The clock stops and the folder shuts. Coming back is 3-2-1 |
+| Closing the folder early, then wanting it back | It asks first, and then it's final. Anybody still due to walk in does, and the requests begin |
 | Reopening to try other Actions | Queued is final, and saved at once |
 | Nobody can remember it all by the ruling | That's the skill. The few facts that matter are memorable, and each turns up twice |
 | Always choosing Not guilty | 60% are guilty, and an acquittal still needs the right referral |

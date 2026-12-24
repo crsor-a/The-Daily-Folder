@@ -27,7 +27,10 @@ export const RAD = Math.PI / 180, turn = (m: Mark) => m[3] * RAD, at = (m: Mark 
 /** How far the reading camera leans back from straight above the folder, in degrees: enough to feel like a desk, not enough to make a line hard to read. */
 const LEAN = 9;
 /** How thick the air is where the sun comes in. */
-const HAZE: Partial<Record<Where, number>> = { office: 0.9, hall: 1.1, court: 1, glass: 0.8 };
+const HAZE: Partial<Record<Where, number>> = { office: 0.9, hall: 1.1, court: 0.65, glass: 0.45 };
+/** How much brighter the picture is taken under a grey sky, in stops: there are faces to see. A storm gets half as much again. */
+const GREY: Partial<Record<Where, number>> = { street: 0.3, office: 0.45, hall: 0.3, court: 0.45 };
+const part = (a: number, b: number, x: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 
 export class FilmSet {
   readonly reel = new Reel(); /** Everything that carries on whether or not a scene is skipped: people in the street, cars. */ readonly life = new Reel(); readonly rig: Rig; readonly eye: Eye; readonly cast: Cast<Who>; readonly sound: Sound; readonly looks: Map<string, Look>;
@@ -38,7 +41,7 @@ export class FilmSet {
   constructor(readonly world: World, readonly o: SetOptions) {
     this.rig = new Rig(world, this.reel, o.calm); this.eye = new Eye(this.reel, o.calm); this.sound = new Sound(o.sounds); this.looks = dress(o.c); for (const id of ['teddy', 'mags', 'moreau']) if (!this.looks.has(id)) this.looks.set(id, dressRegular(id));
     this.cast = new Cast<Who>(world, (who, _w, place) => embody(this.looks.get(who.id)!, place)); this.cast.lively = true; this.cast.onStep = (p) => { if (!this.reel.rushing) this.sound.step(this.ground, Math.max(0.05, 1 - this.last.p.distanceTo(p) / 14)); }; this.eye.onStep = (hard) => this.sound.step(this.ground, hard * 0.8);
-    this.stops.push(world.onFrame((t, dt) => this.tick(t, dt)));
+    world.thunder = 0.5; this.stops.push(world.onFrame((t, dt) => this.tick(t, dt)));
   }
   private get ground(): 'stone' | 'wood' | 'hard' { return this.where === 'office' || this.where === 'court' ? 'wood' : this.where === 'wing' || this.where === 'cell' ? 'hard' : 'stone'; }
   get calm() { return this.o.calm; }
@@ -61,8 +64,15 @@ export class FilmSet {
     this.reading = false; for (const w of this.cast.everyone.values()) w.into(null); if (this.here !== p) { this.here?.leave(); this.here = p; this.where = name; p.enter(); } this.hour = hour; this.day = day; this.world.exposure = 0; this.world.at(day, hour); this.view = 'rig'; ready(p);
     // People turn up a moment late the first time. Give them a breath in the dark, but never hold the film up for them
     const wait = [...this.cast.everyone.values()].filter((w) => w.shown && !w.body).map((w) => w.dressed); if (wait.length && !this.reel.rushing) await Promise.race([Promise.all(wait), new Promise((f) => setTimeout(f, until ? 30000 : 4000))]); if (until) await Promise.race([until().catch(() => {}), new Promise((f) => setTimeout(f, 30000))]); if (this.gone) return false;
-    this.world.cut(); this.world.step(0); p.shine(); this.world.cut(); this.sound.room(name); if (!fast) await this.black(false); return true;
+    this.world.cut(); this.world.step(0); this.world.exposure += this.grey(name); p.snap(); this.world.step(0); p.shine(); this.world.cut(); if (!fast) { this.world.step(0); await this.drawn(); if (this.gone) return false; } this.sound.room(name); if (!fast) await this.black(false); return true;
   }
+  /** Resolves when the graphics card has finished everything it was given, so a slow first picture is waited for in the dark. Never longer than three seconds. */
+  private async drawn() {
+    if (this.reel.rushing) return; const c = this.world.gl.getContext() as WebGL2RenderingContext, f = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0), end = performance.now() + 3000; if (!f) return; c.flush();
+    while (!this.gone && !c.isContextLost() && performance.now() < end) { const s = c.clientWaitSync(f, 0, 0); if (s !== c.TIMEOUT_EXPIRED) break; await new Promise((r) => setTimeout(r, 8)); } c.deleteSync(f);
+  }
+  /** Extra brightness for a grey sky. Snow lights a street by itself, and so do lamps at night, unless the scene has asked for faces to be seen. */
+  private grey(name: Where) { const w = this.world, c = w.now.conditions; return (GREY[name] ?? 0) * part(0.6, 0.95, c.cover) * (1 + 0.5 * part(0.8, 3, c.deep * c.thick)) * (name === 'street' ? (1 - c.settled) * (w.exposure > 0 ? 1.4 : 1 - w.evening) : 1); }
   /** Fades to black, or back. */
   async black(on: boolean) { if (on === this.dimmed) return; this.dimmed = on; this.o.dark(on); if (on && !this.reel.rushing) await new Promise((f) => setTimeout(f, this.calm ? 80 : 270)); }
   /** Says where and when, at the foot of the picture. */
@@ -118,7 +128,7 @@ export class FilmSet {
     if (this.gone || !this.here) return; this.reel.tick(dt); this.life.tick(dt); this.each.forEach((f) => f(dt, t)); this.cast.tick(dt); this.loose.forEach((l) => l.tick()); this.here.tick(t, dt); if (this.where) this.air.get(this.where)?.tick(t);
     const s = this.view === 'rig' ? this.rig.view : this.view === 'eye' ? this.eye.tick(dt, this.world.camera.aspect) : this.view(dt); if (this.view !== 'rig') this.rig.view = s; this.last = s; this.rig.frame(s, t);
     const el = this.o.page(); if (el && this.paper) layOver(el, this.paper, this.world.camera, this.world.canvas, this.reading, 0, 0.0004);
-    if (this.here.dirty) { const p = this.here; p.dirty = false; queueMicrotask(() => { if (!this.gone && p === this.here) p.shine(); }); }
+    if (this.here.dirty) { const p = this.here; p.dirty = false; queueMicrotask(() => { if (!this.gone && p === this.here) p.shine(256, 1); }); }
   }
   /** Runs a scene. Whatever goes wrong inside one, the case goes on. */
   async play(scene: () => Promise<unknown>) { try { await this.reel.play(async () => { await scene(); }); } catch (e) { console.error('Gavel: a scene was cut short', e); } if (!this.gone) await this.black(false); }

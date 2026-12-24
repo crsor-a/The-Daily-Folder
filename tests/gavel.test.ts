@@ -41,6 +41,12 @@ describe('the two days', () => {
     read(); expect(rec().step).toBe('queue'); for (const a of ['interview:ada', 'interview:nobody', 'interview:kit', 'evidence:button', 'interview:sam']) gv.ask(DAY, C, a); expect(rec().asked).toEqual(['interview:ada', 'interview:kit', 'evidence:button']);
     gv.ask(DAY, C, 'interview:kit'); expect(rec().asked).toEqual(['interview:ada', 'evidence:button']); expect(gv.spend(DAY, C, 30_000)).toBe(true); expect(rec().step).toBe('acts'); gv.ask(DAY, C, 'interview:sam'); expect(rec().asked).toHaveLength(2); gv.acted(DAY); expect(rec().step).toBe('acts'); gv.acted(DAY); expect(rec().step).toBe('night');
   });
+  it('shuts the folder for good when it is closed early', () => {
+    gv.begin(DAY); gv.openInfo(DAY); expect(rec().shut).toBeFalsy(); gv.closeInfo(DAY, C); expect(rec().shut).toBe(true);
+    let visits = 0; for (; rec().step === 'info' && visits < 5; visits++) { expect(gv.due(C, rec())).toBe(visits); gv.interrupted(DAY); gv.closeInfo(DAY, C); }
+    expect(visits).toBe(C.interruptions.length); expect(rec().step).toBe('queue');
+  });
+  it('keeps what the judge asked in the page a visitor leaves behind', () => { const x = { ...C, interruptions: [{ ...C.interruptions[0], leaves: undefined }] }, page = sections(x, 1).flatMap((s) => s.sheets).find((q) => q.id === 'int.0'); expect(page?.lines?.map((l) => l.who)).toEqual(['teddy', 'judge']); });
   it('wastes the afternoon of a judge who asks for nothing', () => { read(); gv.spend(DAY, C, 30_000); expect(rec().step).toBe('night'); });
   it('only signs an order that makes sense, once', () => {
     read(); gv.send(DAY); gv.morning(DAY); expect(gv.rule(DAY, C, guilty('leaving'))).toBe(false); C.hearing.forEach(() => gv.heard(DAY, C)); expect(rec().step).toBe('ruling');
