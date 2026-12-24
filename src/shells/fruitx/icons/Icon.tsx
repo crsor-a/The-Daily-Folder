@@ -253,6 +253,28 @@ const crawford: Draw = (g) => (
     <path d="M99 26 L101.500 53.500 L127 56 L101.500 58.500 L99 86 L96.500 58.500 L71 56 L96.500 53.500 Z" fill="#fff" />
   </>
 );
+/** Gavel: the instant after it lands. A walnut gavel with a brass band on its block, and the crack going out from under it. */
+const gavel: Draw = (g) => (
+  <>
+    <defs>
+      {lin(g('gw'), [[0, '#8a5a38'], [0.22, '#c08a5c'], [0.5, '#6d3f24'], [0.8, '#3d2013'], [1, '#5a3420']], 0, 0, 1, 0)}{lin(g('gh'), [[0, '#b07a4c'], [0.45, '#7a4a2b'], [1, '#3a1e11']])}{lin(g('gb'), [[0, '#8a6222'], [0.25, '#ffe9a8'], [0.5, '#d9a441'], [0.8, '#7d5517'], [1, '#c79440']], 0, 0, 1, 0)}
+      {lin(g('gt'), [[0, '#7b4b2d'], [1, '#c4936a']])}{lin(g('gk'), [[0, '#6b3f26'], [0.5, '#8f5c3a'], [1, '#34190d']], 0, 0, 1, 0)}{rad(g('gq'), [[0, 'rgba(0,0,0,.45)'], [1, 'rgba(0,0,0,0)']])}{rad(g('gf'), [[0, 'rgba(255,250,235,.95)'], [0.4, 'rgba(255,226,160,.5)'], [1, 'rgba(255,200,110,0)']])}
+    </defs>
+    <ellipse cx="76" cy="117" rx="48" ry="8" fill={`url(#${g('gq')})`} />
+    <path d="M40 100 V110 C40 116 56 121 76 121 C96 121 112 116 112 110 V100 Z" fill={`url(#${g('gk')})`} stroke="#2a130a" strokeWidth="1" />
+    <ellipse cx="76" cy="100" rx="36" ry="10.500" fill="#9a6844" stroke="#2a130a" strokeWidth="1" /><ellipse cx="76" cy="99.500" rx="29" ry="7.600" fill="#7c4e30" /><path d="M41 106 C47 113 60 116.500 76 116.500" stroke="rgba(255,230,200,.45)" strokeWidth="1.600" fill="none" strokeLinecap="round" />
+    <ellipse cx="74" cy="97" rx="40" ry="15" fill={`url(#${g('gf')})`} />
+    <g transform="rotate(17 76 60)">
+      <path d="M58 48 L8 41 C3 40.500 2 52 7 52.500 L58 60 Z" fill={`url(#${g('gh')})`} stroke="#2a130a" strokeWidth="1" /><path d="M56 50.500 L12 44" stroke="rgba(255,232,205,.7)" strokeWidth="1.800" strokeLinecap="round" />
+      <path d="M56 22 C56 17 96 17 96 22 L94 34 V74 L97 88 C97 95 55 95 55 88 L58 74 V34 Z" fill={`url(#${g('gw')})`} stroke="#2a130a" strokeWidth="1" />
+      <ellipse cx="76" cy="21.500" rx="20" ry="5.200" fill={`url(#${g('gt')})`} stroke="#2a130a" strokeWidth=".8" />
+      <path d="M58 44 C64 47.500 88 47.500 94 44 V64 C88 67.500 64 67.500 58 64 Z" fill={`url(#${g('gb')})`} stroke="#5d3f10" strokeWidth=".8" /><path d="M58 34 C64 37 88 37 94 34 M58 74 C64 77 88 77 94 74" stroke="rgba(30,12,4,.55)" strokeWidth="1.400" fill="none" />
+      <path d="M63.500 26 V88" stroke="rgba(255,240,222,.5)" strokeWidth="3.400" strokeLinecap="round" />
+    </g>
+    <path d="M31 90 L16 84 M34 103 L19 107 M115 88 L125 79 M119 101 L127 103" stroke="#fff6df" strokeWidth="6.500" strokeLinecap="round" /><path d="M31 90 L16 84 M34 103 L19 107 M115 88 L125 79 M119 101 L127 103" stroke="#6b48b8" strokeWidth="3.600" strokeLinecap="round" />
+    <path d="M36 80 l-5 -8 l7 3 z M112 76 l3 -9 l3 8 z M24 96 l-6 -1 l4 -4 z" fill="#a8744a" stroke="#3a1e11" strokeWidth=".7" />
+  </>
+);
 /** A Fruit X document owned by an app: a dog-eared page with the app's icon on it. */
 function docWithApp(app: Draw): Draw {
   return (g, u) => (
@@ -688,7 +710,7 @@ const DRAWS: Record<string, Draw> = {
   cornucopia, 'cornucopia-mono': cornucopiaMono,
   accounts, appearance, wallpaper: wallpaperIcon, startupdisk: startupDisk, aboutsystem: aboutSystem,
   'downloads-stack': downloadsStack, 'lock-closed': lockClosed, 'lock-open': lockOpen, caution, glasspanes,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses), crawford, 'doc-crawford': docWithApp(crawford),
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses), crawford, 'doc-crawford': docWithApp(crawford), gavel, 'doc-gavel': docWithApp(gavel),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 USER_PICTURES.forEach((p, i) => { DRAWS[`user-${i}`] = p.draw; });

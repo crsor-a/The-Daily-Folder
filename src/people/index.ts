@@ -9,3 +9,5 @@ export { alike, ALIKE, mark, party, style, type Mark } from './stylist';
 export { read, sift, Unknown, vocabulary } from './words';
 export { commission, openStudio } from './studio';
 export type { Person } from './sculpt';
+export { Laid } from './held';
+export { DOINGS, FEELINGS, GESTURES, THINGS, momentOf, naturally, type Doing, type Feeling, type Gesture, type Thing } from './acting';

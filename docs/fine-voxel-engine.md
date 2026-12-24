@@ -95,6 +95,8 @@ s.finish()                                                 # reads check, draft,
 | `lamps.py` | shade_lamp, floor_lamp, desk_lamp, pendant, sconce, downlight, wash, strip, globe_lamp, candle, fairy_lights, neon |
 | `plants.py` | pot, flowers, cut_stems, fern, palm, snake_plant, trailing, olive_tree, tree, pine, bush, hedge, lawn, leaf_litter |
 | `outdoors.py` | ground, street, facade, awning, hanging_sign, street_lamp, park_bench, cafe_set, fence, wall, planter, bollard, hydrant, post_box, bin_, rock, car |
+| `gothic.py` | Arch, arch_on, arch_trim, lancet_window, shafts, vault_bay, sweep, chain, iron_lantern; lettering (raised letters) and painted (letters in the wall's own blocks), which need `npm ci` for their fonts |
+| `public.py` | queue_line, security_arch, baggage_scanner, info_desk, noticeboard, notice, sign_post, office_door |
 | `shapes.py` | For making your own: rounded, soft, fins, curve, vessel, dish, pill, bar, across, noise3 |
 
 **If the kit lacks something, add it to the kit,** not to the game, unless only that game could ever want it. Then the next game has it too.
@@ -217,6 +219,8 @@ python tools/voxel/check.py tools/crawford/dining.py src/games/crawford/scene/st
 - **One stray bright ray makes a spot.** The cleaning removes most; more samples fix the rest.
 - **At most four lamp groups besides `base`,** and 255 materials.
 - **Changing a kit function changes every game that uses it.** Those games need a new bake at their next edit; until then their files stay as they are.
+- **A room's `box` must reach the back of every recess, window and side room.** Just outside it the engine closes the room off in black.
+- **With a polished floor, close off the ground outside the walls** with a dark slab a hand above floor level, starting right behind each wall's face. The reflection is blurred, so it looks a little past the wall's foot and finds the sky there: a bright line along the skirting. `tools/gavel/hall.py` does it.
 - **Don't bake two places at once.** Each uses the whole processor.
 
 ---

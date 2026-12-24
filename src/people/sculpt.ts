@@ -2,6 +2,7 @@
 import { makeBody, hand, skin, type Body, type Shape } from './body';
 import { build, type Built, type Region } from './build';
 import type { Bones } from './bones';
+import { joints, livingHand } from './fingers';
 import { beard, hair, type Beard } from './hair';
 import { makeHead, type Face, type Head, type Live } from './head';
 import { close, field, noise, smooth, type Layer, type P3 } from './sdf';
@@ -13,12 +14,12 @@ import { dress, hemOf, hides, PRESS, type Outfit } from './wardrobe';
 export type RGB = [number, number, number];
 /** Everything needed to make someone, in numbers. The stylist writes these from a description. */
 export interface Person { seed: number; shape: Shape; face: Face; tone: { skin: RGB; flush: RGB; lip: RGB; iris: RGB; white: RGB; hair: RGB; hair2: RGB; brow: RGB; lash: RGB }; hair: { cut: string; volume: number; grey: number }; beard?: Beard; stubble: number; freckles: number; /** How much make-up, 0 to 1. */ made: number; outfit: Outfit; manner: Manner }
-export interface Sculpt { built: Built; paints: Paint[]; bones: Bones; live: Live; made: number; tone: Person['tone']; height: number; extras: Extra[]; shape: Shape; manner: Manner; build: Build }
+export interface Sculpt { built: Built; paints: Paint[]; bones: Bones; live: Live; made: number; tone: Person['tone']; height: number; extras: Extra[]; shape: Shape; manner: Manner; build: Build; /** Which region the resting hands start at, and the ones that act. −1: none. */ hands: [rest: number, acting: number] }
 export const BLOCK = { body: 0.0052, head: 0.0026, hand: 0.0029, fine: 0.0027, bag: 0.0042 };
 
 /** only: just some regions, for looking at a face quickly. */
 export function sculpt(p: Person, only?: 'head'): Sculpt {
-  const body = makeBody(p.shape), head = makeHead(body, p.face), paints: Paint[] = [], add = (x: Paint) => paints.push(x) - 1, T = p.tone;
+  const body = makeBody(p.shape); body.bones.fingers = joints(body); const head = makeHead(body, p.face), paints: Paint[] = [], add = (x: Paint) => paints.push(x) - 1, T = p.tone;
   const SKIN = add({ a: T.skin, b: T.flush, r: 0.72, grain: 0.012, relief: 0.018, soft: 1 }), DEEP = add({ a: T.skin, b: T.skin.map((v, i) => v * [0.5, 0.4, 0.38][i]) as RGB, r: 0.8, soft: 1 }), HAIR = add({ a: T.hair, b: T.hair2, r: 0.46, grain: 0.09, relief: 0.1, rim: 0.35, soft: 0.45 }), STUB = add({ a: T.skin.map((v, i) => v * 0.66 + T.hair[i] * 0.22) as RGB, b: T.skin, r: 0.76, grain: 0.03, relief: 0.018, soft: 0.9 }), BEARD = add({ a: T.brow, b: T.brow.map((v) => v * 0.8 + 0.03) as RGB, r: 0.62, grain: 0.07, relief: 0.1, rim: 0.3, soft: 0.5 });
   const l = head.live, U = head.unit, mo = head.to(...l.mouth), years = smooth(36, 72, p.shape.age), [nn, nr] = head.nostril, mw = l.mouthW / U, eye = head.to(...l.eye), stroke = (px: number, py: number, a: P3, b: P3, w: number) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.min(1, Math.max(0, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy))), bow = 0.0022 * Math.sin(Math.PI * t) * a[2]; return Math.exp(-((Math.hypot(px - a[0] - dx * t - bow, py - a[1] - dy * t) / w) ** 2)) * smooth(-0.02, 0.3, t) * smooth(1.02, 0.6, t); },
   /** Age is drawn as tone, a shade darker at most, and never cut into the face: smile lines, under the eyes, beside them, and the forehead. */
@@ -44,7 +45,9 @@ export function sculpt(p: Person, only?: 'head'): Sculpt {
   if (handL.length) for (const s of [1, -1]) { const c = [A.handL, tip.handL], lo = [0, 1, 2].map((i) => Math.min(...c.map((v) => v[i] * (i === 0 ? s : 1))) - 0.06) as P3, hi = [0, 1, 2].map((i) => Math.max(...c.map((v) => v[i] * (i === 0 ? s : 1))) + 0.06) as P3; regions.push({ layers: handL, lo, hi: [hi[0], Math.min(hi[1], A.handL[1] + 0.035), hi[2]], size: BLOCK.hand, hull: [3, 6] }); }
   { const [lo, hi] = span(clothes.fine, [-0.4, 0, -0.4], [0.4, H + 0.4, 0.6]); regions.push(clothes.fine.length ? { layers: clothes.fine, lo, hi, size: BLOCK.fine, hull: [2, 6], over: bodyLayers } : { layers: [], lo: [0, 0, 0], hi: [0.01, 0.01, 0.01], size: BLOCK.fine, hull: [2, 6] }); }
   if (clothes.bag.length) { const [lo, hi] = span(clothes.bag, [-2, -1, -1], [2, 2, 1]); regions.push({ layers: clothes.bag, lo, hi, size: BLOCK.bag, hull: [4, 8] }); }
+  // The hands that act come last, so they can be left out of the picture until they're wanted
+  const acting = handL.length && !only ? regions.length : -1; if (acting > 0) for (const s of [1, -1]) { const right = s < 0, gl = clothes.hands.length ? clothes.hands.map((l) => ({ ...l, ops: livingHand(body, right, 0.0022) })) : [{ ...hands, ops: livingHand(body, right) }], [lo, hi] = span(gl, [-2, -1, -1], [2, 3, 1]); regions.push({ layers: gl, lo, hi: [hi[0], Math.min(hi[1], A.handL[1] + 0.035), hi[2]], size: BLOCK.hand, hull: [2, 4] }); }
   if (paints.length > PAINTS) throw new Error(`Too many materials on one person: ${paints.length}`);
-  return { built: build(only ? [regions[1]] : regions, body.bones), paints, bones: body.bones, live: l, made: p.made, tone: T, height: H, extras: clothes.extras, shape: p.shape, manner: p.manner, build: { girth: Math.max(...[-0.05, 0, 0.045].map((d) => out([1, 0, 0], A.hips[1] + d * H))), front: out([0, 0, 1], (A.belly[1] + A.hips[1]) / 2), back: out([0, 0, -1], (A.belly[1] + A.hips[1]) / 2), tight: [p.outfit.dress, p.outfit.skirt].some((g) => g && g.long > 0.45 && (g.flare ?? 0) < 0.3), bag: p.outfit.bag?.kind, bagTall: bagTall(p.outfit.bag?.kind ?? ''), cape: !!p.outfit.cape } };
+  return { built: build(only ? [regions[1]] : regions, body.bones), paints, bones: body.bones, live: l, made: p.made, tone: T, height: H, extras: clothes.extras, shape: p.shape, manner: p.manner, hands: [handL.length && !only ? 2 : -1, acting], build: { girth: Math.max(...[-0.05, 0, 0.045].map((d) => out([1, 0, 0], A.hips[1] + d * H))), front: out([0, 0, 1], (A.belly[1] + A.hips[1]) / 2), back: out([0, 0, -1], (A.belly[1] + A.hips[1]) / 2), tight: [p.outfit.dress, p.outfit.skirt].some((g) => g && g.long > 0.45 && (g.flare ?? 0) < 0.3), bag: p.outfit.bag?.kind, bagTall: bagTall(p.outfit.bag?.kind ?? ''), cape: !!p.outfit.cape } };
 }
 export type { Body, Head };
