@@ -52,3 +52,10 @@ export class Company {
 export const gather = (s: FilmSet, guest: Walker, others: (Walker | null | undefined)[] = [], o?: Manners) => new Company(s, guest, others.filter((p): p is Walker => !!p && p !== guest), o);
 /** Whoever is talking now, if anybody has been brought together. */
 export const company = (s: FilmSet) => running.get(s);
+
+const lit = new WeakSet<FilmSet>();
+/** The corridor's light comes in as far as the door is open, in the office and the Glass Room. Whoever swings it, however fast, and skipping included. */
+export function corridor(s: FilmSet) {
+  if (lit.has(s)) return; lit.add(s); let was = -1, at: Where | null = null;
+  s.every(() => { const d = s.where === 'office' || s.where === 'glass' ? s.here?.parts.door : null; if (!d) { at = null; return; } const k = Math.min(1, Math.abs(Math.sin(Math.min(Math.PI / 2, Math.abs(d.rotation.y)))) * 1.02); if (at === s.where && Math.abs(k - was) < 1e-4) return; was = k; at = s.where; s.here!.level({ door: k }); s.here!.stale = true; });
+}
