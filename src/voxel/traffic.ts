@@ -97,7 +97,7 @@ function ribbon(path: Path, way: number, strips: number[][], own: Record<string,
     fragment: /* glsl */`in vec3 vP; in vec4 vR; flat in vec4 vA; in float vFace, vEnd; uniform float uShow, uFlow, uLit, uRun, uSeen, uWet, uTime;
       void main() { float v = vR.x, s = vR.y, k = uShow * smoothstep(0., 5., vEnd); int kind = int(vA.x + .5); vec3 d = vP - cameraPosition; float t = length(d), clear = exp(-fogDepth(cameraPosition, d / t, t));
         if (kind == 0 || kind == 2) {
-          vec3 sky = shIrradiance(vec3(0., 1., 0.)) * .32 + uKeyE * uKeyVis * max(uKeyDir.y, 0.) * .22 + uSeen * vec3(1.3, .95, .55) * 7.;
+          vec3 sky = shIrradiance(vec3(0., 1., 0.)) * .32 + uKeyE * uKeyVis * max(uKeyDir.y, 0.) * .22 + uSeen * vec3(1.3, .95, .55) * uLampTone * 7.;
           vec3 c; float a;
           if (kind == 0) { float h = v * .5 + .5, n = vn(vec2(s * .11 - uRun * 1.1, h * 5.)), m = vn(vec2(s * .045 - uRun * .7 + 9., h * 2.2 + 4.)), g = vn(vec2(s * .02 - uRun * .3, 7.));
             a = smoothstep(.02, .16, h) * smoothstep(1., .62, h + n * .16) * (.3 + .5 * m) * .82 * smoothstep(0., .55, uFlow + g * .35 - .12);
@@ -111,7 +111,7 @@ function ribbon(path: Path, way: number, strips: number[][], own: Record<string,
         if (kind == 1) { float w = v * vR.w, thin = max(.016, vR.z * .0008); x = (exp(-w * w / (thin * thin)) * 1.9 * min(1., .03 / thin) + .1 * exp(-abs(w) * 15.) + .014 * exp(-abs(w) * 4.) * smoothstep(1., .6, abs(v))) * smoothstep(1., .85, abs(v)) * mix(.16, 1., face) * (vA.z > 0. ? 1. : .62); }
         else if (kind == 3) { hue = vec3(1., .8, .55); flow = smoothstep(0., .7, uFlow); x = uSeen * 3.2 * exp(-v * v * 3.); }
         else { flow = smoothstep(0., .6, uFlow) * (.5 + .7 * vn(vec2(s * .5, v * 2.))); x = uWet * .34 * exp(-v * v * 3.) * smoothstep(1., .7, abs(v)) * mix(.2, 1., face); }
-        outColor = vec4(hue * x * flow * k * uLit * clear, 0.); }`,
+        outColor = vec4(hue * uLampTone * x * flow * k * uLit * clear, 0.); }`,
   })); m.frustumCulled = false; m.renderOrder = 953; m.visible = false; m.userData.weather = { shelter: false }; m.name = 'streaks'; return m;
 }
 
