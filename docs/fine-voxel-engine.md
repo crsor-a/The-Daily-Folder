@@ -287,6 +287,22 @@ python tools/voxel/check.py tools/crawford/dining.py src/games/crawford/scene/st
 | `src/voxel/` | Everything in the browser |
 | `public/<game>/` | A game's finished files |
 
+### Drawing less
+
+Load a place with **`split: true`** and the graphics card is no longer handed what nobody can see. Every new game should. Gavel does; Crawford doesn't, so it stays exactly as it was.
+
+| What | How | File |
+|---|---|---|
+| The place comes in pieces | Pieces out of the picture are skipped, and so are the sides of blocks that face away | `cells.ts` |
+| Grass in patches | Fewer blades far away | `grown.ts` |
+| The room's own sun shadow is kept | Drawn once; each frame only adds whatever moves. Redrawn when the place, the area in `focus` or the sun changes | `src/world/still.ts` |
+| No shadow where no sun reaches | `place.sunlit(point, size)` asks whether the sun could come through any window to there | `place.ts` |
+
+- **Something that moves must not be part of the fixed room.** Make it a named part or a `Loose`, or its old shadow stays behind.
+- **After a cut, call `place.settle()` and then `place.shine()`,** both in the dark. `settle` puts the exposure right at once. Without it a room opens as bright as the last light it saw, drifts, and then stops the film to photograph its reflections again: twelve drawings in one frame.
+- **In a room, painting pixels costs far more than triangles.** A frame of the Great Hall takes about a second in the test browser, and a fifth of that with every material plain grey. Drawing depth first, and cropping the floor's mirror, were both tried and saved next to nothing.
+- `voxel.html?place=gavel/hall&whole` shows a place without any of this, for comparing.
+
 **Limits:** 120 draws indoors and 250 outdoors, 320,000 triangles a place, 500,000 in view.
 
 **Not tried yet:** a laptop known to have built-in graphics, Safari, Firefox, and an outdoor place much bigger than one street.
