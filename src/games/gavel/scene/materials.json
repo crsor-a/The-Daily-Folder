@@ -9,7 +9,7 @@
   "verdigris": {"c": ["#4f7a6c", "#446b5f", "#5b8878"], "j": "#3a4a3e", "kind": "rust", "u": [1, 1], "r": 0.72, "v": 0.03, "grime": 0.3, "k": 0.35},
   "cellPaint": {"c": ["#8d9690", "#868f89", "#959e98"], "kind": "plaster", "r": 0.55, "v": 0.018, "grime": 0.34},
   "cellPaintLow": {"c": ["#56635e", "#4f5b57", "#5e6b66"], "kind": "plaster", "r": 0.45, "v": 0.018, "grime": 0.36},
-  "deskGreen": {"c": ["#1d3b31", "#18332a", "#23453a"], "kind": "leather", "r": 0.45, "v": 0.015, "grime": 0.06},
+  "deskGreen": {"c": ["#1d3b31", "#18332a", "#23453a"], "kind": "leather", "r": 0.8, "v": 0.015, "grime": 0.06},
   "casePaper": {"c": ["#efe9dc"], "kind": "plain", "r": 0.88, "v": 0, "grime": 0},
   "redTape": {"c": ["#8e2a2c", "#7f2427"], "kind": "fabric", "r": 0.8, "v": 0.01, "grime": 0.04},
   "manila": {"c": ["#c9ab74", "#c2a46d", "#d0b37d"], "kind": "plain", "r": 0.85, "v": 0.012, "grime": 0.1},
