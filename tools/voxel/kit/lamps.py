@@ -61,3 +61,11 @@ def neon(s, f, a, y, strokes, mat='neonRed', r=.009, lm=170, colour=(1, .16, .1)
             ms.append(bar(c, d, r)); l = np.linalg.norm(d - c); n = max(1, round(l / .14))
             for i in range(n): s.lamp(group, 'point', tuple(c + (d - c) * (i + .5) / n + np.array(f.out()) * (r + .012)), size=.01, lumens=lm * l / n, colour=colour if group == 'base' else None)
     s.smooth(mat, join(ms))
+def library_lamp(s, at, turn=0, h=.36, w=.27, r=.07, shade='smoothFern', metal='smoothBrass', lm=500, group='base', kelvin_=2700):
+    """A reading-room lamp: a brass foot and stem under a long half-round shade. The shade runs along x and lights the table below. at: the middle of its foot."""
+    P = lambda *p: spot_at(at, turn, p); a = np.linspace(0, np.pi, 19); n = 15; xs = np.linspace(-w / 2, w / 2, n); ms = []
+    for R, sg in ((r, 1), (r - .004, -1)):
+        p = np.array([[x, R * np.sin(t) * .92, R * np.cos(t)] for x in xs for t in a]); q = np.array([[0, sg * np.sin(t), sg * np.cos(t)] for x in xs for t in a]); i = (np.arange(n - 1)[:, None] * 19 + np.arange(18)).ravel(); ms.append(Mesh(p, q, np.concatenate([np.stack([i, i + 1, i + 19], 1), np.stack([i + 1, i + 20, i + 19], 1)])))
+    for sg in (-1, 1): p = np.array([[sg * w / 2, 0, 0]] + [[sg * w / 2, r * np.sin(t) * .92, r * np.cos(t)] for t in a]); i = np.arange(1, 19); ms[0] = join([ms[0], Mesh(p, np.tile([sg, 0., 0], (20, 1)), np.stack([i * 0, i, i + 1], 1))])
+    y = h - r; s.smooth(shade, ms[0].move((0, y, 0)).move(at, turn)); s.smooth('smoothWhite', ms[1].move((0, y, 0)).move(at, turn)); s.smooth(metal, join([lathe([(0, 0), (.078, 0), (.08, .006), (.072, .013), (.03, .018), (.014, .03), (.012, .045), (0, .045)], 40).move(at, turn), bar(P(0, .03, 0), P(0, y - .012, 0), .0065, seg=12, each=.03), bar(P(0, y - .012, 0), P(0, h - .009, 0), .005, seg=10, each=.02), lathe([(0, 0), (.01, 0), (.011, .006), (.006, .016), (0, .018)], 16, 80).move(P(0, h - .008, 0))] + [bar(P(-w / 2 - .002, y, z), P(w / 2 + .002, y, z), .003, seg=8, each=.03) for z in (-r, r)]))
+    s.smooth('smoothGlow', bar(P(-w * .3, y + .016, 0), P(w * .3, y + .016, 0), .013, seg=14, each=.03)); s.lamp(group, 'area', P(0, y - .004, 0), (0, -1, 0), (w * .8, r) if abs(turn) % 180 < 45 or abs(turn) % 180 > 135 else (r, w * .8), lm, kelvin_)
