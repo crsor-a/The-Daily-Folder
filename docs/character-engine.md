@@ -317,6 +317,7 @@ Things that already went wrong once.
 - **`new THREE.Vector4()` ends in 1, not 0.** It once blew everybody's coat two metres wide.
 - **Feet are planted in the scene,** not on the body. Moving `person.at` a little makes them step; moving it far makes them appear there.
 - **A gesture that uses the table bends them as far as their own arms need,** so tall people bend more. Tell them there's a table (`table()`) or their hands land at 0.76.
+- **Somebody sitting back from a table needs its distance too:** `table(0.75, 0.55)`, in metres from their feet to its near edge. Without it their hands work in the air in front of it. Somebody with no table before them, like a lawyer past the end of one, gets none: `write` then brings a notebook.
 - **Cloth across the armpit is only drawn for people who act.** Nobody else lifts an arm that far.
 
 **Crowd**

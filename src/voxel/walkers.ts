@@ -17,6 +17,7 @@ export interface Pose { gait: 'stand' | 'walk' | 'sit'; stride: number; speed: n
   /** Shifts their weight, talks with their hands and plants their feet, even before they have been asked to feel or do anything. Any of the words above does the same. */ lively?: boolean;
   /** Metres to a pair of steps on this walk, so it ends with both feet under them. */ step?: number;
   /** How high the table, desk, bench or rail before them is, if there is one. */ table?: number;
+  /** How far away its near edge is, in metres from their feet (from under them, sitting). Left out, it's right in front of them. */ edge?: number;
   /** Whoever they are holding or comforting. */ mate?: Partner | null }
 export interface Body {
   /** Standing at the origin with its feet at y = 0, facing +z. */
@@ -100,8 +101,8 @@ export class Person<W extends { id: string }> {
   }
   hold(what: Thing | null) { this.pose.holds = what; }
   bind(on = true) { this.pose.bound = on; }
-  /** There's a table, desk or rail in front of them, this high. Slamming, writing, leaning and handcuffed hands all use it. */
-  table(high: number | null) { this.pose.table = high ?? undefined; }
+  /** There's a table, desk or rail in front of them, this high, its near edge this far from where they stand or sit: they lean in to reach a far one. Slamming, writing, leaning and handcuffed hands all use it. */
+  table(high: number | null, edge?: number) { this.pose.table = high ?? undefined; this.pose.edge = high === null ? undefined : edge; }
   /** Reads the stored light where they are: one height a frame while they move, all three when they have just appeared. */
   private sense() {
     const p = this.place, jump = !this.n || this.lit.distanceToSquared(this.at) > 0.25; for (let i = 0; i < 3; i++) if (jump || i === this.n % 3) { const a = this.at.clone().setY(this.at.y + HEIGHTS[i]), out = this.light.slice(i * 6, i * 6 + 6); if (p.kind === 'open') p.room.lightAt(a, out, 'lamps', p.room.U.uLampK.value); else p.room.lightAt(a, out); }

@@ -18,7 +18,7 @@ export interface Sculpt { built: Built; paints: Paint[]; bones: Bones; live: Liv
 export const BLOCK = { body: 0.0052, head: 0.0026, hand: 0.0029, fine: 0.0027, bag: 0.0042 };
 
 /** For somebody in a crowd: bigger blocks, one light skin, and no hands that act. */
-const COARSE = { body: 0.0132, head: 0.0062, hand: 0.0075, fine: 0.0062, bag: 0.0105 };
+const COARSE = { body: 0.0138, head: 0.0062, hand: 0.0075, fine: 0.0062, bag: 0.0105 };
 /** only: 'head' is just the head, for looking at a face quickly; 'crowd' is somebody to be seen from six metres or more. */
 export function sculpt(p: Person, only?: 'head' | 'crowd'): Sculpt {
   const body = makeBody(p.shape); body.bones.fingers = joints(body); const head = makeHead(body, p.face), paints: Paint[] = [], add = (x: Paint) => paints.push(x) - 1, T = p.tone;
