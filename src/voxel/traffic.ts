@@ -72,7 +72,7 @@ class Flares {
           else if (vK == 4) { float y = u.y * .5 + .5, w = mix(.06, 1., y); k = exp(-pow(u.x / w, 2.) * 3.) / (.12 + y * 1.4) * exp(-y * 2.2) * smoothstep(1., .6, y) * smoothstep(0., .02, y) * .12 * smoothstep(1., .75, abs(u.x)); }   // a beam hanging in fog
           else { float n = vn(vP.xy * 3.1 + vec2(vP.z, uTime * -1.3)) * .6 + vn(vP.xy * 8.3 + vec2(uTime * 2.1, vP.z)) * .4, a = vC.a * smoothstep(1., .1, r) * smoothstep(.15, .8, n); vec3 c = (shIrradiance(vec3(0., 1., 0.)) * .28 + vC.rgb) * a; outColor = vec4(throughAir(c / max(a, 1e-4), cameraPosition, vP) * a, a); return; }   // spray
           outColor = vec4(vC.rgb * k * clear, 0.); }`,
-    })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 952; this.mesh.userData.weather = false; this.mesh.name = 'car lamps';
+    })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 952; this.mesh.userData.weather = { shelter: false }; this.mesh.name = 'car lamps';
   }
   start() { this.n = 0; }
   put(kind: number, at: THREE.Vector3, x: THREE.Vector3, y: THREE.Vector3, c: number[], k: number, a = 0) { if (this.n >= FLARES) return; const i = this.n++; this.a[0].setXYZW(i, at.x, at.y, at.z, kind); this.a[1].setXYZ(i, x.x, x.y, x.z); this.a[2].setXYZ(i, y.x, y.y, y.z); this.a[3].setXYZW(i, c[0] * k, c[1] * k, c[2] * k, a); }
@@ -112,7 +112,7 @@ function ribbon(path: Path, way: number, strips: number[][], own: Record<string,
         else if (kind == 3) { hue = vec3(1., .8, .55); flow = smoothstep(0., .7, uFlow); x = uSeen * 3.2 * exp(-v * v * 3.); }
         else { flow = smoothstep(0., .6, uFlow) * (.5 + .7 * vn(vec2(s * .5, v * 2.))); x = uWet * .34 * exp(-v * v * 3.) * smoothstep(1., .7, abs(v)) * mix(.2, 1., face); }
         outColor = vec4(hue * x * flow * k * uLit * clear, 0.); }`,
-  })); m.frustumCulled = false; m.renderOrder = 953; m.visible = false; m.userData.weather = false; m.name = 'streaks'; return m;
+  })); m.frustumCulled = false; m.renderOrder = 953; m.visible = false; m.userData.weather = { shelter: false }; m.name = 'streaks'; return m;
 }
 
 export class Traffic {
@@ -142,7 +142,7 @@ export class Traffic {
     for (const x of [...Object.values(this.many), this.wheels]) this.group.add(x.mesh);
     // What throws the sun's shadow: a plain box with a smaller one on top, the size of each car
     const a = new THREE.BoxGeometry(0.98, 0.5, 0.98).translate(0, 0.37, 0), b = new THREE.BoxGeometry(0.74, 0.42, 0.52).translate(0, 0.78, -0.04), g = new THREE.BufferGeometry(), pos = [a, b].flatMap((q) => Array.from(q.toNonIndexed().attributes.position.array)); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); a.dispose(); b.dispose();
-    const c = this.casts = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: THREE.DoubleSide }), MOST * 4); c.castShadow = true; c.frustumCulled = false; c.count = 0; c.userData.weather = false; this.group.add(c); this.junk.push(g, c.material as THREE.Material, c);
+    const c = this.casts = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: THREE.DoubleSide }), MOST * 4); c.castShadow = true; c.frustumCulled = false; c.count = 0; c.userData.weather = { shelter: false }; this.group.add(c); this.junk.push(g, c.material as THREE.Material, c);
     this.fill();
   }
   /** Puts cars all along the road again, as many as the hour calls for. */

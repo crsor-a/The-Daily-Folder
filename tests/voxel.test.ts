@@ -45,7 +45,7 @@ describe('games in the showroom', () => {
   const games = fs.readdirSync(path.join(ROOT, 'src/games'), { withFileTypes: true }).filter((d) => d.isDirectory() && fs.existsSync(path.join(ROOT, 'src/games', d.name, 'scene/show.ts'))).map((d) => d.name);
   it.each(games)('%s lists every place it has baked', (g) => {
     const text = ['show.ts', 'scene.ts'].map((f) => path.join(ROOT, 'src/games', g, 'scene', f)).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n'), said = [...(/(?:ROOMS|PLACES) = \[([^\]]*)\]/.exec(text)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
-    expect(said.sort()).toEqual(fs.readdirSync(path.join(ROOT, 'public', g)).filter((f) => f.endsWith('.bin')).map((f) => f.slice(0, -4)).sort());
+    expect(said.sort()).toEqual(fs.readdirSync(path.join(ROOT, 'public', g)).filter((f) => f.endsWith('.bin') && read(path.join(ROOT, 'public', g, f)).kind !== 'prop').map((f) => f.slice(0, -4)).sort());   // a loose thing, like Gavel's cars, isn't somewhere to stand
   });
 });
 
