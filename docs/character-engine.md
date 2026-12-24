@@ -185,6 +185,7 @@ person.bind();                                       // handcuffs
 - **`much` around 0.5 to 0.8 is a person; 1 is a scene.**
 - **Let feelings overlap lines.** Set the next one half a second before the words: faces move first.
 - `film` and `write` bring their own phone, pad or pen when the hands are empty.
+- **Hanging hands keep clear of a full skirt** by themselves, standing or walking.
 - **`rise(reel)` and `settle(reel)`** get somebody out of a seat and back, over their own feet. Plain `stand()` leaves them standing in the chair.
 - Without `lively` or any of these words, people move exactly as they did in Crawford. `tests/acting.test.ts` compares every number.
 
