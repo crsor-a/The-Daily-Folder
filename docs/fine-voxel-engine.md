@@ -220,7 +220,7 @@ python tools/voxel/check.py tools/crawford/dining.py src/games/crawford/scene/st
 - **At most four lamp groups besides `base`,** and 255 materials.
 - **Changing a kit function changes every game that uses it.** Those games need a new bake at their next edit; until then their files stay as they are.
 - **A room's `box` must reach the back of every recess, window and side room.** Just outside it the engine closes the room off in black.
-- **With a polished floor, close off the ground outside the walls** with a dark slab a hand above floor level, starting right behind each wall's face and running 600 m out, to the horizon. The reflection is blurred, so it looks a little past the wall's foot and finds the sky there: a bright line along the skirting. A slab that stops a few metres out isn't enough, because that look is almost level. `tools/gavel/hall.py` does it.
+- **With a polished floor, close off the ground outside the walls** with dark sheets just above floor level that face down (only the mirror should see them; a block's edges catch a low sun and show as a bright line), starting right behind each wall's face and running 600 m out, to the horizon. The reflection is blurred, so it looks a little past the wall's foot and finds the sky there: a bright line along the skirting. Sheets that stop a few metres out aren't enough, because that look is almost level. `tools/gavel/hall.py` does it.
 - **Don't bake two places at once.** Each uses the whole processor.
 
 ---

@@ -90,7 +90,9 @@ v = s.vol((-.2, 0, -.2), (.2, .82, .2), .01, at=(4.75, 0, LINE[2] + 1.0), light=
 
 # nothing but dark ground beyond the walls: the floor's mirror looks a little past their feet, and would find the sky there
 FAR = 600; DARK = [((-X - FAR, Z0 - FAR), (-X - .55, Z1 + FAR)), ((X + .55, Z0 - FAR), (X + FAR, Z1 + FAR)), ((-X - .55, Z0 - FAR), (X + .55, Z0 - 1.02)), ((-X - .55, Z1 + 1.0), (X + .55, Z1 + FAR))] + [((min(q * 1.95, q * (X + .5)), min(z, z + d)), (max(q * 1.95, q * (X + .5)), max(z, z + d))) for q in (-1, 1) for z, d in ((Z0 - .01, -1.0), (Z1 + .01, 1.0))] + [((min(q * (X + .01), q * (X + .5)), z - .8), (max(q * (X + .01), q * (X + .5)), z + .8)) for q in (-1, 1) for z in LINE[1:-1]]
-s.smooth('rubberSmooth', join([block((lo[0], .006, lo[1]), (hi[0], .05, hi[1])) for lo, hi in DARK]))
+def under(lo, hi):   # only its underside, the side the mirror sees: edges would catch a low sun
+    cut = lambda a, b, ends: [a, *[c for c in ends if a + .5 < c < b - .5], b]; xs = cut(lo[0], hi[0], [q * d for d in (150, 40, 12) for q in (-1, 1)]); zs = cut(lo[1], hi[1], [-200, -80, Z0 - 6, -16, Z1 + 6, 50, 180]); xs, zs = sorted(xs), sorted(zs); return [Mesh([(a, .02, c), (b, .02, c), (b, .02, d), (a, .02, d)], [(0, -1, 0)] * 4, [(0, 1, 2), (0, 2, 3)]) for a, b in zip(xs, xs[1:]) for c, d in zip(zs, zs[1:])]
+s.smooth('rubberSmooth', join([m for lo, hi in DARK for m in under(lo, hi)]))
 
 for n, (x, z, a) in enumerate([(2.0, -4.2, 70), (2.75, -3.95, -110), (-2.2, -9.0, 60), (-1.45, -8.7, -100), (-1.9, -9.65, 10), (2.1, -13.6, 95), (2.9, -13.75, -80), (-2.6, -18.6, 50), (-2.0, -18.1, -130), (2.0, -26.2, 80), (2.85, -26.0, -95), (2.45, -26.85, 0)], 1): marks[f'stand{n}'] = [x, 0, z, a]
 marks['you'] = [0, 0, 1.4, 180]; marks['before'] = [0, 0, Z0 + 3, 180]; s.extra['marks'] = marks
