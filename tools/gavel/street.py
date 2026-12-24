@@ -8,6 +8,7 @@ import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from kit import *
 from PIL import Image
 from scene import lampcol
+from great_justice import great_justice
 HERE = os.path.dirname(os.path.abspath(__file__)); s = Scene('street', 'gavel', kind='open'); rng = np.random.default_rng(11)
 RW, WALK, X = 11.0, 4.0, 46.0; ZS = -(RW / 2 + WALK)              # the road, its pavements, how far they run; ZS is where the steps begin
 Y0 = .125; B = .05                     # the pavement's height; the courthouse's blocks
@@ -65,6 +66,7 @@ for x in PX:
     for y0, y1, r in ((FL + .96, 10.0, 1.0), (10.0, CT - 1.2, .94)): c.fn((x - 1.1, y0, ZC - 1.1), (x + 1.1, y1, ZC + 1.1), lambda X_, Y_, Z_: np.hypot(X_ - x, Z_ - ZC) < r - .12 * np.clip(1.15 * np.abs(np.cos(np.arctan2(Z_ - ZC, X_ - x) * 8)) - .35, 0, 1) ** .7, 'hearsayPale')
     c.cyl((x, ZC), 1.02, CT - 1.2, CT - 1.02, P); c.cyl((x, ZC), .96, CT - 1.02, CT - .42, P, 1.3); c.box((x - 1.38, CT - .42, ZC - 1.38), (x + 1.38, CT, ZC + 1.38), P)
     for d in np.radians(np.arange(8) * 45 + 22.5): c.fn((x - 1.5, CT - 1.14, ZC - 1.5), (x + 1.5, CT - .42, ZC + 1.5), lambda X_, Y_, Z_: np.hypot(X_ - x - np.cos(d) * np.interp(Y_, [CT - 1.14, CT - .42], [.95, 1.22]), Z_ - ZC - np.sin(d) * np.interp(Y_, [CT - 1.14, CT - .42], [.95, 1.22])) < .15, A)
+    c.box((x - 1.5, CT - 1.02, ZC - 1.5), (x + 1.5, CT - .42, ZC - .5), None); c.box((x - .8, CT - 1.02, ZC - .82), (x + .8, CT - .42, ZC - .5), P)          # plain at the back, where nobody ever stands
 for q in (-1, 1): a, b = sorted((q * (PW - .3), q * (PW + .6))); c.box((a, FL, ZP), (b, CT, ZC - 3.4), A)
 c.box((-PW - .3, CT, ZP), (PW + .3, ET - .5, ZC + 1.02), A); c.box((-PW - .4, CT + .54, ZC), (PW + .4, CT + .78, ZC + 1.14), P); c.box((-PW - .5, ET - .72, ZP), (PW + .5, ET - .48, ZC + 1.26), P); c.box((-PW - .7, ET - .48, ZP), (PW + .7, ET, ZC + 1.5), P)
 PH, PB = 5.7, PW + .7; slope = lambda x: PH * (1 - np.abs(x) / PB)
@@ -72,7 +74,7 @@ c.fn((-PB, ET, ZP), (PB, 28.2, ZC + 1.5), lambda x, y, z: (y - ET < slope(x)) & 
 c.box((-PW, CT - .3, ZP), (PW, CT, ZC - 1.5), P)
 fr = s.vol((-14.8, 18.7, ZC + 1.04), (14.8, 20.5, ZC + 1.13), .0605, light=.1); letter(fr, 'courthouse', 0, 19.05, ZC + 1.05, 'gilt', .0605)
 # the crowd in the pediment: they lean towards the middle, listening
-rl = s.vol((-14.2, ET, ZC + .28), (14.2, 27, ZC + 1.1), .06, light=.1, soft=.12); rq = np.random.default_rng(3)
+rl = s.vol((-14.2, ET, ZC + .28), (14.2, 27, ZC + 1.1), .07, light=.1, soft=.12); rq = np.random.default_rng(3)
 for x in (-11.6, -10.2, -8.8, -7.4, -5.9, -4.4, -2.9, -1.4, 0, 1.4, 2.9, 4.4, 5.9, 7.4, 8.8, 10.2, 11.6):
     hh = (slope(x) - .9) * (.92 + .08 * rq.random()); le = -np.sign(x) * .16 * hh; hd = .15 + .035 * hh; br = .22 + .075 * hh; zz = ZC + .3
     rl.fn((x - 1.4, ET, zz - .02), (x + 1.4, ET + hh, ZC + 1.1), lambda X_, Y_, Z_: (np.hypot((X_ - x - le * ((Y_ - ET) / hh) ** 1.6) / np.interp((Y_ - ET) / hh, [0, .5, .72, .8, .82], [br * 1.05, br * .8, br, br * .5, .001]), (Z_ - zz) / .5) < 1) | (((X_ - x - le * .86) / hd) ** 2 + ((Y_ - ET - hh * .9) / (hd * 1.2)) ** 2 + ((Z_ - zz - .16) / .3) ** 2 < 1), P)
@@ -112,7 +114,7 @@ for x in np.linspace(-4.1, 4.1, 7): four(lambda a, y, d: np.abs(a - x) < .26, D,
 t.box((-4.0, TT + 6.4, cz - 4.0), (4.0, TT + 7.0, cz + 4.0), P); t.box((-2.6, TT + 7.0, cz - 2.6), (2.6, TT + 8.6, cz + 2.6), D); t.box((-2.76, TT + 8.4, cz - 2.76), (2.76, TT + 8.8, cz + 2.76), P); s.smooth('smoothBronze', join([bar((0, TT + 8.8, cz), (0, TT + 11.2, cz), .14, .1, each=.6), bar((0, TT + 11.2, cz), (0, TT + 14.6, cz), .08, .03, each=.6)]))
 
 # ——— the steps, and its own grounds ———
-fc = s.vol((-SX - 1.6, 0, ZA), (SX + 1.6, Y0, ZS), .05, light=.2); fc.fill('paving')
+fc = s.vol((-SX - 1.6, 0, ZA - .1), (SX + 1.6, Y0, ZS), .05, light=.2); fc.fill('paving')          # it runs in under the nose of the first step, or the sky shows through
 st = s.vol((-SX - 1.6, Y0, ZC - 1.6), (SX + 1.6, FL, ZA), .05, light=.14)
 for i in range(10): st.box((-SX, Y0, ZC - 1.6), (SX, Y0 + (i + 1) * .15 - .05, ZA - i * .35 - .05), 'stepRiser'); st.box((-SX, Y0 + (i + 1) * .15 - .05, ZC - 1.6), (SX, Y0 + (i + 1) * .15, ZA - i * .35), 'stepStone')
 for i in range(20): st.box((-SX, Y0, ZC - 1.6), (SX, L1 + (i + 1) * .15 - .05, Z2 - i * .35 - .05), 'stepRiser'); st.box((-SX, L1 + (i + 1) * .15 - .05, ZC - 1.6), (SX, L1 + (i + 1) * .15, Z2 - i * .35), 'stepStone')
@@ -124,27 +126,14 @@ for q in (-1, 1):
         o = (q * (SX + .75), y, z); H_ = 1.35; post = lathe([(0, 0), (.3, 0), (.3, .12), (.2, .22), (.13, .5), (.1, 1.6), (.09, 3.0), (.15, 3.1), (.15, 3.2), (0, 3.2)], 24, 35).move(o, scale=H_); arms = []; globes = []
         for k in range(4): d = np.radians(45 + 90 * k); e = (o[0] + .74 * np.cos(d), o[1] + 4.18, o[2] + .74 * np.sin(d)); arms.append(pipe([(o[0], o[1] + 3.65, o[2]), (o[0] + .47 * np.cos(d), o[1] + 3.71, o[2] + .47 * np.sin(d)), e], .045, 8)); globes.append(e)
         globes.append((o[0], o[1] + 4.6, o[2])); s.smooth('smoothBronze', join([post] + arms)); s.smooth('smoothGlow', join([lathe([(0, -.23), (.16, -.16), (.23, 0), (.16, .16), (0, .23)], 18, 80).move((x, y_ + .22, z_)) for x, y_, z_ in globes])); s.lamp('lamps', 'point', (o[0], o[1] + 4.5, o[2]), size=.45, lumens=1500 * 12.57, kelvin_=2700); s.beacon((o[0], o[1] + 4.5, o[2]), 1500, 2700)
-    g0, g1 = sorted((q * (SX + 1.6), q * 33)); gr = s.vol((g0, 0, ZW - 14), (g1, .1, ZS - .02), .08, light=.3); gr.fill('grass'); pa, pb = sorted((q * 27.6, q * 30.0)); gr.box((pa, .02, ZW - 14), (pb, .1, ZS - .02), 'gravel')
+    g0, g1 = sorted((q * (SX + 1.6), q * 33)); gr = s.vol((min(g0, q * (SX + 1.4)), 0, ZW - 14), (max(g1, q * (SX + 1.4)), .1, ZS - .02), .08, light=.3); gr.fill('grass'); pa, pb = sorted((q * 27.6, q * 30.0)); gr.box((pa, .02, ZW - 14), (pb, .1, ZS - .02), 'gravel')
     lawn(s, (g0 + .2, ZS - 9), (g1 - .2, ZS - .6), .1, per=9, tall=.12, seed=5 + q, where=lambda x, z: (np.abs(x) < 27.4) | (np.abs(x) > 30.2))
-    hedge(s, (q * 22.2, .1, ZS - .7), 0, 9.6, .7, .7, 4, b=.05); hedge(s, (q * 21.4, .1, ZW + 2.2), 0, 8.2, 1.5, 1.3, 6, b=.06); tree(s, (q * 24.6, .1, ZS - 6.4), 8.4, 2.8, seed=17 + q, b=.15, tb=.05); tree(s, (q * 31.6, .1, ZS - 5.2), 9.8, 3.2, seed=27 + q, b=.15, tb=.05)
+    hedge(s, (q * 22.2, .1, ZS - .7), 0, 9.6, .7, .7, 4, b=.05); hedge(s, (q * 21.4, .1, ZW + 2.2), 0, 8.2, 1.5, 1.3, 6, b=.06); tree(s, (q * 24.6, .1, ZS - 6.4), 8.4, 2.8, seed=17 + q, b=.15, tb=.05); tree(s, (q * 31.6, .1, ZS - 5.2), 9.8, 3.2, seed=27 + q, b=.165, tb=.05)
 for x in (-7.8, 7.8): s.smooth('smoothBronze', join([bar((x, Y0 + .9, ZA - .1), (x, L1 + .9, Z1 + .3), .03, each=.3), bar((x, L1 + .9, Z2 - .1), (x, FL + .9, Z2 - 6.5), .03, each=.3)] + [rod((x, y, z), (x, y + .88, z), .024, seg=8) for y, z in ((Y0 + .15, ZA - .1), (.9, ZA - 1.7), (L1, Z1 + .3), (L1 + .15, Z2 - .1), (2.7, Z2 - 2.2), (3.7, Z2 - 4.4), (FL, Z2 - 6.5))]))
 
 # ——— Justice, listening: she stands on the landing, and the steps go round her ———
-K = 1.75; ZJ = (Z1 + Z2) / 2 - .1; PT = L1 + 2.9; pl = s.vol((-1.6, L1, ZJ - 1.5), (1.6, PT, ZJ + 1.5), .03, light=.06); pl.box((-1.59, L1, ZJ - 1.5), (1.59, L1 + .42, ZJ + 1.5), P); pl.box((-1.38, L1 + .42, ZJ - 1.29), (1.38, PT - .18, ZJ + 1.29), A); pl.box((-1.5, PT - .18, ZJ - 1.41), (1.5, PT, ZJ + 1.41), P)
-J = s.vol((-1.25 * K, 0, -.75 * K), (1.25 * K, 3.45 * K, .8 * K), .045, at=(0, PT, ZJ), light=.09, soft=.1); Q0, Q1 = (-1.25 * K, 0, -.75 * K), (1.25 * K, 3.45 * K, .8 * K); m = 'statue'; put = lambda fn: J.fn(Q0, Q1, lambda x, y, z: fn(x / K, y / K, z / K), m)
-def cap_(a, b, r0, r1):
-    a, b = np.array(a, float), np.array(b, float); d = b - a; l2 = d @ d
-    def fn(x, y, z): k = np.clip(((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / l2, 0, 1); return np.sqrt((x - a[0] - d[0] * k) ** 2 + (y - a[1] - d[1] * k) ** 2 + (z - a[2] - d[2] * k) ** 2) < r0 + (r1 - r0) * k
-    return fn
-def robe(x, y, z):
-    h = [0, .5, 1.2, 1.75, 2.1, 2.45, 2.62, 2.7]; wx = np.interp(y, h, [.66, .56, .42, .34, .38, .44, .3, .12]); wz = np.interp(y, h, [.5, .42, .33, .26, .29, .26, .2, .11]); a = np.arctan2(z / wz, x / wx); fold = np.interp(y, [0, 1.5, 1.8, 2.5], [.085, .05, .02, .012]) * (np.sin(a * 9 + 1.3 * np.sin(y * 1.1)) + .5 * np.sin(a * 17 + y)); sash = .04 * np.exp(-((y - 1.75) / .05) ** 2); return np.hypot(x / wx, z / wz) < 1 + fold + sash
-put(robe); put(lambda x, y, z: (np.hypot(x + .02, z) < np.interp(y, [2.55, 2.95], [.11, .1])) & (y > 2.55) & (y < 2.95))
-hx, hy, hz = -.05, 3.0, .05; put(lambda x, y, z: ((x - hx) / .15) ** 2 + ((y - hy) / .2) ** 2 + ((z - hz) / .175) ** 2 < 1); put(lambda x, y, z: (((x - hx - .01) / .168) ** 2 + ((y - hy - .04) / .195) ** 2 + ((z - hz + .05) / .19) ** 2 < 1) & ((z < hz + .04) | (y > hy + .12 + .3 * np.abs(x - hx)))); put(lambda x, y, z: ((x - hx) / .1) ** 2 + ((y - hy - .02) / .1) ** 2 + ((z - hz + .25) / .1) ** 2 < 1)
-put(lambda x, y, z: (np.abs(x - hx) < .025) & (np.abs(y - hy + .01) < .05) & (z > hz + .1) & (z < hz + .2))
-for a, b, r0, r1 in (((-.36, 2.42, 0), (-.82, 2.1, .16), .13, .105), ((-.82, 2.1, .16), (-.42, 2.86, .1), .1, .06), ((.36, 2.42, 0), (.62, 1.95, .12), .125, .1), ((.62, 1.95, .12), (.74, 1.62, .42), .1, .06)): put(cap_(a, b, r0, r1))
-put(lambda x, y, z: (np.hypot((x + .33) / .12, (y - 3.02) / .2) < 1) & (np.abs(z - .02 - 1.6 * (x + .4) ** 2 - .35 * (x + .4)) < .032) & (x < -.2))                                         # the hand, cupped behind her ear
-put(lambda x, y, z: (np.hypot((x + .74) / .15, (z - .12) / .1) < 1) & (y > 1.45 + .5 * (x + .85)) & (y < 2.2)); put(lambda x, y, z: (np.hypot((x - .62) / .12, (z - .1) / .1) < 1) & (y > 1.35) & (y < 1.95))
-G = lambda x, y, z: (x * K, PT + y * K, ZJ + z * K); s.smooth('smoothBrass', join([rod(G(.34, 1.5, .5), G(1.14, 1.62, .5), .03, seg=8), rod(G(.74, 1.56, .48), G(.74, 1.75, .44), .018, seg=8)] + [rod(G(x, y, .5), G(x + d, y - .62, .5), .008, seg=5) for x, y in ((.36, 1.5), (1.12, 1.62)) for d in (-.12, .12)] + [lathe([(0, 0), (.14, .02), (.21, .07), (.2, .08), (.125, .03), (0, .012)], 24, 60).move(G(x, y - .67, .5)) for x, y in ((.36, 1.5), (1.12, 1.62))]))
+ZJ = (Z1 + Z2) / 2 - .1; PT = L1 + 2.9; pl = s.vol((-1.6, L1, ZJ - 1.5), (1.6, PT, ZJ + 1.5), .03, light=.06); pl.box((-1.59, L1, ZJ - 1.5), (1.59, L1 + .42, ZJ + 1.5), P); pl.box((-1.38, L1 + .42, ZJ - 1.29), (1.38, PT - .18, ZJ + 1.29), A); pl.box((-1.5, PT - .18, ZJ - 1.41), (1.5, PT, ZJ + 1.41), P)
+great_justice(s, (0, PT, ZJ))
 
 # ——— the neighbours ———
 def flank(x, z0, z1, h, mat, at_=1):
