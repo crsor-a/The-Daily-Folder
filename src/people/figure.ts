@@ -19,7 +19,7 @@ function trims(list: Extra[]): THREE.BufferGeometry | null {
 /** How far away someone is before the lighter skin takes over, in metres. */
 export const FAR_AWAY = 4.4;
 /** The same for a big, busy place, with one more step: as if through a 45 degree lens. */
-const CLOSE = 2.5, SMALL = 7;
+const CLOSE = 1.7, SMALL = 7;
 export class Figure {
   readonly object = new THREE.Group(); readonly U: SkinUniforms; readonly s: Sculpt; triangles = 0; /** What moves when they change rooms. */ readonly materials: THREE.Material[] = []; private made: { dispose(): void }[] = []; private skins: THREE.BufferGeometry[] = []; private lively: boolean | null = null;
   constructor(s: Sculpt, R: RoomUniforms, o: { weather?: boolean; sunny?: boolean; far?: boolean; /** In a big, busy place: rougher shapes for shadows, reflections and whoever is far off. */ lean?: boolean } = {}) {
@@ -32,8 +32,11 @@ export class Figure {
   private thrift(lod: THREE.LOD, all: THREE.Mesh[], shadow: THREE.Material | null, skin: THREE.Material) {
     lod.addLevel(all[2], 1e3); const p = new THREE.Vector3(), e = new THREE.Vector3(); all.forEach((m) => { m.castShadow = false; });
     lod.update = (cam) => { p.setFromMatrixPosition(lod.matrixWorld); p.y += 1.2; const d = (p.distanceTo(e.setFromMatrixPosition(cam.matrixWorld)) * 2.4) / cam.projectionMatrix.elements[5], i = cam.name === 'mirror' ? (d < 2.5 ? 1 : 2) : d < CLOSE ? 0 : d < SMALL ? 1 : 2; all.forEach((m, k) => { m.visible = k === i; }); };
-    if (shadow) { const m = new THREE.Mesh(all[2].geometry, skin); m.castShadow = true; m.customDepthMaterial = shadow; m.layers.disableAll(); m.name = 'shadow'; this.object.add(m); }   // on no layer a camera looks at: the sun finds it by itself (world/still.ts)
+    if (shadow) { const m = new THREE.Mesh(all[2].geometry, skin); m.castShadow = true; m.customDepthMaterial = shadow; m.layers.disableAll(); m.name = 'shadow'; this.object.add(m); this.cast = m; }   // on no layer a camera looks at: the sun finds it by itself (world/still.ts)
   }
+  private cast: THREE.Mesh | null = null;
+  /** Whether they stand where the sun could reach. */
+  sunlit(on: boolean) { if (this.cast) this.cast.visible = on; }
   private held: Held | null = null; private look: { weather?: boolean; sunny?: boolean; lean?: boolean };
   /** Puts something in their hands, or handcuffs round their wrists. */
   carry(R: RoomUniforms, thing: Thing | 'pen' | null, bound: boolean) { if (!this.held) { if (!thing && !bound) return; const a = this.s.bones, w = 0.0139 * a.height * (0.95 + 0.12 * Math.max(0, this.s.shape.weight)) * (0.9 + 0.2 * this.s.shape.frame); this.held = new Held(R, this.U, a, w, this.look); this.materials.push(this.held.material); this.made.push(this.held); this.object.add(this.held.object); } this.held.show(thing, bound); }

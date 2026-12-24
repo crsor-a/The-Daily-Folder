@@ -15,14 +15,14 @@ const hourOf = (c: GavelCase, n: number) => 9.5 + 4.5 * Math.min(1, n / Math.max
 const clockOf = (h: number) => { const m = Math.round(h * 12) * 5, H = Math.floor(m / 60); return `${((H + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} in the ${H < 12 ? 'morning' : 'afternoon'}`; };
 
 export class Court {
-  private room: Crowd | null = null; private hallway: Crowd | null = null; private gavel: Loose | null = null; private base: Loose | null = null; private arm: Wielding | null = null; private stopArm: (() => void) | null = null; private seats = new Map<string, Mark>(); private face_: string | null = null; private flashes = 0;
+  private room: Crowd | null = null; private hallway: Crowd | null = null; private gavel: Loose | null = null; private base: Loose | null = null; private arm: Wielding | null = null; private stopArm: (() => void) | null = null; private seats = new Map<string, Mark>(); private face_: string | null = null; private flashes = 0; /** You're through the hall, and nobody goes back. */ private walked = false;
   constructor(private s: FilmSet, private c: GavelCase) {
     s.every((dt) => { this.room?.tick(dt); this.hallway?.tick(dt); if (this.flashes > 0) { this.flashes = Math.max(0, this.flashes - dt * 9); s.here?.level({ press: this.flashes }); } });
   }
   /** Fetches everything for the second day. Call it once the first day's afternoon has begun. */
   async ready() {
     const s = this.s, get = (name: string) => loadLoose(s.world, { base: s.o.base, name, own, where: 'sunny' }).then((l) => s.add(l), () => null); [this.gavel, this.base] = await Promise.all([get('gavel'), get('block')]); const R = this.reach; if (this.gavel) void wield(null, this.gavel.group, { home: [BLOCK[0], BLOCK[1] + R.height + R.rest, BLOCK[2] + R.reach] }).then((a) => { this.arm = a; }, (e) => { if (s.here) console.error('Gavel: no arm', e); });
-    await s.want('court'); this.seating(); await s.want('hall'); this.waiting();
+    await s.want('court'); this.seating(); if (this.walked) return; await s.want('hall'); if (!this.walked) this.waiting();
   }
   private everyone = (role: string) => this.c.people.filter((p) => p.role === role && !p.dead && this.s.looks.has(p.id)).map((p) => p.id);
 
@@ -71,7 +71,7 @@ export class Court {
       const e = s.sit({ ...s.shot('eye'), p: spot([0, 1.62, -13.5]) }); e.look(spot([0, 2.3, -35]), 0.7); this.hallway?.look(spot([0, 1.62, -20])); s.sound.people(0.5, 1.4); const guard = s.cast.everyone.get(MOREAU); guard?.look(e.at.clone());
       const walk = e.walk([[0.1, 1.62, -20], [0, 1.62, -26], [0, 1.62, -32.4]], 2.3, { ends: ease.soft, seconds: s.calm ? 2.5 : undefined }); void s.reel.wait(2.2).then(() => this.hallway?.look(spot([0, 1.62, -28]))); void s.reel.wait(5.6).then(() => { s.sound.play('great', 0.6); void s.swing('doorL', -86, 1.9, ease.io); return s.swing('doorR', 86, 1.9, ease.io); }); await walk; this.hallway?.into(null);
     }
-    await this.walkIn();
+    this.walked = true; await this.walkIn(); this.hallway?.dispose(); this.hallway = null; s.drop('hall');
   }
   private async walkIn() {
     const s = this.s; const ok = await s.cutTo('court', 1, 9.5, () => { this.fill(); const m = s.mark('enter'); s.sit(shot([m[0], 1.62, m[2]], [0, 2.4, 0], 52, 80)); const p = s.here!.parts; if (p.doorL) p.doorL.rotation.y = -80 * RAD; if (p.doorR) p.doorR.rotation.y = 80 * RAD; }, false, this.full); if (!ok) return;
