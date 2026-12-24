@@ -123,7 +123,7 @@ export class World {
     this.U = {
       uTime: n(), uPre: n(1), uDpr: n(1), uNightAmt: n(), uDusk: n(), uStarFog: n(1), uHaze: n(1), uDust: n(), uDustV: n(), uSteps: n(30),
       uSunDir: v3(), uSunE: v3(), uMoonDir: v3(), uMoonE: v3(), uGlow: v3(), uKeyDir: v3(), uKeyE: v3(), uKeyVis: n(1), uCloudDir: v3(), uCloudE: v3(),
-      uCloud: v4(), uCloudMore: v3(), uDrift: { value: new THREE.Vector3(drift[0], drift[1], 0) }, uAurora: n(), uCurl: n(rand() * 900), uFlash: v3(), uRainbow: n(), uHeat: n(), uGrey: n(), uCloudy: n(1), uGate: n(1), uOpen: v3(), uWB: { value: new THREE.Vector3(1, 1, 1) }, uSkyline: { value: this.ridgePic },
+      uCloud: v4(), uCloudMore: v3(), uDrift: { value: new THREE.Vector3(drift[0], drift[1], 0) }, uAurora: n(), uCurl: n(rand() * 900), uFlash: v3(), uRainbow: n(), uHeat: n(), uGrey: n(), uCloudy: n(1), uEnvTint: { value: new THREE.Vector3(1, 1, 1) }, uGate: n(1), uOpen: v3(), uWB: { value: new THREE.Vector3(1, 1, 1) }, uSkyline: { value: this.ridgePic },
       uFog: { value: new THREE.Vector4(0, 50, 0, 0) }, uHazeB: v3(), uFogDrift: v2(), uDustTint: { value: new THREE.Vector3(1, 1, 1) }, uCity: v4(), uSH: { value: Array.from({ length: 9 }, V) }, uLampP: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uLampC: { value: Array.from({ length: 4 }, V) },
       uShelter: { value: null }, uShelterAt: v4(), uShelterDeep: n(70), uWet: n(), uPuddles: n(), uSettled: n(), uFrost: n(), uIce: n(), uRain: n(), uWindV: { value: new THREE.Vector4(1, 0, 0, 0) }, uBlown: v3(), uFallTime: n(), uSwayFree: n(1), uMotes: v2(), uLeafA: { value: new THREE.Vector3(0.42, 0.13, 0.03) }, uLeafB: { value: new THREE.Vector3(0.5, 0.33, 0.06) }, uSunIn: n(),
       uAO: { value: null }, uAOon: n(), uPrevVP: m4(), uPrevColor: { value: null }, uPrevDepth: { value: null }, uNearFar: v2(), uLens: v4(), uSkyView: m4(), uViewM: m4(), uProj: m4(), uCamPos: v3(),
@@ -265,7 +265,7 @@ export class World {
     // Time running fast: the sky's light is measured as a share of what it ought to be, so it can be smoothed without ever lagging behind the sun
     if (this.speed > 1 || (sky.flow && this.calmed < 3)) {
       this.calmed = this.speed > 1 ? 0 : this.calmed + dt; sky.glow.all = skyGlow(h.sunAlt, smooth(0.5, 0.96, c.cover), moonE); sky.glow.clear = skyGlow(h.sunAlt, 0, moonE); sky.run(true); const F = sky.flow!, strong = LEVELS[this.governor.level].mirror;
-      F.faces = this.speed > 250 ? (strong ? 3 : 2) : 1; F.gap = 2.5 / (1 + this.speed / 60); F.ease = 1 - Math.exp(-dt * 2 / 0.4); sky.follow(1 - Math.exp(-dt / (0.5 - 0.3 * rush)), 1 - Math.exp(-dt / 0.4));
+      F.faces = this.speed > 100 ? 6 : 1; F.gap = Math.max(strong ? 0.03 : 0.045, 2.5 / (1 + this.speed / 60)); F.ease = 1 - Math.exp(-dt * 2 / 0.4); sky.follow(1 - Math.exp(-dt / (0.5 - 0.4 * rush)), 1 - Math.exp(-dt / 0.4));
       const h0 = heavens(new Date(time.getTime() - this.speed * 1000 * 0.16)).stars, a = Math.cos(this.facing), b = Math.sin(this.facing); (U.uStarsWas.value as THREE.Matrix3).fromArray([0, 3, 6].flatMap((i) => [h0[i] * a + h0[i + 2] * b, h0[i + 1], -h0[i] * b + h0[i + 2] * a]));
     } else if (sky.flow) sky.run(false);
     sky.trails.visible = rush > 0; sky.stars.visible = !rush;
@@ -349,7 +349,7 @@ export class World {
     gl.info.reset(); this.governor.begin();
     const was = this.pre; if (this.jumped) { sky.run(false); for (let i = 0; i < 4; i++) { this.read(0); sky.cut(); sky.prepare(this.t, true); } this.jumped = false; this.count = 0; }
     this.read(dt); sky.prepare(this.t); sky.clouds(this.count ? this.rays.was : this.rays.now, this.count ? this.pre / was : 1);
-    if (sky.environment) { this.scene.environment = sky.environment.texture; this.scene.environmentIntensity = (this.pre / sky.envPre) * sky.sinceEnv; }
+    if (sky.environment) { this.scene.environment = sky.environment.texture; this.scene.environmentIntensity = (this.pre / sky.envPre) * sky.sinceEnv; sky.tint(U.uEnvTint.value); }
     this.aimLight(); if (this.count % 40 === 0) this.drawShelter(); if (this.count % (this.rush ? Math.min(2, q.shadowEvery) : q.shadowEvery) === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;
     if (this.finish.prev) { this.finish.swap(); U.uPrevColor.value = this.finish.prev.texture; U.uPrevDepth.value = this.finish.prev.depthTexture; }
     U.uPrevVP.value.copy(this.count ? this.rays.vpWas : this.rays.vp); U.uAO.value = this.finish.ao[0].texture; U.uAOon.value = q.ao && !this.room && this.count > 0 ? 1 : 0;

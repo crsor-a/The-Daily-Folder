@@ -436,6 +436,8 @@ ${AIR}
   glow = { all: 1, clear: 1 }; private envGlow = 1;
   /** How much brighter the sky has become since its reflections were drawn. */
   get sinceEnv() { return this.flow ? Math.min(8, Math.max(0.125, this.glow.all / this.envGlow)) : 1; }
+  /** And how its colour has changed since. */
+  tint(out: THREE.Vector3) { const F = this.flow; if (!F) return out.set(1, 1, 1); const a = F.now.sh[0], b = F.true.sh[0], l = (v: THREE.Vector3) => Math.max(1e-9, v.x * 0.2126 + v.y * 0.7152 + v.z * 0.0722), k = l(b) / l(a), c = (x: number, y: number) => Math.min(2, Math.max(0.5, (x / Math.max(y, 1e-9)) * k)); return out.set(c(a.x, b.x), c(a.y, b.y), c(a.z, b.z)); }
   /** Starts, or stops, keeping up with a fast clock. What's on screen carries straight on. */
   run(on: boolean) {
     if (!on) { this.flow = null; return; } if (this.flow) return; const g = this.glow, of = (): Measured => ({ sh: this.sh.map((v) => v.clone().divideScalar(g.all)), over: this.overhead, top: this.clearTop.clone().divideScalar(g.clear), low: this.clearLow.clone().divideScalar(g.clear) });
