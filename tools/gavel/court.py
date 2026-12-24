@@ -62,7 +62,8 @@ def boards(axis, at, side, a0, a1, keep=()):
     f.box(a0, a1, 3.72, 3.9, 0, .08, O); f.box(a0, a1, 3.88, OAK, 0, .36, OX); f.box(a0, a1, OAK, OAK + .06, .30, .36, OX); f.box(a0, a1, 3.92, 3.94, .36, .38, 'courtBrass'); return f
 lw, le = boards('x', -W, 1, N, S), boards('x', W, -1, N, S); ln, lb = boards('z', N, 1, -W, W), boards('z', S, -1, -W, W)
 for q in (-1, 1): [panel('base', (q * (W - .16), OAK + .03, z), (q * .1, 1, 0), .06, 4.2, 900, 2900) for z in BAYS]     # light hidden behind the top board, running up the stone
-for q in (-1, 1): [panel('base', (q * (W - .33), 3.86, z), (q * .28, -1, 0), .04, 4.3, 1000, 2800) for z in BAYS]     # and under the same board, running down the oak
+for q in (-1, 1): [panel('base', (q * (W - .33), 3.86, z), (q * .28, -1, 0), .04, 4.3, 1000 if q > 0 else 1900, 2800) for z in BAYS]     # and under the same board, running down the oak
+panel('base', (-4.4, 5.6, -4.2), (-.45, -1, 0), .3, 1.6, 1100, 2800)     # the jury box, which would otherwise be lost under the windows
 for x in (-5.2, 5.2): panel('base', (x, 3.86, N + .33), (0, -1, -.28), 5.6, .04, 750, 2800); panel('base', (x, 3.86, S - .33), (0, -1, .28), 5.6, .04, 750, 2800)
 # the roof: boards in broad steps up to one deep keel
 r = s.vol((-W - .1, TOP - .2, N - .1), (W + .1, RIDGE + .1, S + .1), .05, shell=True, light=.2); r.box((-W - .1, TOP, N - .1), (W + .1, RIDGE + .1, S + .1), O)
