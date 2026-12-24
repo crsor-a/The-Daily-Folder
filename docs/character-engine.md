@@ -116,6 +116,41 @@ Seats are 0.46 m high. Clutches and canes disappear while someone sits, and bigg
 
 ---
 
+## Directing people
+
+Everything here is on `Person` ([walkers.ts](../src/voxel/walkers.ts)). The words live in `src/people/directions.ts`, and day files may use them, so never remove one.
+
+```ts
+cast.lively = true;                                  // everybody acts: weight shifts, hands talk, feet stay planted. Once per scene
+person.feel('angry', 0.8);                           // stays until the next one. 'calm' ends it
+await person.walk(reel, points, { haste: 1, to: yaw });   // barging in, and which way they end up facing
+person.hold('folder');  person.table(0.76);          // how high the desk before them is
+await person.do(reel, 'hand-over', { moment: (held) => { const f = new Laid('folder', place, held!); f.fall(reel, [0.62, 0.765, -0.7]); } });
+person.keep('comfort', other);  person.keep(null);
+await a.embrace(reel, b);                            // they step together; keep(null) on both lets go
+person.bind();                                       // handcuffs
+```
+
+| Word | What there is |
+|---|---|
+| **Feelings** | `calm` `angry` `grief` `fear` `contempt` `shock` `relief` `pleading` `smug` `weary` `amused` `tense` `triumph` `shame`. Face, shoulders, breath, colour, where the eyes go, where the hands rest, how much they gesture |
+| **Gestures** (once) | `nod` `shake` `shrug` `point` `open-hands` `hand-to-chest` `look-down` `look-away` `lean-in` `cover-face` `wipe-eyes` `slam` `fold-arms` `adjust-tie` `oath` `check-watch` `cough` `sigh` `hand-over` `count-off` `dismiss` `raise-finger` |
+| **Doings** (until `null`) | `applaud` `cheer` `slump` `head-in-hands` `whisper` `write` `film` `lean-on` `comfort` `embrace` |
+| **Things** | `folder` `papers` `notebook` `microphone` `camera` `phone` `coffee` `briefcase` `recorder` `tissue` |
+
+**Good to know when directing**
+- **They all mix.** Somebody can walk, carry a folder, be furious and shake their head at once. Everything works sitting too.
+- **Each gesture has its own length,** 1 to 4 seconds. `seconds` overrides it. `moment` is called once, exactly when the palm lands or the paper is let go. Skipping the scene still calls it.
+- **`point` goes where they're looking,** so call `look()` first.
+- **The right hand holds, and the left takes over the gestures.** Somebody with their own bag or cane holds things in the left.
+- **Two people never do a thing the same way.** Strength, timing, which hand and how they rest come from the person. Direct the feeling, not the detail.
+- **`much` around 0.5 to 0.8 is a person; 1 is a scene.**
+- **Let feelings overlap lines.** Set the next one half a second before the words: faces move first.
+- `film` and `write` bring their own phone, pad or pen when the hands are empty.
+- Without `lively` or any of these words, people move exactly as they did in Crawford. `tests/acting.test.ts` compares every number.
+
+---
+
 ## Faces
 
 Chosen by the owner on 2026-12-23. Clearly stylized, never halfway to realistic: halfway is where uncanny lives. What keeps a face from being scary:
@@ -162,6 +197,10 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `fabrics.ts` | How each cloth takes light, and the patterns |
 | `bones.ts` | The skeleton, and what each part of the body follows |
 | `mood.ts` | What each resting face does. Every one is small on purpose |
+| `acting.ts` | What people do when they're directed: feelings, gestures, doings, talking hands |
+| `fingers.ts` | The hands with fingers that move |
+| `held.ts` | Things in hands, handcuffs, and `Laid`: a thing somebody has let go of |
+| `rehearse.ts` | The film strips on the lineup page |
 | `figure.ts`, `sculpt.ts` | From a person to something that can be drawn |
 | `studio.ts`, `worker.ts` | The background workers. A game calls `openStudio()` first, and what it returns when it closes |
 
@@ -201,6 +240,13 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `black` | Silhouettes |
 | `far` | The lighter version used across a room |
 | `show=1` or `show=2` | Colour alone, light alone |
+| `act=slam&strip=8` | A gesture as a film strip, one person to a row. Several: `act=nod,shake`. One moment: `k=0.4` instead of `strip` |
+| `feel=angry&much=0.8` | A feeling, or one for each person: `feel=angry,grief` |
+| `hold=folder`, `keep=applaud`, `bound` | Things in hands, things that go on, handcuffs. Lists work here too |
+| `route=in&haste=1&strip=9&to=3` | Walking in, from 0 to 3 seconds. Also `turn` `corner` `short` `back` |
+| `pair&keep=embrace` | Two by two. `apart` and `facing` place them |
+| `table=0.76`, `gait=sit`, `talk=1` | With any of the above |
+| `view=face`, `tall=0.7`, `mid=1.3`, `yaw=60` | The camera for all of these: how much it sees, how high it looks, from which side |
 | `shot` | One still picture for a script. `window.__ready` says when, and `window.__stats` gives blocks and triangles |
 
 ---
@@ -218,6 +264,9 @@ Add it here, not in a game, so every game gets it. The tests read every word it 
 | A garment, hat or shoe | Its kind and shape in `wardrobe.ts`, its word in `words.ts` | A hat also needs a line in `PRESS` |
 | Jewellery, glasses or a bag | `trimmings.ts`, and its word | Decide what happens when they sit |
 | A resting face | `MOODS` in `mood.ts`, and its word | Keep every number small |
+| A feeling | `FELT` in `acting.ts` | Look at seven strangers at once: `?feel=…&view=face&tall=0.7` |
+| A gesture | `GESTURE` in `acting.ts`: a few moments, each saying how the body stands and where the hands are | Look at a strip from two sides |
+| Something to hold | `MAKE`, `GRIP`, `RESTS` in `held.ts`, `CARRY` in `acting.ts` | Hand it over and see it land |
 | A way of dressing | `LOOKS` in `stylist.ts`: one idea, how likely, which ages | Strangers start wearing it |
 
 **A new way of dressing or a new roll of the dice changes everybody who was only half described, on every day.** Look at every day file's guests afterwards.
@@ -238,8 +287,14 @@ Things that already went wrong once.
 - **Dark dirt along a hairline is shadow worked out too close to the hair.** Skin there has a limit on how dark it gets.
 - **A smirk is usually a leaning head.** Check the pose in `puppet.ts` before the mouth.
 
+**Acting**
+- **`new THREE.Vector4()` ends in 1, not 0.** It once blew everybody's coat two metres wide.
+- **Feet are planted in the scene,** not on the body. Moving `person.at` a little makes them step; moving it far makes them appear there.
+- **A gesture that uses the table bends them as far as their own arms need,** so tall people bend more. Tell them there's a table (`table()`) or their hands land at 0.76.
+- **Cloth across the armpit is only drawn for people who act.** Nobody else lifts an arm that far.
+
 **Code**
-- **The comment `// end of the block` in `skin.ts` is used by the code.** `trimMaterial` cuts there to draw glasses and jewellery. Move it, and they break.
+- **The comment `// end of the block` in `skin.ts` is used by the code,** and so is the start of that block, `{ vec4 at = uAt`. `trimMaterial` cuts there to draw glasses and jewellery. Move it, and they break.
 - **Resting faces have dice of their own,** so changing them never re-rolls anyone's clothes. Do the same for anything new.
 - **The lineup page must use the game's own ids** (`crawford-<id>-<last name>`), or it shows slightly different people.
 - **At most 40 materials on one person,** and 65,535 small groups of blocks. Past either, the engine stops with an error.
@@ -247,6 +302,5 @@ Things that already went wrong once.
 ## Good to know
 
 - Thin things (spectacles, chains, cane, bag handles) are smooth little shapes, not blocks. A block is too thick for them.
-- Clothes don't swing. Coats and skirts follow the legs instead.
-- Hands hold or rest. They don't pick things up yet.
+- Coats and skirts follow the legs. When somebody acts, their hems also lag behind and swing through.
 - **Never tried:** a real graphics card, Safari, Firefox, and people outdoors in a real game.

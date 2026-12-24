@@ -3,4 +3,6 @@
 import type { GameId } from '../core/fs';
 
 const crawfordHasPeople = Object.keys(import.meta.glob('./crawford/people/index.ts')).length > 0;
-export const HELD_BACK: ReadonlySet<GameId> = new Set<GameId>(import.meta.env.PROD && !crawfordHasPeople ? ['crawford'] : []);
+/** Gavel is still being built (docs/gavel-plan.md). */
+const gavelIsFinished = false;
+export const HELD_BACK: ReadonlySet<GameId> = new Set<GameId>(import.meta.env.PROD ? [...(crawfordHasPeople ? [] : ['crawford' as const]), ...(gavelIsFinished ? [] : ['gavel' as const])] : []);

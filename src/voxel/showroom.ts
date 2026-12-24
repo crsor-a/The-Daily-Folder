@@ -15,7 +15,7 @@ const games = import.meta.glob<{ ROOMS: string[]; show: (w: World, name: string)
 const q = new URLSearchParams(location.search), $ = (id: string) => document.getElementById(id)!, nums = (k: string) => q.get(k)?.split(',').map(Number), name = q.get('place') ?? 'flat', [game, room] = name.split('/');
 const go = (o: Record<string, string | null>) => { for (const [k, v] of Object.entries(o)) if (v === null) q.delete(k); else q.set(k, v); location.search = q.toString(); };
 
-const world = new World($('v'), { weather: q.get('weather') ?? 'fair', seed: 'showroom', hour: q.get('hour') ?? (NIGHT.includes(name) || room ? '21:30' : '15:30'), facing: Number(q.get('facing') ?? 0), quality: (q.get('quality') as any) ?? undefined }); await world.build();
+const world = new World($('v'), { weather: q.get('weather') ?? 'fair', seed: 'showroom', hour: q.get('hour') ?? (NIGHT.includes(name) || room ? '21:30' : '15:30'), facing: Number(q.get('facing') ?? 0), quality: (q.get('quality') as any) ?? undefined, gentle: matchMedia('(prefers-reduced-motion: reduce)').matches }); await world.build();
 const place = room ? await games[`../games/${game}/scene/show.ts`].show(world, room) : await loadPlace(world, { base: '/showroom/', name, outside: rooftops(world, name === 'street' ? { up: 0, near: 60 } : { up: 9 }) });
 const cam = world.camera; let look = [0, 0]; cam.rotation.order = 'YXZ';
 const stand = (s: PackedShot) => { const v = placed(s); cam.position.copy(v.p); cam.quaternion.copy(v.q); cam.fov = Math.max(v.fov, v.wide ? (2 * Math.atan(Math.tan((v.wide * Math.PI) / 360) / cam.aspect) * 180) / Math.PI : 0); cam.updateProjectionMatrix(); const e = new THREE.Euler().setFromQuaternion(cam.quaternion, 'YXZ'); look = [e.y, e.x]; world.cut(); };

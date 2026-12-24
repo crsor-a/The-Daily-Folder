@@ -125,7 +125,7 @@ You sit at the bench, eye at `(0, 2.35, 0)`, looking down âˆ’z at everybody. x â
 
 ## Directing people
 
-The words are in `src/people/acting.ts`; what a scene calls is on `Person` in `src/voxel/walkers.ts`. They compile today and do nothing visible until Movement makes them real.
+The words are in `src/people/directions.ts`; what a scene calls is on `Person` in `src/voxel/walkers.ts`. They compile today and do nothing visible until Movement makes them real.
 
 ```ts
 person.feel('angry', 0.8);                 // stays until changed
