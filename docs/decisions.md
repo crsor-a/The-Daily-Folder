@@ -146,6 +146,20 @@ The plan: [gavel-plan.md](gavel-plan.md). All from the owner, 2026-12-23.
 | Scoring | 50 for the verdict, 50 for how close the sentence is to what the public would accept if it knew everything |
 | The room's reaction | The same size and split whatever the ruling |
 | Regulars | A permanent cast of about 14, whose habits players learn over time |
+| The sample day | `default.json` holds one of every built game, so it has Gavel and Crawford together. Real days never do |
+| Its own clock (code) | A game may run its own time of day through the Environment Engine. Only Gavel does. The second day uses the first day's weather line |
+| The night | Twelve seconds, in one shot, with the traffic melting into streaks. Nothing flashes while time runs |
+| The courthouse | A free-standing building with steps, columns and a tower (owner: "It's beautiful"). Dark stone, cool inside, warm lamps |
+| Where the witness stands | Standing, in the box beside the bench. You lean to your left to see them past your lamp |
+| Close-ups in the hearing | The camera never leaves the bench while people speak. It leans in instead, like a person paying attention |
+| Your own body | A sleeve, a cuff and a hand, in one medium skin tone for everybody. No ring, no polish, no face, ever |
+| Who fills the room | Everybody in the case and the eight strangers nearest the aisle are full people. The rest are one crowd drawn together, for 6 metres and further |
+| How the verdict is shown | One shot from above with both halves in it, then the defendant, then the family. The same length for guilty and not guilty |
+| Lawyers and investigators | React like people at work: relieved, tired or annoyed. Only the public weeps and cheers |
+| Clothes | Court, press, street, police and custody sets live in the Character Engine's shared wardrobe. A set has to be asked for, so nothing in Crawford changed. No real badge, force or uniform. Nobody wears violet, which is the colour of the stamp |
+| Movement | Feelings, gestures and holding things are off until a game asks for them, so Crawford's people move as before |
+| Traffic | Never part of play. Cars wait before anybody crosses |
+| Fog at night | Outdoors, the exposure allows for the glow round lamps, so a foggy night isn't a yellow whiteout |
 
 ## Testing
 

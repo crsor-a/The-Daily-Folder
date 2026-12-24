@@ -150,6 +150,9 @@ export class Traffic {
   /** Whether everything on the road is waiting. */
   get waiting() { return this.stopped; }
 
+  /** Whether the road is free to cross just past the lines. Turn `hold` on first, then wait for this. */
+  clear(past = 11) { return this.lanes.every((l) => l.lane.clear(past)); }
+
   tick(dt: number) {
     const w = this.world, now = w.now; if (!now) return; if (!this.place.group.visible) { if (this.heard) w.passing(0); this.heard = false; return; } const rush = w.rush, hour = this.hour, c = now.conditions, thick = this.density * busy(hour), time = now.time.getTime();
     // After a cut to another time of day these are other cars
