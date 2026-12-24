@@ -53,7 +53,7 @@ export async function home(s: FilmSet, c: GavelCase, guilty: boolean, at_once = 
   s.title('Rumour County Courthouse', 'Nearly half past four'); await s.glide(shot([0.95, 1.8, -7.2], [-1.35, 1.45, -12.2], 34, 52), 3, ease.soft); await s.glide(end, s.calm ? 2 : 6.5, ease.io); breathe(s, end, 0.4, 60);
 }
 /** Early enough that a summer sun is still up, late enough that in winter the lamps are coming on. */
-export const LEAVING = 16.45; /** The picture is taken brighter than the evening is: there are faces to see. In stops. */ const DUSK = 1.15;
+export const LEAVING = 16.45; /** The picture is taken brighter than the evening is: there are faces to see. In stops. */ const DUSK = 1.35;
 
 type Hour = 'morning' | 'day' | 'rush' | 'leaving';
 interface Crowded { open(what: Hour): void }

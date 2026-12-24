@@ -5,7 +5,7 @@ import { noiseBuffer } from '../games/audio';
 import type { Conditions } from './conditions';
 
 export class Ambience {
-  private c: AudioContext | null = null; private out!: GainNode; private lines: Record<string, { gain: GainNode; filter: BiquadFilterNode }> = {}; private stop: AudioScheduledSourceNode[] = []; private next = 0; volume = 0.5; /** Cars going by (Traffic sets it): how loud, 0 to 1, how far to the right, -1 to 1, and how much higher or lower than usual they sound as they come and go. */ readonly road = { loud: 0, side: 0, pitch: 1 }; private pan: StereoPannerNode | null = null; /** Behind glass: the wind and rain are there, but muffled. */ inside = false;
+  private c: AudioContext | null = null; private out!: GainNode; private lines: Record<string, { gain: GainNode; filter: BiquadFilterNode }> = {}; private stop: AudioScheduledSourceNode[] = []; private next = 0; volume = 0.5; /** How much of close thunder gets through: 1 is all of it. Below 1, walls muffle it too. */ storm = 1; /** Cars going by (Traffic sets it): how loud, 0 to 1, how far to the right, -1 to 1, and how much higher or lower than usual they sound as they come and go. */ readonly road = { loud: 0, side: 0, pitch: 1 }; private pan: StereoPannerNode | null = null; /** Behind glass: the wind and rain are there, but muffled. */ inside = false;
   constructor(private allowed: () => boolean) {}
   private start() {
     const c = audio(); if (!c || c.state !== 'running') return false; this.c = c;
@@ -38,8 +38,8 @@ export class Ambience {
   /** Close thunder cracks; far thunder only rolls. */
   thunder(km: number) {
     if (!this.c || !this.allowed()) return; const c = this.c, t = c.currentTime, near = Math.max(0, 1 - km / 4), len = 3.5 + Math.random() * 3 + km * 0.4, s = c.createBufferSource(); s.buffer = noiseBuffer(c, len + 0.1);
-    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(140 + near * 2600, t); f.frequency.exponentialRampToValueAtTime(75, t + len * 0.55); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 + near * 1.1, t + 0.03 + (1 - near) * 0.6);
-    for (let x = 0.4; x < len * 0.8; x += 0.22 + Math.random() * 0.4) g.gain.linearRampToValueAtTime((0.35 + Math.random() * 0.9) * Math.exp(-x * 0.55) * (0.5 + near * 0.5), t + 0.7 + x); g.gain.linearRampToValueAtTime(0.0001, t + len); s.connect(f).connect(g).connect(this.out); s.start(t); s.stop(t + len);
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(140 + near * (this.inside && this.storm < 1 ? 500 : 2600), t); f.frequency.exponentialRampToValueAtTime(75, t + len * 0.55); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 + near * 1.1, t + 0.03 + (1 - near) * 0.6);
+    for (let x = 0.4; x < len * 0.8; x += 0.22 + Math.random() * 0.4) g.gain.linearRampToValueAtTime((0.35 + Math.random() * 0.9) * Math.exp(-x * 0.55) * (0.5 + near * 0.5), t + 0.7 + x); g.gain.linearRampToValueAtTime(0.0001, t + len); const k = c.createGain(); k.gain.value = this.storm; s.connect(f).connect(g).connect(k).connect(this.out); s.start(t); s.stop(t + len);
   }
   dispose() { for (const s of this.stop) try { s.stop(); } catch { /* already stopped */ } if (this.c) this.out.disconnect(); }
 }

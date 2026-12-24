@@ -99,6 +99,7 @@ It reads the weather line and the seed once, when it opens. A game left open pas
 | `at(day, hour)`, `speed`, `rush`, `dissolve(seconds)` | [A game with its own clock](#a-game-with-its-own-clock) |
 | `air(draw)` | Light that hangs in the air, drawn over the finished scene. Sunbeams use it: [fine-voxel-engine.md](fine-voxel-engine.md#sunbeams) |
 | `passing(loud, side, pitch)` | The sound of cars going by. [Traffic](fine-voxel-engine.md#traffic) calls it |
+| `thunder` | How loud close thunder may be, 0 to 1. Turn it down if the game has a louder moment of its own; below 1, walls muffle it too |
 | `setClock`, `setConditions`, `quality`, `settle(frames)` | For previews and tests, not games |
 
 `WorldView` calls `start`, `pause` and `dispose`; games shouldn't. `dispose` also frees every geometry, material and texture in the scene, so don't share those with another open game.
@@ -293,7 +294,8 @@ At normal speed none of this runs, and the picture is exactly what it was before
 ### The ground
 
 - **Shelter:** a picture of the scene from above tells rain and snow what's under a roof.
-- **Puddles** gather on flat, open ground. **Snow** lies on whatever faces up.
+- **Puddles** gather on flat, open ground, but not on grass or earth in an outdoor place. **Snow** lies on whatever faces up.
+- **A wet street mirrors the buildings, not just the sky.** Each wet spot walks along its reflection over the shelter map, the picture of every roof from above, and goes dark where a building is in the way. Without that, puddles looked like leftover snow.
 - **Falling things** are worked out by the graphics chip from time alone, so there's no list of raindrops to update.
 
 ### Lightning and sound

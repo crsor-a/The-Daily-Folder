@@ -216,6 +216,8 @@ export class World {
   /** Stops drawing entirely: minimized, covered, or paused. */
   /** What passing cars sound like from here: how loud (0 to 1), how far to the right (-1 to 1), and their pitch. Traffic calls this. */
   passing(loud: number, side = 0, pitch = 1) { Object.assign(this.ambience.road, { loud, side, pitch }); }
+  /** How loud close thunder may be, 0 to 1, for a game with a louder moment of its own. */
+  set thunder(k: number) { this.ambience.storm = k; }
   pause() { this.running = false; cancelAnimationFrame(this.raf); this.ambience.hush(); }
   /** Draws a finished still: enough frames for the clouds to come together. */
   settle(frames = 20, dt = 1 / 30) { for (let i = 0; i < frames; i++) this.step(dt); }
