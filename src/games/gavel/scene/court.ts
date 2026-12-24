@@ -21,7 +21,7 @@ export class Court {
   }
   /** Fetches everything for the second day. Call it once the first day's afternoon has begun. */
   async ready() {
-    const s = this.s, get = (name: string) => loadLoose(s.world, { base: s.o.base, name, own, where: 'sunny' }).then((l) => s.add(l), () => null); [this.gavel, this.base] = await Promise.all([get('gavel'), get('block')]); const R = this.reach; if (this.gavel) void wield(null, this.gavel.group, { home: [BLOCK[0], BLOCK[1] + R.height + R.rest, BLOCK[2] + R.reach] }).then((a) => { this.arm = a; }, (e) => console.error('Gavel: no arm', e));
+    const s = this.s, get = (name: string) => loadLoose(s.world, { base: s.o.base, name, own, where: 'sunny' }).then((l) => s.add(l), () => null); [this.gavel, this.base] = await Promise.all([get('gavel'), get('block')]); const R = this.reach; if (this.gavel) void wield(null, this.gavel.group, { home: [BLOCK[0], BLOCK[1] + R.height + R.rest, BLOCK[2] + R.reach] }).then((a) => { this.arm = a; }, (e) => { if (s.here) console.error('Gavel: no arm', e); });
     await s.want('court'); this.seating(); await s.want('hall'); this.waiting();
   }
   private everyone = (role: string) => this.c.people.filter((p) => p.role === role && !p.dead && this.s.looks.has(p.id)).map((p) => p.id);
