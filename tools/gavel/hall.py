@@ -22,7 +22,7 @@ LOWS = {(q, i): low_bay(q, i) for q in (-1, 1) for i in range(N)}
 for i in range(N):
     z0, z1, m = LINE[i + 1], LINE[i], MID[i]
     v = s.vol((-X - 1.0, STRING, z0), (-X + .16, H + .2, z1), HIGH, shell=True, light=.1); f = copy.copy(W); f.v = v; f.box(z0, z1, STRING, H + .2, -1.0, 0, STONE)
-    lancet_window(s, f, m, 2.5, 5.88, 11.6, 2.9, deep=1.0, glass_at=.72, splay=.34, panes=(2, 1.45), bar=.06, trim=PALE)
+    lancet_window(s, f, m, 2.5, 5.88, 11.6, 2.9, deep=1.0, glass_at=.72, splay=.34, panes=(2, 1.45), bar=.06, trim=PALE, ease=.08)
     v = s.vol((X - .16, STRING, z0), (X + 2.4, H + .2, z1), HIGH, shell=True, light=.14); f = Face(v, 'x', X, -1); f.box(z0, z1, STRING, H + .2, -2.4, 0, STONE)
     f.box(z0, z1, STRING + .2, 8.88, -2.0, -.48, None); f.box(z0, z1, STRING + .2, 8.88, -2.04, -2.0, SMOOTH); A = Arch(.88, 7.0, 1.5)
     for c in (m - 1.06, m + 1.06): arch_on(f, c, A, STRING + .92, -.52, .1, None); arch_trim(s, f, c, A, STRING + .92, .5, .09, .03, mat=PALE, n=20)
@@ -32,8 +32,8 @@ for i in range(N):
 # ——— piers and vault ———
 for i, z in enumerate(LINE):
     for f, side in ((Face(None, 'x', -X, 1), -1), (Face(None, 'x', X, -1), 1)):
-        a = z - (.36 if i == 0 else -.36 if i == N else 0); shafts(s, f, a, 0, SPRING, mat=SMOOTH, band=PALE, bands=(STRING - .05,), b=.025)
-for i in range(N): vault_bay(s, (-X, LINE[i + 1]), (X, LINE[i]), SPRING, H, web=SMOOTH, rib=PALE, b=.06, start=.42, n=30, ends=(True, i == 0))
+        a = z - (.36 if i == 0 else -.36 if i == N else 0); shafts(s, f, a, 0, SPRING + .05, mat=SMOOTH, band=PALE, bands=(STRING - .05,), b=.025)
+for i in range(N): vault_bay(s, (-X, LINE[i + 1]), (X, LINE[i]), SPRING, H, web=SMOOTH, rib=PALE, b=.06, n=34, ends=(True, i == 0))
 
 # ——— the far end: the doors to Courtroom One ———
 def end_wall(z, side):
