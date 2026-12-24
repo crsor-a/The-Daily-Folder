@@ -1,6 +1,6 @@
 // The second day: the Great Hall, the doors, the walk in with every head turning, the hearing from the bench, and the gavel.
 import * as THREE from 'three';
-import { Crowd, party, type Side, type Spot } from '../../../people';
+import { Crowd, party, wield, type Side, type Spot, type Wielding } from '../../../people';
 import { ease, shot, type Shot } from '../../../voxel/film';
 import { loadLoose, type Loose } from '../../../voxel/loose';
 import type { Beat, GavelCase } from '../data';
@@ -15,13 +15,14 @@ const hourOf = (c: GavelCase, n: number) => 9.5 + 4.5 * Math.min(1, n / Math.max
 const clockOf = (h: number) => { const m = Math.round(h * 12) * 5, H = Math.floor(m / 60); return `${((H + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} in the ${H < 12 ? 'morning' : 'afternoon'}`; };
 
 export class Court {
-  private room: Crowd | null = null; private hallway: Crowd | null = null; private gavel: Loose | null = null; private base: Loose | null = null; private seats = new Map<string, Mark>(); private face_: string | null = null; private flashes = 0;
+  private room: Crowd | null = null; private hallway: Crowd | null = null; private gavel: Loose | null = null; private base: Loose | null = null; private arm: Wielding | null = null; private stopArm: (() => void) | null = null; private seats = new Map<string, Mark>(); private face_: string | null = null; private flashes = 0;
   constructor(private s: FilmSet, private c: GavelCase) {
     s.every((dt) => { this.room?.tick(dt); this.hallway?.tick(dt); if (this.flashes > 0) { this.flashes = Math.max(0, this.flashes - dt * 9); s.here?.level({ press: this.flashes }); } });
   }
   /** Fetches everything for the second day. Call it once the first day's afternoon has begun. */
   async ready() {
-    const s = this.s, get = (name: string) => loadLoose(s.world, { base: s.o.base, name, own, where: 'sunny' }).then((l) => s.add(l), () => null); [this.gavel, this.base] = await Promise.all([get('gavel'), get('block')]); await s.want('court'); this.seating(); await s.want('hall'); this.waiting();
+    const s = this.s, get = (name: string) => loadLoose(s.world, { base: s.o.base, name, own, where: 'sunny' }).then((l) => s.add(l), () => null); [this.gavel, this.base] = await Promise.all([get('gavel'), get('block')]); const R = this.reach; if (this.gavel) void wield(null, this.gavel.group, { home: [BLOCK[0], BLOCK[1] + R.height + R.rest, BLOCK[2] + R.reach] }).then((a) => { this.arm = a; }, (e) => console.error('Gavel: no arm', e));
+    await s.want('court'); this.seating(); await s.want('hall'); this.waiting();
   }
   private everyone = (role: string) => this.c.people.filter((p) => p.role === role && !p.dead && this.s.looks.has(p.id)).map((p) => p.id);
 
@@ -53,7 +54,7 @@ export class Court {
     const s = this.s; this.plan(); for (const id of this.seats.keys()) this.seat(id); const d = this.everyone('defendant')[0], who = d ? s.cast.everyone.get(d) : null; who?.feel('tense', 0.5);
     this.seating(); if (this.room && s.here) this.room.into(s.here); this.props();
   }
-  private props() { const s = this.s; s.lay(...FOLDER, false); if (!s.here) return; this.base?.into(s.here).put(...BLOCK); const R = this.reach; this.gavel?.into(s.here).put(BLOCK[0] + 0.02, BLOCK[1] + R.rest, BLOCK[2] + R.reach + 0.12, 0.35); this.gavel?.lift(0); }
+  private props() { const s = this.s; this.arm?.into(null); this.stopArm?.(); this.stopArm = null; s.lay(...FOLDER, false); if (!s.here) return; this.base?.into(s.here).put(...BLOCK); const R = this.reach; this.gavel?.into(s.here).put(BLOCK[0] + 0.02, BLOCK[1] + R.rest, BLOCK[2] + R.reach + 0.12, 0.35); this.gavel?.lift(0); }
   private get reach() { const g = this.gavel?.room.head as unknown as { reach?: number; rest?: number } | undefined, b = this.base?.room.head as unknown as { height?: number } | undefined; return { reach: g?.reach ?? 0.205, rest: g?.rest ?? 0.0525, height: b?.height ?? 0.035 }; }
   /** Everybody with a name gets up, or sits down again, a heartbeat apart. */
   private up(on: boolean) { const s = this.s; let i = 0; for (const id of this.seats.keys()) { const p = s.cast.everyone.get(id); if (!p || id === MOREAU) continue; void s.reel.wait(((i++ * 7) % 11) * 0.055).then(() => { if (on) { p.table(null); return p.rise(s.reel); } return p.settle(s.reel).then(() => { if (/^(state|defence)/.test(this.nameOf(this.seats.get(id)!))) p.table(0.76); }); }); } }
@@ -124,7 +125,7 @@ export class Court {
   }
   /** The gavel, held over its block. */
   async block() {
-    const s = this.s, g = this.gavel; if (s.where !== 'court' || !g) return; await s.black(true); this.hold(1); const c = spot(BLOCK); s.cut(shot([c.x - 0.24, c.y + 0.12, c.z - 0.62], [c.x + 0.03, c.y + 0.125, c.z + 0.06], 34, 52)); await s.black(false); void s.glide({ ...shot([c.x - 0.19, c.y + 0.1, c.z - 0.54], [c.x + 0.03, c.y + 0.12, c.z + 0.06], 33, 50) }, 7, ease.out);
+    const s = this.s, g = this.gavel; if (s.where !== 'court' || !g) return; await s.black(true); this.hold(1); this.arm?.into(s.here); if (this.arm) this.stopArm ??= s.every((dt) => this.arm?.tick(dt)); s.cut(shot([0.25, 2.07, -1.3], [0.6, 2.03, -0.74], 43, 64)); await s.black(false); void s.glide(shot([0.29, 2.05, -1.22], [0.6, 2.03, -0.74], 41, 62), 7, ease.out);
   }
   /** How far up it is: 0 on the block, 1 raised. */
   private hold(k: number) { const g = this.gavel, R = this.reach; if (!g) return; g.group.rotation.order = 'YXZ'; g.put(BLOCK[0], BLOCK[1] + R.height + R.rest + k * 0.085, BLOCK[2] + R.reach, 0); g.group.rotation.x = k * 0.42; g.lift(k * 0.13 + R.height); }
@@ -138,7 +139,7 @@ export class Court {
     if (d) { const f = s.face(d); await s.drift(shot([f.x - 1.15, f.y + 0.1, f.z + 2.3], [f.x + 0.15, f.y - 0.12, f.z], 32, 46), shot([f.x - 1.0, f.y + 0.06, f.z + 2.05], [f.x + 0.15, f.y - 0.12, f.z], 31, 45), 2.5); }
     if (fam[0]) { const f = s.face(fam[0]); await s.drift(shot([f.x + 0.9, f.y + 0.15, f.z + 1.9], [f.x, f.y - 0.1, f.z], 34, 48), shot([f.x + 0.75, f.y + 0.12, f.z + 1.75], [f.x, f.y - 0.1, f.z], 33, 47), 2.1); }
   }
-  dispose() { this.room?.dispose(); this.hallway?.dispose(); }
+  dispose() { this.stopArm?.(); this.arm?.dispose(); this.room?.dispose(); this.hallway?.dispose(); }
 }
 /** Takes spots away evenly until there are few enough. */
 function thin<T>(all: T[], most: number): T[] { if (all.length <= most) return all; return all.filter((_, i) => Math.floor(((i + 1) * most) / all.length) > Math.floor((i * most) / all.length)); }
