@@ -50,13 +50,13 @@ export class FilmSet {
   async props() { const get = (name: string) => loadLoose(this.world, { base: this.o.base, name, own, where: 'sunny' }).then((l) => { if (this.gone) { l.dispose(); return null; } this.loose.add(l); return l; }, (e) => { console.error(`Gavel: no ${name}`, e); return null; }); [this.folder, this.shut] = await Promise.all([get('folder'), get('shut')]); return get; }
   /**
    * Cuts to a place through the dark. `ready` puts the camera and the people where they start; nobody sees it happen. False if the place can't be had.
-   * fast: straight there, for a cut the eye expects.
+   * fast: straight there, for a cut the eye expects. until: something this scene is nothing without, waited for in the dark for up to half a minute.
    */
-  async cutTo(name: Where, day: number, hour: number, ready: (p: Place) => void, fast = false): Promise<boolean> {
+  async cutTo(name: Where, day: number, hour: number, ready: (p: Place) => void, fast = false, until?: () => Promise<unknown>): Promise<boolean> {
     if (!fast) await this.black(true); const p = await this.want(name); if (!p || this.gone) { await this.black(false); return false; }
     this.reading = false; for (const w of this.cast.everyone.values()) w.into(null); if (this.here !== p) { this.here?.leave(); this.here = p; this.where = name; p.enter(); } this.hour = hour; this.day = day; this.world.at(day, hour); this.view = 'rig'; ready(p);
     // People turn up a moment late the first time. Give them a breath in the dark, but never hold the film up for them
-    const wait = [...this.cast.everyone.values()].filter((w) => w.shown && !w.body).map((w) => w.dressed); if (wait.length && !this.reel.rushing) await Promise.race([Promise.all(wait), new Promise((f) => setTimeout(f, 4000))]); if (this.gone) return false;
+    const wait = [...this.cast.everyone.values()].filter((w) => w.shown && !w.body).map((w) => w.dressed); if (wait.length && !this.reel.rushing) await Promise.race([Promise.all(wait), new Promise((f) => setTimeout(f, until ? 30000 : 4000))]); if (until) await Promise.race([until().catch(() => {}), new Promise((f) => setTimeout(f, 30000))]); if (this.gone) return false;
     this.world.cut(); this.world.step(0); p.shine(); this.world.cut(); this.sound.room(name); if (!fast) await this.black(false); return true;
   }
   /** Fades to black, or back. */
@@ -64,7 +64,7 @@ export class FilmSet {
   /** Says where and when, at the foot of the picture. */
   title(where: string, when: string) { if (!this.reel.rushing) this.o.place(where, when); }
   mark(name: string): Mark { const m = this.here?.room.head.marks as unknown as Record<string, Mark> | undefined; return m?.[name] ?? [0, 0, -3, 0]; }
-  marks(): Record<string, Mark> { return (this.here?.room.head.marks ?? {}) as unknown as Record<string, Mark>; }
+  marks(of?: Where): Record<string, Mark> { return ((of ? this.places.get(of) : this.here)?.room.head.marks ?? {}) as unknown as Record<string, Mark>; }
   extra<T>(name: string): T | undefined { return (this.here?.room.head as unknown as Record<string, T>)?.[name]; }
   shot(name: string): Shot { const s = this.here?.shots[name]; return s ? placed(s) : this.last; }
   /** Swings a door: how far open, in degrees. */
