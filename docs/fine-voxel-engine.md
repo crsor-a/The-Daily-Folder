@@ -64,6 +64,7 @@ export VOXEL_CACHE=~/voxel-cache     # keeps bakes, so only what changed is bake
 | `show=1` … `4` | Colour alone, light alone, roughness, reflections |
 | `lamps=lamps:0,fire:1` | Turns lamp groups up or down |
 | `hide=ceiling` | Hides a named part |
+| `beams=1` | Sunbeams, and how strong |
 | `quality=low`, `still`, `plain` | Drawing quality, no movement, no labels |
 
 After adding a material or a prop, add it to its hall in `tools/voxel/showroom/` and bake that hall again.
@@ -185,12 +186,28 @@ studio.lay(element, 'laptop');                // live HTML on a screen from the 
 | `walkers.ts` | Where people go: paths, sitting, looking, talking. Their bodies come from the [Character Engine](character-engine.md) |
 | `loose.ts` | A thing carried between places, lit by wherever it is |
 | `fx.ts` | Fire, candle flames, soft shadows under loose things |
+| `beams.ts` | [Sunbeams](#sunbeams) through a room's windows |
 | `outlook.ts` | `rooftops()`: a plain town for the window, or the distance on a street |
 | `place.ts` | `Place`: one finished place. `level({ fire: 0 })` turns lamps, `parts.door` is a moving piece, `stir` leans the candles |
 
 **Skipping always works** if you only move things through the reel: every move left finishes at once, so nothing is ever left half open.
 
 **Start every click handler with `if (!on('playing')) return;`.** Old buttons stay clickable until React draws, and on a slow computer that's long enough to press one twice.
+
+### Sunbeams
+
+```ts
+const beams = buildBeams(world, place, { strength: 1, dust: 1, calm: calm() });   // once
+beams.tick(t);                                                                     // every frame, after place.tick
+```
+
+The lit air between a window and wherever its light lands, with dust turning in it.
+
+- **They look after themselves.** They follow the real sun, fade as cloud covers it, and are gone at night, on grey days, and through windows the sun isn't facing.
+- **The sun's own shadows shape them,** so pointed arches, glazing bars, chairs and people all cut the light, and it stops at the floor. Nothing needs describing.
+- **The room must have sunlight:** a `day` group, which `window()` adds.
+- **`strength` can change at any time.** 1 is a clean old room, 2 a smoky one. Bigger rooms are thinned by themselves.
+- **Three extra draws** while the sun is in, none when it isn't. They don't show in polished floors or mirrors.
 
 ---
 
