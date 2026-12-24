@@ -42,11 +42,11 @@ export class Court {
   private seating() {
     const s = this.s, m = s.marks('court'); if (this.room || !m['row1.L1']) return; this.plan(); s.early(...this.seats.keys()); for (const id of this.seats.keys()) { const l = s.looks.get(id); if (l && seated(l) !== l) void commission(seated(l)).catch(() => {}); } const taken = new Set([...this.seats.values()]), spots: Spot[] = [];
     for (const [k, v] of Object.entries(m)) { if (taken.has(v)) continue; const r = /^row(\d)\.([LR])(\d)$/.exec(k); if (r) { if (+r[1] === 1 && +r[3] > 4) continue; spots.push({ at: v, sits: true, side: r[2] === 'L' ? 'state' : 'defence' }); } else if (/^press\d$/.test(k)) spots.push({ at: v, sits: false, side: 'press' }); }
-    this.room = new Crowd(s.world, { id: `gavel-${this.c.id}`, spots: thin(spots, s.calm ? 30 : 45) }); void this.room.ready.catch((e) => console.error('Gavel: no crowd', e));
+    this.room = new Crowd(s.world, { id: `gavel-${this.c.id}`, spots: thin(spots, s.calm ? 30 : 45) }); void this.room.ready.catch((e) => { if (!s.gone) console.error('Gavel: no crowd', e); });
   }
   private waiting() {
     const s = this.s, m = s.marks('hall'), keys = Object.keys(m).filter((k) => /^(bench|stand)/.test(k)); if (this.hallway || !keys.length) return; const spots = keys.filter((k, i) => k.startsWith('stand') || i % 5 < 3).map((k): Spot => ({ at: m[k], sits: k.startsWith('bench'), side: k.startsWith('stand') && +k.slice(5) > 9 ? 'press' : 'state' }));
-    this.hallway = new Crowd(s.world, { id: `gavel-hall-${this.c.id}`, spots: thin(spots, s.calm ? 18 : 30) }); void this.hallway.ready.catch((e) => console.error('Gavel: no crowd', e));
+    this.hallway = new Crowd(s.world, { id: `gavel-hall-${this.c.id}`, spots: thin(spots, s.calm ? 18 : 30) }); void this.hallway.ready.catch((e) => { if (!s.gone) console.error('Gavel: no crowd', e); });
   }
   /** Nobody should walk into an empty courtroom. */
   private full = () => this.room?.ready ?? Promise.resolve();

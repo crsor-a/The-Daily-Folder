@@ -36,7 +36,7 @@ export class FilmSet {
   readonly reel = new Reel(); /** Everything that carries on whether or not a scene is skipped: people in the street, cars. */ readonly life = new Reel(); readonly rig: Rig; readonly eye: Eye; readonly cast: Cast<Who>; readonly sound: Sound; readonly looks: Map<string, Look>;
   /** Where the camera is. */ here: Place | null = null; where: Where | null = null; day = 0; hour = 8.67; last: Shot = heading([0, 1.6, 0], 0, 0, 45);
   folder: Loose | null = null; shut: Loose | null = null; /** Whether the folder's words are on it. */ reading = false;
-  private asked = new Map<Where, Promise<Place | null>>(); private places = new Map<Where, Place>(); private view: 'rig' | 'eye' | ((dt: number) => Shot) = 'rig'; private stops: (() => void)[] = []; private each = new Set<(dt: number, t: number) => void>(); private loose = new Set<Loose>(); private laid: Laid[] = []; private gone = false; private paper: Screen | null = null; private studio = openStudio(); private dimmed = false;
+  private asked = new Map<Where, Promise<Place | null>>(); private places = new Map<Where, Place>(); private view: 'rig' | 'eye' | ((dt: number) => Shot) = 'rig'; private stops: (() => void)[] = []; private each = new Set<(dt: number, t: number) => void>(); private loose = new Set<Loose>(); private laid: Laid[] = []; gone = false; private paper: Screen | null = null; private studio = openStudio(); private dimmed = false;
 
   constructor(readonly world: World, readonly o: SetOptions) {
     this.rig = new Rig(world, this.reel, o.calm); this.eye = new Eye(this.reel, o.calm); this.sound = new Sound(o.sounds); this.looks = dress(o.c); for (const id of ['teddy', 'mags', 'moreau']) if (!this.looks.has(id)) this.looks.set(id, dressRegular(id));
