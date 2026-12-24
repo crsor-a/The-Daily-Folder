@@ -27,9 +27,9 @@ export const RAD = Math.PI / 180, turn = (m: Mark) => m[3] * RAD, at = (m: Mark 
 /** How far the reading camera leans back from straight above the folder, in degrees: enough to feel like a desk, not enough to make a line hard to read. */
 const LEAN = 9;
 /** How thick the air is where the sun comes in. */
-const HAZE: Partial<Record<Where, number>> = { office: 0.9, hall: 1.1, court: 0.65, glass: 0.8 };
+const HAZE: Partial<Record<Where, number>> = { office: 0.9, hall: 1.1, court: 0.65, glass: 0.45 };
 /** How much brighter the picture is taken under a grey sky, in stops: there are faces to see. A storm gets half as much again. */
-const GREY: Partial<Record<Where, number>> = { street: 0.3, office: 0.45, hall: 0.3, court: 0.45, glass: 0.3 };
+const GREY: Partial<Record<Where, number>> = { street: 0.3, office: 0.45, hall: 0.3, court: 0.45 };
 const part = (a: number, b: number, x: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 
 export class FilmSet {
@@ -64,7 +64,7 @@ export class FilmSet {
     this.reading = false; for (const w of this.cast.everyone.values()) w.into(null); if (this.here !== p) { this.here?.leave(); this.here = p; this.where = name; p.enter(); } this.hour = hour; this.day = day; this.world.exposure = 0; this.world.at(day, hour); this.view = 'rig'; ready(p);
     // People turn up a moment late the first time. Give them a breath in the dark, but never hold the film up for them
     const wait = [...this.cast.everyone.values()].filter((w) => w.shown && !w.body).map((w) => w.dressed); if (wait.length && !this.reel.rushing) await Promise.race([Promise.all(wait), new Promise((f) => setTimeout(f, until ? 30000 : 4000))]); if (until) await Promise.race([until().catch(() => {}), new Promise((f) => setTimeout(f, 30000))]); if (this.gone) return false;
-    this.world.cut(); this.world.step(0); this.world.exposure += this.grey(name); this.world.step(0); p.shine(); this.world.cut(); this.sound.room(name); if (!fast) await this.black(false); return true;
+    this.world.cut(); this.world.step(0); this.world.exposure += this.grey(name); p.snap(); this.world.step(0); p.shine(); this.world.cut(); this.sound.room(name); if (!fast) await this.black(false); return true;
   }
   /** Extra brightness for a grey sky. Snow lights a street by itself, and so do lamps at night, unless the scene has asked for faces to be seen. */
   private grey(name: Where) { const w = this.world, c = w.now.conditions; return (GREY[name] ?? 0) * part(0.6, 0.95, c.cover) * (1 + 0.5 * part(0.8, 3, c.deep * c.thick)) * (name === 'street' ? (1 - c.settled) * (w.exposure > 0 ? 1.4 : 1 - w.evening) : 1); }

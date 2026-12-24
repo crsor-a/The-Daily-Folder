@@ -130,6 +130,8 @@ export class Place {
   private sky(): THREE.Vector3 {
     const o = new THREE.Vector3(); let area = 0; for (const w of this.room.head.windows ?? []) { const a = w.w * w.h, d = this.world.daylight(outward(w), day); o.addScaledVector(d.sky, a).addScaledVector(d.sun, a * 0.3); area += a; } return area ? o.multiplyScalar(1 / area) : o;
   }
+  /** The next picture is exposed for the light there is, at once: for a cut, where an eye getting used to it would look like a mistake. */
+  snap() { this.k = 0; }
   /** The camera's exposure: fixed, or following how much light there is, as an eye would. A dark room still looks darker than a bright one. */
   private adapt(dt: number) {
     if (this.exposure !== 'auto') { this.k = this.exposure; return; } const m = this.room.lightAt(this.eye, this.six, 'all', 1).reduce((a, v) => a + luma(v), 0) / 6, want = 0.4 * Math.pow(Math.max(m, 0.02), -DIMMED) * 2 ** (this.world.exposure + (this.room.head.place?.stops ?? 0));
