@@ -15,7 +15,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: env('W', 1280), height: env('H', 720) }, deviceScaleFactor: env('D', 1) }); page.setDefaultTimeout(120_000);
 const errors = [], bad = (what) => { errors.push(what); console.log('ERROR', what); };
 page.on('pageerror', (e) => bad(String(e.stack ?? e).slice(0, 500))); page.on('console', (m) => { if (m.type() === 'error') bad(m.text().slice(0, 300)); });
-await page.goto(`${BASE}/gavel.html?quality=${process.env.QUALITY ?? 'low'}&case=${id}&${step === 'start' ? 'again' : `at=${step}&n=0`}`);
+await page.goto(`${BASE}/gavel.html?quality=${process.env.QUALITY ?? 'low'}&case=${id}&${step === 'start' ? 'again' : `at=${step}&n=0${ruling === 'innocent' ? '&innocent' : ''}`}`);
 await page.waitForFunction(() => window.__stage && window.__world);
 await page.evaluate(async () => {
   const w = window.__world; w.pause(); w.start = () => w; window.__film = 0;
