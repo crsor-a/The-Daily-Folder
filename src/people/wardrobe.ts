@@ -40,8 +40,22 @@ export const hemOf = ({ y: Y }: Body, long: number) => (long <= 0.25 ? mix(Y.wai
 function thrifty(add: (p: Paint) => number): (p: Paint) => number {
   const made = new Map<string, number>(), list: { p: Paint; n: number }[] = []; return (p) => { const key = JSON.stringify(p), old = made.get(key); if (old !== undefined) return old; let n = -1; const far = (a: number[], c: number[]) => Math.hypot(...a.map((v, i) => v - c[i])), twin = list.find((q) => far(q.p.a, p.a) < 0.028 && Math.abs((q.p.r ?? 0.8) - (p.r ?? 0.8)) < 0.2 && Math.abs((q.p.metal ?? 0) - (p.metal ?? 0)) < 0.15 && (q.p.soft ?? 0) === (p.soft ?? 0) && Math.abs((q.p.rim ?? 0) - (p.rim ?? 0)) < 0.5 && (!p.b || (!!q.p.b && far(q.p.b, p.b) < 0.05))); if (twin) { made.set(key, twin.n); return twin.n; } if (list.length && list[list.length - 1].n >= PAINTS - 2) { let best = 9; for (const q of list) { const d = Math.hypot(...q.p.a.map((v, i) => v - p.a[i])) + 0.5 * Math.abs((q.p.metal ?? 0) - (p.metal ?? 0)) + 0.2 * Math.abs((q.p.r ?? 0.8) - (p.r ?? 0.8)) + 0.6 * Math.abs((q.p.soft ?? 0) - (p.soft ?? 0)); if (d < best) { best = d; n = q.n; } } } else { n = add(p); list.push({ p, n }); } made.set(key, n); return n; };
 }
-export function dress(o: Outfit, b: Body, h: Head, mixIn: (p: Paint) => number, seed: number, crown: Layer[] = []): Dressed {
-  const add = o.tailored ? thrifty(mixIn) : mixIn;
+/** Pleats and full skirts push out whatever ends over them. */
+function skirted(o: Outfit) {
+  const s = o.skirt; if (!s || !(s.pleats || (s.flare ?? 0) > 0.15)) return;
+  for (const q of ['shirt', 'jumper', 'jacket'] as const) { const g = o[q]; if (g && g.long > 0.05) o[q] = { ...g, room: g.room + (s.pleats ? 0.7 : 0.3), flare: Math.max(g.flare ?? 0, (s.flare ?? 0) + 0.08) }; }
+}
+/** Layers have to agree. Buttoned up, a jacket or coat holds in what's under it; worn open, it hangs as loosely as what's under it. Otherwise a loose shirt comes out through the jacket's waist. */
+function layered(o: Outfit): Outfit {
+  if (!o.tailored) return o; const n = { ...o }; skirted(n); const slot = o.jacket ? 'jacket' : 'coat', over = n[slot]; if (!over) return n;
+  const own = over.fit ?? (o.jacket ? 0.72 : 0.4), under = (['shirt', 'jumper', 'dress'] as const).filter((s) => o[s]);
+  if (over.open) n[slot] = { ...over, fit: Math.min(own, ...under.map((s) => o[s]!.fit ?? 0.5)) }; else for (const s of under) n[s] = { ...n[s]!, fit: Math.max(o[s]!.fit ?? 0.5, Math.min(0.95, own + 0.06)) };
+  // A dress, or a shirt worn outside, takes more room than a tucked one, and its swing has to go somewhere
+  const loose = o.dress ?? (o.shirt && o.shirt.long > 0.22 ? o.shirt : undefined), g = n[slot]!; if (loose) n[slot] = { ...g, room: Math.max(g.room, loose.room + 0.55), flare: Math.max(g.flare ?? (o.jacket ? 0 : 0.06), loose.flare ?? 0) };
+  return n;
+}
+export function dress(worn: Outfit, b: Body, h: Head, mixIn: (p: Paint) => number, seed: number, crown: Layer[] = []): Dressed {
+  const o = layered(worn), add = o.tailored ? thrifty(mixIn) : mixIn;
   const A = b.bones.at, H = b.shape.height, Y = b.y, U = b.unit, out: Dressed = { body: [], head: [], hands: [], over: [], fine: [], bag: [], extras: [], gloved: false }, floor = 0.012, bl = b.shape.bust > 0 ? { at: bust(b), size: bustSize(b) } : null;
   const armR = b.arm.max(), put = (l: Layer | null) => { if (l) out.body.push(l); }, small = (l: Layer) => out.fine.push(l);   // small things get smaller blocks
 
@@ -60,7 +74,7 @@ export function dress(o: Outfit, b: Body, h: Head, mixIn: (p: Paint) => number, 
   };
   const nice = !!o.tailored;
   const torso = (rows: number[][], chain: Chain = 'skirt'): Op => stack(rows, { chain, k: 0.02, round: 0.003 });
-  const yoke = (ease: number, pads = 0): Op[] => both(limb([0.02, Y.neck + 0.004, -0.02], add3(A.armL, [-0.006 + 0.012 * pads, 0.012 * H + 0.016 * pads, -0.006]), [0.0155 * H + ease * 0.6, 0.0125 * H + ease + 0.006 * pads], { k: 0.045, chain: 'torso' }));
+  const yoke = (ease: number, pads = 0): Op[] => both(limb([0.02, Y.neck + 0.004, -0.02], add3(A.armL, [-0.006 + 0.012 * pads, 0.012 * H + 0.016 * pads, -0.006]), [0.0155 * H + ease * (nice ? 1 : 0.6) + (nice ? 0.002 : 0), 0.0125 * H + ease + 0.006 * pads], { k: 0.045, chain: 'torso' }));
   const sleeves = (g: Garment, ease: number, pads = 0): Op[] => {
     const s = g.sleeve ?? 1, r = ease * 0.8 + 0.0062 * g.room; if (s <= 0) return []; const puff = g.puff ?? 0, wide = Math.max(0, g.room - 1.6) * 0.016 + (g.detail?.bell ?? 0), o: Op[] = [], full = s > 0.55, t1 = full ? 1 : s / 0.55;
     const a = new Curve(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * t1; return [i / 8, b.arm.at(t) + r * mix(1, 1.05, t) + puff * 0.05 * Math.sin(Math.PI * clamp(t / (full ? 0.8 : t1))) ** 0.7 + 0.004 * pads * (1 - t)]; })), E: P3 = full ? A.foreL : [0, 1, 2].map((i) => mix(A.armL[i], A.foreL[i], t1)) as P3; o.push(limb(A.armL, E, a, { k: 0.04, chain: 'armL' }));

@@ -11,6 +11,7 @@ import { makeHead } from '../src/people/head';
 import { HEADWEAR } from '../src/people/headwear';
 import { sculpt, type Person } from '../src/people/sculpt';
 import { COURTLY, everyWord, SETS } from '../src/people/sets';
+import { layerAt, type Layer } from '../src/people/sdf';
 import { inked } from '../src/people/tailoring';
 import { dress } from '../src/people/wardrobe';
 import { COLOURS, vocabulary } from '../src/people/words';
@@ -40,6 +41,23 @@ describe('the named sets', () => {
     const all = strangers[set]; for (const p of all) { const o = p.outfit; expect(!!(o.dress || ((o.shirt || o.jumper) && (o.trousers || o.skirt))), JSON.stringify(Object.keys(o))).toBe(true); expect(o.tailored).toBe(true); expect(o.jewels?.some((j) => ['tiara', 'chandeliers'].includes(j.kind)) ?? false).toBe(false); for (const c of [...Object.values(o), ...(o.worn ?? [])]) if (c && typeof c === 'object' && 'fabric' in c) { const { fabric, pattern } = c as { fabric: string; pattern?: string }; expect(fabric in FABRICS, fabric).toBe(true); if (pattern) expect(pattern in PATTERNS, pattern).toBe(true); } expect(fitting(p).paints).toBeLessThanOrEqual(40); }
     expect(new Set(all.map((p) => JSON.stringify(p))).size).toBe(300); expect(JSON.stringify(style(`${set}-7`, '', { set }))).toBe(JSON.stringify(all[7]));
   }, 60000);
+  it('keep every layer inside the one over it', () => {
+    const kilts = ['tweed jacket, kilt', 'navy jumper, long pleated skirt', 'wool jacket, long pleated skirt'].flatMap((w) => ['man, fat', 'woman, slim', 'man, burly'].map((who) => style('k', `${who}, ${w}`, { set: 'court' })));
+    for (const [set, those] of [['skirts', kilts], ...SETS.map((s) => [s, strangers[s].slice(0, 60)])] as [string, Person[]][]) for (const p of those) {
+      const o = p.outfit, top = o.coat ? 'coat' : o.jacket ? 'jacket' : o.jumper ? 'jumper' : null; if (!top) continue;
+      const g = o[top]!, b = makeBody(p.shape), Y = b.y, d = fitting(p).body, outer = d.find((l) => l.name === top)!, inner = d.filter((l) => l !== outer && ['shirt', 'jumper', 'jacket', 'dress', 'trousers', 'skirt', 'waistcoat'].includes(l.name)), hem = Y.waist + (Y.crotch - Y.waist) * Math.min(1, g.long / 0.25);
+      for (const s of [1, -1]) for (const x of [-0.1, -0.06, 0.06, 0.1]) for (let y = hem + 0.02; y < Y.armpit; y += 0.04) {
+        if (s > 0 && (g.open || (top !== 'jumper' && (y < Y.waist + 0.03 || (Math.abs(x) < 0.08 && y > Y.waist + 0.1))))) continue;   // where a jacket is open at the front, the shirt is meant to show
+        const reach = (l: Layer) => { for (let z = 0.4; z > 0; z -= 0.005) if (layerAt({ layer: l, ops: l.ops }, x, y, s * z) < 0) return z; return 0; }, out = reach(outer);
+        for (const l of inner) expect(reach(l), `${set} ${p.seed}: ${l.name} through ${top}`).toBeLessThanOrEqual(out + 0.001);
+      }
+    }
+  }, 60_000);
+  it('leave violet to the stamp ink', () => {
+    const violet = (c: readonly number[]) => c[2] > c[1] * 1.12 && c[0] > c[1] * 1.12 && c[2] > c[0] * 1.02 && Math.max(...c) > 0.09;   // blue and red both well above green, and more blue than red
+    for (const n of ['violet', 'purple', 'lilac']) expect(violet(COLOURS[n]), n).toBe(true); for (const n of ['navy', 'burgundy', 'royal blue', 'wine', 'pink']) expect(violet(COLOURS[n]), n).toBe(false);
+    for (const set of SETS) for (let i = 0; i < 300; i++) { const o = style(`v${i}`, '', { set }).outfit; for (const j of o.jewels ?? []) if (j.gem) expect(violet(j.gem), `${set} ${i} gem`).toBe(false); for (const [k, v] of Object.entries(o)) for (const g of (Array.isArray(v) ? v : [v]) as { colour?: number[]; second?: number[] }[]) for (const c of [g?.colour, g?.second]) if (c) expect(violet(c), `${set} ${i} ${k} ${c}`).toBe(false); }
+  });
   it('never put two people you could mix up in one crowd', () => { for (const set of SETS) for (let n = 0; n < 3; n++) { const m = party(Array.from({ length: 45 }, (_, i) => ({ id: `c${n}-${i}` })), { set }).map(mark); let worst = 0; m.forEach((a, i) => m.slice(0, i).forEach((b) => (worst = Math.max(worst, alike(a, b))))); expect(worst, set).toBeLessThan(ALIKE); } }, 60000);
   for (const [name, set, words] of [['robe', 'court', "man, very fat, very tall, judge's robe"], ['sari', 'court', 'woman, tiny, 80s, sari'], ['uniform', 'police', 'man, burly, patrol uniform, stab vest, patrol cap'], ['photographer', 'press', 'woman, parka, long lens, press pass, box braids']] as const) it(`stay inside the limits for one person: ${name}`, () => { const s = sculpt(style(name, words, { set })); expect(s.built.count).toBeLessThan(320000); expect(s.built.hulls[0].index.length / 3).toBeLessThan(110000); expect(s.paints.length).toBeLessThanOrEqual(40); }, 40000);
 });
