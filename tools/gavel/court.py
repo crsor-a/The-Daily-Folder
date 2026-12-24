@@ -63,7 +63,7 @@ def boards(axis, at, side, a0, a1, keep=()):
 lw, le = boards('x', -W, 1, N, S), boards('x', W, -1, N, S); ln, lb = boards('z', N, 1, -W, W), boards('z', S, -1, -W, W)
 for q in (-1, 1): [panel('base', (q * (W - .16), OAK + .03, z), (q * .1, 1, 0), .06, 4.2, 900, 2900) for z in BAYS]     # light hidden behind the top board, running up the stone
 for q in (-1, 1): [panel('base', (q * (W - .33), 3.86, z), (q * .28, -1, 0), .04, 4.3, 1000 if q > 0 else 1900, 2800) for z in BAYS]     # and under the same board, running down the oak
-panel('base', (-4.4, 5.6, -4.2), (-.45, -1, 0), .3, 1.6, 1100, 2800)     # the jury box, which would otherwise be lost under the windows
+panel('base', (-2.6, 4.7, -4.2), (-1, -.8, 0), .3, 1.6, 1500, 2800)     # the jury box, which would otherwise be lost under the windows. Low and far enough out that the sign's own little hood doesn't shade its first line
 for x in (-5.2, 5.2): panel('base', (x, 3.86, N + .33), (0, -1, -.28), 5.6, .04, 750, 2800); panel('base', (x, 3.86, S - .33), (0, -1, .28), 5.6, .04, 750, 2800)
 # the roof: boards in broad steps up to one deep keel
 r = s.vol((-W - .1, TOP - .2, N - .1), (W + .1, RIDGE + .1, S + .1), .05, shell=True, light=.2); r.box((-W - .1, TOP, N - .1), (W + .1, RIDGE + .1, S + .1), O)
@@ -238,7 +238,7 @@ HUB = (0, 9.4, RZ); s.smooth('smoothIron', join([bar((RR * np.cos(a), RY + TALL 
 
 # ————————————————————————————— cameras flashing, and what the browser needs to know —————————————————————————————
 s.lamp('press', 'area', (0, 2.3, -13.2), (0, .02, 1), (9, 1.0), 26000); s.lamp('press', 'area', (0, 2.3, -20.0), (0, .0, -1), (8, 1.0), 16000)
-s.group('press', colour=(.9, .96, 1.1), level=0); s.group('lamps', colour=lampcol(2650)); s.extra['marks'] = marks
+s.group('press', colour=(5.4, 5.8, 6.6), level=0); s.group('lamps', colour=lampcol(2650)); s.extra['marks'] = marks
 s.grid((-8.3, .3, -29.6), (8.3, 3.1, 2.8), (16.6 / 14, .7, 32.4 / 27)); s.look(box=[(-W, 0, -30.4), (W, RIDGE, S + 1.05)], eye=(0, 2.0, -9.6), roof=dict(x=[-W - 1, W + 1], z=[N - 4, S + 1], y=RIDGE + .5))
 s.shot('bench', (0, 2.35, 0), (0, 1.75, -9.0), fov=48, wide=76); s.shot('enter', (0, 1.62, -25.9), (0, 3.6, 0), fov=44, wide=70); s.shot('aisle', (0, 1.62, -17.4), (0, 3.1, 0), fov=44, wide=70); s.shot('wide', (4.9, 4.7, -25.3), (-1.6, 2.7, -3.0), fov=54, wide=82)
 s.shot('witness', (.55, 1.95, -3.3 + .3), (3.1, 1.62, -2.4), fov=34, wide=48); s.shot('state', (-1.7, 1.55, -5.4), (-3.2, 1.12, -8.86), fov=36, wide=52); s.shot('defence', (1.7, 1.55, -5.4), (3.2, 1.12, -8.86), fov=36, wide=52); s.shot('gallery', (-.35, 1.9, -9.9), (2.0, 1.2, -17.0), fov=42, wide=62); s.shot('gavel', (1.0, 2.12, -.38), (.5, 1.92, -.86), fov=30, wide=44)
