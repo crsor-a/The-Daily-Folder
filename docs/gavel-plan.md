@@ -1,6 +1,6 @@
 # Gavel: the plan
 
-**Status: planned with the owner, waiting for "go". Nothing is built.** The idea is the owner's. Items marked † were added to fill a gap and can change. What the owner has settled is in [decisions.md](decisions.md#gavel).
+**Status: built.** This is the design it was built from, and the reference for how it works. Where the code is, and how to jump to any moment, is [at the end](#the-code). The idea is the owner's. Items marked † were added to fill a gap and can change. What the owner has settled is in [decisions.md](decisions.md#gavel).
 
 > You are the most famous judge in the country. Today someone's life is in a manila folder on your desk. Read it, question people, rule.
 
@@ -487,3 +487,24 @@ The same work cut into four chats, each ending with something finished and pushe
 
 - **The two exclusions,** sexual violence and children as victims, stay as written unless the owner says otherwise.
 - **Names of towns and cast** can change until the first case ships.
+
+## The code
+
+`src/games/gavel/`. Each file says at the top what it's for.
+
+| File | Holds |
+|---|---|
+| `data.ts`, `check.ts`, `pages.ts`, `cast.ts` | The shape of a case, whether it's any good, the folder's pages, the regulars |
+| `logic.ts`, `score.ts` | How a case goes, the clocks, saving; what a ruling is worth |
+| `GavelView.tsx`, `Folder.tsx`, `Talk.tsx`, `gavel.css` | The window, the folder, people talking |
+| `director.ts` | What the window can ask the film set for. The plain one here has no pictures, so everything else can be tested without them |
+| `dress.ts` | Everyone in a case, as people |
+| `scene/stage.ts`, `scene/set.ts` | The director with pictures; the film set: places, camera, people, folder, wall clock |
+| `scene/street.ts`, `office.ts`, `interviews.ts`, `court.ts` | The scenes. Plain async functions that read like a script |
+| `scene/eye.ts` | Your own head: it has weight, leans into turns and bobs when you walk |
+| `scene/vantage.ts`, `sound.ts`, `materials.json` | The city beyond the windows; every sound; Gavel's own materials |
+| `tools/gavel/`, `tools/case/` | What builds the places into `public/gavel/`; the case tools |
+
+**To any moment:** `/gavel.html?case=voss&at=hearing&n=2` (development only). `at` is a step: `info`, `queue`, `acts`, `night`, `hearing`, `ruling`, `gavel`, `done`. `n` is which interruption, Action or part of the hearing. Add `&asked=interview:nadia,evidence:phone` to choose the Actions, `&innocent` for the other verdict, `&plain` for no pictures, `&quality=low` or `high`. `?again` starts over.
+
+**To watch it play itself:** [testing-graphical-games.md](testing-graphical-games.md#gavel-plays-itself). **To make or change a place:** [fine-voxel-engine.md](fine-voxel-engine.md), and the sizes and marks in [the agreement](gavel-agreement.md). **Why Courtroom One is the way it is:** [gavel-court-log.md](gavel-court-log.md).

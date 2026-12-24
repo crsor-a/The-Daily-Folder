@@ -5,7 +5,7 @@ import type { Bones } from './bones';
 import { joints, livingHand } from './fingers';
 import { beard, hair, type Beard } from './hair';
 import { makeHead, type Face, type Head, type Live } from './head';
-import { close, field, noise, smooth, type Layer, type P3 } from './sdf';
+import { brick, close, field, noise, smooth, type Layer, type P3 } from './sdf';
 import { PAINTS, type Paint } from './skin';
 import type { Build, Manner } from './puppet';
 import { bagTall, type Extra } from './trimmings';
@@ -34,7 +34,8 @@ export function sculpt(p: Person, only?: 'head' | 'crowd'): Sculpt {
     if (p.stubble > 0) { const lipX = a / (l.mouthW / U), top = mo[1] + 0.013 - 0.012 * smooth(1, 1.7, lipX) + 0.034 * smooth(0.046, 0.062, a), lips = smooth(1.45, 1.05, Math.hypot(lipX / 1.05, (q[1] - mo[1]) / (q[1] > mo[1] ? l.lipU / U : l.lipL / U))), on = smooth(top + 0.005, top - 0.006, q[1]) * smooth(-0.118, -0.098, q[1]) * smooth(-0.022, 0.012, q[2]) * (1 - lips) * (0.8 + 0.3 * noise(q[0] * 260, q[1] * 260, q[2] * 260)) * Math.min(1, p.stubble * 1.2); if (on > 0.04) return [STUB, Math.max(0, 1 - on)]; }
     return [SKIN, Math.min(1, s)];
   };
-  const face: Layer = { name: 'head', ops: head.ops, mat: flush }, hands: Layer = { name: 'hands', ops: hand(body), mat: (x, y, z) => [SKIN, 0.16 + 0.1 * noise(x * 60, y * 60, z * 60)] };
+  /** The neck runs a little way into the chest. With long hair the head's part of the sculpture reaches lower, and without this it would bring a slab of chest along that turns with the head, out through the armpit or a V-neck. */
+  const root = body.bones.at.neck[1] - 0.035, face: Layer = { name: 'head', ops: p.outfit.tailored ? [...head.ops, brick([0, root - 0.3, 0], [0.5, 0.3, 0.5], 0, { how: 'cut' })] : head.ops, mat: flush }, hands: Layer = { name: 'hands', ops: hand(body), mat: (x, y, z) => [SKIN, 0.16 + 0.1 * noise(x * 60, y * 60, z * 60)] };
   const hairs = hair(head, body, { cut: hides(p.outfit) ? 'none' : p.hair.cut, volume: p.hair.volume, mat: HAIR, grey: p.hair.grey, seed: p.seed % 97, hat: p.outfit.hat && PRESS[p.outfit.hat.kind] }), chin = p.beard ? beard(head, head.ops, p.beard, BEARD) : null, clothes = dress(p.outfit, body, head, add, p.seed, hairs ? [hairs] : []);
   const A = body.bones.at, tip = body.bones.tip, H = body.shape.height, up: Layer[] = [face, ...(hairs ? [hairs] : []), ...(chin ? [chin] : []), ...clothes.head];
   const feature = (x: number, y: number, z: number) => { const q = head.to(x, y, z); if (q[2] < 0.045) return 0; const a = Math.abs(q[0]), ex = l.eye[0] / U; if (Math.abs(a - ex) < (l.eyeW / U) * 1.28 && q[1] < 0.0155 && q[1] > -0.0125) return q[0] > 0 ? 1 : 2; if (a < (l.mouthW / U) * 1.25 && Math.abs(q[1] - mo[1]) < 0.02) return 3; const b = head.to(...l.brow); if (Math.abs(a - b[0]) < (l.browW / U) * 1.06 && Math.abs(q[1] - b[1]) < 0.0125) return q[0] > 0 ? 4 : 5; return 0; };

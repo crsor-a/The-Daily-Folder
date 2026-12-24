@@ -185,6 +185,9 @@ person.bind();                                       // handcuffs
 - **`much` around 0.5 to 0.8 is a person; 1 is a scene.**
 - **Let feelings overlap lines.** Set the next one half a second before the words: faces move first.
 - `film` and `write` bring their own phone, pad or pen when the hands are empty.
+- **Nobody is ever quite still.** Sitting, they shift from hip to hip, perch forward to reach a table that is further off, and move their hands between it and their lap. Talking moves the whole back, and listening brings small nods. No two people breathe or blink in step.
+- **Conversations look after themselves:** `gather(set, guest, others)` in `src/games/gavel/scene/company.ts` turns everybody towards whoever is talking, a beat late, with glances away, and turns the player's own head too. `tell()` points somebody at something for a while. It adds no time to a scene.
+- **A hand-over started during another takes its place,** and what they hold is let go once.
 - **Hanging hands keep clear of a full skirt** by themselves, standing or walking.
 - **`rise(reel)` and `settle(reel)`** get somebody out of a seat and back, over their own feet. Plain `stand()` leaves them standing in the chair.
 - Without `lively` or any of these words, people move exactly as they did in Crawford. `tests/acting.test.ts` compares every number.

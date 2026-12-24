@@ -106,7 +106,9 @@ def tree(s, at, h=6.5, spread=2.1, seed=1, leaves='leaves', bark='barkRough', tr
         d = np.full(np.broadcast(x, y, z).shape, 9.)
         for t, r in R: d = np.minimum(d, np.sqrt((x - t[0]) ** 2 + ((y - t[1]) * 1.25) ** 2 + (z - t[2]) ** 2) / r)
         n = w(x * 3.1, y * 3.1, z * 3.1) * .6 + w(x * 7.7 + 3, y * 7.7, z * 7.7) * .4; return (d + (n - .5) * 1.5 < .93) & (n < .66)
-    cr.fn(lo, hi, crown, leaves); return v
+    cr.fn(lo, hi, crown, leaves); from scipy.ndimage import label   # noise cuts bits of the crown loose: only leaves some branch reaches may stay
+    lab, _ = label(cr.a > 0); reach = np.concatenate([np.linspace(a, e, 8) for a, e, _, _ in limbs]) - .008; near = np.unique(np.concatenate([reach + np.array(o) * b for o in np.ndindex(3, 3, 3)]) - b, axis=0); i = np.floor(near / b).astype(int) - cr.lo; i = i[((i >= 0) & (i < cr.n)).all(1)]
+    held = np.unique(lab[i[:, 2], i[:, 1], i[:, 0]]); cr.a[~np.isin(lab, held[held > 0])] = 0; return v
 def pine(s, at, h=7, r=1.5, seed=1, needles='pineNeedles', bark='barkRough', b=.05, part=''):
     """A conifer in ragged tiers."""
     rng = np.random.default_rng(seed); w = noise3(seed); t = s.vol((-.2, 0, -.2), (.2, h * .5, .2), .025, at=at, light=.08, soft=.05, part=part); t.cyl((0, 0), .14, 0, h * .5, bark, .08); v = s.vol((-r - .1, h * .12, -r - .1), (r + .1, h, r + .1), b, at=tuple(np.array(at, float) + .008), light=.15, soft=.2, part=part); n = int(h / .5)

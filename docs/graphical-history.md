@@ -1,6 +1,6 @@
 # How the Graphical games got here
 
-The story of Crawford and the three engines, 22 and 23 December 2026, from the first idea to the new faces. **Read it to know why things are the way they are, and what has already been tried.** It holds no rules: those live in the pages it links to.
+The story of Crawford and the three engines, 22 to 24 December 2026, from the first idea to the second game. **Read it to know why things are the way they are, and what has already been tried.** It holds no rules: those live in the pages it links to.
 
 | Where it ended | |
 |---|---|
@@ -25,6 +25,8 @@ The Environment Engine existed before this began. Everything else here was made 
 **6. One engine for everyone.** Asked what people should be, the owner chose "an expensive sculpted collectible", and pointed out that guests are used for one day and never again. So nobody is designed: the engine makes people from plain words. Then Crawford got its guests, staff and strangers, and its cameras learned to follow whoever is walking.
 
 **7. New faces.** The first ones were still uncanny. The owner's list: bulbous chins, hollow cheeks that frightened, then cheeks too round; long necks; jagged hairlines; one shared smirk. Old and new were put side by side, and they said *"Use the new faces."* What fixed it is in [Faces](character-engine.md#faces).
+
+**8. Gavel.** The owner's idea, and the engines' test: seven places, a crowd, two days in fifteen minutes. One chat led and six builders worked side by side, each on a computer of its own, from [a written agreement](gavel-agreement.md) of sizes, marks and names. The first courthouse was an ordinary building on a street. The owner wanted it *"a lot more grand, larger, separate, and courthouse-like"*, with columns, and the second one got *"It's beautiful."* The engines gained a sped-up night, traffic, things people can hold, feelings, crowds, court clothes, and a way of not drawing what nobody can see.
 
 ## Tried and turned down
 
@@ -58,7 +60,7 @@ Don't bring these back without asking.
 
 - **How it runs on a real graphics card.** Crawford has never been timed on one, and with its people it's [over the memory target](graphical-style.md#budget-for-one-game) by our estimate.
 - **Safari and Firefox,** and **every sound by ear.**
-- **Whether the engines really save time.** The second Graphical game is the test.
+- **How long the third one takes.** Gavel was built in two days by seven chats, and most of that went on things the engines didn't have yet. They have them now.
 
 ## Where it is in the project's record
 
