@@ -28,7 +28,7 @@ The ordinary checks (types, unit tests, build, screenshots) are in [CLAUDE.md](.
 | `/voxel.html` | Every material, prop and place | [The showroom](fine-voxel-engine.md#the-showroom) |
 | `/weather.html` | Sky and weather | [The test page](environment-engine.md#the-test-page) |
 
-Only `/crawford.html` is part of the released site.
+Only `/crawford.html` and `/gavel.html` are part of the released site.
 
 ## Taking a picture inside the game
 
