@@ -174,7 +174,7 @@ for x in (-21, -7.4, 10.4, 24): street_lamp(s, (x, Y0, RW / 2 + .6), 180, h=5.4,
 # ——— the square on this side ———
 ZQ = RW / 2 + WALK; [ground(s, (min(q * 33, q * X), NZ - 14), (max(q * 33, q * X), ZS), 'paving', y=Y0, b=.08) for q in (-1, 1)]; ground(s, (-X, ZQ), (-3.2, ZQ + 14), 'grass', y=.1, b=.05); ground(s, (3.6, ZQ), (X, ZQ + 14), 'grass', y=.1, b=.05); pth = s.vol((-3.2, .0, ZQ - .02), (3.6, .11, ZQ + 13.99), .025, light=.2); pth.fill('paving')
 lawn(s, (-13, ZQ + .5), (13, ZQ + 7), .1, per=26, tall=.1, where=lambda x, z: (x < -3.4) | (x > 3.8)); [hedge(s, (x, .1, ZQ + .6), 0, w_, .8, .6, sd, b=.04) for x, w_, sd in ((-9.4, 11.4, 2), (10.0, 11.6, 5), (-21.6, 12, 7), (22.2, 12, 9))]
-tree(s, (-8.4, .1, ZQ + 1.9), 9.4, 3.2, seed=21, b=.115, tb=.035); tree(s, (12.4, .1, ZQ + 2.4), 9.0, 3.0, seed=31, b=.125, tb=.035); park_bench(s, (6.4, .1, ZQ + 2.2), 180); leaf_litter(s, (-13, ZQ + .6), (-4, ZQ + 6), .1, 160)
+tree(s, (-8.4, .1, ZQ + 1.9), 9.4, 3.2, seed=21, b=.115, tb=.035); tree(s, (12.4, .1, ZQ + 2.4), 9.0, 3.0, seed=31, b=.13, tb=.035); park_bench(s, (6.4, .1, ZQ + 2.2), 180); leaf_litter(s, (-13, ZQ + .6), (-4, ZQ + 6), .1, 160)
 
 # ——— the building at night ———
 s.group('flood', 'dusk', lampcol(3000))
@@ -182,7 +182,7 @@ for q in (-1, 1):
     for x in (17.4, 20.07, 22.73, 25.4): s.lamp('flood', 'spot', (q * x, .3, ZW + 1.25), (0, 1, -.07), .2, 11000, 3000, angle=32, blend=.9)
     for x in (4.3, 9.1, 13.9): s.lamp('flood', 'spot', (q * x, ET + .5, ZB + 1.9), (0, 1, -.1), .2, 9000, 3000, angle=44, blend=.9)
     for x in (5.4, 1.8): s.lamp('flood', 'spot', (q * x, 36.1, ZT + 1.6), (0, 1, -.05), .25, 26000, 3200, angle=28, blend=.9)
-    s.lamp('flood', 'spot', (q * 4.4, L1 + .1, ZJ + 2.4), (-q * .75, 1.35, -.4), .15, 12000, 3400, angle=42, blend=.8)
+    s.lamp('flood', 'spot', (q * 4.4, L1 + .1, ZJ + 2.4), (-q * .75, 1.35, -.4), .15, 20000, 3400, angle=42, blend=.8)
 for x in PX: s.lamp('flood', 'spot', (x, FL + .1, ZC + 1.9), (0, 1, -.075), .15, 6500, 2900, angle=36, blend=.9)
 s.lamp('flood', 'area', (0, ET + .1, ZC + 1.35), (0, 1, -.55), (26, .1), 16000, 3000)
 
