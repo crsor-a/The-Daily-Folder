@@ -18,7 +18,7 @@ class Weighted {
 }
 
 export class Eye {
-  readonly at = new THREE.Vector3(0, 1.6, 0); fov = 50; wide = 74;
+  readonly at = new THREE.Vector3(0, 1.6, 0); fov = 50; wide = 74; /** The lens `wide` was chosen for. Looking closer narrows both. */ private whole = 50;
   /** How fast the head turns, in turns a second. About 0.9 is a person; 0.4 is somebody taking it all in; 1.6 is a start. */
   quick = 0.9;
   private yaw = new Weighted(0); private pitch = new Weighted(0); private lens = new Weighted(50); private tilt = 0; private seen: Seen | null = null; private aim = { yaw: 0, pitch: 0 }; private snap = true; private stride = 0; private gait = 0; private heavy = 0;
@@ -27,9 +27,9 @@ export class Eye {
   /** Every step you take. */ onStep: (hard: number) => void = () => {};
 
   /** Puts your head somewhere at once, looking at something. */
-  put(p: P3 | THREE.Vector3, to?: Seen, fov = this.fov, wide = this.wide) { if (p instanceof THREE.Vector3) this.at.copy(p); else this.at.set(...p); this.fov = fov; this.wide = wide; this.gait = 0; if (to) this.look(to); this.snap = true; return this; }
+  put(p: P3 | THREE.Vector3, to?: Seen, fov = this.fov, wide = this.wide) { if (p instanceof THREE.Vector3) this.at.copy(p); else this.at.set(...p); this.fov = this.whole = fov; this.wide = wide; this.gait = 0; if (to) this.look(to); this.snap = true; return this; }
   /** Starts from wherever another camera was, so a glide can turn into a head without a jump. */
-  from(s: Shot) { this.at.copy(s.p); const e = new THREE.Euler().setFromQuaternion(s.q, 'YXZ'); this.yaw.set(e.y); this.pitch.set(e.x); this.aim = { yaw: e.y, pitch: e.x }; this.seen = null; this.fov = s.fov; this.lens.set(s.fov); this.wide = s.wide; this.snap = false; return this; }
+  from(s: Shot) { this.at.copy(s.p); const e = new THREE.Euler().setFromQuaternion(s.q, 'YXZ'); this.yaw.set(e.y); this.pitch.set(e.x); this.aim = { yaw: e.y, pitch: e.x }; this.seen = null; this.fov = this.whole = s.fov; this.lens.set(s.fov); this.wide = s.wide; this.snap = false; return this; }
   /** Turns your head to something, and keeps it there if it moves. */
   look(to: Seen, quick = 0.9) { this.seen = to; this.quick = quick; return this; }
   /** Looks some way round and up, in degrees: left and up are +. */
@@ -62,6 +62,6 @@ export class Eye {
     this.gait *= Math.exp(-dt * 3.2); const g = this.calm ? 0 : this.gait, s = this.stride * Math.PI, h = 1 + this.heavy * 0.9, right = new THREE.Vector3(Math.cos(this.yaw.x), 0, -Math.sin(this.yaw.x)); this.tilt += (clamp(-this.yaw.v * 0.02, -0.03, 0.03) * (this.calm ? 0 : 1) - this.tilt) * Math.min(1, dt * 7);
     const p = this.at.clone().addScaledVector(right, Math.sin(s) * 0.014 * g * h); p.y += (Math.abs(Math.cos(s)) - 0.64) * 0.026 * g * h;
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(this.pitch.x - Math.abs(Math.sin(s)) * 0.0032 * g * h, this.yaw.x + Math.sin(s) * 0.0028 * g * h, this.tilt + Math.sin(s) * 0.0042 * g * h, 'YXZ')); void aspect;
-    return { p, q, fov: this.lens.x, wide: this.wide * (this.lens.x / Math.max(1, this.fov)), sway: 1 };
+    return { p, q, fov: this.lens.x, wide: this.wide * (this.lens.x / Math.max(1, this.whole)), sway: 1 };
   }
 }

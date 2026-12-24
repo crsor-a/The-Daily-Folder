@@ -1,6 +1,6 @@
 // The second day: the Great Hall, the doors, the walk in with every head turning, the hearing from the bench, and the gavel.
 import * as THREE from 'three';
-import { Crowd, type Side, type Spot } from '../../../people';
+import { Crowd, party, wield, type Side, type Spot, type Wielding } from '../../../people';
 import { ease, shot, type Shot } from '../../../voxel/film';
 import { loadLoose, type Loose } from '../../../voxel/loose';
 import type { Beat, GavelCase } from '../data';
@@ -9,28 +9,31 @@ import { spot, type P3 } from './eye';
 import own from './materials.json';
 import { RAD, at, type FilmSet, type Mark, type Walker } from './set';
 
-export const BENCH: P3 = [0, 2.35, 0]; const FOLDER: P3 = [-0.05, 1.87, -0.85], BLOCK: P3 = [0.56, 1.86, -0.85], MAGS = 'mags', MOREAU = 'moreau';
+export const BENCH: P3 = [0, 2.35, 0]; /** Leaning over, to see the witness past your own lamp. */ const ROUND: P3 = [0.52, 2.52, -0.36]; const FOLDER: P3 = [-0.05, 1.87, -0.85], BLOCK: P3 = [0.56, 1.86, -0.85], MAGS = 'mags', MOREAU = 'moreau';
 /** Half past nine when it starts, two o'clock when the last word is said. */
 const hourOf = (c: GavelCase, n: number) => 9.5 + 4.5 * Math.min(1, n / Math.max(1, c.hearing.length));
 const clockOf = (h: number) => { const m = Math.round(h * 12) * 5, H = Math.floor(m / 60); return `${((H + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} in the ${H < 12 ? 'morning' : 'afternoon'}`; };
 
 export class Court {
-  private room: Crowd | null = null; private hallway: Crowd | null = null; private gavel: Loose | null = null; private base: Loose | null = null; private seats = new Map<string, Mark>(); private face_: string | null = null; private flashes = 0;
+  private room: Crowd | null = null; private hallway: Crowd | null = null; private gavel: Loose | null = null; private base: Loose | null = null; private arm: Wielding | null = null; private stopArm: (() => void) | null = null; private seats = new Map<string, Mark>(); private face_: string | null = null; private flashes = 0;
   constructor(private s: FilmSet, private c: GavelCase) {
     s.every((dt) => { this.room?.tick(dt); this.hallway?.tick(dt); if (this.flashes > 0) { this.flashes = Math.max(0, this.flashes - dt * 9); s.here?.level({ press: this.flashes }); } });
   }
   /** Fetches everything for the second day. Call it once the first day's afternoon has begun. */
   async ready() {
-    const s = this.s, get = (name: string) => loadLoose(s.world, { base: s.o.base, name, own, where: 'sunny' }).then((l) => s.add(l), () => null); [this.gavel, this.base] = await Promise.all([get('gavel'), get('block')]); await s.want('court'); this.seating(); await s.want('hall'); this.waiting();
+    const s = this.s, get = (name: string) => loadLoose(s.world, { base: s.o.base, name, own, where: 'sunny' }).then((l) => s.add(l), () => null); [this.gavel, this.base] = await Promise.all([get('gavel'), get('block')]); const R = this.reach; if (this.gavel) void wield(null, this.gavel.group, { home: [BLOCK[0], BLOCK[1] + R.height + R.rest, BLOCK[2] + R.reach] }).then((a) => { this.arm = a; }, (e) => console.error('Gavel: no arm', e));
+    await s.want('court'); this.seating(); await s.want('hall'); this.waiting();
   }
   private everyone = (role: string) => this.c.people.filter((p) => p.role === role && !p.dead && this.s.looks.has(p.id)).map((p) => p.id);
 
   // ————— who sits where —————
   /** Lawyers and the defendant at their tables, the families in front, everyone who will be called behind them, and strangers in whatever is left. */
   private plan() {
-    if (this.seats.size) return; const m = this.s.marks('court'), put = (id: string | undefined, mark: string) => { if (id && m[mark] && !this.seats.has(id)) this.seats.set(id, m[mark]); }, d = this.everyone('defendant')[0];
+    if (this.seats.size) return; const m = this.s.marks('court'), taken = () => new Set([...this.seats.values()].map((v) => this.nameOf(v))), put = (id: string | undefined, mark: string) => { if (id && m[mark] && !this.seats.has(id)) this.seats.set(id, m[mark]); }, d = this.everyone('defendant')[0];
     put(d, 'defence1'); this.everyone('defence').slice(0, 2).forEach((id, i) => put(id, `defence${i + 2}`)); this.everyone('state').slice(0, 3).forEach((id, i) => put(id, `state${i + 1}`)); put(MAGS, 'clerk'); put(MOREAU, 'bailiff');
     const L: string[] = [], R: string[] = []; for (const p of this.c.people) if (!p.dead && this.s.looks.has(p.id) && !this.seats.has(p.id) && !['teddy', MAGS, MOREAU].includes(p.id)) (p.side === 'state' ? L : R).push(p.id); const row = (ids: string[], side: 'L' | 'R') => ids.slice(0, 10).forEach((id, i) => put(id, `row${1 + Math.floor(i / 5)}.${side}${1 + (i % 5)}`)); row(L, 'L'); row(R, 'R');
+    // Whoever sits at the aisle is a metre from your elbow on the way in, so they're made as carefully as anybody in the case
+    const free = ['row3', 'row4', 'row5', 'row6'].flatMap((r) => (['L', 'R'] as const).map((side) => Object.keys(m).filter((k) => k.startsWith(`${r}.${side}`) && !taken().has(k)).sort((a, b) => Math.abs(m[a][0]) - Math.abs(m[b][0]))[0]).filter(Boolean)); party(free.map((k) => ({ id: `gavel-${this.c.id}-${k}`, words: 'no cane, no bag' })), { set: 'court' }).forEach((p, i) => { this.s.looks.set(`aisle${i}`, p); put(`aisle${i}`, free[i]); });
   }
   private seat(id: string) { const m = this.seats.get(id); if (!m) return null; const p = this.s.person(id, m, id !== MOREAU); if (!p) return null; p.keep(null); p.look(null); if (/^(state|defence)/.test(this.nameOf(m))) p.table(0.76); return p; }
   private nameOf(m: Mark) { return Object.entries(this.s.marks('court')).find(([, x]) => x === m)?.[0] ?? ''; }
@@ -51,8 +54,10 @@ export class Court {
     const s = this.s; this.plan(); for (const id of this.seats.keys()) this.seat(id); const d = this.everyone('defendant')[0], who = d ? s.cast.everyone.get(d) : null; who?.feel('tense', 0.5);
     this.seating(); if (this.room && s.here) this.room.into(s.here); this.props();
   }
-  private props() { const s = this.s; s.lay(...FOLDER, false); if (!s.here) return; this.base?.into(s.here).put(...BLOCK); const R = this.reach; this.gavel?.into(s.here).put(BLOCK[0] + 0.02, BLOCK[1] + R.rest, BLOCK[2] + R.reach + 0.12, 0.35); this.gavel?.lift(0); }
+  private props() { const s = this.s; this.arm?.into(null); this.stopArm?.(); this.stopArm = null; s.lay(...FOLDER, false); if (!s.here) return; this.base?.into(s.here).put(...BLOCK); const R = this.reach; this.gavel?.into(s.here).put(BLOCK[0] + 0.02, BLOCK[1] + R.rest, BLOCK[2] + R.reach + 0.12, 0.35); this.gavel?.lift(0); }
   private get reach() { const g = this.gavel?.room.head as unknown as { reach?: number; rest?: number } | undefined, b = this.base?.room.head as unknown as { height?: number } | undefined; return { reach: g?.reach ?? 0.205, rest: g?.rest ?? 0.0525, height: b?.height ?? 0.035 }; }
+  /** Everybody with a name gets up, or sits down again, a heartbeat apart. */
+  private up(on: boolean) { const s = this.s; let i = 0; for (const id of this.seats.keys()) { const p = s.cast.everyone.get(id); if (!p || id === MOREAU) continue; void s.reel.wait(((i++ * 7) % 11) * 0.055).then(() => { if (on) { p.table(null); return p.rise(s.reel); } return p.settle(s.reel).then(() => { if (/^(state|defence)/.test(this.nameOf(this.seats.get(id)!))) p.table(0.76); }); }); } }
   private look(p: THREE.Vector3 | null) { this.room?.look(p); for (const id of this.seats.keys()) this.s.cast.everyone.get(id)?.look(p); }
   private flash() { if (this.s.reel.rushing) return; this.flashes = 1; this.s.sound.play('flash', 0.7); }
 
@@ -70,7 +75,7 @@ export class Court {
   }
   private async walkIn() {
     const s = this.s; const ok = await s.cutTo('court', 1, 9.5, () => { this.fill(); const m = s.mark('enter'); s.sit(shot([m[0], 1.62, m[2]], [0, 2.4, 0], 52, 80)); const p = s.here!.parts; if (p.doorL) p.doorL.rotation.y = -80 * RAD; if (p.doorR) p.doorR.rotation.y = 80 * RAD; }, false, this.full); if (!ok) return;
-    s.title('Courtroom One', '9:30 in the morning'); const e = s.eye; e.look(spot([0, 2.5, 0]), 0.6); s.sound.play('rise'); this.room?.mood('state', 'stand'); this.room?.mood('defence', 'stand'); for (const id of this.seats.keys()) if (id !== MOREAU) s.cast.everyone.get(id)?.stand(); const heads = s.every(() => { if (Math.random() < 0.04) this.look(e.at.clone().setY(1.6)); }); this.look(e.at.clone()); s.sound.people(0.4);
+    s.title('Courtroom One', '9:30 in the morning'); const e = s.eye; e.look(spot([0, 2.5, 0]), 0.6); s.sound.play('rise'); this.room?.mood('state', 'stand'); this.room?.mood('defence', 'stand'); this.up(true); const heads = s.every(() => { if (Math.random() < 0.04) this.look(e.at.clone().setY(1.6)); }); this.look(e.at.clone()); s.sound.people(0.4);
     for (const w of [0.7, 1.25, 1.5, 2.6, 3.3, 4.4]) void s.reel.wait(w).then(() => this.flash());
     if (s.calm) await s.reel.wait(2); else { const gaze = async () => { await s.reel.wait(1.6); e.look(spot([-3, 1.6, -15]), 0.5); await s.reel.wait(1.7); e.look(spot([3.4, 1.55, -11]), 0.45); await s.reel.wait(1.8); e.look(spot([0, 2.5, 0]), 0.5); }; void gaze(); await e.walk([[0, 1.62, -23], [0, 1.62, -17], [0, 1.62, -12.4]], 2.25, { ends: ease.soft }); } heads();
     await this.sitDown(true);
@@ -78,7 +83,7 @@ export class Court {
   /** You take your place, and then everybody else may. */
   private async sitDown(walked: boolean) {
     const s = this.s, view = s.shot('bench'); if (walked && !s.calm) { s.sit({ ...view, p: spot([0.3, 2.72, 0.35]) }).look(spot([0, 1.6, -12]), 0.8); this.look(spot(BENCH)); await s.reel.wait(0.5); void s.eye.shift(BENCH, 1.1); await s.reel.wait(0.8); s.sound.play('chair', 0.8); } else s.sit(view).look(spot([0, 1.5, -10]), 0.7);
-    s.sound.play('rise', 0.7); this.room?.mood('state', 'hush'); this.room?.mood('defence', 'hush'); for (const id of this.seats.keys()) if (id !== MOREAU) s.cast.everyone.get(id)?.sit(); s.sound.people(0.35); s.eye.lean(46); await s.reel.wait(1.3);
+    s.sound.play('rise', 0.7); this.room?.mood('state', 'hush'); this.room?.mood('defence', 'hush'); this.up(false); s.sound.people(0.35); s.eye.lean(46); await s.reel.wait(1.3);
   }
 
   // ————— the hearing —————
@@ -87,21 +92,21 @@ export class Court {
   async beat(b: Beat, n: number) {
     const s = this.s; if (s.where !== 'court') return; s.hour = hourOf(this.c, n); s.world.at(1, s.hour); s.title(b.kind === 'charges' ? 'The charges' : b.kind === 'witness' ? 'Called to the stand' : b.kind === 'argument' ? 'To the court' : 'The last word', clockOf(s.hour)); const p = s.cast.everyone.get(b.who), e = s.see(); if (!p) return; const home = this.seats.get(b.who);
     if (b.kind === 'witness') {
-      const m = s.mark('witness'); p.stand(); p.table(null); e.look(() => s.face(p, -0.1), 0.7).lean(30); this.look(s.face(p)); s.sound.play('chair', 0.5); await s.reel.wait(0.5); if (home) { const z = home[2] + 0.55; void p.walk(s.reel, [[home[0] * 0.5, home[1], z], [0, 0, z + 0.2], [0, 0, -10.4]], { haste: 0.2 }); } await s.reel.wait(1.7);
-      p.put(m[0], m[1], m[2], m[3] * RAD); p.table(1.0); s.cut(s.shot('witness')); p.look(spot([1.4, 2.2, -1.2])); void p.do(s.reel, 'oath'); this.look(s.face(p)); await s.glide({ ...s.shot('witness'), fov: s.shot('witness').fov * 0.9 }, 2.4, ease.line); p.sit(); s.sit('bench').look(() => s.face(p, -0.08), 0.8); s.eye.lean(30); await s.reel.wait(0.5);
+      const m = s.mark('witness'); void p.rise(s.reel); p.table(null); e.look(() => s.face(p, -0.1), 0.7).lean(30); this.look(s.face(p)); s.sound.play('chair', 0.5); await s.reel.wait(0.75); if (home) { const z = home[2] + 0.55; void p.walk(s.reel, [[home[0] * 0.5, home[1], z], [0, 0, z + 0.2], [0, 0, -10.4]], { haste: 0.2 }); } await s.reel.wait(1.7);
+      p.put(m[0], m[1], m[2], m[3] * RAD); p.table(1.0); s.cut(s.shot('witness')); p.look(spot([1.4, 2.2, -1.2])); void p.do(s.reel, 'oath'); this.look(s.face(p)); await s.glide({ ...s.shot('witness'), fov: s.shot('witness').fov * 0.9 }, 2.4, ease.line); s.sit({ ...s.shot('bench'), p: spot(ROUND) }).look(() => s.face(p, -0.16), 0.8); s.eye.lean(30); s.eye.put(spot(ROUND), () => s.face(p, -0.16), 30, 48); await s.reel.wait(0.4);
     } else if (b.kind === 'argument' && home) {
-      const m = s.mark('lectern'), z = home[2] + 1.55; p.stand(); p.table(null); e.look(() => s.face(p, -0.1), 0.7).lean(33); this.look(s.face(p)); s.sound.play('chair', 0.5); await s.reel.wait(0.4); await p.walk(s.reel, [[home[0] * 0.55, 0, z], [m[0], m[1], m[2]]], { haste: 0.25, to: m[3] * RAD }); p.table(1.08); s.meetEyes(p); e.lean(27).look(() => s.face(p, -0.08), 0.7); await s.reel.wait(0.3);
-    } else if (b.kind === 'last') { p.stand(); p.table(null); s.sound.play('chair', 0.6); this.look(s.face(p)); e.look(() => s.face(p, -0.08), 0.6).lean(24); s.meetEyes(p); s.sound.people(0.05); await s.reel.wait(1.5); }
-    else { p.stand(); p.hold('papers'); e.look(() => s.face(p, -0.08), 0.7).lean(38); this.look(null); await s.reel.wait(0.9); }
+      const m = s.mark('lectern'), z = home[2] + 1.55; void p.rise(s.reel); p.table(null); e.look(() => s.face(p, -0.1), 0.7).lean(33); this.look(s.face(p)); s.sound.play('chair', 0.5); await s.reel.wait(0.75); await p.walk(s.reel, [[home[0] * 0.55, 0, z], [m[0], m[1], m[2]]], { haste: 0.25, to: m[3] * RAD }); p.table(1.08); s.meetEyes(p); e.lean(27).look(() => s.face(p, -0.08), 0.7); await s.reel.wait(0.3);
+    } else if (b.kind === 'last') { void p.rise(s.reel); p.table(null); s.sound.play('chair', 0.6); this.look(s.face(p)); e.look(() => s.face(p, -0.08), 0.6).lean(24); s.meetEyes(p); s.sound.people(0.05); await s.reel.wait(1.5); }
+    else { void p.rise(s.reel); p.hold('papers'); e.look(() => s.face(p, -0.08), 0.7).lean(38); this.look(null); await s.reel.wait(0.9); }
   }
   /** They go back to where they were, while you look at something else. */
   async rest(b: Beat) {
-    const s = this.s, p = s.cast.everyone.get(b.who); if (!p || s.where !== 'court') return; p.look(null); p.hold(null); const d = this.everyone('defendant')[0], away = d && d !== b.who ? s.cast.everyone.get(d) : null; if (away) s.see().look(() => s.face(away, -0.05), 0.6).lean(28); else s.see().look(spot([0, 1.4, -13]), 0.6).lean(44); this.look(null); this.room?.mood(Math.random() < 0.5 ? 'state' : 'defence', 'murmur', 0.4); s.sound.people(0.9); await s.reel.wait(1.35); this.seat(b.who); this.room?.mood('state', 'hush'); this.room?.mood('defence', 'hush'); s.sound.people(0.35);
+    const s = this.s, p = s.cast.everyone.get(b.who); if (!p || s.where !== 'court') return; p.look(null); p.hold(null); const d = this.everyone('defendant')[0], away = d && d !== b.who ? s.cast.everyone.get(d) : null; if (away) s.see().look(() => s.face(away, -0.05), 0.6).lean(28); else s.see().look(spot([0, 1.4, -13]), 0.6).lean(44); if (s.eye.at.distanceTo(spot(BENCH)) > 0.05) void s.eye.shift(BENCH, 0.9); this.look(null); this.room?.mood(Math.random() < 0.5 ? 'state' : 'defence', 'murmur', 0.4); s.sound.people(0.9); await s.reel.wait(1.35); this.seat(b.who); this.room?.mood('state', 'hush'); this.room?.mood('defence', 'hush'); s.sound.people(0.35);
   }
   /** Whoever speaks from their chair stands up to do it, and you turn to them. */
   speaks(b: Breath | null) {
-    const s = this.s; if (s.where !== 'court') return; const p = s.speak(b); if (!p || !b) return; const m = this.seats.get(b.who); if (m && p.at.distanceTo(spot(at(m))) < 0.4 && p.pose.gait === 'sit' && /^(state|defence)[23]?/.test(this.nameOf(m))) { p.stand(); p.table(null); s.sound.play('chair', 0.35); void s.reel.wait(6).then(() => { if (p.pose.gait === 'stand' && p.at.distanceTo(spot(at(m))) < 0.4 && !p.pose.talk) p.sit(); }); }
-    const far = p.at.distanceTo(spot(BENCH)); s.see().look(() => s.face(p, -0.08), 0.7).lean(far > 7.5 ? 23 : far > 5 ? 27 : 31); s.meetEyes(p);
+    const s = this.s; if (s.where !== 'court') return; const p = s.speak(b); if (!p || !b) return; const m = this.seats.get(b.who); if (m && p.at.distanceTo(spot(at(m))) < 0.4 && p.pose.gait === 'sit' && /^(state|defence)[23]?/.test(this.nameOf(m))) { void p.rise(s.reel); p.table(null); s.sound.play('chair', 0.35); void s.reel.wait(6).then(() => { if (p.pose.gait === 'stand' && p.at.distanceTo(spot(at(m))) < 0.4 && !p.pose.talk) void p.settle(s.reel); }); }
+    const far = p.at.distanceTo(spot(BENCH)); s.see().look(() => s.face(p, -0.1), 0.7).lean(far > 7.5 ? 21 : far > 5 ? 24 : 28); s.meetEyes(p);
   }
 
   // ————— the ruling —————
@@ -115,25 +120,26 @@ export class Court {
     const s = this.s; const ok = s.where === 'court' && !s.atPage; if (!ok || !this.face_) { await s.cutTo('court', 1, 14.5, () => { this.fill(); s.sit('bench'); this.portrait(); s.sit('bench').look(spot([0, 1.5, -10]), 0.7); }, false, this.full); if (s.where !== 'court') return; } s.title('Your ruling', clockOf(14.5)); this.look(spot(BENCH)); s.sound.people(0.12); const e = s.see(); e.look(spot(FOLDER), 0.5); await s.reel.wait(0.9); s.lay(...FOLDER); s.sound.play('folder', 0.6); await s.read(1.2);
   }
   async rise() {
-    const s = this.s; if (s.where !== 'court') await s.cutTo('court', 1, 14.75, () => { this.fill(); s.sit('bench'); }, false, this.full); if (s.where !== 'court') return; s.reading = false; s.lay(...FOLDER, false); const e = s.see(); e.look(spot([0, 1.5, -11]), 0.6).lean(48); void e.shift([0, 2.5, -0.02], 1.2); s.sound.play('rise'); this.room?.mood('state', 'stand'); this.room?.mood('defence', 'stand'); for (const id of this.seats.keys()) if (id !== MOREAU) { const p = s.cast.everyone.get(id); p?.stand(); p?.table(null); } this.look(spot(BENCH)); s.sound.people(0.05); await s.reel.wait(1.5);
+    const s = this.s; if (s.where !== 'court') await s.cutTo('court', 1, 14.75, () => { this.fill(); s.sit('bench'); }, false, this.full); if (s.where !== 'court') return; s.reading = false; s.lay(...FOLDER, false); const e = s.see(); e.look(spot([0, 1.5, -11]), 0.6).lean(48); void e.shift([0, 2.5, -0.02], 1.2); s.sound.play('rise'); this.room?.mood('state', 'stand'); this.room?.mood('defence', 'stand'); this.up(true); this.look(spot(BENCH)); s.sound.people(0.05); await s.reel.wait(1.5);
     const d = s.cast.everyone.get(this.everyone('defendant')[0] ?? ''); if (d) { d.feel('fear', 0.7); s.meetEyes(d); e.look(() => s.face(d, -0.08), 0.55).lean(25); await s.reel.wait(1.0); }
   }
   /** The gavel, held over its block. */
   async block() {
-    const s = this.s, g = this.gavel; if (s.where !== 'court' || !g) return; await s.black(true); this.hold(1); const c = spot(BLOCK); s.cut(shot([c.x - 0.2, c.y + 0.115, c.z - 0.5], [c.x + 0.012, c.y + 0.085, c.z + 0.02], 32, 48)); await s.black(false); void s.glide({ ...shot([c.x - 0.15, c.y + 0.1, c.z - 0.44], [c.x + 0.012, c.y + 0.085, c.z + 0.02], 30, 45) }, 7, ease.out);
+    const s = this.s, g = this.gavel; if (s.where !== 'court' || !g) return; await s.black(true); this.hold(1); this.arm?.into(s.here); if (this.arm) this.stopArm ??= s.every((dt) => this.arm?.tick(dt)); s.cut(shot([0.25, 2.07, -1.3], [0.6, 2.03, -0.74], 43, 64)); await s.black(false); void s.glide(shot([0.29, 2.05, -1.22], [0.6, 2.03, -0.74], 41, 62), 7, ease.out);
   }
   /** How far up it is: 0 on the block, 1 raised. */
   private hold(k: number) { const g = this.gavel, R = this.reach; if (!g) return; g.group.rotation.order = 'YXZ'; g.put(BLOCK[0], BLOCK[1] + R.height + R.rest + k * 0.085, BLOCK[2] + R.reach, 0); g.group.rotation.x = k * 0.42; g.lift(k * 0.13 + R.height); }
   async strike(guilty: boolean) {
-    const s = this.s; if (s.where !== 'court') return; await s.reel.move(0.34, (k) => this.hold(1 + k * 0.55), ease.out); await s.reel.move(0.085, (k) => this.hold(1.55 * (1 - k)), (x) => x * x); if (!s.reel.rushing) s.sound.play('gavel'); this.flash(); void s.reel.move(0.3, (k) => this.hold(Math.sin(k * Math.PI) * 0.05 * (1 - k)), ease.line); await s.reel.wait(0.75);
+    const s = this.s; if (s.where !== 'court') return; await s.reel.move(0.34, (k) => this.hold(1 + k * 0.3), ease.out); await s.reel.move(0.085, (k) => this.hold(1.3 * (1 - k)), (x) => x * x); if (!s.reel.rushing) s.sound.play('gavel'); this.flash(); void s.reel.move(0.3, (k) => this.hold(Math.sin(k * Math.PI) * 0.05 * (1 - k)), ease.line); await s.reel.wait(0.75);
     // Half the room, whichever half it is, gets the same amount of joy, and the other half the same amount of the opposite
     const up: Side = guilty ? 'state' : 'defence', down: Side = guilty ? 'defence' : 'state'; this.look(null); this.room?.mood(up, 'cheer', 1); this.room?.mood(down, 'dismay', 1); s.sound.play('gasp'); s.sound.people(4, 0.5); void s.reel.wait(0.35).then(() => { if (!s.reel.rushing) { s.sound.play('cheer'); s.sound.play('dismay', 0.8); } });
     const get = (ids: string[]) => ids.map((id) => s.cast.everyone.get(id)).filter((p): p is Walker => !!p?.shown), d = get(this.everyone('defendant'))[0], law = get(this.everyone('defence'))[0], fam = get(this.everyone('family')), da = get(this.everyone('state')); if (d) { if (guilty) { d.feel('shock', 1); d.keep('slump'); law?.feel('weary', 0.9); if (law) law.keep('comfort', d); } else { d.feel('relief', 1); law?.feel('triumph', 0.8); if (law) void d.embrace(s.reel, law); } } fam.forEach((p, i) => { p.feel(guilty ? 'relief' : 'grief', 1); if (!guilty) p.keep(i % 2 ? 'slump' : 'head-in-hands'); else p.keep(i % 2 ? 'applaud' : null); }); da.forEach((p) => p.feel(guilty ? 'triumph' : 'contempt', 0.7));
+    for (const [id, m] of this.seats) if (id.startsWith('aisle')) { const p = s.cast.everyone.get(id), won = this.nameOf(m).includes('.L') === guilty; p?.feel(won ? 'triumph' : 'grief', 0.8); p?.keep(won ? 'applaud' : 'head-in-hands'); }
     s.cut('gallery'); for (const w of [0.2, 0.7, 1.4, 1.9, 2.7]) void s.reel.wait(w).then(() => this.flash()); await s.glide({ ...s.shot('gallery'), fov: s.shot('gallery').fov * 0.92 }, 3.0, ease.line);
     if (d) { const f = s.face(d); await s.drift(shot([f.x - 1.15, f.y + 0.1, f.z + 2.3], [f.x + 0.15, f.y - 0.12, f.z], 32, 46), shot([f.x - 1.0, f.y + 0.06, f.z + 2.05], [f.x + 0.15, f.y - 0.12, f.z], 31, 45), 2.5); }
     if (fam[0]) { const f = s.face(fam[0]); await s.drift(shot([f.x + 0.9, f.y + 0.15, f.z + 1.9], [f.x, f.y - 0.1, f.z], 34, 48), shot([f.x + 0.75, f.y + 0.12, f.z + 1.75], [f.x, f.y - 0.1, f.z], 33, 47), 2.1); }
   }
-  dispose() { this.room?.dispose(); this.hallway?.dispose(); }
+  dispose() { this.stopArm?.(); this.arm?.dispose(); this.room?.dispose(); this.hallway?.dispose(); }
 }
 /** Takes spots away evenly until there are few enough. */
 function thin<T>(all: T[], most: number): T[] { if (all.length <= most) return all; return all.filter((_, i) => Math.floor(((i + 1) * most) / all.length) > Math.floor((i * most) / all.length)); }
