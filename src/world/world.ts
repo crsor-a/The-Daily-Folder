@@ -10,7 +10,7 @@ import { Ambience } from './ambience';
 import { heavens, type Heavens } from './almanac';
 import { mixConditions, type Conditions, type WeatherId } from './conditions';
 import { Falling } from './falling';
-import { Finish } from './finish';
+import { Finish, type AirLight } from './finish';
 import { parseWeather, weatherAt, weatherOn } from './forecast';
 import { AIR, AMBIENT, NOISE, SKY_READ } from './glsl';
 import { Lightning } from './lightning';
@@ -203,6 +203,9 @@ export class World {
   }
   /** Makes a material shine by itself, in nits (a window at night is about 300, a bulb 20,000). */
   glow(m: THREE.MeshStandardMaterial, nits: number, auto = true) { this.glows.push({ m, nits, auto }); return m; }
+  /** Adds light that hangs in the air (src/voxel/beams.ts), drawn over the finished scene where it can tell how far away everything is and what the sun reaches. Give back what this returns to take it away. */
+  air(f: AirLight) { this.airs.add(f); return () => { this.airs.delete(f); }; }
+  private airs = new Set<AirLight>();
   start() { if (this.running || this.dead) return this; this.running = true; this.last = performance.now(); const loop = (ms: number) => { if (!this.running) return; this.raf = requestAnimationFrame(loop); const dt = (ms - this.last) / 1000; this.last = ms; if (document.hidden || !this.size[0]) return; if (!this.rush) this.governor.frame(dt); this.step(Math.min(0.05, Math.max(0, dt))); }; this.raf = requestAnimationFrame(loop); return this; }
   /** Stops drawing entirely: minimized, covered, or paused. */
   pause() { this.running = false; cancelAnimationFrame(this.raf); this.ambience.hush(); }
@@ -355,7 +358,7 @@ export class World {
     U.uPrevVP.value.copy(this.count ? this.rays.vpWas : this.rays.vp); U.uAO.value = this.finish.ao[0].texture; U.uAOon.value = q.ao && !this.room && this.count > 0 ? 1 : 0;
     gl.setRenderTarget(this.finish.scene); gl.clear(); gl.render(this.scene, cam);
     const map = this.key.shadow.map; this.finish.local.uKeyShadowM.value.copy(this.key.shadow.matrix);
-    this.finish.run(null, { ao: q.ao && !this.room, shafts: q.shafts && !this.room && U.uFog.value.x > 2e-4 && this.U.uKeyVis.value > 0.03, shadow: map?.depthTexture ?? null });
+    this.finish.run(null, { ao: q.ao && !this.room, shafts: q.shafts && !this.room && U.uFog.value.x > 2e-4 && this.U.uKeyVis.value > 0.03, shadow: map?.depthTexture ?? null, airs: this.airs });
     this.governor.end(); this.rays.was.copy(this.rays.now); this.rays.vpWas.copy(this.rays.vp); this.count++;
   }
 }
