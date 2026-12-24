@@ -10,6 +10,8 @@
   "cellPaint": {"c": ["#8d9690", "#868f89", "#959e98"], "kind": "plaster", "r": 0.55, "v": 0.018, "grime": 0.34},
   "cellPaintLow": {"c": ["#56635e", "#4f5b57", "#5e6b66"], "kind": "plaster", "r": 0.45, "v": 0.018, "grime": 0.36},
   "deskGreen": {"c": ["#1d3b31", "#18332a", "#23453a"], "kind": "leather", "r": 0.45, "v": 0.015, "grime": 0.06},
+  "casePaper": {"c": ["#efe9dc"], "kind": "plain", "r": 0.88, "v": 0, "grime": 0},
+  "redTape": {"c": ["#8e2a2c", "#7f2427"], "kind": "fabric", "r": 0.8, "v": 0.01, "grime": 0.04},
   "manila": {"c": ["#c9ab74", "#c2a46d", "#d0b37d"], "kind": "plain", "r": 0.85, "v": 0.012, "grime": 0.1},
   "statue": {"c": ["#76736d", "#6d6a63", "#7f7c75"], "kind": "plaster", "r": 0.62, "v": 0.015, "grime": 0.32},
   "courtGlass": {"c": ["#33302b", "#2b2925", "#3b3731", "#2f2c28"], "kind": "brick", "u": [0.24, 0.36], "j": "#141414", "r": 0.14, "v": 0.03, "grime": 0.3, "k": 0, "glow": 0.42, "tint": "#ff9d4a"},
