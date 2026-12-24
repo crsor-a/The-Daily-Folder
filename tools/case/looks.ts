@@ -25,5 +25,5 @@ export function looks(c: GavelCase): { faults: Fault[]; advice: Fault[] } {
 
 /** The lineup page's address with everybody in it. The case's own people come first, exactly as the game makes them. */
 export function lineup(c: GavelCase): string {
-  const all = [...own(c), ...c.people.filter((p) => !p.dead && regular(p.id))]; return `/people.html?seed=${encodeURIComponent(seedOf(c))}&n=${all.length}&w=${encodeURIComponent(all.map((p) => sift(p.look ?? '').good || 'woman').join('|')).replace(/%20/g, '+').replace(/%2C/g, ',')}`;
+  const all = [...own(c), ...c.people.filter((p) => !p.dead && regular(p.id))]; return `/people.html?set=court&seed=${encodeURIComponent(seedOf(c))}&n=${all.length}&w=${encodeURIComponent(all.map((p) => sift(p.look ?? '').good || 'woman').join('|')).replace(/%20/g, '+').replace(/%2C/g, ',')}`;
 }

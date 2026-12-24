@@ -43,7 +43,7 @@ interface Crowded { open(what: Hour): void }
 const made = new WeakMap<FilmSet, Crowded>();
 /** People with somewhere to be. A dozen of them, round and round, never two alike in the picture at once. They have a reel of their own, so skipping a scene doesn't hurry them along. */
 export function passers(s: FilmSet): Crowded {
-  const have = made.get(s); if (have) return have; const N = s.calm ? 6 : 11, who = party(Array.from({ length: N }, (_, i) => ({ id: `gavel-street-${s.o.c.id}-${i}`, words: i % 3 === 0 ? 'coat' : '' }))), ids = who.map((p, i) => { s.looks.set(`passer${i}`, p); return `passer${i}`; }); let mode: Hour = 'day', turn = 0; const r = (a: number, b: number) => a + Math.random() * (b - a);
+  const have = made.get(s); if (have) return have; const N = s.calm ? 6 : 11, who = party(Array.from({ length: N }, (_, i) => ({ id: `gavel-street-${s.o.c.id}-${i}`, words: i % 3 === 0 ? 'coat' : '' })), { set: 'street' }), ids = who.map((p, i) => { s.looks.set(`passer${i}`, p); return `passer${i}`; }); let mode: Hour = 'day', turn = 0; const r = (a: number, b: number) => a + Math.random() * (b - a);
   const walk = async (id: string, i: number) => {
     const mine = turn; await s.life.wait(r(0, 2.5) + i * 0.5); let first = true;
     while (mine === turn) {

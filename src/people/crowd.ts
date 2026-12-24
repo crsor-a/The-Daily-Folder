@@ -38,13 +38,18 @@ mat4 bonesHere() { vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.); for (int i = 0
 void VERT; void MOVE;
 const sheet = (wide: number, high: number) => { const t = new THREE.DataTexture(new Float32Array(wide * high * 4), wide, high, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
 
+/** Whoever happened to turn up, dressed for court, or for work if they're press. */
+function strangers(id: string, spots: readonly Spot[]): Person[] {
+  const all: Person[] = []; for (const set of ['court', 'press'] as const) { const here = spots.flatMap((s, i) => ((s.side === 'press') === (set === 'press') ? [i] : [])); party(here.map((i) => ({ id: `${id}-crowd-${i}`, words: 'no cane' })), { set }).forEach((p, k) => { all[here[k]] = p; }); } return all;
+}
+
 interface One { /** How far they've risen: standing, they're over the feet that were in front of the seat. */ risen: number; spot: Spot; at: THREE.Vector3; yaw: number; home: number; box: THREE.Object3D; pose: Pose; r: (n: number) => number; s: Sculpt; pup: Puppet; U: SkinUniforms; due: number; /** Things they are about to do. */ next: { at: number; f: () => void }[]; mood: Mood | null; much: number; again: number; act: { what: Gesture; from: number } | null; near: One | null; mate: Partner; thing: Thing | null }
 export class Crowd {
   readonly mesh = new THREE.Mesh(); readonly ready: Promise<void>; /** What it all costs. */ stats = { people: 0, triangles: 0, megabytes: 0 }; onReady: () => void = () => {};
   private who: One[] = []; private place: Place | null = null; private t = 0; private n = 0; private gone = false; private live: THREE.DataTexture | null = null; private textures: THREE.Texture[] = []; private material: THREE.MeshStandardMaterial | null = null; private depth: THREE.MeshDepthMaterial | null = null; private uniforms: Record<string, { value: unknown }> = {}; private sky = ''; private toLook: THREE.Vector3 | null = null; private six = Array.from({ length: 6 }, () => new THREE.Vector3()); private m = new THREE.Matrix4();
   /** people: who they are, one for each spot, from party(). Left out, they're strangers, the same ones every time for the same id. */
   constructor(readonly world: World | null, o: { id: string; spots: readonly Spot[]; people?: Person[] }) {
-    const people = o.people ?? party(o.spots.map((_, i) => ({ id: `${o.id}-crowd-${i}`, words: 'no cane' }))); this.mesh.name = 'crowd'; this.mesh.frustumCulled = false; this.mesh.visible = false;
+    const people = o.people ?? strangers(o.id, o.spots); this.mesh.name = 'crowd'; this.mesh.frustumCulled = false; this.mesh.visible = false;
     this.ready = Promise.all(o.spots.map((s, i) => commission(people[i % people.length], { only: 'crowd' }).then((made) => [s, people[i % people.length], made] as const))).then((all) => { if (!this.gone) this.gather(all, o.id); }); this.ready.catch(() => {});
   }
   private gather(all: (readonly [Spot, Person, Sculpt])[], id: string) {
