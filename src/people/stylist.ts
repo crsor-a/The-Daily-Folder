@@ -60,6 +60,8 @@ export const LOOKS: Look[] = [
 const near = (a: RGB, b: RGB) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 /** set: dress whatever wasn't described from this set (sets.ts). again: a different throw of the dice for the same words. */
 export interface How { set?: SetName; again?: number }
+/** Somebody who will be sitting down for the whole of a scene: a backpack would go through the back of the seat, so they've left it somewhere. */
+export const seated = (p: Person): Person => (p.outfit.worn?.some((w) => w.kind === 'backpack') ? { ...p, outfit: { ...p.outfit, worn: p.outfit.worn.filter((w) => w.kind !== 'backpack') } } : p);
 /** Works out a whole person. id and words decide everything; again is a different throw of the dice for the same words. */
 export function style(id: string, words: string | Ask = '', how: number | How = 0): Person {
   const { set, again = 0 } = typeof how === 'number' ? { again: how } as How : how, ask = structuredClone(typeof words === 'string' ? read(words) : words) as Ask, d = new Dice(`${id}|${typeof words === 'string' ? words : JSON.stringify(words)}|${again}`), body = d.fork('body'), fc = d.fork('face'), hr = d.fork('hair'), cl = d.fork('clothes'), xt = d.fork('extras'), mv = d.fork('manner');
