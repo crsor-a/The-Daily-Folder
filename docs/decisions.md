@@ -162,6 +162,9 @@ The plan: [gavel-plan.md](gavel-plan.md). All from the owner, 2026-12-23.
 | Fog at night | Outdoors, the exposure allows for the glow round lamps, so a foggy night isn't a yellow whiteout |
 | Closing the folder | Final. Whoever was still going to walk in does so, one after another, and then the requests begin. It never reopens (from a blind play-through, where it took three tries to leave) |
 | After an interruption | You're back on the page you were reading. What the visitor said or left is in the list, marked New |
+| Lamps at dusk and dawn | Lamplight outdoors keeps its night colour. The camera's white balance only acts on daylight |
+| Grey weather | Gavel is exposed a little brighter under a grey sky, so faces stay readable |
+| Loudest sound | Nothing in Gavel is louder than the gavel, thunder included |
 | Two-press buttons (code) | "It won't open again. Close it?" and "Final. Sign it?" stay until the player does something else. They never time out |
 | A wrong charge | Must be wrong in its own words, so a careful reader can always get there ([how](writing-a-case.md)) |
 
