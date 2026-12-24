@@ -31,11 +31,11 @@ def flat(points, y0, y1): return slab(points, y0, y1)
 def upright(m, at, turn=0): return m.move((0, 0, 0), tilt=90).move(at, turn)      # something drawn lying down, x across and -z up, stood against a wall that faces +z before turning
 
 # ————————————————————————————— floor, walls and roof —————————————————————————————
-v = s.vol((-W - .1, -.1, N - .1), (W + .1, .1, S + .1), .02, shell=True, light=.08); v.box((-W, -.1, N), (W, 0, S), 'courtFloor')
+v = s.vol((-W - .1, -.1, N - .1), (W + .1, .1, S + .1), .02, shell=True, light=.1); v.box((-W, -.1, N), (W, 0, S), 'courtFloor')
 v.box((-.72, -.02, N), (.72, 0, -4.4), 'courtPath'); [v.box((min(q * .74, q * .70), -.02, N), (max(q * .74, q * .70), 0, -4.4), 'courtBrass') for q in (-1, 1)]       # black polished stone from the doors to the bench, between two lines of brass
 GLASS, SILL, SPRING = .92, 4.5, 7.6; ORDERS = ((.48, 0, .175), (.32, .175, .325), (.16, .325, .45), (0, .45, .575), (.6, .575, 1.0))      # how much wider each ring of a window is, and how deep it runs. It opens out again behind the bars, or low sun from the side would never get in
 def stone(axis, at, side, a0, a1, thick=.9, top=TOP + .1):
-    lo, hi = sorted((at + side * .3, at - side * thick)); p = lambda d, y, a: (a, y, d) if axis == 'z' else (d, y, a); v = s.vol(p(lo, OAK, a0), p(hi, top, a1), C, shell=True, light=.08); f = Face(v, axis, at, side); f.box(a0, a1, OAK, top, -thick, 0, 'courtStone'); return f
+    lo, hi = sorted((at + side * .3, at - side * thick)); p = lambda d, y, a: (a, y, d) if axis == 'z' else (d, y, a); v = s.vol(p(lo, OAK, a0), p(hi, top, a1), C, shell=True, light=.1); f = Face(v, axis, at, side); f.box(a0, a1, OAK, top, -thick, 0, 'courtStone'); return f
 w, e, n, b = stone('x', -W, 1, N, S), stone('x', W, -1, N, S), stone('z', N, 1, -W, W, .5, RIDGE + .1), stone('z', S, -1, -W, W, .9, RIDGE + .1)
 for z in BAYS:
     for g, d0, d1 in ORDERS: cut(w, z, GLASS, SPRING, SILL - g * .3, -d1, -d0, None, g)
@@ -56,20 +56,22 @@ for q in (-1, 1):
         c = s.vol((-.3, 0, -.36), (.3, TOP - OAK, .36), C, at=(q * (W - .06), OAK, z), light=.08, soft=.05); [c.cyl((-q * d, a), r, 0, TOP - OAK, 'hearsaySmooth') for a, d, r in ((-.21, 0, .09), (.21, 0, .09), (0, .08, .14))]; [c.box((-.3, y, -.34), (.3, y + h, .34), 'hearsaySmooth') for y, h in ((.025, .125), (3.55, .1))]
 # the lower walls: oak boards that lap like a hull's, each standing a little proud of the one above
 def boards(axis, at, side, a0, a1, keep=()):
-    lo, hi = sorted((at + side * .5, at - side * .2)); p = lambda d, y, a: (a, y, d) if axis == 'z' else (d, y, a); v = s.vol(p(lo, 0, a0), p(hi, OAK + .06, a1), .02, shell=True, light=.08); f = Face(v, axis, at, side); f.box(a0, a1, 0, OAK, -.2, .06, O)
-    for i in range(6): f.box(a0, a1, .62 * i, .62 * i + .60, 0, .32 - .04 * i, OX); f.box(a0, a1, .62 * i + .60, .62 * i + .62, 0, .24 - .04 * i, 'dark')
+    lo, hi = sorted((at + side * .5, at - side * .2)); p = lambda d, y, a: (a, y, d) if axis == 'z' else (d, y, a); v = s.vol(p(lo, 0, a0), p(hi, OAK + .06, a1), .02, shell=True, light=.1); f = Face(v, axis, at, side); f.box(a0, a1, 0, OAK, -.2, .06, O)
+    for i in range(6): f.box(a0, a1, .62 * i, .62 * i + .60, 0, .32 - .04 * i, 'courtBoardAcross'); f.box(a0, a1, .62 * i + .60, .62 * i + .62, 0, .24 - .04 * i, 'dark')
+    if axis == 'x': [f.box(z - .24, z + .24, 0, OAK - .1, 0, .34, O) for z in RIBS]       # the posts under the stone shafts. They also break up boards longer than 5 m, whose joins sparkle from far away
     f.box(a0, a1, 3.72, 3.9, 0, .08, O); f.box(a0, a1, 3.88, OAK, 0, .36, OX); f.box(a0, a1, OAK, OAK + .06, .30, .36, OX); f.box(a0, a1, 3.92, 3.94, .36, .38, 'courtBrass'); return f
 lw, le = boards('x', -W, 1, N, S), boards('x', W, -1, N, S); ln, lb = boards('z', N, 1, -W, W), boards('z', S, -1, -W, W)
 for q in (-1, 1): [panel('base', (q * (W - .16), OAK + .03, z), (q * .1, 1, 0), .06, 4.2, 900, 2900) for z in BAYS]     # light hidden behind the top board, running up the stone
-for q in (-1, 1): [panel('base', (q * (W - .33), 3.86, z), (q * .28, -1, 0), .04, 4.3, 1500, 2800) for z in BAYS]     # and under the same board, running down the oak
-for x in (-5.2, 5.2): panel('base', (x, 3.86, N + .33), (0, -1, -.28), 5.6, .04, 1100, 2800); panel('base', (x, 3.86, S - .33), (0, -1, .28), 5.6, .04, 1100, 2800)
+for q in (-1, 1): [panel('base', (q * (W - .33), 3.86, z), (q * .28, -1, 0), .04, 4.3, 1000, 2800) for z in BAYS]     # and under the same board, running down the oak
+for x in (-5.2, 5.2): panel('base', (x, 3.86, N + .33), (0, -1, -.28), 5.6, .04, 750, 2800); panel('base', (x, 3.86, S - .33), (0, -1, .28), 5.6, .04, 750, 2800)
 # the roof: boards in broad steps up to one deep keel
-r = s.vol((-W - .1, TOP - .2, N - .1), (W + .1, RIDGE + .1, S + .1), .05, shell=True, light=.12); r.box((-W - .1, TOP, N - .1), (W + .1, RIDGE + .1, S + .1), O)
+r = s.vol((-W - .1, TOP - .2, N - .1), (W + .1, RIDGE + .1, S + .1), .05, shell=True, light=.2); r.box((-W - .1, TOP, N - .1), (W + .1, RIDGE + .1, S + .1), O)
 for i in range(9): x = W - .95 * i; r.box((-x, TOP, N - .1), (x, TOP + .2 * (i + 1), S + .1), 0)
 k = s.vol((-.28, 11.2, N), (.28, RIDGE, S), .02, bottom=True, light=.1); k.box((-.28, 11.4, N), (.28, RIDGE, S), O); k.box((-.18, 11.2, N), (.18, 11.4, S), O)
 
 # ————————————————————————————— the ribs —————————————————————————————
-FOOT = 2.2; APEX = 11.45; R = (POST ** 2 + (APEX - FOOT) ** 2) / (2 * POST); cx = POST - R; end = np.arctan2(APEX - FOOT, -cx); T = np.linspace(0, end, 30); DEEP, WIDE, LY = .26, .19, 2.36
+FOOT = 2.2; APEX = 11.45; R = (POST ** 2 + (APEX - FOOT) ** 2) / (2 * POST); cx = POST - R; end = np.arctan2(APEX - FOOT, -cx); T = np.concatenate([[.024 / R, .06 / R, .12 / R], np.linspace(.025, end, 29)])      # its lowest corners sit just clear of the brass: buried ones bake black
+DEEP, WIDE, LY = .26, .19, 2.36
 lam = np.linspace(-DEEP, DEEP, 6); QUADS = [((lam[i], q * WIDE), (lam[i + 1], q * WIDE), (0, q)) for q in (-1, 1) for i in range(5)] + [((-DEEP, -WIDE), (-DEEP, WIDE), (-1, 0)), ((DEEP, -WIDE), (DEEP, WIDE), (1, 0)), ((-DEEP - .05, -.07), (-DEEP - .05, .07), (-1, 0)), ((-DEEP - .05, -.07), (-DEEP, -.07), (0, -1)), ((-DEEP - .05, .07), (-DEEP, .07), (0, 1))]
 SHADES = ['hullOak1', 'hullOak3', 'hullOak2', 'hullOak1', 'hullOak2'] * 2 + ['hullOak1', 'hullOak3', 'hullOak2', 'hullOak3', 'hullOak3']
 for z in RIBS:
@@ -87,16 +89,16 @@ for t in (.50, .80):                                                            
 # ————————————————————————————— behind the bench: the one pale thing in the room —————————————————————————————
 A, AS = 1.66, 5.6
 for f_, y0, y1 in ((lb, .0, OAK + .06), (b, OAK, TOP)): cut(f_, 0, A, AS, 1.0, -.2 if f_ is lb else -.9, .5 if f_ is lb else .3, None, .54)
-v = s.vol((-2.7, 1.0, S - .5), (2.7, 10.1, S + 1.0), C, shell=True, light=.05); f = Face(v, 'z', S, -1); f.box(-2.7, 2.7, 1.0, 10.1, -.95, 0, 'hearsaySmooth')
+v = s.vol((-2.7, 1.0, S - .5), (2.7, 10.1, S + 1.4), C, shell=True, light=.1); f = Face(v, 'z', S, -1); f.box(-2.7, 2.7, 1.0, 10.1, -1.35, 0, 'hearsaySmooth')
 v.fn((-2.7, 1.0, S - .5), (2.7, 10.1, S + 1.0), lambda x, y, z: ~lancet(x, y, A, AS, .9, 1.6, .54), 0)
-for g, d in ((.36, .2), (.18, .4), (0, .6)): cut(f, 0, A, AS, 1.0, -d, .5, None, g)
-cut(f, 0, A, AS, 1.0, -.9, -.55, None, .16); cut(f, 0, A, AS, 1.0, -.95, -.9, 'courtPale', .18)
+for g, d in ((.36, .2), (.18, .4), (0, .6)): cut(f, 0, A, AS, 1.1, -d, .5, None, g)
+cut(f, 0, A, AS, 1.1, -1.3, -.55, None, .22); cut(f, 0, A, AS, 1.1, -1.35, -1.3, 'courtPale', .24)
 cut(f, 0, A, AS, 1.0, 0, .375, O, .54); cut(f, 0, A, AS, 1.0, .375, .4, 'courtBrass', .40); cut(f, 0, A, AS, 1.0, 0, .425, None, .36)
 c_ = 1.6 * A; R_ = A + c_ + .09; up = np.arccos(c_ / R_)                                   # light hidden all the way round the slot behind it, straight sides first and then up the arch
-for x, y in [(A + .09, y) for y in np.arange(1.5, AS, .55)] + [(R_ * np.cos(k_) - c_, AS + R_ * np.sin(k_)) for k_ in np.linspace(.04, up - .05, 8)]: [s.lamp('base', 'point', (q * x, y, S + .71), size=.05, lumens=215, kelvin_=2900) for q in (-1, 1)]
-s.lamp('base', 'area', (0, 1.2, S + .72), (0, 1, .12), (2.9, .1), 1300, 2900)
+for q in (-1, 1): panel('base', (q * (A + .10), 3.4, S + .74), (-q * .45, 0, .9), .12, 4.4, 3000, 2900); [s.lamp('base', 'point', (q * (R_ * np.cos(k_) - c_), AS + R_ * np.sin(k_), S + .68), size=.12, lumens=lm, kelvin_=2900) for k_, lm in ((.12, 620), (.42, 560), (up - .14, 420))]
+s.lamp('base', 'area', (0, 1.2, S + .72), (0, 1, .3), (2.9, .12), 1300, 2900)
 # the county seal: an ear. The county's motto is "We have heard"
-SEAL = (0, 5.7, S + .82); s.smooth('gilt', upright(lathe([(.50, 0), (.60, 0), (.60, .035), (.585, .05), (.555, .05), (.54, .035), (.52, .03), (.50, .03)], 72), SEAL, 180)); s.smooth('smoothIron', upright(lathe(fine([(.50, .008), (0, .008)], .05), 72), SEAL, 180))
+SEAL = (0, 5.7, S + 1.2); s.smooth('gilt', upright(lathe([(.50, 0), (.60, 0), (.60, .035), (.585, .05), (.555, .05), (.54, .035), (.52, .03), (.50, .03)], 72), SEAL, 180)); s.smooth('smoothIron', upright(lathe(fine([(.50, .008), (0, .008)], .05), 72), SEAL, 180))
 def tube(points, r): p = curve3(points); return pipe([(-x * .43, y * .43, 0) for x, y in p], [w * .43 for w in np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(r)), r)], 10)
 def curve3(P, n=7):
     P = [np.array(p, float) for p in P]; E = [2 * P[0] - P[1], *P, 2 * P[-1] - P[-2]]; o = [P[0]]
@@ -113,7 +115,7 @@ def lancets(v, x0, x1, y0, y1, z, side, pitch, mat=O, back=OX, deep=.03, half=No
     for i in range(n):
         m = x0 + (i + .5) * pitch; v.fn((m - h - .01, y0, min(z, z - side * deep)), (m + h + .01, y1 + .01, max(z, z - side * deep)), lambda x, y, q: lancet(x - m, y, h, sp, y0), 0)
 v = s.vol((-2.24, 0, -1.4), (2.24, 1.8, -.4), B, light=.04); v.box((-2.2, 0, -1.34), (2.2, 1.8, -.52), O); v.box((-2.24, 0, -1.38), (2.24, .34, -.5), OX); v.box((-2.22, 1.40, -1.36), (2.22, 1.80, -.5), OX); lancets(v, -2.16, 2.16, .42, 1.34, -1.34, -1, .36); v.box((-2.2, 1.385, -1.37), (2.2, 1.40, -1.34), 'courtBrass')
-v = s.vol((-2.3, 1.78, -1.46), (2.3, 1.90, -.5), .005, light=.02); v.box((-2.28, 1.80, -1.43), (2.28, BT, -.52), OX); v.box((-2.28, 1.80, -1.435), (2.28, 1.812, -1.425), 'courtBrass'); v.box((-.66, BT - .005, -1.26), (.66, BT, -.58), 'deskGreen'); [v.box((a, BT - .005, c0), (b_, BT, c1), 'courtBrass') for a, b_, c0, c1 in ((-.67, .67, -1.27, -1.26), (-.67, .67, -.58, -.57), (-.67, -.66, -1.26, -.58), (.66, .67, -1.26, -.58))]
+v = s.vol((-2.3, 1.78, -1.46), (2.3, 1.90, -.5), .005, light=.035); v.box((-2.28, 1.80, -1.43), (2.28, BT, -.52), OX); v.box((-2.28, 1.80, -1.435), (2.28, 1.812, -1.425), 'courtBrass'); v.box((-.66, BT - .005, -1.26), (.66, BT, -.58), 'deskGreen'); [v.box((a, BT - .005, c0), (b_, BT, c1), 'courtBrass') for a, b_, c0, c1 in ((-.67, .67, -1.27, -1.26), (-.67, .67, -.58, -.57), (-.67, -.66, -1.26, -.58), (.66, .67, -1.26, -.58))]
 s.lamp('base', 'area', (0, 1.785, -1.41), (0, -1, .1), (4.3, .03), 1300, 2800)                                    # tucked under its edge, running down the letters
 for q in (-1, 1):                                                                                             # lower wings either side, and the ends that close it in
     v = s.vol((min(q * 2.2, q * 4.2), 0, -.9), (max(q * 2.2, q * 4.2), 1.6, -.5), B, light=.05); x0, x1 = sorted((q * 2.2, q * 4.2)); v.box((x0, 0, -.8), (x1, 1.5, -.52), O); v.box((x0, 0, -.84), (x1, .34, -.52), OX); v.box((x0, 1.5, -.86), (x1, 1.56, -.5), OX); lancets(v, x0 + .08, x1 - .08, .42, 1.42, -.8, -1, .37)
@@ -201,7 +203,7 @@ for q, part in ((-1, 'doorL'), (1, 'doorR')):
     d = s.vol((0 if q < 0 else -1.15, 0, -.08), (1.15 if q < 0 else 0, DH - .02, .12), B, at=(q * D, .01, N - .28), part=part, light=.04, bottom=True); x0, x1 = (0, 1.14) if q < 0 else (-1.14, 0); d.box((x0, 0, -.03), (x1, DH - .02, .03), O); m = (x0 + x1) / 2
     for z0, z1 in ((.02, .03), (-.03, -.02)): d.fn((x0, .5, z0), (x1, 3.2, z1), lambda x, y, z: lancet(x - m, y, .36, 2.35, .5), 0); d.box((x0 + .04, .04, z0), (x1 - .04, .34, z1), 'courtBrass')
     hx = m - q * .47; [d.box((hx - .015, .85, z), (hx + .015, 1.75, z + .03), 'courtBrass') for z in (.06, -.08)]; [d.box((hx - .015, y, -.08), (hx + .015, y + .04, .09), 'courtBrass') for y in (.9, 1.66)]
-u = s.vol((-2.6, -.1, -30.6), (2.6, 4.7, N - .5), C, shell=True, light=.08); u.box((-2.6, -.1, -30.6), (2.6, 4.7, N - .5), 'hearsaySmooth'); u.box((-2.4, 0, -30.4), (2.4, 4.5, N - .5), 0); u.box((-2.4, -.1, -30.4), (2.4, 0, N - .5), 'courtFloor'); u.box((-2.6, 0, N - .55), (2.6, 4.7, N - .5), 'hearsaySmooth'); u.box((-D - .2, 0, N - .6), (D + .2, DH + .05, N - .4), 0); s.lamp('base', 'area', (0, 4.4, -28.8), (0, -1, 0), (2.6, 2.0), 2600, 3600)
+u = s.vol((-2.6, -.1, -30.6), (2.6, 4.7, N - .5), C, shell=True, light=.15); u.box((-2.6, -.1, -30.6), (2.6, 4.7, N - .5), 'hearsaySmooth'); u.box((-2.4, 0, -30.4), (2.4, 4.5, N - .5), 0); u.box((-2.4, -.1, -30.4), (2.4, 0, N - .5), 'courtFloor'); u.box((-2.6, 0, N - .55), (2.6, 4.7, N - .5), 'hearsaySmooth'); u.box((-D, 0, N - .6), (D, DH, N - .4), 0); s.lamp('base', 'area', (0, 4.4, -28.8), (0, -1, 0), (2.6, 2.0), 9000, 3300)
 marks['enter'] = [0, 0, -28.4, 0]; marks['aisle'] = [0, 0, -17.4, 0]
 
 # ————————————————————————————— the jury box, suspended for the summer. Twenty years ago —————————————————————————————
@@ -236,7 +238,7 @@ HUB = (0, 9.4, RZ); s.smooth('smoothIron', join([bar((RR * np.cos(a), RY + TALL 
 # ————————————————————————————— cameras flashing, and what the browser needs to know —————————————————————————————
 s.lamp('press', 'area', (0, 2.3, -13.2), (0, .02, 1), (9, 1.0), 26000); s.lamp('press', 'area', (0, 2.3, -20.0), (0, .0, -1), (8, 1.0), 16000)
 s.group('press', colour=(.9, .96, 1.1), level=0); s.group('lamps', colour=lampcol(2650)); s.extra['marks'] = marks
-s.grid((-8.3, .3, -29.6), (8.3, 3.1, 2.8), (16.6 / 14, .7, 32.4 / 27)); s.look(box=[(-W, 0, -30.4), (W, RIDGE, S + .75)], eye=(0, 2.0, -9.6), roof=dict(x=[-W - 1, W + 1], z=[N - 4, S + 1], y=RIDGE + .5))
+s.grid((-8.3, .3, -29.6), (8.3, 3.1, 2.8), (16.6 / 14, .7, 32.4 / 27)); s.look(box=[(-W, 0, -30.4), (W, RIDGE, S + 1.05)], eye=(0, 2.0, -9.6), roof=dict(x=[-W - 1, W + 1], z=[N - 4, S + 1], y=RIDGE + .5))
 s.shot('bench', (0, 2.35, 0), (0, 1.75, -9.0), fov=48, wide=76); s.shot('enter', (0, 1.62, -25.9), (0, 3.6, 0), fov=44, wide=70); s.shot('aisle', (0, 1.62, -17.4), (0, 3.1, 0), fov=44, wide=70); s.shot('wide', (4.9, 4.7, -25.3), (-1.6, 2.7, -3.0), fov=54, wide=82)
 s.shot('witness', (.55, 1.95, -3.3 + .3), (3.1, 1.62, -2.4), fov=34, wide=48); s.shot('state', (-1.7, 1.55, -5.4), (-3.2, 1.12, -8.86), fov=36, wide=52); s.shot('defence', (1.7, 1.55, -5.4), (3.2, 1.12, -8.86), fov=36, wide=52); s.shot('gallery', (-.35, 1.9, -9.9), (2.0, 1.2, -17.0), fov=42, wide=62); s.shot('gavel', (1.0, 2.12, -.38), (.5, 1.92, -.86), fov=30, wide=44)
 s.finish()

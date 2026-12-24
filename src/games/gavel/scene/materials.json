@@ -21,5 +21,21 @@
   "gavelWorn3":     { "c": ["#7b5838"], "kind": "plain", "r": 0.56, "v": 0, "grime": 0 },
   "gavelWorn4":     { "c": ["#896442"], "kind": "plain", "r": 0.6, "v": 0, "grime": 0 },
   "gavelBrass":     { "c": ["#a88a54"], "kind": "plain", "r": 0.24, "v": 0, "grime": 0, "metal": true },
-  "gavelFelt":      { "c": ["#1b352b"], "kind": "plain", "r": 0.95, "v": 0, "grime": 0 }
+  "gavelFelt":      { "c": ["#1b352b"], "kind": "plain", "r": 0.95, "v": 0, "grime": 0 },
+  "courtFloor":     { "c": ["#323133", "#2a292b", "#3b3a3d"], "j": "#74757b", "kind": "stone", "u": [1.24, 1.24], "r": 0.15, "v": 0.02, "grime": 0.34, "k": 0.26 },
+  "courtPath":      { "c": ["#131416", "#0e0f11", "#1b1c1f"], "j": "#6d6a64", "kind": "stone", "u": [1.24, 1.24], "r": 0.09, "v": 0.015, "grime": 0.2, "k": 0.2 },
+  "courtOak":       { "c": ["#1d1613", "#191310", "#221a16", "#1b1411"], "kind": "wood", "u": [0.62, 9], "r": 0.27, "v": 0.02, "grime": 0.14, "k": 0.55 },
+  "courtBoard":     { "c": ["#30251e", "#2b211b", "#362a22", "#2e231c"], "kind": "wood", "u": [0.62, 9], "r": 0.3, "v": 0.02, "grime": 0.14, "k": 0.55 },
+  "courtStone":     { "c": ["#434244", "#3f3e40", "#474648", "#414042"], "j": "#2f3035", "kind": "brick", "u": [2.5, 0.775], "r": 0.5, "v": 0.018, "grime": 0.3, "k": 0.5 },
+  "courtPale":      { "c": ["#a7a39c", "#9d9992", "#b0aca4"], "kind": "plaster", "r": 0.75, "v": 0.015, "grime": 0.16 },
+  "courtDeck":      { "c": ["#2a211b", "#241c17", "#302620", "#271e19"], "kind": "wood", "u": [0.18, 3.2], "r": 0.42, "v": 0.025, "grime": 0.3, "k": 0.5 },
+  "hullOak1":       { "c": ["#251b15"], "kind": "plain", "r": 0.34, "v": 0, "grime": 0 },
+  "hullOak2":       { "c": ["#2c211a"], "kind": "plain", "r": 0.36, "v": 0, "grime": 0 },
+  "hullOak3":       { "c": ["#1f1712"], "kind": "plain", "r": 0.32, "v": 0, "grime": 0 },
+  "smoothIron":     { "c": ["#1c1c1f"], "kind": "plain", "r": 0.45, "v": 0, "grime": 0 },
+  "smoothOldBrass": { "c": ["#a5834a"], "kind": "plain", "r": 0.28, "v": 0, "grime": 0, "metal": true },
+  "courtBrass":     { "c": ["#b39b6c", "#a78e5e"], "kind": "metal", "r": 0.3, "metal": true, "v": 0.015, "grime": 0.15 },
+  "gilt":           { "c": ["#c2a062"], "kind": "plain", "r": 0.42, "v": 0, "grime": 0 },
+  "hallGlow":       { "c": ["#e8e6e0", "#dedcd6"], "kind": "plaster", "r": 0.9, "v": 0.01, "grime": 0.05, "glow": 0.55, "tint": "#ffe9cf" },
+  "dustSheet":      { "c": ["#8d8a84", "#86837d", "#95928c"], "kind": "boucle", "r": 0.95, "v": 0.015, "grime": 0.14, "relief": 0.15 }
 }
