@@ -4,6 +4,7 @@ import { lazy, Suspense, useMemo, type ComponentType } from 'react';
 import { useFS, extOf, GAME_FILE_TYPES, type FsNode, type GameId } from '../../../../core/fs';
 import { useSettings } from '../../../../core/settings';
 import { useWM, type Win } from '../../../../wm/wm';
+import { useUI } from '../../../../ui/ui';
 import { registerApp } from '../lifecycle';
 import { registerMenus, appMenu, windowMenu, helpMenu } from '../../../../menus/registry';
 import { registerWindowType } from '../../windows/registry';
@@ -73,10 +74,11 @@ function GameWindow({ win }: { win: Win }) {
   const g = allGames().find((x) => x.id === win.props.game)!;
   const View = viewFor(g);
   const host = useMemo(() => hostFor(win), [win.id]);
+  const key = useWM((s) => s.keyWin === win.id && !win.minimized && !s.hidden.includes(g.id)), over = useUI((s) => !!s.menuOpen || !!s.contextMenu || s.spotlight || !!s.quickLook || !!s.appSwitcher || s.alerts.length > 0);
   return (
     <div className="game-host" style={{ width: '100%', height: '100%' }}>
       <Suspense fallback={<div className="game-loading" />}>
-        <View ticket={{ game: g.id, day: win.props.day }} host={host} winId={win.id} fileId={win.docId} />
+        <View ticket={{ game: g.id, day: win.props.day }} host={host} winId={win.id} fileId={win.docId} front={key && !over} />
       </Suspense>
     </div>
   );

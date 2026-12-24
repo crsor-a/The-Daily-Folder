@@ -29,7 +29,7 @@ export function growSplit(o: Grown): THREE.InstancedMesh[] {
   const whole = grow(o), { geometry, steps } = lighter(whole.geometry), out: THREE.InstancedMesh[] = [], M = new THREE.Matrix4(), eye = new THREE.Vector3(), patch = (ids: number[]): number[][] => { if (ids.length <= PATCH) return [ids]; const w = [0, 2].map((a) => { let lo = 1e9, hi = -1e9; for (const i of ids) { lo = Math.min(lo, o.at[i][a]); hi = Math.max(hi, o.at[i][a]); } return hi - lo; }), a = w[0] > w[1] ? 0 : 2, s = [...ids].sort((x, y) => o.at[x][a] - o.at[y][a]), m = s.length >> 1; return [...patch(s.slice(0, m).sort((x, y) => x - y)), ...patch(s.slice(m).sort((x, y) => x - y))]; };
   for (const ids of patch(o.at.map((_, i) => i))) {
     const g = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(geometry.attributes)) g.setAttribute(n, a); g.setIndex(geometry.index); const m = new THREE.InstancedMesh(g, whole.material, ids.length); ids.forEach((i, k) => { whole.getMatrixAt(i, M); m.setMatrixAt(k, M); }); m.receiveShadow = true; m.userData.weather = whole.userData.weather; m.computeBoundingSphere(); m.boundingSphere!.radius += 0.3;
-    m.onBeforeRender = (_r, _s, cam) => { const d = ((eye.setFromMatrixPosition(cam.matrixWorld).distanceTo(m.boundingSphere!.center) - m.boundingSphere!.radius) * 2.4) / cam.projectionMatrix.elements[5]; g.setDrawRange(...steps[d < 9 ? 0 : d < 24 ? 1 : 2]); }; out.push(m);
+    m.onBeforeRender = (_r, _s, cam) => { const d = ((eye.setFromMatrixPosition(cam.matrixWorld).distanceTo(m.boundingSphere!.center) - m.boundingSphere!.radius) * 2.4) / cam.projectionMatrix.elements[5]; g.setDrawRange(...steps[d < 7 ? 0 : d < 18 ? 1 : 2]); }; out.push(m);
   }
   whole.dispose(); return out;
 }

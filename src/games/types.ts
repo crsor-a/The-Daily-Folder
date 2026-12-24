@@ -42,7 +42,11 @@ export interface GameHost {
 }
 
 /** `fileId` is the game file the window was opened from (where Save writes, for games that save). */
-export interface GameViewProps { ticket: Ticket; host: GameHost; winId: string; fileId?: string }
+export interface GameViewProps {
+  ticket: Ticket; host: GameHost; winId: string; fileId?: string;
+  /** Whether the player is really in this window: it's the front one, and no menu, message or search is open over it. Left out on a page of its own, where it always is. */
+  front?: boolean;
+}
 
 export interface GameDef {
   id: GameId;

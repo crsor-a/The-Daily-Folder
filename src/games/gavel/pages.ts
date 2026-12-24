@@ -9,7 +9,7 @@ const surname = (p?: GavelPerson) => p?.name.split(' ').slice(-1)[0] ?? '';
 /** cut: how many interruptions have happened, because what they leave is added as they go. */
 export function sections(c: GavelCase, cut: number): Section[] {
   const p = (id: string) => person(c, id), talk = (id: string, t: { who: string; asks: string; lines: Line[] }, title: string): Sheet => ({ id, kind: 'talk', label: p(t.who)?.name ?? t.who, note: p(t.who)?.job, title, who: p(t.who), by: p(t.asks), lines: t.lines });
-  const left = c.interruptions.slice(0, cut).flatMap((x, i): Sheet[] => [{ id: `int.${i}`, kind: 'left', label: x.leaves?.title ?? `What ${surname(p(x.who)) || 'they'} said`, note: p(x.who)?.name, title: x.leaves?.title ?? 'In passing', by: p(x.who), text: x.leaves?.text, lines: x.leaves ? undefined : x.lines.filter((l) => l.who !== 'judge') }]);
+  const left = c.interruptions.slice(0, cut).flatMap((x, i): Sheet[] => [{ id: `int.${i}`, kind: 'left', label: x.leaves?.title ?? `What ${surname(p(x.who)) || 'they'} said`, note: p(x.who)?.name, title: x.leaves?.title ?? 'In passing', by: p(x.who), text: x.leaves?.text, lines: x.leaves ? undefined : x.lines }]);
   return [
     { id: 'scene', label: 'The scene', sheets: c.scene.map((x, i) => ({ id: `scene.${i}`, kind: 'scene', label: x.title, title: x.title, text: x.text })) },
     { id: 'evidence', label: 'Evidence', sheets: c.evidence.map((x, i) => ({ id: `ev.${x.id}`, kind: 'evidence', label: x.title, title: x.title, by: p(x.by), text: x.text, letter: String.fromCharCode(65 + i) })) },

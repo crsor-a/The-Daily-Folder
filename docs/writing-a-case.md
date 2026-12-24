@@ -105,7 +105,9 @@ The player should be able to say "it was there all along". Never hide a fact by 
 | In what somebody won't say | "I can't confirm where the car went" |
 | In one word | The valet says he gave the key to "the driver". Nobody asks which one |
 
-Then **say nothing about it.** If the text explains why a clue is odd, it isn't a clue. Cut the sentence that starts "This is strange because".
+Then **say nothing about it.** If the text explains why a clue is odd, it isn't a clue. Cut the sentence that starts "This is strange because". Print the time on the ticket, and let them remember the watch.
+
+**Don't end every trial on a slip of the tongue.** A witness who blurts out something only the guilty person could know works once. The third time, players wait for it.
 
 ### Who can be wrong
 
@@ -160,10 +162,11 @@ Have **5 to 8** charges. One set of them is right.
 | Its lighter twin, ruled out by the first | or 9 Manslaughter |
 | Small, ugly and right | 3 Abandoning a dying person |
 | True in law, and silly | 1 Trespass, on a badge that nobody had cancelled |
-| True to the letter, and unjust | 6 Theft of trade secrets, when the secret was a crime |
+| Nearly true, and wrong in one word | 6 Theft of trade secrets, *to make money out of them*, when she was taking them to the regulator |
 
 - **Ticking everything must cost points.** The check tells you what it would score. Aim for 75 or less.
 - **No other set may add up to the right total.** The check tells you, and suggests a sentence that would fix it.
+- **Every wrong charge must be wrong in its own words.** "She took the company's accounts", and she did, so a careful reader ticks it and loses. The sentence has to say something the folder shows isn't so.
 - **Don't put `*` on a charge that's plainly true whatever else happened.** It makes Guilty a free answer.
 - **You can have two either-or pairs.** It's the easiest way to a long list with few total sentences.
 - **Mix the right ones in with the others.**
@@ -492,7 +495,7 @@ This is the last chance to give a fact away to everybody. The best way is a slip
 30 Murder: She meant to kill him, or didn't care if she did.
 or 9* Manslaughter: She caused his death without meaning to.
 3* Abandoning a dying person: She knew he needed help and left him.
-6 Theft of trade secrets: She took the company's private accounts.
+6 Theft of trade secrets: She took the company's secrets to make money out of them.
 2* Destroying evidence: She threw his phone away.
 
 ## If not guilty

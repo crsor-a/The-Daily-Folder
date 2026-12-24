@@ -20,7 +20,7 @@ Newest entry at the top. At the end of every chat that changed something, add an
 - Conversations are staged by `scene/company.ts`. The holding wing's two officers belong to the scene, not to the case.
 - `docs/gavel-court-log.md` and `docs/gavel-pictures/` are the builders' own notes. Nothing depends on them.
 
-**Checked:** types, every unit test, the build, the Fine Voxel Engine's views, and both cases played by script from the first day to "Court is adjourned" without an error, one of them in the smallest window.
+**Checked:** types, every unit test, the build, the Fine Voxel Engine's views, and all three cases played by script from the first day to "Court is adjourned" without an error, one of them in the smallest window. Somebody who had never seen it also played two cases blind, and what they found is fixed.
 
 **Not checked:** a real graphics card, Safari, Firefox, and the sounds by ear.
 

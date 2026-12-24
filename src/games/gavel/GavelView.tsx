@@ -2,7 +2,7 @@
 // the folder (Folder.tsx) is everything there is to read, and Talk.tsx is everybody who speaks. This joins the four.
 import '@fontsource/libre-caslon-text/latin-400.css'; import '@fontsource/libre-caslon-text/latin-400-italic.css'; import '@fontsource/libre-caslon-text/latin-700.css'; import '@fontsource/libre-caslon-condensed/latin-500.css'; import '@fontsource/libre-caslon-condensed/latin-700.css'; import '@fontsource/courier-prime/latin-400.css'; import '@fontsource/courier-prime/latin-700.css';
 import './gavel.css';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useFS } from '../../core/fs';
 import { useDay } from '../../core/day';
 import { parseDayKey, MONTHS } from '../../core/time';
@@ -25,14 +25,14 @@ const shortDay = (day: string) => { const d = parseDayKey(day); return `${MONTHS
 /** While developing: no pictures, so the case itself can be tried on its own. */
 const plain = () => import.meta.env.DEV && new URLSearchParams(location.search).has('plain');
 
-export default function GavelView({ ticket, host, fileId }: GameViewProps) {
+export default function GavelView({ ticket, host, fileId, front = true }: GameViewProps) {
   const today = useDay((s) => s.today), loaded = useDay((s) => s.loaded), content = useDay((s) => s.content); useGameState((s) => s.records);
   const nodes = useFS((s) => s.nodes), day = ticket.day, c = day === today ? content?.games?.gavel : undefined, r = record(day), file = nodes[r.file ?? fileId ?? ''], tasks = { label: 'Open Tasks', run: () => host.openFolder('tasks') };
   if (day < today) return <Closed title="That case is closed." text={`The county stopped waiting for a ruling at midnight on ${shortDay(day)}. There’s a new one in today’s files.`} action={tasks} />;
   if (day > today) return <Closed title="It hasn’t happened yet." text={`This case comes to court on ${shortDay(day)}. For now, everybody in it is fine.`} />;
   if (!loaded) return <div className="gv" />;
   if (!c) return <Closed title="No case today." text="Nobody in Rumour County has been accused of anything, which has made people suspicious. Check Tasks for today’s files." action={tasks} />;
-  return <Case key={c.id} day={day} c={c} r={r} host={host} saved={!!readSaveData<GavelSave>(file?.content)?.ruling} fileName={file ? host.displayName(file) : 'Gavel'} inFinished={file?.parent === 'finished'} onSave={() => saveGavel(day, fileId, c.id)} />;
+  return <Case key={c.id} day={day} c={c} r={r} host={host} front={front} saved={!!readSaveData<GavelSave>(file?.content)?.ruling} fileName={file ? host.displayName(file) : 'Gavel'} inFinished={file?.parent === 'finished'} onSave={() => saveGavel(day, fileId, c.id)} />;
 }
 function Closed({ title, text, action: a }: { title: string; text: string; action?: { label: string; run: () => void } }) {
   return <div className="gv"><div className="gv-closed"><h1>{title}</h1><p>{text}</p>{a && <button className="gv-press" onClick={a.run}>{a.label}</button>}</div></div>;
@@ -41,9 +41,9 @@ function Closed({ title, text, action: a }: { title: string; text: string; actio
 /** What's on screen. `film` plays by itself; the rest wait for you. */
 type Ui = 'title' | 'film' | 'folder' | 'talk' | 'strike' | 'end';
 interface Speech { key: string; lines: Line[]; done: () => void }
-interface CaseProps { day: string; c: GavelCase; r: Partial<GavelRecord>; host: GameHost; saved: boolean; fileName: string; inFinished: boolean; onSave: () => void }
+interface CaseProps { day: string; c: GavelCase; r: Partial<GavelRecord>; host: GameHost; front: boolean; saved: boolean; fileName: string; inFinished: boolean; onSave: () => void }
 
-function Case({ day, c, r, host, saved, fileName, inFinished, onSave }: CaseProps) {
+function Case({ day, c, r, host, front, saved, fileName, inFinished, onSave }: CaseProps) {
   const root = useRef<HTMLDivElement>(null), page = useRef<HTMLDivElement>(null), set = useRef<Director | null>(null), run = useRef(0);
   const { shown: ui, show, on } = useScreens<Ui>('title'), [ready, setReady] = useState(false), [talk, setTalk] = useState<Speech | null>(null), [where, setWhere] = useState<{ where: string; when: string } | null>(null), [dark, setDark] = useState(false), [away, setAway] = useState<false | true | number>(false), [open, setOpen] = useState('scene.0'), [draft, setDraft] = useState<Partial<Ruling>>({ charges: [], next: null }), [busy, setBusy] = useState(false), [face, setFace] = useState<string | null>(null);
   const step: Step = r.step ?? 'file', quick = calm(), extra = step === 'acts' ? action(c, r.asked?.[r.acted ?? 0] ?? '') : undefined, leaf: Leaf = step === 'file' ? 'cover' : step === 'info' ? 'info' : step === 'queue' ? 'queue' : step === 'acts' ? 'extra' : 'ruling', timing = ui === 'folder' && (step === 'info' || step === 'queue'), covered = timing && away !== false;
@@ -55,7 +55,7 @@ function Case({ day, c, r, host, saved, fileName, inFinished, onSave }: CaseProp
     return () => { run.current++; set.current = null; d.dispose(); setReady(false); };
   }, [day, show]);
   const build = useCallback(async (world: import('../../world').World) => { const { Stage } = await import('./scene/stage'), s = new Stage(world, { c, base: `${import.meta.env.BASE_URL}gavel/`, calm: calm(), sounds: host.sounds, page: () => page.current, record: () => record(day), day }); await s.load(record(day)); return arrive(s); }, [c, day, host, arrive]);
-  const bare = plain(); useEffect(() => { if (bare) return arrive(new Plain()); }, [bare, arrive]);
+  const bare = plain(); useEffect(() => { if (!bare) return; const e = root.current; e?.style.setProperty('--fit', String(Math.min(e.clientWidth / 1180, e.clientHeight / 730))); return arrive(new Plain()); }, [bare, arrive]);
 
   // ————— two days —————
   /** Carries on from wherever the record says the case is, until it's the player's turn. */
@@ -68,7 +68,7 @@ function Case({ day, c, r, host, saved, fileName, inFinished, onSave }: CaseProp
       if (rec.step === 'file') { await through(() => s.desk()); if (live()) show('folder'); return; }
       if (rec.step === 'info') {
         const n = due(c, rec); if (n === null) { if (cut) { setAway(true); await through(() => s.desk()); } if (live()) show('folder'); return; }
-        if (cut) await through(() => s.desk()); film(); await s.visit(n); if (!live()) return; await say(`visit${n}`, c.interruptions[n].lines); if (!live()) return; film(); await s.leave(n); if (!live()) return; interrupted(day); setOpen(`int.${n}`); opened(day, `int.${n}`); show('folder'); return;
+        if (cut) await through(() => s.desk()); film(); await s.visit(n); if (!live()) return; await say(`visit${n}`, c.interruptions[n].lines); if (!live()) return; film(); await s.leave(n); if (!live()) return; interrupted(day); if (record(day).shut) { closeInfo(day, c); if (record(day).step === 'queue') s.turn(); continue; } show('folder'); return;
       }
       if (rec.step === 'queue') { if (cut) { setAway(true); await through(() => s.desk()); } if (live()) show('folder'); return; }
       if (rec.step === 'acts') {
@@ -97,13 +97,15 @@ function Case({ day, c, r, host, saved, fileName, inFinished, onSave }: CaseProp
   }, [running, day, c]);
   // Looking away stops the clock, and closes the folder until you're back
   useEffect(() => {
-    if (!timing) return; const leave = () => setAway(true), vis = () => { if (document.hidden) leave(); }, out = (e: PointerEvent) => { if (root.current && !root.current.contains(e.target as Node)) leave(); };
+    if (!timing) return; const leave = () => setAway(true); if (!front || document.hidden || !document.hasFocus()) leave(); const vis = () => { if (document.hidden) leave(); }, out = (e: PointerEvent) => { if (root.current && !root.current.contains(e.target as Node)) leave(); };
     document.addEventListener('visibilitychange', vis); window.addEventListener('blur', leave); document.addEventListener('pointerdown', out, true); const el = root.current, io = el && typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((e) => { if (!e[e.length - 1].isIntersecting) leave(); }) : null; if (el) io?.observe(el);
     return () => { document.removeEventListener('visibilitychange', vis); window.removeEventListener('blur', leave); document.removeEventListener('pointerdown', out, true); io?.disconnect(); };
-  }, [timing]);
+  }, [timing, front]);
   useEffect(() => { if (typeof away !== 'number') return; const t = window.setTimeout(() => setAway(away > 1 ? away - 1 : false), 800); return () => window.clearTimeout(t); }, [away]);
   // A screen that goes away takes the keyboard with it. Bring it back, unless the player is busy elsewhere
-  useEffect(() => { const el = root.current, f = document.activeElement; if (el && ui === 'folder' && away === false && (!f || f === document.body || (el.contains(f) && f.closest('[inert]')))) el.focus({ preventScroll: true }); }, [ui, away]);
+  useEffect(() => { const el = root.current, f = document.activeElement; if (el && ui === 'folder' && away === false && (!f || f === document.body || (el.contains(f) && f.closest('[inert]')))) (el.querySelector<HTMLElement>('.gv-index .is-open:not(:disabled)') ?? el).focus({ preventScroll: true }); });
+  // So does going to another window. Coming back brings it to whatever is waiting to be pressed
+  useEffect(() => { const el = root.current; if (front && el && !el.contains(document.activeElement)) (el.querySelector<HTMLElement>('[data-autofocus]') ?? el).focus({ preventScroll: true }); }, [front]);
 
   const secs = Math.max(0, Math.ceil((r.left ?? CLOCK * 1000) / 1000)), clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, live = ui === 'folder' && !covered;
   const folder = <div className="gv-paper" ref={page} aria-hidden={ui !== 'folder'} {...{ inert: ui !== 'folder' || covered ? '' : undefined }}>
@@ -119,13 +121,25 @@ function Case({ day, c, r, host, saved, fileName, inFinished, onSave }: CaseProp
     {ui === 'strike' && <button className="gv-strike" data-autofocus autoFocus onClick={() => void strike()}><span>Bring it down</span></button>}
     {ui === 'end' && <div className="gv-end"><h1>Court is adjourned.</h1><p>{saved ? (inFinished ? <>Your ruling is saved in <b>{fileName}</b>, in Finished. Submit your folder whenever you’re ready.</> : <>Your ruling is saved in <b>{fileName}</b>. Put it in Finished, then submit your folder.</>) : 'Save this Gavel file to finish.'}</p><button className="gv-press" data-autofocus autoFocus disabled={saved} onClick={onSave}>{saved ? 'Saved' : 'Save the ruling'}</button></div>}
     <div className={`gv-dark${dark ? ' is-on' : ''}`} />
-    {covered && <div className="gv-away">{away === true ? <><h1>The folder is closed.</h1><p>So is the clock. {clock} left.</p><button className="gv-press" autoFocus onClick={() => setAway(3)}>Open it</button></> : <span key={String(away)} aria-live="assertive">{away}</span>}</div>}
+    {covered && <div className="gv-away">{away === true ? <><h1>The folder is closed.</h1><p>So is the clock. {clock} left.</p><button className="gv-press" data-autofocus autoFocus onClick={() => setAway(3)}>Open it</button></> : <span key={String(away)} aria-live="assertive">{away}</span>}</div>}
   </>;
   return (
-    <div className={`gv gv-on-${ui}${bare ? ' is-plain' : ''}`} ref={root} tabIndex={-1} onKeyDownCapture={(e) => { e.currentTarget.dataset.keys = ''; }} onPointerDownCapture={(e) => { delete e.currentTarget.dataset.keys; }}>
+    <div className={`gv gv-on-${ui}${bare ? ' is-plain' : ''}`} ref={root} tabIndex={-1} onKeyDownCapture={(e) => { e.currentTarget.dataset.keys = ''; if (e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === 'Tab') around(e); else along(e); }} onPointerDownCapture={(e) => { delete e.currentTarget.dataset.keys; }}>
       {bare ? <>{folder}{over}</> : <WorldView label={LABEL[ui]} facing={255} starts={WAKE} sounds={host.sounds} paused={away === true} build={build}>{folder}{over}</WorldView>}
     </div>
   );
+}
+
+/** Tab goes round and round inside the window. Past the last button it would wander into the windows behind, and then out of the page, which closes the folder. */
+function around(e: KeyboardEvent<HTMLElement>) {
+  const all = [...e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)')].filter((b) => !b.closest('[inert]') && b.offsetParent), i = all.indexOf(document.activeElement as HTMLElement), to = e.shiftKey ? (i <= 0 ? all.length - 1 : i - 1) : (i + 1) % all.length;
+  e.preventDefault(); all[to]?.focus({ preventScroll: true });
+}
+
+/** Arrows, Home and End go up and down a list: the pages in the folder, the requests, the charges, the names. */
+function along(e: KeyboardEvent<HTMLElement>) {
+  const by = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key], f = document.activeElement, list = f?.closest('.gv-index, .is-charges ul, .is-next ul, .gv-choose'); if ((!by && e.key !== 'Home' && e.key !== 'End') || !list) return;
+  const all = [...list.querySelectorAll<HTMLElement>('button:not(:disabled)')], i = all.indexOf(f as HTMLElement); e.preventDefault(); all[e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : Math.min(all.length - 1, Math.max(0, i + by))]?.focus({ preventScroll: true });
 }
 
 /** What you say when you give your ruling. It's on the button, so you say it yourself. */
