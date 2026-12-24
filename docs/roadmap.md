@@ -23,7 +23,7 @@ Items marked *(suggested)* were added while writing this plan and haven't been c
 | Class | Built | Target |
 |---|---|---|
 | Puzzle | Sorts, Chesser, Autocomplete, Pretenses | **4. Done** |
-| Graphical | Crawford | 4 |
+| Graphical | Crawford, Gavel | 4 |
 | 3D | none | 3 or more *(suggested)* |
 
 A day uses 2 of each class, so 3 is the least that gives a real rotation.
@@ -36,7 +36,8 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
    2. ~~The [Fine Voxel Engine](fine-voxel-engine.md)~~: one kit, one look and one set of tools for every Graphical game, so the next ones take far less time (2026-12-22). Crawford runs on it.
    3. ~~The [Character Engine](character-engine.md)~~: describe somebody in plain words and they walk in, dressed, never the same person twice (2026-12-23). Its faces were redesigned the same day ([Faces](character-engine.md#faces); pull request 6). *(Suggested, not confirmed: waiters as a permanent staff, and only Graphical games use it.)*
    4. ~~Crawford gets its people.~~
-   5. **Next:** the second Graphical game, which is the engines' real test: **Gavel**, the owner's idea ([plan](gavel-plan.md), design settled, nothing built yet). Then two more, not picked yet.
+   5. ~~**Gavel**~~ ([reference](gavel-plan.md)): the owner's idea, and the engines' real test. Built 2026-12-24.
+   6. **Next:** two more, not picked yet.
 4. The first 3D game. It also sets up controls, cosmetic customization that carries over between days, and pausing with a 3-2-1.
 5. The rest of both classes.
 6. A polish pass over the older games, once the newest ones have raised the bar *(suggested)*.
@@ -46,8 +47,14 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 - In Chesser and Autocomplete, deleting the file and then using File ▸ Save saves to a new file, but the window doesn't notice, and saving again makes another. Pretenses remembers the file it saved to; do the same.
 - Autocomplete on GlassPanes: the messenger screen runs about 20 pixels past the bottom of its window.
 - Chesser's sample boards are all mate in one and nearly empty. Use richer ones.
-- Crawford's playthrough script isn't in the project. [The recipe](testing-graphical-games.md#playing-the-whole-night-by-script) is; make it a command (say, `npm run play`) *(suggested)*. The next Graphical game will want one too.
+- Crawford's playthrough script isn't in the project. [The recipe](testing-graphical-games.md#playing-the-whole-night-by-script) is. Gavel has one, `npm run play`; teach it Crawford too *(suggested)*.
 - Crawford's graphics memory is over the target by our estimate, people included. Measure it on a real graphics card before trimming anything.
+- **Gavel on a real computer:** nobody has run it on a real graphics card, or listened to its sounds. Check first: the night (traffic, city and lamps at once), the full courtroom, and that the gavel lands with the sound. Then Safari and Firefox.
+- **Gavel's download is 15.5 MB** before compression, right at the aim of 15. Ask before adding a place.
+- **Gavel's people, small things:** a sling hangs empty (no named set gives anyone one), and strangers' clothes look blocky within five metres. Heritage clothes should be looked at by people who wear them before launch.
+- **Gavel's regulars** have habits that give them away, and most were invented while building ([list](writing-a-case.md)). The owner should read them before they become permanent *(suggested)*.
+- **Gavel needs cases.** Three exist (`voss`, `pym`, `jessop`), and a daily game eats one each time it's in the lineup. The automatic writing of them belongs to a later stage.
+- **Gavel's places, small things** *(suggested)*: the office bakes to 3.2 MB and the street to 4.6 MB, over the usual 2.5; dotted edges on sun patches up close; faint steps on car bonnets; and `src/voxel/outlook.ts` may have the dark outlines in fog that were fixed in `vantage.ts`. The old `window()` in `tools/voxel/kit/building.py` lays its panels sideways on east and west walls.
 - Crawford's reception: high up by the ceiling at both side walls (y 4.31, z −10.4), the plaster and the panel beside it share a face, so a thin strip could flicker. Nobody has seen it do so. Move one by half a block the next time that room is baked.
 
 **Done when:**

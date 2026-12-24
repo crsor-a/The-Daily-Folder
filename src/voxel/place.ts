@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { pane, type World } from '../world';
 import { clearMaterial, roomReads } from './clear';
 import { breath, buildFire, FLAME, flicker, stutter, type Fire } from './fx';
-import { grow } from './grown';
+import { grow, growSplit } from './grown';
 import type { Glass, How } from './load';
 import { ROOM_READ } from './material';
 import { Mirror } from './mirror';
@@ -41,6 +41,8 @@ export class Place {
   stale = true;
   /** Air stirred by someone passing: makes the candles lean for a moment. */
   stir = 0;
+  /** Whether it is drawn in pieces, which also asks people in it to go easy on the graphics card. */
+  get split() { return !!this.o.split; }
   /** Fades the whole room: 1 is as it should be. */
   dim = 1;
   /** Takes over the exposure: how bright the camera sees the room's own light. Normally the room's script says, or it follows the light by itself. */
@@ -86,7 +88,7 @@ export class Place {
     clear.forEach(({ name, block: b, geometry }, i) => { const m = new THREE.Mesh(geometry, clearMaterial(world, U, { tint: b.tint, body: b.body, glow: b.warm ? this.warm : undefined })); m.name = name; m.renderOrder = 955 + i; m.userData.weather = { shelter: false }; g.add(m); });
     for (const f of Object.values(room.flames)) (f.material as THREE.MeshBasicMaterial).color.copy(FLAME);
     for (const f of h.fires ?? []) { const x = buildFire(world, V(f.a), V(f.b), f.h); this.fires.push(x); g.add(x.group); }
-    for (const x of h.grown ?? []) { const m = grow(x); g.add(m); this.stops.push(() => m.dispose()); }
+    for (const x of h.grown ?? []) for (const m of o.split ? growSplit(x) : [grow(x)]) { g.add(m); this.stops.push(() => m.dispose()); }
     for (const b of h.beacons ?? []) { const l = world.lamp(V(b.at), b.cd, new THREE.Color(...(b.colour as [number, number, number])), this.how[b.group]?.like !== 'steady', true); l.visible = false; this.lights.push(l); }
     if (p.mirror !== undefined) { this.mirror = new Mirror(world.gl, new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, p.mirror, 0), 0.5, ['weather']); U.uMirrorAt.value.set(0, p.mirror, 0, 1); }
     if (typeof this.exposure === 'number') U.uRoomK.value = this.exposure; for (const n of h.groups) room.lamps[n].level = this.dials[n];
@@ -122,6 +124,11 @@ export class Place {
     r.tick();
     if (this.mirror) { const e = w.camera; e.updateMatrixWorld(); const moved = !this.cam.equals(e.matrixWorld); if (moved || this.stale) { this.mirror.draw(w.scene, e, U.uMirror); U.uMirrorM.value.copy(this.mirror.matrix); this.cam.copy(e.matrixWorld); this.stale = false; } }
   }
+  /** Whether the sun could reach any part of something this big, through any window. Where it can't, nobody needs a shadow. */
+  sunlit(p: THREE.Vector3, r: number): boolean {
+    const w = this.room.head.windows; if (this.kind === 'open' || !w?.length) return true; if (this.world.sunOut < 0.005) return false; const d = ray.copy(this.world.sunward); if (d.y < 0.06) d.setY(0.06).normalize();   // as the light itself is aimed (world.ts)
+    return w.some((x) => { if (x.lean) return true; const n = outward(x), c = d.dot(n); if (c < 0.01) return false; const t = (n.x * (x.at[0] - p.x) + n.z * (x.at[2] - p.z)) / c, wide = r / c; if (t < -wide) return false; const a = (x.turn * Math.PI) / 180, dx = p.x + d.x * t - x.at[0], dz = p.z + d.z * t - x.at[2]; return Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < x.w / 2 + wide && Math.abs(p.y + d.y * t - x.at[1]) < x.h / 2 + wide; });
+  }
   /** Lit windows across the street come on in the evening. */
   private glows() { const l = this.how.lamps ? this.dials.lamps : 1; return 0.02 + 0.98 * this.world.evening * l; }
   /** The daylight coming in: the sky over each window, and some of the sun after it has bounced off the floor. */
@@ -137,7 +144,7 @@ export class Place {
   dirty = false;
   dispose() { this.stops.forEach((f) => f()); this.fires.forEach((f) => f.dispose()); this.lights.forEach((l) => { l.visible = false; }); this.mirror?.dispose(); this.room.dispose(); this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose()); } }); }
 }
-const day = { sky: new THREE.Vector3(), sun: new THREE.Vector3() };
+const day = { sky: new THREE.Vector3(), sun: new THREE.Vector3() }, ray = new THREE.Vector3();
 
 const pics = new Map<string, Promise<THREE.Texture>>();
 export async function loadPlace(world: World, o: PlaceOptions): Promise<Place> {

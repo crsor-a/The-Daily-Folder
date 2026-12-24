@@ -141,16 +141,17 @@ def flank(x, z0, z1, h, mat, at_=1):
     """A blank side wall, seen past the courthouse."""
     a, b = sorted((x, x - at_ * .5)); w = s.vol((a, Y0, z0), (b, h, z1), .05, light=.2); w.fill(mat); return w
 NZ = ZS - 9.0; NL = facade(s, (-41.4, Y0, NZ), 0, w=16.4, storeys=5, storey=3.5, bays=7, wall='brickDark', ground='shop', name='paintedBlack', lit=.42, seed=21, b=.04, window=(1.15, 1.9), depth=1.2, roof=None)
-flank(-33.2, NZ - 14, NZ, 17.9, 'brickDark'); gh = s.vol((-33.2, 6, NZ - 13.6), (-33.16, 16, NZ - .6), .04, light=.2)
+# the side wall runs right to the corner as one skin of brick, 5 cm proud of the shop front's own side: in the same place, the two would shade each other black
+CX = -33.15; sk = s.vol((CX - .5, Y0, NZ - 14), (CX, 17.9, NZ), .05, light=.2); sk.box((CX - .5, Y0, NZ - 14), (CX, 17.9, NZ - 1.2), 'brickDark'); sk.box((CX - .05, Y0, NZ - 1.2), (CX, 17.9, NZ), 'brickDark'); gh = s.vol((CX, 6, NZ - 13.6), (CX + .03, 16, NZ - .4), .03, light=.2)
 def side_words(vol, name, zc, y, b, mat, x):
     m_ = words(name); h_, w_ = m_.shape; z0 = zc + w_ * b / 2; vol.fn((x, y, zc - w_ * b / 2), (x + b, y + h_ * b, z0), lambda X_, Y_, Z_: m_[np.clip(((Y_ - y) / b).astype(int), 0, h_ - 1), np.clip(((z0 - Z_) / b).astype(int), 0, w_ - 1)], mat)
-side_words(gh, 'ghost1', NZ - 7, 12.6, .024, 'ghostPaint', -33.2); side_words(gh, 'ghost2', NZ - 7, 10.6, .042, 'ghostPaint', -33.2)
+side_words(gh, 'ghost1', NZ - 7, 12.4, .021, 'ghostPaint', CX); side_words(gh, 'ghost2', NZ - 7, 10.65, .0367, 'ghostPaint', CX)
 awning(s, NL, -7.9, -2.2, y=2.85, out=1.3, mat='awningBlack')
 # the other side: a bank from 1962, all fins and glass
 BW, BH, BX = 19.0, 23.1, 42.7; bk = s.vol((BX - BW / 2, Y0, NZ - 1.4), (BX + BW / 2, BH, NZ + .5), .05, light=.2); q_ = Face(bk, 'z', NZ, 1); q_.box(BX - BW / 2, BX + BW / 2, Y0, BH, -1.4, -.5, 'enamelBlack'); rb = np.random.default_rng(5)
 FB = 3.3; G0 = 5.2; nf = int((BH - G0 - 1.0) / FB); nb = 12; cw = (BW - .6) / nb
 for i in range(nf):
-    y = G0 + i * FB; q_.box(BX - BW / 2, BX + BW / 2, y, y + .75, -.5, -.05, 'bankStone'); run = rb.random() < .3
+    y = G0 + i * FB; q_.box(BX - BW / 2 + .3, BX + BW / 2, y, y + .75, -.5, -.05, 'bankStone'); run = rb.random() < .3
     for j in range(nb):
         x = BX - BW / 2 + .3 + j * cw; on = rb.random() < (.75 if run else .22); q_.box(x + .08, x + cw - .08, y + .75, y + FB, -.5, -.42, ('litWindowCool' if rb.random() < .6 else 'litWindow') if on else 'courtGlass' if rb.random() < .2 else 'enamelBlack')
         if rb.random() < .3: q_.box(x + .08, x + cw - .08, y + FB - rb.uniform(.4, 1.6), y + FB, -.42, -.38, 'linen')

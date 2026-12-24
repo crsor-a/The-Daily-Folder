@@ -22,7 +22,7 @@ For whoever (or whatever) writes the daily puzzles. Game code never changes from
 
 The spirit is NYT Games plus Google Doodles: a new wallpaper, "Happy last day of finals" on a sticky note, patch notes for something that didn't need patching.
 
-**Lineup goal:** six games, 2 of each class. Nothing enforces this yet, and the only Graphical game so far, Crawford, isn't released yet.
+**Lineup goal:** six games, 2 of each class. Nothing enforces this yet, and Graphical has Crawford and Gavel, which are long, so they should never share a day.
 
 ## The weather
 
@@ -52,7 +52,7 @@ And any amount can be adjusted (the full list is in [environment-engine.md](envi
 | Cold | `sleet` `flurries` `snow` `blizzard` |
 
 - **Leave it out most days.** The date then picks something that suits the season, the same for everyone. Write a line when the day wants a mood.
-- **Day and night aren't set here.** They follow each player's own clock. (Crawford is always half past nine at night. Its weather still comes from this line.)
+- **Day and night aren't set here.** They follow each player's own clock. (Crawford is always half past nine at night, and Gavel keeps a clock of its own. Their weather still comes from this line.)
 - **Mind the season.** Snow in July is a joke you can make once.
 - **A typo fails the day-file test.** If one ever got through, the game would use the season's weather instead of breaking.
 
@@ -225,3 +225,11 @@ Everything in `public/` can be read by anyone, tomorrow's answers included. That
 - **One idea per line, said aloud.** Nobody explains themselves.
 - **Names are modern and moneyed** (Preston, Cosima), not Victorian. Every brand and company is invented.
 - **`look` is what they look like, wear and walk like,** in plain words: `"woman, 40s, tall, black sharp bob, huge emerald fur, tiny dark glasses, glides"`. How to write a good one, and every word it knows: [character-engine.md](character-engine.md#describing-somebody). Leave it out and they're a stranger. Changing one word re-rolls whatever wasn't said, so look at them at `/people.html?day=…` after every edit, and before you ship the day.
+
+## Gavel
+
+A case is written as a plain text file in `cases/`, never by hand in a day file. **[writing-a-case.md](writing-a-case.md)** explains all of it, and one command turns the case into the day file's `gavel` block:
+
+```bash
+npm run case build voss 2027-01-15
+```

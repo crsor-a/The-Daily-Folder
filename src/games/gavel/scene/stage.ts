@@ -28,7 +28,7 @@ export class Stage implements Director {
   async load(r: Partial<GavelRecord>) { await this.s.want('street'); const step = r.step ?? 'file'; void this.later(step); }
   private async later(step: Step) {
     const s = this.s, first: Where[] = step === 'hearing' || step === 'ruling' || step === 'gavel' ? ['court'] : step === 'night' ? ['hall', 'court'] : step === 'done' ? [] : ['office']; const props = s.props(); for (const n of first) await s.want(n); await props; if (this.gone || step === 'done') return;
-    const c = this.o.c, order = [...c.interruptions.map((i) => i.who), 'teddy', ...c.actions.filter((a): a is Interview => a.kind === 'interview').map((a) => a.of)]; if (first[0] === 'office') { s.early(...new Set(order)); const down = c.actions.some((a) => a.kind === 'interview' && interviews.held(c, a.of)); for (const n of (down ? ['glass', 'wing', 'cell'] : ['glass']) as Where[]) { await s.want(n); if (this.gone) return; } } else s.early('mags', 'moreau', ...c.people.filter((p) => !p.dead).map((p) => p.id));
+    const c = this.o.c, order = [...c.interruptions.map((i) => i.who), 'teddy', ...c.actions.filter((a): a is Interview => a.kind === 'interview').map((a) => a.of)]; if (first[0] === 'office') { s.early(...new Set(order)); const down = c.actions.some((a) => a.kind === 'interview' && interviews.held(c, a.of)); if (down) interviews.guards(s, c); for (const n of (down ? ['glass', 'wing', 'cell'] : ['glass']) as Where[]) { await s.want(n); if (this.gone) return; } } else s.early('mags', 'moreau', ...c.people.filter((p) => !p.dead).map((p) => p.id));
     await this.court.ready();
   }
   skip() { this.s.reel.skip(); }

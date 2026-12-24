@@ -58,6 +58,22 @@ describe('directing people', () => {
   });
   it('can be skipped at any moment', async () => { const { who, reel, run } = await stage(2), [a, b] = who; a.put(0, 0, -5, 0); b.hold('papers'); let moved = 0; void a.walk(reel, [[0, 0, 0]], { haste: 1, to: 0.5 }); void b.do(reel, 'hand-over', { moment: () => moved++ }); await run(0.3); reel.skip(); await run(0.2); expect(a.at.length()).toBeLessThan(0.01); expect(Math.abs(a.yaw - 0.5)).toBeLessThan(0.05); expect(moved).toBe(1); expect(b.pose.holds).toBe(null); });
 });
+describe('people left alone', () => {
+  it('are never quite still, talking or listening, and never in step with each other', async () => {
+    const { who, run, bones } = await stage(6); for (const [i, p] of who.entries()) { p.put(i * 3, 0, 0); p.sit(); if (i % 2) p.table(0.75, 0.6); if (i === 5) p.bind(); p.look(new THREE.Vector3(i * 3, 1.2, 2.2)); }
+    await run(3); const parts = ['head', 'handL', 'handR'] as const, was = who.map((p) => parts.map((b) => bones(p).where(b as never))), gone = who.map(() => [0, 0, 0]), breath: number[][] = who.map(() => []);
+    await run(12, () => who.forEach((p, i) => { breath[i].push((bones(p).pup as unknown as { air: number }).air); parts.forEach((b, j) => { const now = bones(p).where(b as never); gone[i][j] += now.distanceTo(was[i][j]); was[i][j].copy(now); }); }));
+    gone.forEach((g, i) => { expect(g[0], `${i}: head`).toBeGreaterThan(0.06); expect(g[1] + g[2], `${i}: hands`).toBeGreaterThan(0.04); expect(g[0], `${i}: but calm`).toBeLessThan(2.5); });
+    for (let i = 1; i < 6; i++) expect(Math.max(...breath[i].map((v, k) => Math.abs(v - breath[0][k]))), `${i} breathes in time with 0`).toBeGreaterThan(0.25);
+    const still = gone.map((g) => g[0]); gone.forEach((g) => g.fill(0)); for (const p of who) p.pose.talk = 1; await run(12, () => who.forEach((p, i) => { const now = bones(p).where('head' as never); gone[i][0] += now.distanceTo(was[i][0]); was[i][0].copy(now); })); expect(gone.reduce((n, g) => n + g[0], 0), 'talking moves the body more than listening').toBeGreaterThan(1.3 * still.reduce((n, g) => n + g, 0));
+  }, 30000);
+  it('rest their hands on a table or in their lap, never in the wood', async () => {
+    const { who, run, bones } = await stage(6); for (const [i, p] of who.entries()) { p.put(0, 0, 0, 0); p.sit(); p.table(0.75, 0.6); p.pose.talk = i % 2; } await run(3); let deep = 0; await run(40, () => { for (const p of who) for (const b of ['handL', 'handR'] as const) { const h = bones(p).where(b as never); if (h.z > 0.6 && h.y < 0.75) deep = Math.max(deep, 0.75 - h.y); } }); expect(deep).toBeLessThan(0.005);
+  }, 30000);
+  it('let go once when one hand-over takes the place of another', async () => {
+    const { who: [p], reel, run } = await stage(1); p.hold('papers'); await run(1); void p.do(reel, 'hand-over'); await run(0.1); let m: THREE.Matrix4 | null = null; void p.do(reel, 'hand-over', { moment: (x) => { m = x; } }); await run(2.5); expect(m, 'the paper was still in the hand').not.toBeNull(); expect(p.pose.holds).toBe(null);
+  });
+});
 describe('feelings', () => {
   it('are fourteen different things to look at', () => { const seen = FEELINGS.map((f) => JSON.stringify(feltAs(f))); expect(new Set(seen).size).toBe(FEELINGS.length); });
   it('arrive, pass, and never stare', async () => {
