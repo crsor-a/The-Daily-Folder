@@ -5,8 +5,8 @@ import { uid } from './format';
 import { HELD_BACK } from '../games/release';
 
 /** Games are real programs on both computers (Sorts.app in Applications, Sorts.exe in C:\\Games). */
-export type GameId = 'sorts' | 'chesser' | 'autocomplete' | 'pretenses' | 'crawford';
-export const GAME_IDS: GameId[] = (['sorts', 'chesser', 'autocomplete', 'pretenses', 'crawford'] as GameId[]).filter((id) => !HELD_BACK.has(id));
+export type GameId = 'sorts' | 'chesser' | 'autocomplete' | 'pretenses' | 'crawford' | 'gavel';
+export const GAME_IDS: GameId[] = (['sorts', 'chesser', 'autocomplete', 'pretenses', 'crawford', 'gavel'] as GameId[]).filter((id) => !HELD_BACK.has(id));
 /** The file type each game owns. Double-clicking one opens the game; text editors see it as binary. */
 export const GAME_FILE_TYPES: Record<GameId, { name: string; ext: string; kind: string }> = {
   sorts: { name: 'Sorts', ext: 'sort', kind: 'Sorts Puzzle' },
@@ -14,6 +14,7 @@ export const GAME_FILE_TYPES: Record<GameId, { name: string; ext: string; kind: 
   autocomplete: { name: 'Autocomplete', ext: 'acmp', kind: 'Autocomplete Chats' },
   pretenses: { name: 'Pretenses', ext: 'prtn', kind: 'Pretenses Opening' },
   crawford: { name: 'Crawford', ext: 'crfd', kind: 'Crawford Reservation' },
+  gavel: { name: 'Gavel', ext: 'gvl', kind: 'Gavel Case File' },
 };
 export function gameForExt(ext: string): GameId | null {
   const e = ext.toLowerCase();
@@ -126,9 +127,9 @@ const APPS: { id: string; name: string; app: AppId }[] = [
   { id: 'app-intext', name: 'InText', app: 'intext' },
   { id: 'app-sysprefs', name: 'System Configuration', app: 'sysprefs' },
 ];
-export const APP_NODE: Record<AppId, string> = { seeker: '', sahara: 'app-sahara', intext: 'app-intext', sysprefs: 'app-sysprefs', sorts: 'app-sorts', chesser: 'app-chesser', autocomplete: 'app-autocomplete', pretenses: 'app-pretenses', crawford: 'app-crawford' };
+export const APP_NODE: Record<AppId, string> = { seeker: '', sahara: 'app-sahara', intext: 'app-intext', sysprefs: 'app-sysprefs', sorts: 'app-sorts', chesser: 'app-chesser', autocomplete: 'app-autocomplete', pretenses: 'app-pretenses', crawford: 'app-crawford', gavel: 'app-gavel' };
 /** Game programs: Fruit X sees “Sorts” in /Applications, GlassPanes sees “Sorts.exe” in C:\\Games. */
-const GAME_PROGRAMS: { id: GameId; name: string; size: number }[] = [{ id: 'sorts', name: 'Sorts', size: 3_840_000 }, { id: 'chesser', name: 'Chesser', size: 5_260_000 }, { id: 'autocomplete', name: 'Autocomplete', size: 4_480_000 }, { id: 'pretenses', name: 'Pretenses', size: 4_120_000 }, { id: 'crawford', name: 'Crawford', size: 38_400_000 }];
+const GAME_PROGRAMS: { id: GameId; name: string; size: number }[] = [{ id: 'sorts', name: 'Sorts', size: 3_840_000 }, { id: 'chesser', name: 'Chesser', size: 5_260_000 }, { id: 'autocomplete', name: 'Autocomplete', size: 4_480_000 }, { id: 'pretenses', name: 'Pretenses', size: 4_120_000 }, { id: 'crawford', name: 'Crawford', size: 38_400_000 }, { id: 'gavel', name: 'Gavel', size: 61_700_000 }];
 export function gameProgramNodes(installed: number): FsNode[] {
   const out: FsNode[] = [
     { id: 'games', name: 'Games', kind: 'folder', parent: 'root', special: 'games', readonly: true, os: 'glasspanes', created: installed, modified: installed },

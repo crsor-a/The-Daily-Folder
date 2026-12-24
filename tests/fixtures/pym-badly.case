@@ -1,0 +1,140 @@
+// The case of Walter Pym (cases/pym.case), written badly on purpose. Every note says what's wrong and what the good one does.
+// To hear it from the checker: npm run case check tests/fixtures/pym-badly.case
+// Notes marked "By eye" are mistakes no checker can see.
+
+# The Continental States v. Walter Pym
+place: Larkmoor
+truth: innocent
+
+## Summary
+// The summary is the game talking, so it must not lean. "Innocent man" ends the case on page one.
+// By eye: "tragically" tells the player how to feel. The good one says the ovens were cold.
+
+On Sunday, 46-year-old Gil Ostrow was tragically killed on Orchard Road. Walter Pym, an innocent man who has driven for Senator Keane for 22 years, has confessed.
+
+## People
+// Nobody said if Imogen Stroud is a woman or a man, so the wardrobe would toss a coin. The wardrobe has never heard of a "power suit".
+// By eye: her job gives her away. The people list is on the first page.
+
+walter, defendant: Walter Pym, 64, driver | man, very short, thin, white side part, black wool suit
+gil, victim, dead: Gil Ostrow, 46, baker
+lena, family: Lena Ostrow, 44, wife | woman, plump, dark brown waves, long bottle green wool coat
+stroud, witness: Imogen Stroud, 41, chief of staff, who had the car on Saturday | very tall, power suit
+keane, witness: Douglas Keane, 63, Senator for Larkmoor | man, tall, heavyset, grey mane, powder blue suit
+farro
+baek
+adeyemi
+nakamura
+mags
+
+## Facts
+// Nobody will remember "01:10". And "seat" is only given away once, so whoever skips that page never had a chance.
+
+seat: The last person to drive the car was much taller than Walter Pym.
+bus: At 01:10 Walter was on the number 9 bus.
+stroud: It was Imogen Stroud who took the car out that night.
+
+## Scene
+
+### Orchard Road
+// Word for word from the hidden part of the file. The player should work this out, not read it.
+
+A straight road with no street lamps. Mr. Ostrow was hit from behind and died. It was Imogen Stroud who took the car out that night.
+
+## Evidence
+
+### car: The Senator's car, by farro [seat]
+// By eye: this explains the clue. The good one says "our man likes to stretch out", and lets the player think.
+
+The seat was pushed right back. This is strange because Mr. Pym is very short, so somebody else must have been driving.
+
+### pockets: What was in his pockets, by adeyemi [bus]
+// A lawyer can't write up evidence. And [bus] is given away in plain sight: the good one says "a yellow penalty ticket, not paid yet".
+
+A bus ticket proving that he was across the city.
+
+## Witness: stroud, asked by farro
+// "Struod" is a typo, and "sarcastic" isn't something a face here can do. The judge wasn't there. And nobody talks like the third line.
+
+FARRO: Where were you?
+STRUOD: With the Senator.
+STROUD: I was with the Senator for the entirety of the evening, as is my custom, and I can assure you that at no point did I leave the premises, nor did I have any occasion to use the vehicle in question.
+JUDGE: Are you sure?
+STROUD (sarcastic): Quite sure.
+
+## Witness: keane, asked by farro [stroud]
+
+FARRO: Was Ms. Stroud with you?
+KEANE: She did not stay. I do not know where she went. I am not her keeper.
+
+## Defendant, asked by farro
+
+FARRO: Did you do it?
+WALTER: Yes, but I am covering for somebody.
+
+## Victim: gil, asked by baek
+// He's dead.
+
+BAEK: What happened?
+GIL: I was hit by a car.
+
+## Report: farro, guilty
+
+He confessed. Case closed.
+
+## Report: baek, unsure
+// Nobody argues that he's innocent, so there's no argument at all.
+
+I am not certain.
+
+## Appeal: adeyemi
+
+He confessed, Your Honour.
+
+## Interruption 0:40: mags
+// Forty seconds left: the last minute belongs to the player. And two lines is an announcement.
+
+MAGS: He wants a cushion.
+JUDGE: Fine.
+
+## Action, revealing: walter
+
+JUDGE: Did you do it?
+WALTER: No.
+
+## Action, revealing: stroud [stroud]
+// By eye: a confession on request. The good one says, "I popped out. I popped back."
+
+JUDGE: Did you do it?
+STROUD: Yes, sir.
+
+## Hearing
+// The defendant speaks last, always. And only one side gets to argue.
+
+### Charges: adeyemi
+ADEYEMI: He is charged with dangerous driving.
+
+### Last word: walter
+WALTER: I did it.
+
+### Argument: adeyemi
+ADEYEMI: He did it, Your Honour.
+
+## Charges
+// He's innocent, so nothing gets a *. Two charges tempt nobody.
+
+12* Causing death by reckless driving: He killed a man.
+4 Leaving the scene: He drove away.
+
+## If not guilty
+// Two right answers is no answer.
+
+right: stroud, keane
+
+## What happened
+
+01:10 | Imogen Stroud hits Gil Ostrow and drives on.
+
+## What the county said
+
+Not guilty.

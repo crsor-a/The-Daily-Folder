@@ -98,14 +98,14 @@ c_ = 1.6 * A; R_ = A + c_ + .09; up = np.arccos(c_ / R_)                        
 for q in (-1, 1): panel('base', (q * (A + .10), 3.4, S + .74), (-q * .45, 0, .9), .12, 4.4, 3000, 2900); [s.lamp('base', 'point', (q * (R_ * np.cos(k_) - c_), AS + R_ * np.sin(k_), S + .68), size=.12, lumens=lm, kelvin_=2900) for k_, lm in ((.12, 620), (.42, 560), (up - .14, 420))]
 s.lamp('base', 'area', (0, 1.2, S + .72), (0, 1, .3), (2.9, .12), 1300, 2900)
 # the county seal: an ear. The county's motto is "We have heard"
-SEAL = (0, 5.7, S + 1.2); s.smooth('gilt', upright(lathe([(.50, 0), (.60, 0), (.60, .035), (.585, .05), (.555, .05), (.54, .035), (.52, .03), (.50, .03)], 72), SEAL, 180)); s.smooth('smoothIron', upright(lathe(fine([(.50, .008), (0, .008)], .05), 72), SEAL, 180))
+SEAL = (0, 5.7, S + 1.2); s.smooth('courtGilt', upright(lathe([(.50, 0), (.60, 0), (.60, .035), (.585, .05), (.555, .05), (.54, .035), (.52, .03), (.50, .03)], 72), SEAL, 180)); s.smooth('smoothIron', upright(lathe(fine([(.50, .008), (0, .008)], .05), 72), SEAL, 180))
 def tube(points, r): p = curve3(points); return pipe([(-x * .43, y * .43, 0) for x, y in p], [w * .43 for w in np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(r)), r)], 10)
 def curve3(P, n=7):
     P = [np.array(p, float) for p in P]; E = [2 * P[0] - P[1], *P, 2 * P[-1] - P[-2]]; o = [P[0]]
     for a, b_, c_, d in zip(E, E[1:], E[2:], E[3:]): o += [.5 * (2 * b_ + (c_ - a) * t + (2 * a - 5 * b_ + 4 * c_ - d) * t * t + (3 * b_ - a - 3 * c_ + d) * t ** 3) for t in np.arange(1, n + 1) / n]
     return o
 ear = [tube([(-.18, .05), (-.36, .16), (-.46, .42), (-.30, .74), (.08, .86), (.44, .70), (.56, .34), (.46, -.02), (.26, -.30), (.14, -.56), (-.04, -.78), (-.28, -.74), (-.32, -.52)], [.05, .075, .09, .10, .105, .105, .10, .09, .09, .12, .14, .11, .04]), tube([(-.10, .50), (.14, .56), (.28, .34), (.22, .06), (.06, -.18), (-.10, -.32)], [.04, .07, .08, .08, .07, .04]), tube([(-.30, -.08), (-.18, -.14), (-.16, -.28), (-.24, -.40)], [.05, .08, .07, .04])]
-s.smooth('gilt', join(ear).move((SEAL[0], SEAL[1], SEAL[2] - .045)))
+s.smooth('courtGilt', join(ear).move((SEAL[0], SEAL[1], SEAL[2] - .045)))
 
 # ————————————————————————————— the bench —————————————————————————————
 DAIS = 1.1; BT = 1.86; d = s.vol((-3.6, 0, -1.4), (3.6, DAIS, S), .02, light=.08); d.box((-3.6, 0, -.5), (3.6, DAIS, S), 'courtDeck')
@@ -129,7 +129,7 @@ def letters(word, h, gap=.32):
     x = 0; o = []
     for c_ in word: wd, m = G[c_]; o.append(join(m).move((x, 0, 0))); x += wd + gap
     return join(o).move((-(x - gap) / 2, 0, 0)).move((0, 0, 0), scale=h)
-s.smooth('gilt', upright(letters('AVDIVIMVS', .22), (0, 1.49, -1.36), 180))
+s.smooth('courtGilt', upright(letters('AVDIVIMVS', .22), (0, 1.49, -1.36), 180))
 # the judge's chair: black oak and oxblood, taller than it needs to be
 v = s.vol((-.42, 0, -.42), (.42, 2.35, .44), B, at=(0, DAIS, .62), light=.04); half = .33; v.box((-.31, .36, -.30), (.31, .46, .26), 'courtRed'); v.box((-.33, .28, -.32), (.33, .36, .28), O); v.fn((-.42, .3, .26), (.42, 2.35, .36), lambda x, y, z: lancet(x, y, .36, 1.62, .3), O); v.fn((-.42, .52, .24), (.42, 2.3, .30), lambda x, y, z: lancet(x, y, .29, 1.62, .52), 'courtRed'); [v.box((q * .34 - .04, 0, z), (q * .34 + .04, .72, z + .07), O) for q in (-1, 1) for z in (-.30, .27)]; [v.box((q * .34 - .045, .70, -.34), (q * .34 + .045, .75, .3), OX) for q in (-1, 1)]
 

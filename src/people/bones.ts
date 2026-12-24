@@ -3,10 +3,15 @@ import { clamp, smooth, type Chain, type P3 } from './sdf';
 
 export const BONES = ['hips', 'belly', 'chest', 'neck', 'head', 'jaw', 'clavL', 'armL', 'foreL', 'handL', 'fingL', 'clavR', 'armR', 'foreR', 'handR', 'fingR', 'thighL', 'shinL', 'footL', 'toesL', 'thighR', 'shinR', 'footR', 'toesR', 'bag'] as const;
 export type Bone = (typeof BONES)[number];
-export const B = Object.fromEntries(BONES.map((b, i) => [b, i])) as Record<Bone, number>;
+/** Bones only somebody who is acting uses: two for each finger, then whatever is held in each hand. */
+export const MORE = [...['L', 'R'].flatMap((s) => [1, 2, 3, 4, 5].flatMap((n) => [`f${n}a${s}`, `f${n}b${s}`])), 'held', 'held2'];
+export const COUNT = BONES.length + MORE.length;
+export const B = Object.fromEntries([...BONES, ...MORE].map((b, i) => [b, i])) as Record<Bone | 'held' | 'held2', number>;
+/** The first of the two bones of a finger: 0 is the index, 4 the thumb. */
+export const fingerBone = (left: boolean, n: number) => BONES.length + (left ? 0 : 10) + n * 2;
 export const PARENT: Record<Bone, Bone | null> = { hips: null, belly: 'hips', chest: 'belly', neck: 'chest', head: 'neck', jaw: 'head', clavL: 'chest', armL: 'clavL', foreL: 'armL', handL: 'foreL', fingL: 'handL', clavR: 'chest', armR: 'clavR', foreR: 'armR', handR: 'foreR', fingR: 'handR', thighL: 'hips', shinL: 'thighL', footL: 'shinL', toesL: 'footL', thighR: 'hips', shinR: 'thighR', footR: 'shinR', toesR: 'footR', bag: null };
 /** Joints in metres, standing with the arms a little out: the pose everyone is sculpted in. */
-export interface Bones { at: Record<Bone, P3>; /** Where the fingertips, the crown and the toes end. */ tip: { handL: P3; handR: P3; crown: P3; toeL: P3; toeR: P3 }; mouth: P3; height: number; /** How far apart the ankles are when they simply stand. They are sculpted with the legs further apart, so wide trousers never fuse. */ ankle: number }
+export interface Bones { at: Record<Bone, P3>; /** Where the fingertips, the crown and the toes end. */ tip: { handL: P3; handR: P3; crown: P3; toeL: P3; toeR: P3 }; mouth: P3; height: number; /** The joints of the hands that act. */ fingers?: { L: [P3, P3, P3][]; R: [P3, P3, P3][] }; /** How far apart the ankles are when they simply stand. They are sculpted with the legs further apart, so wide trousers never fuse. */ ankle: number }
 
 /** Up to four bones and how strongly each holds this point, adding up to 255. */
 export function weigh(b: Bones, p: P3, chain: Chain): { bone: number[]; hold: number[] } {
@@ -15,7 +20,10 @@ export function weigh(b: Bones, p: P3, chain: Chain): { bone: number[]; hold: nu
   const along = (a: P3, c: P3) => { const d = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], l = Math.hypot(...d); return ((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / l; };
   const arm = (s: 'L' | 'R') => { const a = along(A[`arm${s}`], A[`fore${s}`]), e = along(A[`fore${s}`], A[`hand${s}`]), h = along(A[`hand${s}`], b.tip[`hand${s}`]), up = smooth(-0.05, 0.05, a), f = smooth(-0.04, 0.04, e), n = smooth(-0.022, 0.018, h); torso((1 - up) * 0.55); put(`clav${s}`, (1 - up) * 0.45); put(`arm${s}`, up * (1 - f)); put(`fore${s}`, f * (1 - n)); put(`hand${s}`, n); };
   const leg = (s: 'L' | 'R') => { const T = A[`thigh${s}`], up = smooth(T[1] + 0.09, T[1] - 0.065, y), k = smooth(A[`shin${s}`][1] + 0.05, A[`shin${s}`][1] - 0.05, y), a = smooth(A[`foot${s}`][1] + 0.05, A[`foot${s}`][1] - 0.005, y); put('hips', 1 - up); put(`thigh${s}`, up * (1 - k)); put(`shin${s}`, up * k * (1 - a)); put(`foot${s}`, up * k * a); };
-  if (chain === 'bag') put('bag', 1);
+  if (/^(palm|f\d)[LR]$/.test(chain)) {
+    const s = chain.endsWith('L') ? 'L' : 'R', n = smooth(-0.022, 0.012, along(A[`hand${s}`], b.tip[`hand${s}`])), k = chain[0] === 'f' ? Number(chain[1]) - 1 : -1, J = k < 0 ? null : b.fingers![s][k], T = k === 4 ? 0.016 : 0.009, up = J ? smooth(-T, T, along(J[0], J[1])) : 0, g = J ? smooth(-0.007, 0.007, along(J[1], J[2])) : 0;
+    put(`fore${s}`, 1 - n); put(`hand${s}`, n * (1 - up)); if (J) { const at = fingerBone(s === 'L', k); w.set(at, n * up * (1 - g)); w.set(at + 1, n * up * g); }
+  } else if (chain === 'bag') put('bag', 1);
   else if (chain === 'torso' || chain === 'skirt') {
     const T = A.thighL, down = chain === 'skirt' ? smooth(T[1] + 0.09, T[1] - 0.09, y) : smooth(T[1] + 0.06, T[1] - 0.09, y) * 0.9; torso(1 - down);
     if (down > 0) { const s = smooth(-0.075, 0.075, x), k = smooth(A.shinL[1] + 0.09, A.shinL[1] - 0.09, y) * 0.85; put('thighL', down * s * (1 - k)); put('shinL', down * s * k); put('thighR', down * (1 - s) * (1 - k)); put('shinR', down * (1 - s) * k); }
