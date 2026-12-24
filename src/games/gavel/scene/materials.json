@@ -57,7 +57,8 @@
   "officeLeather": {"c": ["#1a2822", "#16221d", "#1e2e27"], "kind": "leather", "r": 0.42, "v": 0.015, "grime": 0.05},
   "bottleStone": {"c": ["#1a2a25", "#131f1b", "#21342d"], "j": "#78887a", "kind": "stone", "u": [1.6, 9], "r": 0.12, "v": 0.015, "grime": 0.08, "k": 0.7},
   "bottleVelvet": {"c": ["#1c3129", "#182a23", "#203830"], "kind": "boucle", "r": 0.72, "v": 0.02, "grime": 0.08, "relief": 0.2},
-  "paleStone": {"c": ["#8f887c", "#878074"], "kind": "plaster", "r": 0.8, "v": 0.012, "grime": 0.1},
-  "paleFloor": {"c": ["#827b70", "#7b746a", "#888176", "#7e776c"], "j": "#5a554c", "kind": "brick", "u": [1.25, 1.25], "r": 0.22, "v": 0.012, "grime": 0.12, "k": 0},
-  "paleTable": {"c": ["#a19a8e", "#999286"], "kind": "plaster", "r": 0.26, "v": 0.01, "grime": 0.08}
+  "paleStone": {"c": ["#8c8882", "#84807a"], "kind": "plaster", "r": 0.8, "v": 0.012, "grime": 0.1},
+  "paleFloor": {"c": ["#7e7a74", "#77736d", "#84807a", "#7a7670"], "j": "#5a554c", "kind": "brick", "u": [1.25, 1.25], "r": 0.22, "v": 0.012, "grime": 0.12, "k": 0},
+  "paleTable": {"c": ["#9f9b95", "#97938d"], "kind": "plaster", "r": 0.26, "v": 0.01, "grime": 0.08},
+  "oxblood": {"c": ["#33171a", "#2b1316", "#3b1c1f"], "kind": "leather", "r": 0.46, "v": 0.02, "grime": 0.12}
 }
