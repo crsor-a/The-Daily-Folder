@@ -77,6 +77,7 @@ npm run build       # production build
 npm run dev         # then, in another terminal:
 npm run visual      # screenshots of both OSes vs tests/visual/baseline
 npm run voxel       # only after touching src/voxel, tools/voxel or a Graphical game's places
+npm run loud        # only after touching Gavel's sounds or the weather's
 ```
 
 - `npm run visual:update` rewrites **every** baseline. Afterwards, restore the ones you didn't mean to change with `git checkout -- <files>` so the diff only holds intended changes.

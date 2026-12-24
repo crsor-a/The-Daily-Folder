@@ -100,6 +100,20 @@ ln -s "$PWD/node_modules" ../old-look/node_modules && (cd ../old-look && npx vit
 
 Remove it afterwards with `git worktree remove --force ../old-look`.
 
+## Checking the sound without ears
+
+`npm run loud` renders every sound in Gavel, its rooms and the weather around them, and prints how loud each is. `npm run loud -- gavel rain` does only some. It takes under a minute and fails if anything clips or rivals the gavel.
+
+| Kind | About how loud a blow is, in LUFS |
+|---|---|
+| The gavel | −13, and nothing else within 2 of it |
+| Barging in, a cell gate, great doors, thunder overhead | −15 to −19 |
+| Speech blips | −26: 14 above the courtroom, and just above a downpour on the roof |
+| Doors, pages, chairs, footsteps, a camera | −23 to −39 |
+| A room doing nothing | −30 (the hall) to −53 (a cell) |
+
+10 higher sounds about twice as loud. **It can't tell you whether a sound is any good.** Another game needs its own list at the top of `scripts/loud.mjs`.
+
 ## Traps
 
 - **Don't edit `src/` while a script is playing.** The page reloads and the run is lost. Editing `docs/` is fine.
