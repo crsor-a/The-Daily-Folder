@@ -13,7 +13,7 @@ export const hourAt = (left: number) => 9 + 3 * (1 - Math.min(1, Math.max(0, lef
 const down = (s: FilmSet) => s.lay(...FOLDER);
 
 /** In your chair, the folder open and readable. */
-export async function desk(s: FilmSet, hour: number) { if (s.where === 'office' && s.atPage) return; const cut = s.where !== 'office' || !s.atPage; if (cut) await s.cutTo('office', 0, hour, () => { down(s); void s.read(0); }); }
+export async function desk(s: FilmSet, hour: number) { if (s.where === 'office' && s.atPage) return; const cut = s.where !== 'office' || !s.atPage; if (cut) await s.cutTo('office', 0, hour, () => { down(s); void s.read(0); }); guards(s, s.o.c); }
 
 /** Into your chair for the first time. You look at the light, the fire, and the door, and then there's nothing else left to look at. */
 export async function settle(s: FilmSet, hour: number) {
