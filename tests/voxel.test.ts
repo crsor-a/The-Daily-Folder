@@ -45,7 +45,8 @@ describe('games in the showroom', () => {
   const games = fs.readdirSync(path.join(ROOT, 'src/games'), { withFileTypes: true }).filter((d) => d.isDirectory() && fs.existsSync(path.join(ROOT, 'src/games', d.name, 'scene/show.ts'))).map((d) => d.name);
   it.each(games)('%s lists every place it has baked', (g) => {
     const text = ['show.ts', 'scene.ts'].map((f) => path.join(ROOT, 'src/games', g, 'scene', f)).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n'), said = [...(/(?:ROOMS|PLACES) = \[([^\]]*)\]/.exec(text)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
-    expect(said.sort()).toEqual(fs.readdirSync(path.join(ROOT, 'public', g)).filter((f) => f.endsWith('.bin') && read(path.join(ROOT, 'public', g, f)).kind !== 'prop').map((f) => f.slice(0, -4)).sort());   // a loose thing, like Gavel's cars, isn't somewhere to stand
+const baked = fs.readdirSync(path.join(ROOT, 'public', g)).filter((f) => f.endsWith('.bin')), places = baked.filter((f) => read(path.join(ROOT, 'public', g, f)).kind !== 'prop').map((f) => f.slice(0, -4));
+    expect(baked.map((f) => f.slice(0, -4)), 'listed but never baked').toEqual(expect.arrayContaining(said)); expect(said, 'baked but not listed').toEqual(expect.arrayContaining(places));   // loose things may be listed too, or not: Gavel's cars are only ever seen on the road
   });
 });
 
