@@ -108,7 +108,7 @@ export class Place {
   }
   leave() { this.group.visible = false; this.lights.forEach((l) => { l.visible = false; }); }
   /** Photographs the room so shiny things have something to reflect. Call once it is on screen and lit, and again after a big change of light. Outdoors, shiny things reflect the sky and this does nothing. */
-  shine(size = 256) { if (this.kind === 'open') return; this.room.capture(this.world.scene, this.eye, this.box, this.sides, size); this.stale = true; this.shone = this.k; }
+  shine(size = 256, times = 2) { if (this.kind === 'open') return; this.room.capture(this.world.scene, this.eye, this.box, this.sides, size, times); this.stale = true; this.shone = this.k; }
   private shone = 0;
 
   tick(t: number, dt = 1 / 60) {
