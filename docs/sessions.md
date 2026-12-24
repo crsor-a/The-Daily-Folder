@@ -6,7 +6,7 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ## 2026-12-24: Gavel built
 
-**Done:** the second Graphical game, start to finish: the street, the dash, the office, the case file, interruptions, the Glass Room, the holding wing and cell, evidence, the night, the Great Hall, Courtroom One, the ruling, the gavel, and home. It has two cases, a page of its own (`/gavel.html`), an icon and a window in both computers, scoring, and a language for writing days ([writing-a-case.md](writing-a-case.md)). How it works is in [gavel-plan.md](gavel-plan.md#the-code).
+**Done:** the second Graphical game, start to finish: the street, the dash, the office, the case file, interruptions, the Glass Room, the holding wing and cell, evidence, the night, the Great Hall, Courtroom One, the ruling, the gavel, and home. It has three cases, a page of its own (`/gavel.html`), an icon and a window in both computers, scoring, and a language for writing days ([writing-a-case.md](writing-a-case.md)). How it works is in [gavel-plan.md](gavel-plan.md#the-code).
 
 **The engines gained:** places drawn in pieces with hidden faces left out, sun shadows that are kept instead of redrawn, crowds of 45 as single drawings, people who hold things, sit, embrace and attend to each other, traffic, and a sky that can run a whole night in seconds.
 
@@ -16,7 +16,7 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 **Watch out:**
 - The street takes about 23 minutes to bake. Do every change to it in one go.
-- After changing a place, a person or a scene, run [`npm run play`](testing-graphical-games.md#gavel-plays-itself) on **both** cases. Several faults only showed in one of them.
+- After changing a place, a person or a scene, run [`npm run play`](testing-graphical-games.md#gavel-plays-itself) on more than one case. Several faults only showed in one of them.
 - Conversations are staged by `scene/company.ts`. The holding wing's two officers belong to the scene, not to the case.
 - `docs/gavel-court-log.md` and `docs/gavel-pictures/` are the builders' own notes. Nothing depends on them.
 

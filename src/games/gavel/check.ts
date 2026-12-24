@@ -64,6 +64,18 @@ export function rulings(c: GavelCase): { ids: string[]; years: number }[] {
   for (const h of c.charges) all = all.flatMap((r) => (h.group && r.groups.includes(h.group) ? [r] : [r, { ids: [...r.ids, h.id], years: r.years + yearsOf(h), groups: h.group ? [...r.groups, h.group] : r.groups }]));
   return all.slice(1).map(({ ids, years }) => ({ ids, years }));
 }
+/** The smallest change to the sentences after which only the right charges come to the right total: one charge, or failing that two. */
+function sentences(c: GavelCase): string {
+  const sets = rulings(c).map((r) => new Set(r.ids)), just = new Set(justice(c).map((h) => h.id)), able = c.charges.flatMap((h) => (h.years === 'life' ? [] : [{ id: h.id, years: h.years }])), steps = [1, -1, 2, -2, 3, -3, 4, -4];
+  const tried = (...to: [string, number][]): string | null => {
+    const at = new Map(to), years = (h: GavelCase['charges'][number]) => at.get(h.id) ?? yearsOf(h), sum = (ids: Set<string>) => c.charges.reduce((n, h) => n + (ids.has(h.id) ? years(h) : 0), 0), want = sum(just); if (to.some(([, n]) => n < 1)) return null;
+    if (c.charges.some((h, i) => h.group && c.charges[i - 1]?.group === h.group && years(h) >= years(c.charges[i - 1])) || sets.some((x) => sum(x) === want && !(x.size === just.size && [...x].every((i) => just.has(i))))) return null;
+    return ` This would do it: ${to.map(([id, n]) => `${c.charges.find((h) => h.id === id)!.name} ${n}`).join(' and ')}.`;
+  };
+  for (const d of steps) for (const h of able) { const s = tried([h.id, h.years + d]); if (s) return s; }
+  for (const d of steps) for (const e of steps) for (const [i, h] of able.entries()) for (const k of able.slice(i + 1)) { const s = tried([h.id, h.years + d], [k.id, k.years + e]); if (s) return s; }
+  return '';
+}
 export const justice = (c: GavelCase) => c.charges.filter((h) => h.just);
 export const total = (hs: { years: number | 'life' }[]) => hs.reduce((t, h) => t + (h.years === 'life' ? LIFE : h.years), 0);
 /** Points for the sentence, out of 50, on a guilty day: docs/gavel-plan.md ▸ Scoring. */
@@ -173,7 +185,7 @@ export function faults(p: unknown): Fault[] {
   if (c.truth === 'guilty') {
     if (!just.length) bad('charges', 'Nobody can score 100: no charge is marked as right. Put a * after the years on every charge the county would convict on, as in “9* Manslaughter”.');
     const clash = just.find((h) => h.group && just.some((x) => x !== h && x.group === h.group)); if (clash) bad(`charges.${c.charges.indexOf(clash)}`, `Nobody can score 100: ${and(just.filter((h) => h.group === clash.group).map((h) => h.name))} are both marked as right, but only one can be ticked. Take a * off.`);
-    else if (just.length) { const mine = new Set(just.map((h) => h.id)), same = rulings(c).filter((r) => r.years === right && !(r.ids.length === mine.size && r.ids.every((x) => mine.has(x)))); for (const r of same.slice(0, 2)) bad('charges', `${and(r.ids.map((x) => c.charges.find((h) => h.id === x)!.name))} also ${r.ids.length === 1 ? 'comes' : 'come'} to ${right} years, the same as the right answer (${and(just.map((h) => h.name))}). Change a sentence so nobody gets there by accident.`); }
+    else if (just.length) { const mine = new Set(just.map((h) => h.id)), same = rulings(c).filter((r) => r.years === right && !(r.ids.length === mine.size && r.ids.every((x) => mine.has(x)))); const fix = same.length ? sentences(c) : ''; for (const r of same.slice(0, 2)) bad('charges', `${and(r.ids.map((x) => c.charges.find((h) => h.id === x)!.name))} also ${r.ids.length === 1 ? 'comes' : 'come'} to ${right} years, the same as the right answer (${and(just.map((h) => h.name))}). Change a sentence so nobody gets there by accident.${fix}`); }
   }
   const sent = c.referrals.map((r) => r.who), best = c.referrals.filter((r) => r.worth === 'right'); if (best.length !== 1) bad('referrals', best.length ? `There are ${best.length} right answers to “who next?”. Keep one as right, and make the others fair.` : 'Say who should be looked at next if the defendant is cleared: “right: pell”, or “right: nobody”. Every case needs it, because any player might say not guilty.');
   if (!sent.includes('nobody')) bad('referrals', '“Nobody” has to be one of the choices.'); if (new Set(sent).size < LIMITS.referrals) bad('referrals', `There are only ${new Set(sent).size} choices for who’s next. There have to be at least ${LIMITS.referrals}, counting nobody.`); if (new Set(sent).size < sent.length) bad('referrals', 'Somebody is in the list of referrals twice.');
