@@ -88,10 +88,10 @@ export class Person<W extends { id: string }> {
   private async over(reel: Reel, by: number) { const a = this.at.clone(), mine = ++this.going, x = Math.sin(this.yaw) * by, z = Math.cos(this.yaw) * by; await reel.move(0.95, (k) => { if (mine === this.going) this.at.set(a.x + x * k, a.y, a.z + z * k); }); }
   /** Shows a feeling until told otherwise. The face and shoulders take a moment to get there. */
   feel(what: Feeling, much = 1) { this.pose.feel = { what, much }; }
-  /** Does something once, and settles when it's over. Skipping the scene ends it. seconds: instead of its own natural length. moment: called once, exactly when it happens (the palm lands, the paper is let go), with where whatever they hold is then. Handing something over empties the hand. */
+  /** Does something once, and settles when it's over. Skipping the scene ends it. seconds: instead of its own natural length. moment: called once, exactly when it happens (the palm lands, the paper is let go), with where whatever they hold is then. Handing something over empties the hand, unless a later hand-over has taken its place. */
   async do(reel: Reel, what: Gesture, o: { seconds?: number; hand?: 'left' | 'right'; moment?: (held: THREE.Matrix4 | null) => void } = {}) {
     const mine: NonNullable<Pose['act']> = { what, k: 0, hand: o.hand }; let told = false; this.pose.act = mine; const at = momentOf(what);
-    await reel.move(o.seconds ?? naturally(what), (k) => { mine.k = k; if (!told && k >= at) { told = true; const m = this.pose.holds ? this.body?.heldAt?.() ?? null : null; if (what === 'hand-over') this.pose.holds = null; o.moment?.(m); } }, (x) => x); if (this.pose.act === mine) this.pose.act = null;
+    await reel.move(o.seconds ?? naturally(what), (k) => { mine.k = k; if (!told && k >= at) { told = true; const m = this.pose.holds ? this.body?.heldAt?.() ?? null : null; const newer = this.pose.act; if (what === 'hand-over' && (newer === mine || newer?.what !== 'hand-over')) this.pose.holds = null; o.moment?.(m); } }, (x) => x); if (this.pose.act === mine) this.pose.act = null;
   }
   /** Starts something that goes on, or stops it with null. mate: whoever is being comforted, embraced or whispered to. */
   keep(what: Doing | null, mate?: Somebody | null) { this.pose.doing = what; if (mate !== undefined || !what) this.with = what ? mate ?? null : this.with; }

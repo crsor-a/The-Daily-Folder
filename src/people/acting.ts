@@ -144,10 +144,20 @@ class Swing { readonly l = new Limb(); private v = new Float64Array(20); private
   fade(dt: number, k = 5) { this.l.w *= Math.exp(-dt * k); }
 }
 
+// ————— sitting —————
+/** Where hands lie while somebody sits at a table: main hand, other hand. null is their lap. Everyone has favourites, and goes from one to another. */
+const LIE = (x: number, y: number, z: number, palm: P3, f: HandShape, dir: P3 = [-0.35, 0, 1]): Reach => ({ s: 'table', at: [x, y, z], palm, dir, pole: [1, -0.1, -0.5], f });
+const SITS: [Reach | null, Reach | null][] = [
+  [LIE(0.045, 0.05, 0.375, [-0.35, -0.94, 0], 'easy', [-0.75, 0, 0.8]), LIE(0.06, 0.026, 0.365, [-0.3, -0.95, 0], 'easy', [-0.7, 0, 0.85])],   // one hand over the other
+  [LIE(0.2, 0.024, 0.365, [-0.3, -0.95, 0], 'easy'), LIE(0.15, 0.024, 0.355, [-0.35, -0.94, 0], 'easy', [-0.6, 0, 0.9])], [LIE(0.12, 0.026, 0.37, [-0.5, -0.85, 0], 'soft'), null], [null, null], [null, LIE(0.13, 0.024, 0.36, [-0.3, -0.95, 0], 'easy', [-0.6, 0, 0.9])],
+];
+/** What a seated body drifts between, and how far each part goes. */
+const LOLL: [Channel, number][] = [['list', 0.055], ['twist', 0.07], ['bend', 0.06], ['curve', 0.05], ['shift', 0.014], ['tilt', 0.05], ['up', 0.02]];
+
 // ————— everything at once —————
 export interface Now {
   feel?: { what: Feeling; much: number }; act?: { what: Gesture; k: number; hand?: 'left' | 'right' } | null; doing?: Doing | null; holds?: Thing | null; bound?: boolean; talk: number;
-  /** 0 to 1 */ sit: number; walk: number; /** Something already in their right hand, from their outfit. */ laden: boolean; /** They can't let go of it: a cane, a briefcase. */ tied: boolean; /** Where whoever they're with is, seen from here: x to the left. */ mate?: { x: number; z: number } | null; /** Whether there's a table before them. */ table: boolean;
+  /** 0 to 1 */ sit: number; walk: number; /** Something already in their right hand, from their outfit. */ laden: boolean; /** They can't let go of it: a cane, a briefcase. */ tied: boolean; /** Where whoever they're with is, seen from here: x to the left. */ mate?: { x: number; z: number } | null; /** Whether there's a table before them. */ table: boolean; /** Looking at somebody or something, and not the one talking. */ hears?: boolean;
 }
 const NOBODY = { x: 0.5, z: 0.1 };
 /** One person's acting. Ask it once a frame; it answers with a stance and what each hand should do, in order: later ones win. */
@@ -155,6 +165,7 @@ export class Acting {
   readonly now = still(); /** Left hand, then right. */ readonly arms: [Limb[], Limb[]] = [[], []]; rest: { from: Rest; to: Rest; k: number } = { from: 'own', to: 'own', k: 1 }; /** How alive their hands are, 0 to 1: for the speech in their head and shoulders. */ stroke = 0; /** Which side holds things: 1 left, −1 right. */ side: 1 | -1 = -1;
   private t: number; private felt = still(); private jolt = 0; private feel: Feeling = 'calm'; private much = 0; private old: { what: Gesture; k: number; left: boolean; f: number } | null = null; private last: { what: Gesture; k: number; left: boolean } | null = null;
   private doing: { what: Doing; w: number; t: number; on: boolean }[] = []; private carry: Swing[] = [new Swing(), new Swing()]; private says: Swing[] = [new Swing(), new Swing()]; private say = 0; private sayTill = 0; private quiet = true; private bind = 0; private own = [0, 0]; private bonds = [new Swing(), new Swing()]; private pool: Limb[] = Array.from({ length: 24 }, () => new Limb()); private used = 0;
+  private lies = [new Swing(), new Swing()]; private lie = 0; private moves = 0; private till = 0; private loll = LOLL.map(() => ({ x: 0, v: 0, to: 0 })); private voice = 0; private nodAt = 0; private nods = 0;
   constructor(private seed: number, private nature: { swing: number; nerves: number; proud: number; hands: string }) { this.t = this.r(9) * 40; if (nature.hands === 'folded') this.rest = { from: 'folded', to: 'folded', k: 1 }; this.say = Math.floor(this.r(5) * SAYS.length); }
   /** This person's own number for something, 0 to 1. */
   r(n: number) { return speck(this.seed % 100003, n, 77); }
@@ -176,6 +187,7 @@ export class Acting {
     { const w = resting('wring') * idle * (1 - n.sit), rub = Math.sin(T * 2.3) * 0.02 + 0.015 * noise(T * 1.1, 4, 1); if (w > 0.003) { this.give(false, this.limb().set({ at: [0.07, -0.66 + rub, 0.34], palm: [-0.7, 0.15, -0.7], pole: [1, -0.4, -0.4], f: 'grip' }, w)); this.give(true, this.limb().set({ at: [0.05, -0.7 - rub * 0.6, 0.4], palm: [-0.6, 0.25, -0.75], pole: [1, -0.4, -0.4], f: 'cup' }, w)); } }
     { const w = resting('hug') * idle; if (w > 0.003) { this.give(false, this.limb().set({ at: [-0.3, -0.44, 0.24], palm: [-0.3, 0, -1], pole: [1, -0.8, 0], f: 'cup' }, w)); this.give(true, this.limb().set(this.r(13) > 0.5 ? { at: [-0.28, -0.52, 0.3], palm: [-0.3, 0, -1], pole: [1, -0.8, 0], f: 'cup' } : { at: [0.32, -0.94, 0.12], palm: [-0.9, 0, -0.3], pole: [0.6, 0, -1], f: 'easy' }, w * (n.sit > 0.5 && this.r(13) <= 0.5 ? 0 : 1))); } }
 
+    this.live(n, dt);
     // Speaking hands
     const mood = mix(1, F.talk, this.much), life = clamp((0.3 + 0.35 * this.r(12) + 0.22 * Math.min(1.6, this.nature.swing) + 0.15 * this.nature.nerves) * mood, 0, 1.5); this.speak(n, dt, life, state);
 
@@ -195,6 +207,19 @@ export class Acting {
 
     // Handcuffs: whatever one hand wants, both do
     this.bind = clamp(this.bind + (n.bound ? dt : -dt) / 0.3); if (this.bind > 0) this.cuffed(n, dt, state); return this;
+  }
+
+  /** Nobody is ever quite still. Sitting, they shift from one hip to the other, lean in and back, and put their hands somewhere else; talking moves the whole back; listening is small nods. */
+  private live(n: Now, dt: number) {
+    const T = this.t, S = this.now, sit = n.sit, nerves = this.nature.nerves, any = (k: number) => this.r(200 + this.moves * 11 + k);
+    if (sit < 0.01) this.till = 0; else if (T > this.till) {
+      const first = !this.till; this.moves++; this.till = T + (3 + 5 * any(0)) / (0.75 + 0.6 * nerves); this.loll.forEach((l, i) => (l.to = (any(i + 1) * 2 - 1) * LOLL[i][1]));
+      if (first || any(9) < 0.45) { const best = SITS.map((_, i) => 1.1 * this.r(80 + i) + speck(this.moves, i, this.seed % 983) - (!first && i === this.lie ? 9 : 0)); this.lie = best.indexOf(Math.max(...best)); }
+    }
+    this.loll.forEach((l, i) => { for (let left = dt; left > 1e-6; left -= 0.02) { const h = Math.min(0.02, left); l.v += (14 * ((sit > 0.5 ? l.to : 0) - l.x) - 6.4 * l.v) * h; l.x += l.v * h; } S[LOLL[i][0]] += l.x * sit; }); S.list += 0.012 * noise(T * 0.31, 5, 0) * sit; S.bend += 0.014 * noise(T * 0.27, 6, 0) * sit; S.breath += 0.55 * sit;
+    const free = sit * (1 - (this.rest.to === 'hug' ? smooth(0, 1, this.rest.k) : 0)), way = SITS[this.lie], lefty = this.r(8) > 0.72; [0, 1].forEach((i) => { const q = n.table && !n.bound && !n.laden ? way[i === (lefty ? 0 : 1) ? 0 : 1] : null, L = this.lies[i]; if (q && free > 0.5) { const s = i ? -1 : 1, d = 0.016 * noise(T * 0.23, 8, 0) * s, on = 4 * L.l.w * (1 - L.l.w); L.to({ ...q, at: [q.at[0] + d, q.at[1] + 0.05 * on, q.at[2] + 0.02 * noise(T * 0.19, 9, i)] }, 1, dt, 6, 0.9); } else L.fade(dt, 4); if (L.l.w > 0.003) this.give(i === 0, L.l); });
+    this.voice += (n.talk - this.voice) * (1 - Math.exp(-dt * 3.5)); const v = this.voice * (0.7 + 0.4 * Math.min(1.5, this.nature.swing)) * (1 - 0.35 * n.walk); if (v > 0.002) { S.bend += v * (0.03 + 0.085 * noise(T * 0.8, 11, 1)); S.twist += v * 0.15 * noise(T * 0.7, 12, 1); S.list += v * 0.075 * noise(T * 0.62, 13, 1); S.head += v * 0.13 * noise(T * 1.6, 14, 1); S.turn += v * 0.13 * noise(T * 1.1, 15, 1); S.up += v * 0.03 * noise(T * 0.9, 16, 1); }
+    if (T > this.nodAt) { this.nods = this.nodAt && n.hears && n.talk < 0.1 && n.walk < 0.1 ? 1 : 0; this.nodAt = T + 2.2 + 5.5 * speck(Math.floor(T * 3), 21, this.seed % 971); } if (this.nods > 0) { const u = 1 - this.nods; S.head += 0.13 * (0.6 + 0.7 * this.r(72)) * Math.sin(Math.PI * u) ** 2 * (1 + 0.4 * Math.sin(u * 12)); this.nods = Math.max(0, this.nods - dt / 0.75); }
   }
 
   private gesture(what: Gesture, k: number, left: boolean, w: number, n: Now) {
@@ -228,8 +253,8 @@ export class Acting {
   private cuffed(n: Now, dt: number, state: State) {
     // The latest wish of either hand becomes the wish of both, wrist by wrist; otherwise they lie in front
     let lead: Limb | null = null; for (const i of [0, 1]) for (const l of this.arms[i].slice(this.own[i])) if (l.w > 0.05 && l.s !== 'other' && l.s !== 'aim' && (!lead || l.w >= lead.w)) lead = l; const mine: Reach = state === 'sit' ? (n.table ? { s: 'table', at: [0.068, 0.032, 0.4], palm: [-0.45, -0.9, 0], dir: [0, -0.08, 1], pole: [1, 0, -0.5], f: 'easy' } : { at: [0.125, -0.74, 0.54], palm: [-0.8, -0.6, 0], dir: [0, -0.25, 1], pole: [1, -0.4, -0.6], f: 'easy' }) : { at: [0.125, -0.84, 0.32], palm: [-0.95, 0, -0.35], dir: [0.02, -1, 0.35], pole: [1, -0.25, -0.5], f: 'easy' };
-    const talk = n.talk > 0.25 ? 0.05 * noise(this.t * 1.4, 3, this.r(1) * 9) : 0; if (talk) { mine.at = [mine.at[0], mine.at[1] + Math.abs(talk) * 1.4, mine.at[2] + talk * 0.4]; mine.f = 'soft'; }
-    [0, 1].forEach((i) => { const s = this.bonds[i]; s.to(mine, 1, dt, 9, 0.8); const l = this.limb().copy(s.l); l.w = this.bind; this.arms[i].length = 0; this.arms[i].push(l); if (lead) { const q = this.limb().copy(lead); q.v[0] = lead.s === 'chest' ? 0.12 : 0.06; q.v[3] = Math.min(-0.4, q.v[3]); this.arms[i].push(q); } });
+    const T = this.t, talk = this.voice, up = smooth(-0.15, 0.5, noise(T * 0.75, 3, this.r(1) * 9)) * talk, d = 0.02 * noise(T * 0.24, 8, 0) + 0.035 * talk * noise(T * 0.8, 9, 0); mine.at = [mine.at[0], mine.at[1] + 0.085 * up + 0.012 * talk * Math.abs(noise(T * 2.6, 4, 0)), mine.at[2] + 0.02 * noise(T * 0.2, 5, 0) + 0.03 * up]; if (talk > 0.3) mine.f = 'soft';
+    [0, 1].forEach((i) => { const s = this.bonds[i]; s.to({ ...mine, at: [mine.at[0] + (i ? -d : d), mine.at[1], mine.at[2]] }, 1, dt, 9, 0.8); const l = this.limb().copy(s.l); l.w = this.bind; this.arms[i].length = 0; this.arms[i].push(l); if (lead) { const q = this.limb().copy(lead); q.v[0] = lead.s === 'chest' ? 0.12 : 0.06; q.v[3] = Math.min(-0.4, q.v[3]); this.arms[i].push(q); } });
   }
 }
 export { AHEAD, IN, UP };
