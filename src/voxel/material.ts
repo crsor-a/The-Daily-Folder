@@ -131,6 +131,9 @@ const RELIEF = /* glsl */`#include <normal_fragment_maps>
 `;
 const GLOW = /* glsl */`
   totalEmissiveRadiance = vxTint.a > 0. ? vxTint.rgb * vxTint.a * VX_GLOW * (.82 + .36 * vxC.g) : vec3(0.);
+  #ifdef VX_WEATHER
+    totalEmissiveRadiance *= uLampTone;
+  #endif
   #ifndef VX_WEATHER
   if (uShow > .5 && uShow < 3.5) { totalEmissiveRadiance = uShow < 1.5 ? vxC.rgb : uShow < 2.5 ? vxBaked * .5 : vec3(vxC.a); diffuseColor.rgb = vec3(0.); roughnessFactor = 1.; metalnessFactor = 0.; }
   #endif
