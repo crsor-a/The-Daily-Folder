@@ -55,7 +55,7 @@ function Case({ day, c, r, host, front, saved, fileName, inFinished, onSave }: C
     return () => { run.current++; set.current = null; d.dispose(); setReady(false); };
   }, [day, show]);
   const build = useCallback(async (world: import('../../world').World) => { const { Stage } = await import('./scene/stage'), s = new Stage(world, { c, base: `${import.meta.env.BASE_URL}gavel/`, calm: calm(), sounds: host.sounds, page: () => page.current, record: () => record(day), day }); await s.load(record(day)); return arrive(s); }, [c, day, host, arrive]);
-  const bare = plain(); useEffect(() => { if (bare) return arrive(new Plain()); }, [bare, arrive]);
+  const bare = plain(); useEffect(() => { if (!bare) return; const e = root.current; e?.style.setProperty('--fit', String(Math.min(e.clientWidth / 1180, e.clientHeight / 730))); return arrive(new Plain()); }, [bare, arrive]);
 
   // ————— two days —————
   /** Carries on from wherever the record says the case is, until it's the player's turn. */
@@ -68,7 +68,7 @@ function Case({ day, c, r, host, front, saved, fileName, inFinished, onSave }: C
       if (rec.step === 'file') { await through(() => s.desk()); if (live()) show('folder'); return; }
       if (rec.step === 'info') {
         const n = due(c, rec); if (n === null) { if (cut) { setAway(true); await through(() => s.desk()); } if (live()) show('folder'); return; }
-        if (cut) await through(() => s.desk()); film(); await s.visit(n); if (!live()) return; await say(`visit${n}`, c.interruptions[n].lines); if (!live()) return; film(); await s.leave(n); if (!live()) return; interrupted(day); setOpen(`int.${n}`); opened(day, `int.${n}`); show('folder'); return;
+        if (cut) await through(() => s.desk()); film(); await s.visit(n); if (!live()) return; await say(`visit${n}`, c.interruptions[n].lines); if (!live()) return; film(); await s.leave(n); if (!live()) return; interrupted(day); if (record(day).shut) { closeInfo(day, c); if (record(day).step === 'queue') s.turn(); continue; } show('folder'); return;
       }
       if (rec.step === 'queue') { if (cut) { setAway(true); await through(() => s.desk()); } if (live()) show('folder'); return; }
       if (rec.step === 'acts') {
@@ -103,7 +103,7 @@ function Case({ day, c, r, host, front, saved, fileName, inFinished, onSave }: C
   }, [timing, front]);
   useEffect(() => { if (typeof away !== 'number') return; const t = window.setTimeout(() => setAway(away > 1 ? away - 1 : false), 800); return () => window.clearTimeout(t); }, [away]);
   // A screen that goes away takes the keyboard with it. Bring it back, unless the player is busy elsewhere
-  useEffect(() => { const el = root.current, f = document.activeElement; if (el && ui === 'folder' && away === false && (!f || f === document.body || (el.contains(f) && f.closest('[inert]')))) el.focus({ preventScroll: true }); }, [ui, away, step]);
+  useEffect(() => { const el = root.current, f = document.activeElement; if (el && ui === 'folder' && away === false && (!f || f === document.body || (el.contains(f) && f.closest('[inert]')))) (el.querySelector<HTMLElement>('.gv-index .is-open:not(:disabled)') ?? el).focus({ preventScroll: true }); });
   // So does going to another window. Coming back brings it to whatever is waiting to be pressed
   useEffect(() => { const el = root.current; if (front && el && !el.contains(document.activeElement)) (el.querySelector<HTMLElement>('[data-autofocus]') ?? el).focus({ preventScroll: true }); }, [front]);
 
@@ -124,7 +124,7 @@ function Case({ day, c, r, host, front, saved, fileName, inFinished, onSave }: C
     {covered && <div className="gv-away">{away === true ? <><h1>The folder is closed.</h1><p>So is the clock. {clock} left.</p><button className="gv-press" data-autofocus autoFocus onClick={() => setAway(3)}>Open it</button></> : <span key={String(away)} aria-live="assertive">{away}</span>}</div>}
   </>;
   return (
-    <div className={`gv gv-on-${ui}${bare ? ' is-plain' : ''}`} ref={root} tabIndex={-1} onKeyDownCapture={(e) => { e.currentTarget.dataset.keys = ''; if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) around(e); }} onPointerDownCapture={(e) => { delete e.currentTarget.dataset.keys; }}>
+    <div className={`gv gv-on-${ui}${bare ? ' is-plain' : ''}`} ref={root} tabIndex={-1} onKeyDownCapture={(e) => { e.currentTarget.dataset.keys = ''; if (e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === 'Tab') around(e); else along(e); }} onPointerDownCapture={(e) => { delete e.currentTarget.dataset.keys; }}>
       {bare ? <>{folder}{over}</> : <WorldView label={LABEL[ui]} facing={255} starts={WAKE} sounds={host.sounds} paused={away === true} build={build}>{folder}{over}</WorldView>}
     </div>
   );
@@ -134,6 +134,12 @@ function Case({ day, c, r, host, front, saved, fileName, inFinished, onSave }: C
 function around(e: KeyboardEvent<HTMLElement>) {
   const all = [...e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)')].filter((b) => !b.closest('[inert]') && b.offsetParent), i = all.indexOf(document.activeElement as HTMLElement), to = e.shiftKey ? (i <= 0 ? all.length - 1 : i - 1) : (i + 1) % all.length;
   e.preventDefault(); all[to]?.focus({ preventScroll: true });
+}
+
+/** Arrows, Home and End go up and down a list: the pages in the folder, the requests, the charges, the names. */
+function along(e: KeyboardEvent<HTMLElement>) {
+  const by = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key], f = document.activeElement, list = f?.closest('.gv-index, .is-charges ul, .is-next ul, .gv-choose'); if ((!by && e.key !== 'Home' && e.key !== 'End') || !list) return;
+  const all = [...list.querySelectorAll<HTMLElement>('button:not(:disabled)')], i = all.indexOf(f as HTMLElement); e.preventDefault(); all[e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : Math.min(all.length - 1, Math.max(0, i + by))]?.focus({ preventScroll: true });
 }
 
 /** What you say when you give your ruling. It's on the button, so you say it yourself. */
