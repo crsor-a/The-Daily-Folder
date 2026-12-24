@@ -54,8 +54,15 @@ export const gather = (s: FilmSet, guest: Walker, others: (Walker | null | undef
 export const company = (s: FilmSet) => running.get(s);
 
 const lit = new WeakSet<FilmSet>();
-/** The corridor's light comes in as far as the door is open, in the office and the Glass Room. Whoever swings it, however fast, and skipping included. */
+/** How bright the corridor looks in the picture. The Glass Room's stands next to a wall of daylight, so it needs more. */
+const GLOW = { office: 0.1, glass: 0.22 };
+/** The corridor's light comes in as far as the door is open, in the office and the Glass Room, whoever swings it and however fast.
+ *  The camera is set for daylight, where an honest corridor lamp comes out black, so the lamp is turned up by as much as the picture is turned down. */
 export function corridor(s: FilmSet) {
-  if (lit.has(s)) return; lit.add(s); let was = -1, at: Where | null = null;
-  s.every(() => { const d = s.where === 'office' || s.where === 'glass' ? s.here?.parts.door : null; if (!d) { at = null; return; } const k = Math.min(1, Math.abs(Math.sin(Math.min(Math.PI / 2, Math.abs(d.rotation.y)))) * 1.02); if (at === s.where && Math.abs(k - was) < 1e-4) return; was = k; at = s.where; s.here!.level({ door: k }); s.here!.stale = true; });
+  if (lit.has(s)) return; lit.add(s); let was = -1;
+  s.every(() => {
+    const p = s.where === 'office' || s.where === 'glass' ? s.here : null, d = p?.parts.door; if (!p || !d) { was = -1; return; }
+    const open = Math.sin(Math.min(Math.PI / 2, Math.abs(d.rotation.y))), k = p.room.U.uRoomK.value / Math.max(p.dim, 0.01), level = open < 0.001 ? 0 : open * Math.min(400, Math.max(1, GLOW[s.where as 'office' | 'glass'] / Math.max(k, 1e-6)));
+    if (Math.abs(level - was) <= was * 0.01) return; was = level; p.level({ door: level }); p.stale = true;
+  });
 }
