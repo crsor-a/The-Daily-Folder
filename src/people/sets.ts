@@ -74,7 +74,7 @@ export const COURTLY: Record<SetName, Look[]> = {
     { name: 'ribbon shirt', w: [0, 0.4], ages: [30, 85], say: '[burgundy|navy|black|teal] [turquoise|yellow|white] ribbon shirt(, bolo tie)' },
     // Hurt, and here anyway
     { name: 'neck brace', w: [0.35, 0.4], ages: [26, 75], say: `neck brace, [grey|navy|{bold}] [cardigan|jumper], [grey|navy] trousers, [black|brown] loafers` },
-    { name: 'arm in a sling', w: [0.35, 0.45], ages: [21, 80], say: `sling, hand on lapel, [navy|grey|{bold}|check cream] shirt, [${JEANS}|grey trousers], [${EASY}|brown shoes]` },
+    { name: 'arm in plaster', w: [0.35, 0.45], ages: [21, 80], say: `white arm cast, [navy|grey|{bold}] [cardigan, white t shirt|polo shirt], [${JEANS}|grey trousers], [${EASY}|brown shoes]` },
   ],
   press: [
     { name: 'photo vest, two days in it', w: [2, 5], ages: [24, 68], say: `[khaki|olive|black|sand] press vest, [grey|navy|white|check cream] [t shirt|shirt with rolled sleeves|long sleeved tee], [cargo trousers|${JEANS}|black cargo trousers], [brown boots|black trainers|tan work boots], [camera|long lens|camera](, press pass)` },
