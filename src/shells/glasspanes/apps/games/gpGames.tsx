@@ -7,7 +7,10 @@ import { GP_VERSION } from '../../../../core/version';
 import { registerGpWindow } from '../../windows/gpRegistry';
 import { registerGpProgram, gpInfo, gpOpenNode } from '../../system/gpActions';
 import { gpOpen, gpClose } from '../../windows/gpWindows';
+import { useGpMenu } from '../../windows/GpWindow';
+import { useGpUI } from '../../gpUI';
 import { useGP } from '../../gpSettings';
+import { useUI } from '../../../../ui/ui';
 import { gpName } from '../../gpNames';
 import { fileDialog } from '../../dialogs/fileDialog';
 import { allGames } from '../../../../games/registry';
@@ -68,9 +71,10 @@ function GameWindow({ win }: { win: Win }) {
   const g = allGames().find((x) => x.id === win.props.game)!;
   const View = viewFor(g);
   const host = useMemo(() => hostFor(win), [win.id]);
+  const key = useWM((s) => s.keyWin === win.id && !win.minimized && !s.hidden.includes(g.id)), menu = useGpMenu((s) => !!s.open), over = useGpUI((s) => s.startOpen || !!s.switcher || s.modals.length > 0 || !!s.fade), said = useUI((s) => !!s.contextMenu || s.alerts.length > 0);
   return (
     <div className="gp-game-host" style={{ width: '100%', height: '100%', position: 'relative' }}>
-      <Suspense fallback={null}><View ticket={{ game: g.id, day: win.props.day }} host={host} winId={win.id} fileId={win.docId} /></Suspense>
+      <Suspense fallback={null}><View ticket={{ game: g.id, day: win.props.day }} host={host} winId={win.id} fileId={win.docId} front={key && !menu && !over && !said} /></Suspense>
     </div>
   );
 }
