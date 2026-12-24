@@ -76,6 +76,7 @@ const WORLDPOS = /* glsl */`
 const FRAG_HEAD = NOISE + SKY_READ + AMBIENT + AIR + /* glsl */`
 varying vec3 vWxP;
 uniform sampler2D uShelter, uCloudShadow, uAO;
+uniform vec3 uEnvTint;           // how the sky's colour has moved on since its reflection was drawn: only while time runs fast
 uniform vec4 uShelterAt;      // centre x, centre z, half-width, top
 uniform float uShelterDeep, uTime, uWet, uPuddles, uSettled, uFrost, uRain, uAOon, uCloudy, uIce, uGate, uSunIn;
 uniform vec3 uCloudShadowAt;
@@ -99,6 +100,11 @@ float wxSkySeen(vec3 p, vec3 n) { // how much sky the things standing around it 
   for (int i = 0; i < WX_TAPS; i++) { float r = .35 + 2.6 * (float(i) + .5) / float(WX_TAPS); a += 2.4; s += sat((wxTop(p.xz + n.xz * .3 + vec2(cos(a), sin(a)) * r) - p.y - .12) / (r * 1.1)); }
   return 1. - .78 * s / float(WX_TAPS);
 }
+#ifdef WX_KNOWN
+float wxBehind(vec3 p, vec3 r) {  // whether a wet street mirrors a building or the sky: walks the roofs along the way the light came
+  float t = .7, s = 0.; for (int i = 0; i < 11; i++) { vec3 q = p + r * t; s = max(s, smoothstep(-.02 * t, .05 + .05 * t, wxTop(q.xz) - q.y)); t *= 1.55; } return s;
+}
+#endif
 float wxSun(vec3 p) {
   vec2 q = (p.xz * .001 - uCloudShadowAt.xy) / uCloudShadowAt.z; float e = smoothstep(1., .8, max(abs(q.x), abs(q.y)));
   #ifdef WX_FAR
@@ -174,6 +180,9 @@ wxSee = mix(1., wxSee, .3);
     float wet = uWet * mix(.12, 1., open) * mix(.75, 1., sat(up + .5));
     float level = textureLod(uMap, vWxP.xz * .031, 0.).a * .74 + textureLod(uMap, vWxP.xz * .11 + .4, 0.).r * .26;
     float flatness = smoothstep(.965, .995, up) * open * WX_PUDDLES;
+    #ifdef WX_KNOWN
+    flatness *= smoothstep(.95, .925, roughnessFactor);   // grass and earth drink it
+    #endif
     float edge = 1. - uPuddles * .92; float damp = smoothstep(edge - .22, edge, level) * flatness; wxPool = smoothstep(edge, edge + .045, level) * flatness * step(.01, uPuddles);
     float soak = max(wet, damp * step(.01, uPuddles)) * por;
     diffuseColor.rgb *= mix(vec3(1.), vec3(.5) + .32 * diffuseColor.rgb, soak);
@@ -227,6 +236,9 @@ const AFTER_LIGHT = /* glsl */`
   #ifndef WX_WATER
   float so = saturate(pow(nv + ao, exp2(-16. * material.roughness - 1.)) - 1. + ao);
   reflectedLight.indirectSpecular *= mix(so, 1., wxPool);
+  #if defined( WX_KNOWN ) && !defined( WX_DRY )
+  float wash = max(wxPool, uWet) * smoothstep(.8, .95, wxG.y); if (wash > .02) { vec3 r = reflect(-wxV, wxN); r.y = abs(r.y) + .001; reflectedLight.indirectSpecular *= 1. - .8 * wash * wxBehind(vWxP + wxG * .05, normalize(r)); }
+  #endif
   #ifdef WX_LEAF
   reflectedLight.indirectSpecular *= .35;
   #endif
@@ -271,7 +283,7 @@ export function weatherize(mat: THREE.Material, mesh: THREE.Mesh, U: Uniforms, s
     Object.assign(s.uniforms, U);
     s.vertexShader = vertex(s.vertexShader, d);
     s.fragmentShader = d + s.fragmentShader
-      .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/vec4 envMapColor = textureLod\( envMap, envMapRotation \* worldNormal, ENVMAP_MAX_LOD \);\s*return PI \* envMapColor\.rgb \* envMapIntensity;/, 'return shIrradiance(worldNormal);'))
+      .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/vec4 envMapColor = textureLod\( envMap, envMapRotation \* worldNormal, ENVMAP_MAX_LOD \);\s*return PI \* envMapColor\.rgb \* envMapIntensity;/, 'return shIrradiance(worldNormal);').replaceAll('return envMapColor.rgb * envMapIntensity;', 'return envMapColor.rgb * envMapIntensity * uEnvTint;'))
       .replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n')
       .replace('#include <envmap_common_pars_fragment>', `${FRAG_HEAD}\n#include <envmap_common_pars_fragment>`)
       .replace('#include <clearcoat_normal_fragment_begin>', `${SURFACE}\n#include <clearcoat_normal_fragment_begin>`)

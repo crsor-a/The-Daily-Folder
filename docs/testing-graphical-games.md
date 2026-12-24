@@ -28,7 +28,7 @@ The ordinary checks (types, unit tests, build, screenshots) are in [CLAUDE.md](.
 | `/voxel.html` | Every material, prop and place | [The showroom](fine-voxel-engine.md#the-showroom) |
 | `/weather.html` | Sky and weather | [The test page](environment-engine.md#the-test-page) |
 
-Only `/crawford.html` is part of the released site.
+Only `/crawford.html` and `/gavel.html` are part of the released site.
 
 ## Taking a picture inside the game
 
@@ -80,6 +80,16 @@ The screen the game is on is a class on `.cf`: `cf-is-film`, `cf-is-desk`, `cf-i
 
 Allow several minutes. There's no saved copy of this script in the project yet; making it a command is in the [roadmap](roadmap.md#stage-1-games).
 
+### Gavel plays itself
+
+```bash
+npm run play -- voss guilty
+```
+
+It clicks what a player would, from Start the Day to "Court is adjourned", and leaves a picture every four seconds of film in `play-shots/`. Name a step to start there (`npm run play -- pym innocent night`). The other options are at the top of `scripts/play.mjs`. A whole game takes about 15 minutes on a slow computer, because the reading clock is the real one. It fails if anything goes wrong on the page or in the console.
+
+**What it can't tell you:** whether a picture is any good. Look at them.
+
 ## Judging a change to how something looks
 
 1. **Compare old and new side by side,** same person, same camera, same light. Memory flatters whatever is newest.
@@ -99,6 +109,20 @@ ln -s "$PWD/node_modules" ../old-look/node_modules && (cd ../old-look && npx vit
 ```
 
 Remove it afterwards with `git worktree remove --force ../old-look`.
+
+## Checking the sound without ears
+
+`npm run loud` renders every sound in Gavel, its rooms and the weather around them, and prints how loud each is. `npm run loud -- gavel rain` does only some. It takes under a minute and fails if anything clips or rivals the gavel.
+
+| Kind | About how loud a blow is, in LUFS |
+|---|---|
+| The gavel | −13, and nothing else within 2 of it |
+| Barging in, a cell gate, great doors, thunder overhead | −15 to −19 |
+| Speech blips | −26: 14 above the courtroom, and just above a downpour on the roof |
+| Doors, pages, chairs, footsteps, a camera | −23 to −39 |
+| A room doing nothing | −30 (the hall) to −53 (a cell) |
+
+10 higher sounds about twice as loud. **It can't tell you whether a sound is any good.** Another game needs its own list at the top of `scripts/loud.mjs`.
 
 ## Traps
 

@@ -84,8 +84,9 @@ def flowers(s, at, n=9, h=.3, seed=5, petals='smoothRed', stem='smoothFern'):
     s.smooth(stem, join(S)); s.smooth(petals, join(P)); s.smooth('soil', join(C))
 
 # ——— out of doors ———
-def tree(s, at, h=6.5, spread=2.1, seed=1, leaves='leaves', bark='barkRough', trunk=.16, b=.05, part='', bare=False):
-    """A street or garden tree: a real trunk that forks, under a loose crown with sky showing through. leaves: 'leaves', 'autumnLeaves'. bare: winter."""
+def tree(s, at, h=6.5, spread=2.1, seed=1, leaves='leaves', bark='barkRough', trunk=.16, b=.05, part='', bare=False, tb=.025):
+    """A street or garden tree: a real trunk that forks, under a loose crown with sky showing through. leaves: 'leaves', 'autumnLeaves'. bare: winter.
+    b, tb: the crown's blocks and the trunk's. A tree nobody gets near wants tb=.05: it saves some 8,000 triangles."""
     rng = np.random.default_rng(seed); at = np.array(at, float); limbs = []; tips = []
     def limb(p, d, l, r, lv):
         n = 6; q = p
@@ -95,7 +96,7 @@ def tree(s, at, h=6.5, spread=2.1, seed=1, leaves='leaves', bark='barkRough', tr
             for i in range(k): a = a0 + i * 6.28 / k + rng.uniform(-.3, .3); o = d * .75 + np.array((np.cos(a), .25, np.sin(a))) * rng.uniform(.55, .85); limb(q, o / np.linalg.norm(o), l * rng.uniform(.52, .72), r * .52, lv + 1)
         else: tips.append(q)
     limb(np.zeros(3), np.array((rng.uniform(-.04, .04), 1, rng.uniform(-.04, .04))), h * .36, trunk, 0); fine_ = [(a, e, r, q) for a, e, r, q in limbs if r < .045]; big = [k for k in limbs if k[2] >= .045]; P = np.concatenate([np.array([a, e]) for a, e, _, _ in big]); m = .3
-    v = s.vol((P[:, 0].min() - m, 0, P[:, 2].min() - m), (P[:, 0].max() + m, P[:, 1].max() + m, P[:, 2].max() + m), .025, at=tuple(at), light=.08, soft=.06, part=part)
+    v = s.vol((P[:, 0].min() - m, 0, P[:, 2].min() - m), (P[:, 0].max() + m, P[:, 1].max() + m, P[:, 2].max() + m), tb, at=tuple(at), light=.08, soft=.06, part=part)
     for a, e, r, q in big: d = e - a; l2 = d @ d; lo, hi = np.minimum(a, e) - r - .03, np.maximum(a, e) + r + .03; v.fn(lo, hi, lambda x, y, z: (lambda t: (x - a[0] - d[0] * t) ** 2 + (y - a[1] - d[1] * t) ** 2 + (z - a[2] - d[2] * t) ** 2 < (r + (q - r) * t) ** 2)(np.clip(((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / l2, 0, 1)), bark)
     v.fn((-trunk * 2.2, 0, -trunk * 2.2), (trunk * 2.2, .35, trunk * 2.2), lambda x, y, z: np.hypot(x, z) < trunk * (1 + 1.0 * np.exp(-y * 9) * (.6 + .4 * np.cos(np.arctan2(z, x) * 5))), bark)
     if fine_: s.smooth('smoothBark', join([rod(tuple(a + at), tuple(e + at), r, q, seg=6) for a, e, r, q in fine_]), part=part)
@@ -105,7 +106,9 @@ def tree(s, at, h=6.5, spread=2.1, seed=1, leaves='leaves', bark='barkRough', tr
         d = np.full(np.broadcast(x, y, z).shape, 9.)
         for t, r in R: d = np.minimum(d, np.sqrt((x - t[0]) ** 2 + ((y - t[1]) * 1.25) ** 2 + (z - t[2]) ** 2) / r)
         n = w(x * 3.1, y * 3.1, z * 3.1) * .6 + w(x * 7.7 + 3, y * 7.7, z * 7.7) * .4; return (d + (n - .5) * 1.5 < .93) & (n < .66)
-    cr.fn(lo, hi, crown, leaves); return v
+    cr.fn(lo, hi, crown, leaves); from scipy.ndimage import label   # noise cuts bits of the crown loose: only leaves some branch reaches may stay
+    lab, _ = label(cr.a > 0); reach = np.concatenate([np.linspace(a, e, 8) for a, e, _, _ in limbs]) - .008; near = np.unique(np.concatenate([reach + np.array(o) * b for o in np.ndindex(3, 3, 3)]) - b, axis=0); i = np.floor(near / b).astype(int) - cr.lo; i = i[((i >= 0) & (i < cr.n)).all(1)]
+    held = np.unique(lab[i[:, 2], i[:, 1], i[:, 0]]); cr.a[~np.isin(lab, held[held > 0])] = 0; return v
 def pine(s, at, h=7, r=1.5, seed=1, needles='pineNeedles', bark='barkRough', b=.05, part=''):
     """A conifer in ragged tiers."""
     rng = np.random.default_rng(seed); w = noise3(seed); t = s.vol((-.2, 0, -.2), (.2, h * .5, .2), .025, at=at, light=.08, soft=.05, part=part); t.cyl((0, 0), .14, 0, h * .5, bark, .08); v = s.vol((-r - .1, h * .12, -r - .1), (r + .1, h, r + .1), b, at=tuple(np.array(at, float) + .008), light=.15, soft=.2, part=part); n = int(h / .5)

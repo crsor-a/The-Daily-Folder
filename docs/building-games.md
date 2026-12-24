@@ -20,7 +20,7 @@ src/shells/fruitx/apps/games/gameApps.tsx       hosts every game as a Fruit X ap
 src/shells/glasspanes/apps/games/gpGames.tsx    hosts every game as a GlassPanes program
 ```
 
-What a game may touch: the shared file system, its own state record, the day's puzzle data, and the `GameHost` it is handed (`fileBrowser`, `trashName`, `displayName`, `reveal`, `openFolder`, `putBack`, `sounds`, `close`). It never asks which OS is running. If it needs something else from the OS, extend `GameHost` and implement it in **both** hosts.
+What a game may touch: the shared file system, its own state record, the day's puzzle data, and the `GameHost` it is handed (`fileBrowser`, `trashName`, `displayName`, `reveal`, `openFolder`, `putBack`, `sounds`, `close`). It never asks which OS is running. If it needs something else from the OS, extend `GameHost` and implement it in **both** hosts. A game with a clock also uses the `front` prop: false whenever its window isn't the front one, or a menu, message or search is open over it. Clicks and `blur` alone miss every keyboard way of leaving (Alt+Tab, the Start menu, Spotlight, the Open dialog).
 
 ## Adding a game, step by step
 
@@ -66,13 +66,13 @@ Every Graphical game is drawn in very small blocks under realistic light: **[gra
 python tools/voxel/new.py mygame kitchen
 ```
 
-That writes the room, its cameras, its scenes and the React part that shows them. Crawford is the full-size example. Don't write a second engine.
+That writes the room, its cameras, its scenes and the React part that shows them. Crawford is the full-size example of one place, and [Gavel](gavel-plan.md#the-code) of many. Don't write a second engine.
 
 **Showing something unfinished:** add the game to `src/games/release.ts`. It then works while developing and in tests, and stays out of the released site.
 
 **Looking at it and playing it by script:** [testing-graphical-games.md](testing-graphical-games.md).
 
-**A game on its own page:** `/crawford.html` runs Crawford without either computer, with its own saved state. `?again` starts over. While developing, `?at=seat&guest=4` jumps into the night.
+**A game on its own page:** `/crawford.html` runs Crawford without either computer, with its own saved state. `?again` starts over. While developing, `?at=seat&guest=4` jumps into the night. `/gavel.html` does the same for Gavel ([its options](gavel-plan.md#the-code)).
 
 ## Using the shared world
 

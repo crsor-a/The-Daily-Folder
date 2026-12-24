@@ -13,11 +13,11 @@ vec3 roofs(vec3 eye, vec3 d, float dist, float seed, float blur, out float hit) 
   wall = mix(wall, vec3(.42, .40, .36), max(trim, smoothstep(px, -px, abs(y - top + .25) - .22)) * .8); wall = mix(wall, vec3(.8, .84, .9), uSettled * smoothstep(.45 + px, .1, tall - y));
   vec3 n = normalize(vec3(-d.x, .04, -d.z)); float turn = (h3 - .5) * 1.2; n.xz = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * n.xz; vec3 light = shIrradiance(n) * .62 * smoothstep(-9., 9., y) + uKeyE * uKeyVis * max(dot(n, uKeyDir), 0.) * smoothstep(-2., 7., y - (1. - clamp(uKeyDir.y * 1.6, 0., 1.)) * 9.); vec3 k = wall * light * .3183;
   vec3 r = reflect(d, n), glass = skyLight(vec3(r.x, abs(r.y) + .12, r.z)) * .16 + k * .06; float w = h12(c + i * 17.3 + seed), on = step(w, .42) * uTownLit; vec3 warm = mix(vec3(1.0, .62, .28), vec3(.95, .85, .66), h11(w * 91.)) * (.35 + .9 * h11(w * 57.)) * (.75 + .25 * smoothstep(.5, -.6, f.y));
-  k = mix(k, glass + warm * on * .5, inside); k += vec3(1., .62, .3) * uTownLit * .05 * exp(-max(y, 0.) * .3) * wall * 6.; return throughAir(k, eye, eye + d / max(flat_, .02) * dist);
+  k = mix(k, glass + warm * on * uLampTone * .5, inside); k += vec3(1., .62, .3) * uLampTone * uTownLit * .05 * exp(-max(y, 0.) * .3) * wall * 6.; return throughAir(k, eye, eye + d / max(flat_, .02) * dist);
 }
 vec4 outside(vec3 eye, vec3 d, float blur) {
   vec4 c = vec4(0.); float hit; vec3 k; float D[4] = float[4](520., 210., 54. + uTownNear, uTownNear);
-  if (d.y < -.01 && uEyeUp > .5) { float t = (uEyeUp + eye.y) / -d.y; vec3 p = eye + d * t, up = vec3(0., 1., 0.); vec3 g = mix(vec3(.075), vec3(.7, .74, .8), uSettled * .7) * (1. - .4 * uWet) * (shIrradiance(up) * .5 + uKeyE * uKeyVis * max(uKeyDir.y, 0.) * .35) * .3183 + vec3(1., .6, .28) * .02 * uTownLit; c = vec4(throughAir(g, eye, p), 1.); }
+  if (d.y < -.01 && uEyeUp > .5) { float t = (uEyeUp + eye.y) / -d.y; vec3 p = eye + d * t, up = vec3(0., 1., 0.); vec3 g = mix(vec3(.075), vec3(.7, .74, .8), uSettled * .7) * (1. - .4 * uWet) * (shIrradiance(up) * .5 + uKeyE * uKeyVis * max(uKeyDir.y, 0.) * .35) * .3183 + vec3(1., .6, .28) * uLampTone * .02 * uTownLit; c = vec4(throughAir(g, eye, p), 1.); }
   for (int i = 0; i < 4; i++) { k = roofs(eye, d, D[i], uTownSeed + float(i) * 5.3, blur, hit); c = vec4(mix(c.rgb, k, hit), max(c.a, hit)); }
   return c;
 }`;

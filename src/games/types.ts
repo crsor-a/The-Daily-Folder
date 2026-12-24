@@ -7,12 +7,13 @@ import type { ChesserPuzzle } from './chesser/data';
 import type { AutocompletePuzzle } from './autocomplete/data';
 import type { PretensesPuzzle } from './pretenses/data';
 import type { CrawfordPuzzle } from './crawford/data';
+import type { GavelCase } from './gavel/data';
 
 /** Internal blueprint the game was built to (never shown to players). */
 export type GameClass = '3d' | 'graphical' | 'puzzle';
 
 /** Puzzle data for each game in a day file (`games` field). */
-export interface DayGames { sorts?: SortsPuzzle; chesser?: ChesserPuzzle; autocomplete?: AutocompletePuzzle; pretenses?: PretensesPuzzle; crawford?: CrawfordPuzzle }
+export interface DayGames { sorts?: SortsPuzzle; chesser?: ChesserPuzzle; autocomplete?: AutocompletePuzzle; pretenses?: PretensesPuzzle; crawford?: CrawfordPuzzle; gavel?: GavelCase }
 
 /** What a game's file shows in the corner of its icon. Progress counts how far, never how well. */
 export type TicketBadge = { kind: 'none' } | { kind: 'progress'; value: number } | { kind: 'done' };
@@ -41,7 +42,11 @@ export interface GameHost {
 }
 
 /** `fileId` is the game file the window was opened from (where Save writes, for games that save). */
-export interface GameViewProps { ticket: Ticket; host: GameHost; winId: string; fileId?: string }
+export interface GameViewProps {
+  ticket: Ticket; host: GameHost; winId: string; fileId?: string;
+  /** Whether the player is really in this window: it's the front one, and no menu, message or search is open over it. Left out on a page of its own, where it always is. */
+  front?: boolean;
+}
 
 export interface GameDef {
   id: GameId;

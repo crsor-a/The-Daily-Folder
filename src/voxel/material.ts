@@ -31,6 +31,12 @@ attribute vec4 la, lb; varying vec3 vLa; varying vec4 vLb;
 attribute vec3 grow, slope; attribute vec2 cu, lu; attribute vec4 rect; varying vec2 vCu, vLu; varying vec4 vRect; varying vec3 vSlope;
 #endif
 attribute vec4 info; flat varying int vMat; flat varying int vEdge; varying vec3 vWP; varying vec3 vWN;
+#ifdef VX_MANY
+attribute vec4 iPaint, iState, iLamp; flat varying vec4 vPaint, vState, vLamp;
+#define VX_AT (modelMatrix * instanceMatrix)
+#else
+#define VX_AT modelMatrix
+#endif
 `;
 const FRAG_PARS = /* glsl */`
 #ifdef VX_SMOOTH
@@ -47,7 +53,16 @@ vec4 sharp(sampler2D t, vec2 uv, vec2 size) {  // crisp blocks, soft only across
 uniform float uMu; vec3 lit(vec3 e) { return (exp(e * log(1. + uMu)) - 1.) / uMu; } vec4 lit(vec4 e) { return (exp(e * log(1. + uMu)) - 1.) / uMu; }
 vec3 vxBaked, vxSky; float vxHair, vxRelief; vec4 vxTint;
 uniform float uLampK; uniform vec3 uCube[6], uHere;
+#ifdef VX_MANY
+flat varying vec4 vPaint, vState, vLamp; uniform int uPaintId;
+#define VX_GLOW (vxTint.r > vxTint.b * 3. ? vState.y : vState.x)
+#define VX_HERE vState.z
+vec3 vxAround(vec3 n) { return vLamp.rgb * mix(vLamp.a, 1., n.y > 0. ? n.y * n.y : 0.) * (n.y < 0. ? 1. + n.y * .8 : 1.); }
+#else
+#define VX_GLOW uGlowK
+#define VX_HERE uHere
 vec3 vxAround(vec3 n) { vec3 k = n * n; return k.x * uCube[n.x > 0. ? 1 : 0] + k.y * uCube[n.y > 0. ? 3 : 2] + k.z * uCube[n.z > 0. ? 5 : 4]; }
+#endif
 `;
 const COLOUR = /* glsl */`
   vec4 vxM = texelFetch(uPalette, ivec2(2, vMat), 0); vxTint = texelFetch(uPalette, ivec2(5, vMat), 0); vxHair = 0.;
@@ -67,10 +82,16 @@ const COLOUR = /* glsl */`
   #endif
   #ifdef VX_WEATHER
     vxSky = vxB; vxBaked = vxOwn * uLampK;
+    #ifndef VX_MANY
     if (vxTint.a > 0.) { vxC.rgb *= mix(.07, 1., min(1., uGlowK)); vxC.a = mix(.1, vxC.a, min(1., uGlowK)); }   // a window with nobody home is dark glass
+    #endif
   #endif
   #ifdef VX_LOOSE
-    vxBaked += vxAround(normalize(vWN)) * vxB; vxSky *= uHere;
+    vxBaked += vxAround(normalize(vWN)) * vxB; vxSky *= VX_HERE;
+  #endif
+  #ifdef VX_MANY
+    if (vPaint.a < 1. && vPaint.a <= fract(52.9829189 * fract(dot(gl_FragCoord.xy + vState.w, vec2(.06711056, .00583715))))) discard;   // coming or going: thinned out, dot by dot
+    if (vMat == uPaintId) vxC.rgb *= vPaint.rgb;
   #endif
   diffuseColor.rgb = vxC.rgb;
 `;
@@ -109,23 +130,29 @@ const RELIEF = /* glsl */`#include <normal_fragment_maps>
   #endif
 `;
 const GLOW = /* glsl */`
-  totalEmissiveRadiance = vxTint.a > 0. ? vxTint.rgb * vxTint.a * uGlowK * (.82 + .36 * vxC.g) : vec3(0.);
+  totalEmissiveRadiance = vxTint.a > 0. ? vxTint.rgb * vxTint.a * VX_GLOW * (.82 + .36 * vxC.g) : vec3(0.);
+  #ifdef VX_WEATHER
+    totalEmissiveRadiance *= uLampTone;
+  #endif
   #ifndef VX_WEATHER
   if (uShow > .5 && uShow < 3.5) { totalEmissiveRadiance = uShow < 1.5 ? vxC.rgb : uShow < 2.5 ? vxBaked * .5 : vec3(vxC.a); diffuseColor.rgb = vec3(0.); roughnessFactor = 1.; metalnessFactor = 0.; }
   #endif
 `;
-export interface BlockLook { /** A triangle mesh lit at its points, not blocks. */ smooth?: boolean; /** Stands outdoors: light from the sky, wet, snow, fog. */ weather?: boolean; /** In a room the sun can reach. */ sunny?: boolean; /** Carried about: lit from wherever it is. */ loose?: boolean }
+export interface BlockLook { /** A triangle mesh lit at its points, not blocks. */ smooth?: boolean; /** Stands outdoors: light from the sky, wet, snow, fog. */ weather?: boolean; /** In a room the sun can reach. */ sunny?: boolean; /** Carried about: lit from wherever it is. */ loose?: boolean; /** Drawn many at a time (traffic.ts), each with its own paint, lamps and light. The number of the material that takes the paint. */ many?: number }
 export function blockMaterial(U: RoomUniforms, o: BlockLook = {}): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ name: o.smooth ? 'smooth' : 'blocks' }); m.userData.weather = o.weather ? { known: true } : { dry: true, baked: true, sunny: o.sunny };
-  const defs = (o.smooth ? '#define VX_SMOOTH\n' : '') + (o.weather ? '#define VX_WEATHER\n' : '') + (o.loose ? '#define VX_LOOSE\n' : '') + (o.sunny && !o.weather ? '#define VX_SUNNY\n' : '');
+  const defs = (o.smooth ? '#define VX_SMOOTH\n' : '') + (o.weather ? '#define VX_WEATHER\n' : '') + (o.loose ? '#define VX_LOOSE\n' : '') + (o.sunny && !o.weather ? '#define VX_SUNNY\n' : '') + (o.many !== undefined ? '#define VX_MANY\n' : '');
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U);
+    Object.assign(s.uniforms, U, o.many !== undefined ? { uPaintId: { value: o.many } } : null);
     s.vertexShader = defs + s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_PARS}`).replace('#include <begin_vertex>', `#include <begin_vertex>
-      vMat = int(info.x + .5); vEdge = int(info.y + .5); vWP = (modelMatrix * vec4(position, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * normal);
+      vMat = int(info.x + .5); vEdge = int(info.y + .5); vWP = (VX_AT * vec4(position, 1.)).xyz; vWN = normalize(mat3(VX_AT) * normal);
+      #ifdef VX_MANY
+      vPaint = iPaint; vState = iState; vLamp = iLamp;
+      #endif
       #ifdef VX_SMOOTH
       vLa = la.xyz; vLb = lb;
       #else
-      vSlope = normalize(mat3(modelMatrix) * slope); vCu = cu; vLu = lu; vRect = rect; transformed += grow * distance(vWP, cameraPosition) * .00045;   // a hair bigger than it is, so no light shows through where corners meet edges
+      vSlope = normalize(mat3(VX_AT) * slope); vCu = cu; vLu = lu; vRect = rect; transformed += grow * distance(vWP, cameraPosition) * .00045;   // a hair bigger than it is, so no light shows through where corners meet edges
       #endif`);
     s.fragmentShader = defs + s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_PARS}`).replace('#include <map_fragment>', COLOUR)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vxC.a - .06 * vxHair;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vxM.a;')
@@ -142,7 +169,9 @@ export function bodyMaterial(U: RoomUniforms, own: Record<string, { value: unkno
   const made: { uniforms: Record<string, unknown> }[] = []; m.userData.move = (to: RoomUniforms) => { U = to; for (const s of made) Object.assign(s.uniforms, to, own); };
   m.onBeforeCompile = (s) => {
     made.push(s); Object.assign(s.uniforms, U, own);
-    s.vertexShader = defs + s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; varying float vFoot;\n${code.vertex}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${code.move}\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vFoot = modelMatrix[3].y;`);
+    s.vertexShader = defs + s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; varying float vFoot;\n${code.vertex}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${code.move}\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vFoot = modelMatrix[3].y;`)
+      // A body's corners have no normals of their own, and looking up the sun's shadow with none finds sunshine everywhere. Towards the sun will do
+      .replace('#include <shadowmap_vertex>', '#if defined(VX_WEATHER) || defined(VX_SUNNY)\ntransformedNormal = (viewMatrix * vec4(uKeyDir, 0.)).xyz;\n#endif\n#include <shadowmap_vertex>').replace('#include <common>', '#include <common>\n#if defined(VX_WEATHER) || defined(VX_SUNNY)\nuniform vec3 uKeyDir;\n#endif');
     s.fragmentShader = defs + s.fragmentShader.replace('#include <common>', `#include <common>\n${pars}\n${code.fragment}`).replace('#include <map_fragment>', code.look)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vxC.a;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vxM.a;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(bodyN, 0.)).xyz);').replace('#include <emissivemap_fragment>', GLOW.replace('.82 + .36 * vxC.g', '1.')).replace('#include <lights_fragment_maps>', o.weather ? OUTSIDE : LIGHT);

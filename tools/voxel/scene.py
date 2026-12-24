@@ -49,12 +49,12 @@ class Scene:
 
     # ——— what the browser needs to know about the place, besides its shape ———
     def look(s, **k):
-        """exposure: how bright the camera sees it. box: (lo, hi), where the walls really are, and eye: where to photograph the room from, both for reflections.
+        """exposure: how bright the camera sees it; or leave it to adapt, and use stops to make it darker (-) or brighter (+) than it would choose. box: (lo, hi), where the walls really are, and eye: where to photograph the room from, both for reflections.
         mirror: the height of a polished floor. roof: dict(x=, z=, y=), what keeps the rain off. above: how far down the real ground is. view: brightens or darkens outside, in stops. city: glow on the clouds."""
         s.place.update(k)
-    def window(s, w, h, at, turn=0, bay=None, first=None, mirror=.8, spill=True):
-        """A sheet of glass, facing +z until turned. at: its middle. bay, first: how far apart the posts are, and the first one. spill: the room's light falls out through it."""
-        s.windows.append(dict(w=w, h=h, at=list(at), turn=turn, bay=bay or w, first=-w / 2 if first is None else first, mirror=mirror, spill=spill))
+    def window(s, w, h, at, turn=0, bay=None, first=None, mirror=.8, spill=True, lean=0):
+        """A sheet of glass, facing +z until turned. at: its middle. bay, first: how far apart the posts are, and the first one. spill: the room's light falls out through it. lean: degrees back from upright, for a glass roof."""
+        s.windows.append(dict(w=w, h=h, at=list(at), turn=turn, bay=bay or w, first=-w / 2 if first is None else first, mirror=mirror, spill=spill, **(dict(lean=lean) if lean else {})))
     def group(s, name, like='steady', colour=(1, 1, 1), level=1, phase=0):
         """How a lamp group behaves. like: 'steady', 'candle', 'fire', 'day' (the sky through the windows), 'flash' (lightning), 'dusk' (comes on when it gets dark), 'broken' (a bad tube). phase: so two of them never move together."""
         s.how[name] = dict(like=like, colour=list(colour), level=level, phase=phase)

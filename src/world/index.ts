@@ -3,3 +3,4 @@ export { WEATHER_IDS, type WeatherId, type Conditions } from './conditions';
 export type { SurfaceHints } from './surfaces';
 export type { Level } from './quality';
 export { pane, type PaneOptions } from './glass';
+export { overnight, type Moment } from './passage';

@@ -4,6 +4,40 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-24: Gavel built
+
+**Done:** the second Graphical game, start to finish: the street, the dash, the office, the case file, interruptions, the Glass Room, the holding wing and cell, evidence, the night, the Great Hall, Courtroom One, the ruling, the gavel, and home. It has three cases, a page of its own (`/gavel.html`), an icon and a window in both computers, scoring, and a language for writing days ([writing-a-case.md](writing-a-case.md)). How it works is in [gavel-plan.md](gavel-plan.md#the-code).
+
+**The engines gained:** places drawn in pieces with hidden faces left out, sun shadows that are kept instead of redrawn, crowds of 45 as single drawings, people who hold things, sit, embrace and attend to each other, traffic, and a sky that can run a whole night in seconds.
+
+**Unfinished:** see the Gavel lines in the [roadmap](roadmap.md#stage-1-games). The main two are more cases and a try on a real computer.
+
+**Next:** the owner plays it. Then the third Graphical game.
+
+**Watch out:**
+- The street takes about 23 minutes to bake. Do every change to it in one go.
+- After changing a place, a person or a scene, run [`npm run play`](testing-graphical-games.md#gavel-plays-itself) on more than one case. Several faults only showed in one of them.
+- Conversations are staged by `scene/company.ts`. The holding wing's two officers belong to the scene, not to the case.
+- `docs/gavel-court-log.md` and `docs/gavel-pictures/` are the builders' own notes. Nothing depends on them.
+
+**Checked:** types, every unit test, the build, the Fine Voxel Engine's views, and all three cases played by script from the first day to "Court is adjourned" without an error, one of them in the smallest window. Somebody who had never seen it also played two cases blind, and what they found is fixed. Inside both computers: opening, closing part-way, minimising, saving, moving to Finished and submitting. Crawford was compared with how it looked before Gavel, at the desk and on the title, and hasn't changed.
+
+**Not checked:** a real graphics card, how smoothly it runs, Safari, Firefox, the sounds by ear, and a whole unskipped case in 3D inside either computer (it was played whole on its own page).
+
+---
+
+## 2026-12-23: Gavel planned
+
+**Done:** the owner described the second Graphical game, Gavel: you're a judge who investigates a case for a day and rules on it the next. The whole plan, with a worked case, is in [gavel-plan.md](gavel-plan.md). No code.
+
+**Settled since:** the owner's answers are in [decisions.md](decisions.md#gavel), the main ones being no pen and no pictures of evidence. How the work is divided is in [the plan](gavel-plan.md#building-it-one-chat-many-builders).
+
+**Next:** the owner says go. Then stage 1: one picture of the courthouse.
+
+**Watch out:** Gavel needs new work in all three engines, listed in the plan. Hands can't hold anything yet, and a full courtroom doesn't fit the triangle budget without a simpler kind of person for the back rows.
+
+---
+
 ## 2026-12-23: Everything from Crawford to the new faces, written down
 
 **Done:** every guide was checked against the code and corrected, and the gaps filled.

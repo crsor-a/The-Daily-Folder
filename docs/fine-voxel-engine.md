@@ -64,6 +64,8 @@ export VOXEL_CACHE=~/voxel-cache     # keeps bakes, so only what changed is bake
 | `show=1` … `4` | Colour alone, light alone, roughness, reflections |
 | `lamps=lamps:0,fire:1` | Turns lamp groups up or down |
 | `hide=ceiling` | Hides a named part |
+| `beams=1` | Sunbeams, and how strong |
+| `traffic=1` | Cars on `gavel/street`, and how busy |
 | `quality=low`, `still`, `plain` | Drawing quality, no movement, no labels |
 
 After adding a material or a prop, add it to its hall in `tools/voxel/showroom/` and bake that hall again.
@@ -95,6 +97,8 @@ s.finish()                                                 # reads check, draft,
 | `lamps.py` | shade_lamp, floor_lamp, desk_lamp, pendant, sconce, downlight, wash, strip, globe_lamp, candle, fairy_lights, neon |
 | `plants.py` | pot, flowers, cut_stems, fern, palm, snake_plant, trailing, olive_tree, tree, pine, bush, hedge, lawn, leaf_litter |
 | `outdoors.py` | ground, street, facade, awning, hanging_sign, street_lamp, park_bench, cafe_set, fence, wall, planter, bollard, hydrant, post_box, bin_, rock, car |
+| `gothic.py` | Arch, arch_on, arch_trim, lancet_window, shafts, vault_bay, sweep, chain, iron_lantern; lettering (raised letters) and painted (letters in the wall's own blocks), which need `npm ci` for their fonts |
+| `public.py` | queue_line, security_arch, baggage_scanner, info_desk, noticeboard, notice, sign_post, office_door |
 | `shapes.py` | For making your own: rounded, soft, fins, curve, vessel, dish, pill, bar, across, noise3 |
 
 **If the kit lacks something, add it to the kit,** not to the game, unless only that game could ever want it. Then the next game has it too.
@@ -116,7 +120,7 @@ Block sizes are in [graphical-style.md](graphical-style.md#how-big-is-a-block).
 
 ### Materials
 
-About 140, in `src/voxel/materials.json`, read by Python and the browser alike. **Use them by name.** A game's own go in its `scene/materials.json`; it can't redefine a shared one, so oak is the same oak everywhere.
+About 150, in `src/voxel/materials.json`, read by Python and the browser alike. **Use them by name.** A game's own go in its `scene/materials.json`; it can't redefine a shared one, so oak is the same oak everywhere.
 
 **Every wood has a second version with its grain level,** such as `oakAcross`. `across('oak')` gives it to you. Use it for tops, rails, shelves and slats; upright grain on a plank's edge looks like a fence.
 
@@ -183,12 +187,54 @@ studio.lay(element, 'laptop');                // live HTML on a screen from the 
 | `walkers.ts` | Where people go: paths, sitting, looking, talking. Their bodies come from the [Character Engine](character-engine.md) |
 | `loose.ts` | A thing carried between places, lit by wherever it is |
 | `fx.ts` | Fire, candle flames, soft shadows under loose things |
+| `beams.ts` | [Sunbeams](#sunbeams) through a room's windows |
+| `traffic.ts` | [Cars on a road](#traffic), and the streaks they become when time runs fast. `drive.ts` is how they move, with nothing drawn |
 | `outlook.ts` | `rooftops()`: a plain town for the window, or the distance on a street |
 | `place.ts` | `Place`: one finished place. `level({ fire: 0 })` turns lamps, `parts.door` is a moving piece, `stir` leans the candles |
 
 **Skipping always works** if you only move things through the reel: every move left finishes at once, so nothing is ever left half open.
 
 **Start every click handler with `if (!on('playing')) return;`.** Old buttons stay clickable until React draws, and on a slow computer that's long enough to press one twice.
+
+### Sunbeams
+
+```ts
+const beams = buildBeams(world, place, { strength: 1, dust: 1, calm: calm() });   // once
+beams.tick(t);                                                                     // every frame, after place.tick
+```
+
+The lit air between a window and wherever its light lands, with dust turning in it.
+
+- **They look after themselves.** They follow the real sun, fade as cloud covers it, and are gone at night, on grey days, and through windows the sun isn't facing.
+- **The sun's own shadows shape them,** so pointed arches, glazing bars, chairs and people all cut the light, and it stops at the floor. Nothing needs describing.
+- **The room must have sunlight:** a `day` group, which `window()` adds.
+- **`strength` can change at any time.** 1 is a clean old room, 2 a smoky one. Bigger rooms are thinned by themselves.
+- **Three extra draws** while the sun is in, none when it isn't. They don't show in polished floors or mirrors.
+
+### Traffic
+
+```ts
+const traffic = new Traffic(world, street, {                          // once, on an outdoor place
+  lanes: [{ points: [[-60, 0, 2.75], [60, 0, 2.75]], stops: [36] },   // metres; the middle of the lane, on the road
+          { points: [[-60, 0, -2.75], [60, 0, -2.75]], way: -1 }],    // way: -1 drives from the last point to the first
+  walks: [{ points: [[-46, .125, -7.4], [46, .125, -7.4]] }],         // people, but only as a blur while time runs fast
+});
+await traffic.ready;
+traffic.tick(dt);                                                      // every frame, after place.tick
+```
+
+A saloon, an estate, a van, a taxi and a long black official car, in ordinary paints.
+
+- **They drive like people:** close up as they slow, never through each other, brake lights on. `traffic.hold = true` makes everyone wait at their lane's `stops` (metres from where that lane's cars come in); `traffic.waiting` says when they all are.
+- **As busy as the hour:** full at 8:00 and 17:30, almost empty at 3:00. `density` turns the whole street up or down, and can change at any time.
+- **Lamps look after themselves.** On at dusk and in rain, fog or snow. They glare towards you, light the road ahead, hang in fog and smear on wet ground. Wheels throw up spray.
+- **When the clock races** ([`world.rush`](environment-engine.md#a-game-with-its-own-clock)) cars melt into streaks and people into ghosts, and come back as it slows. Nothing to switch.
+- **Start and end lanes out of sight.** Cars fade in over the first few metres. Leave 5 m between a camera and a walk: nearer than that its blur is faded out.
+- **Cost:** 8 draws and up to 42,000 triangles at three times the usual traffic; 4 more draws while time races, on a road with two lanes and two walks.
+- **They never decide anything in a game,** and nobody can be hit: they don't know people are there. Hold them before anyone crosses.
+- **Sounds** come through the engine's own, panned to where the cars are. A game with `sounds` gets them by itself.
+
+The cars are `tools/gavel/cars.py`, packed as `public/gavel/cars.*`, from shared materials only, so another game can use them: pass `base` if they live elsewhere.
 
 ---
 
@@ -217,6 +263,8 @@ python tools/voxel/check.py tools/crawford/dining.py src/games/crawford/scene/st
 - **One stray bright ray makes a spot.** The cleaning removes most; more samples fix the rest.
 - **At most four lamp groups besides `base`,** and 255 materials.
 - **Changing a kit function changes every game that uses it.** Those games need a new bake at their next edit; until then their files stay as they are.
+- **A room's `box` must reach the back of every recess, window and side room.** Just outside it the engine closes the room off in black.
+- **With a polished floor, close off the ground outside the walls** with dark sheets just above floor level that face down (only the mirror should see them; a block's edges catch a low sun and show as a bright line), starting right behind each wall's face and running 600 m out, to the horizon. The reflection is blurred, so it looks a little past the wall's foot and finds the sky there: a bright line along the skirting. Sheets that stop a few metres out aren't enough, because that look is almost level. `tools/gavel/hall.py` does it.
 - **Don't bake two places at once.** Each uses the whole processor.
 
 ---
@@ -238,6 +286,22 @@ python tools/voxel/check.py tools/crawford/dining.py src/games/crawford/scene/st
 | `tools/<game>/` | A game's places |
 | `src/voxel/` | Everything in the browser |
 | `public/<game>/` | A game's finished files |
+
+### Drawing less
+
+Load a place with **`split: true`** and the graphics card is no longer handed what nobody can see. Every new game should. Gavel does; Crawford doesn't, so it stays exactly as it was.
+
+| What | How | File |
+|---|---|---|
+| The place comes in pieces | Pieces out of the picture are skipped, and so are the sides of blocks that face away | `cells.ts` |
+| Grass in patches | Fewer blades far away | `grown.ts` |
+| The room's own sun shadow is kept | Drawn once; each frame only adds whatever moves. Redrawn when the place, the area in `focus` or the sun changes | `src/world/still.ts` |
+| No shadow where no sun reaches | `place.sunlit(point, size)` asks whether the sun could come through any window to there | `place.ts` |
+
+- **Something that moves must not be part of the fixed room.** Make it a named part or a `Loose`, or its old shadow stays behind.
+- **After a cut, call `place.settle()` and then `place.shine()`,** both in the dark. `settle` puts the exposure right at once. Without it a room opens as bright as the last light it saw, drifts, and then stops the film to photograph its reflections again: twelve drawings in one frame.
+- **In a room, painting pixels costs far more than triangles.** A frame of the Great Hall takes about a second in the test browser, and a fifth of that with every material plain grey. Drawing depth first, and cropping the floor's mirror, were both tried and saved next to nothing.
+- `voxel.html?place=gavel/hall&whole` shows a place without any of this, for comparing.
 
 **Limits:** 120 draws indoors and 250 outdoors, 320,000 triangles a place, 500,000 in view.
 

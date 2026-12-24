@@ -9,6 +9,8 @@ import { fixed } from '../src/world/world';
 
 const at = (day: string, time: string) => new Date(`${day}T${time}:00`);
 
+import { CUT, OwnClock, overnight, pace, rushAt, skyGlow, type Moment } from '../src/world/passage';
+import { weatherOn } from '../src/world/forecast';
 describe('the weather line', () => {
   it('takes any kind of weather by name', () => { for (const id of WEATHER_IDS) expect(parseWeather(id)?.[0].id).toBe(id); });
   it('takes several, each starting at a time', () => {
@@ -80,4 +82,36 @@ describe('a game with its own hour', () => {
     vi.setSystemTime(at('2026-12-22', '13:00')); expect(clock().getTime()).toBe(at('2026-12-22', '21:30').getTime()); vi.useRealTimers();
   });
   it('uses the player’s own clock when it has none, or can’t be read', () => { expect(fixed()).toBeUndefined(); expect(fixed('half nine')).toBeUndefined(); });
+});
+
+describe('time running fast', () => {
+  const winter = '2026-12-23', hours = (m: Moment) => m.day * 24 + m.hour;
+  it('leaves an ordinary pace completely alone', () => { for (const s of [0, 1]) { expect(rushAt(s)).toBe(0); expect(pace(s, 0.01, 1.3)).toBe(1); } });
+  it('hurries the clouds, but never past what an eye can follow', () => {
+    let was = 1; for (const s of [1, 5, 36, 300, 5000, 10000, 1e6]) { const k = pace(s, 0.0105, 1.3); expect(k).toBeGreaterThanOrEqual(was); expect(k * 0.0105).toBeLessThan(1.3); was = k; }
+  });
+  it('knows how bright the sky will be, with no steps on the way down', () => {
+    for (const solid of [0, 0.5, 1]) { let was = Infinity; for (let a = 40; a >= -20; a -= 0.05) { const g = skyGlow(a, solid, 0); expect(g).toBeLessThanOrEqual(was); if (was < Infinity) expect(was / g).toBeLessThan(1.1); was = g; } }
+  });
+  it('watches a night through: exact ends, always forwards, a soft start and stop, and longest at dusk and dawn', () => {
+    for (const day of [winter, '2026-06-21', '2026-03-28', '2026-10-24']) {
+      const f = overnight({ day: 0, hour: 16.5 }, { day: 1, hour: 8.67 }, day), at = (u: number) => hours(f(u)); expect(f(0)).toEqual({ day: 0, hour: 16.5 }); expect(at(1)).toBeCloseTo(32.67, 6); expect(f(1).day).toBe(1);
+      let was = 16.5, most = 0; for (let i = 1; i <= 720; i++) { const h = at(i / 720); expect(h).toBeGreaterThanOrEqual(was); most = Math.max(most, h - was); was = h; } expect(most * 60).toBeLessThan(CUT / 60 / 4);
+      expect(at(0.01) - 16.5).toBeLessThan(0.01); expect(32.67 - at(0.99)).toBeLessThan(0.01);
+    }
+    const f = overnight({ day: 0, hour: 16.5 }, { day: 1, hour: 8.67 }, winter), long = (a: number, b: number) => { let n = 0; for (let i = 0; i < 2000; i++) { const h = hours(f(i / 2000)); if (h >= a && h < b) n++; } return n / (b - a); }; expect(long(30.8, 32.2)).toBeGreaterThan(2 * long(22, 26));
+  });
+  it('keeps the day it opened on, and never jumps at midnight, even when the clocks change', () => {
+    for (const day of [winter, '2026-03-29', '2026-10-25', '2026-03-08', '2026-11-01']) {
+      const c = new OwnClock(day); expect(c.time({ day: 0, hour: 24 })).toBe(c.time({ day: 1, hour: 0 })); const noon = new Date(c.time({ day: 1, hour: 12 })); expect(noon.getHours()).toBe(12);
+      let was = c.time({ day: 0, hour: 9 }); for (let h = 9.1; h < 36; h += 0.1) { const t = c.time({ day: 0, hour: h }); expect(t - was).toBeGreaterThan(5e5 / 2); expect(t - was).toBeLessThan(4.5e5); was = t; }
+    }
+    expect(OwnClock.of(winter, new Date(2027, 0, 1)).day).toBe(winter); expect(OwnClock.of('showroom', new Date(2027, 0, 1)).day).toBe('2027-01-01');
+  });
+  it('carries the weather across midnight without a step', () => {
+    const line = parseWeather(['fog', '10:00 fair', '17:00 thunderstorm'])!, get = (h: number) => weatherOn(line, (h % 24) * 60, h >= 24).conditions; let was = get(16);
+    for (let h = 16; h < 34; h += 0.01) { const c = get(h); for (const k of CONDITION_KEYS) expect(Math.abs(c[k] - was[k])).toBeLessThan(0.06 * Math.max(1, Math.abs(WEATHER.thunderstorm[k] - WEATHER.fog[k]), Math.abs(WEATHER.fair[k] - WEATHER.thunderstorm[k]))); was = c; }
+    expect(get(23.99).rain).toBeGreaterThan(0.5); expect(get(30).fog).toBe(WEATHER.fog.fog);
+  });
+  it('gives a single kind of weather all night', () => { const s = parseWeather('snow')!; expect(weatherOn(s, 5, true).conditions).toEqual(weatherOn(s, 1200).conditions); });
 });

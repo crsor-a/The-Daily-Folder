@@ -3,8 +3,8 @@ import * as THREE from 'three';
 
 export interface PackedVol { vx: number; L: number; lo: number[]; n: number[]; turn: number; at: number[]; part: string }
 /** What the baking tools say about a place besides its shape. Written by tools/voxel/scene.py; see the methods of the same names there. */
-export interface Look { exposure?: number | 'auto'; box?: [number[], number[]]; eye?: number[]; mirror?: number; roof?: { x: [number, number]; z: [number, number]; y: number }; above?: number; view?: number; city?: [number, number, number]; focus?: [number, number, number]; pictures?: number }
-export interface Glass { w: number; h: number; at: number[]; turn: number; bay?: number; first?: number; mirror?: number; spill?: boolean }
+export interface Look { exposure?: number | 'auto'; /** Brighter (+) or darker (−) than the eye would settle on by itself, in stops. */ stops?: number; box?: [number[], number[]]; eye?: number[]; mirror?: number; roof?: { x: [number, number]; z: [number, number]; y: number }; above?: number; view?: number; city?: [number, number, number]; focus?: [number, number, number]; pictures?: number }
+export interface Glass { w: number; h: number; at: number[]; turn: number; bay?: number; first?: number; mirror?: number; spill?: boolean; /** Degrees it leans back from upright, for a glass roof. */ lean?: number }
 export type Like = 'steady' | 'candle' | 'fire' | 'flash' | 'day' | 'dusk' | 'broken';
 export interface How { like: Like; colour: [number, number, number]; level: number; phase: number }
 export interface Screen { at: number[]; turn: number; tilt: number; size: [number, number] }

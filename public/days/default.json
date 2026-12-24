@@ -1513,6 +1513,637 @@
           }
         }
       ]
+    },
+    "gavel": {
+      "v": 1,
+      "id": "voss",
+      "title": "The Continental States v. Nadia Voss",
+      "place": "Halcyon Tower, Vantage",
+      "summary": [
+        "Tobias Renner, 58, founded Halcyon Trust, which looks after the pensions of nine million people. Last night the company threw a party on the 29th floor to celebrate. The banner said THIRTY YEARS OF TRUST.",
+        "At 22:48 a cleaner found Mr. Renner at the bottom of nine concrete steps in the service stairwell. He was dead.",
+        "Nadia Voss, 34, had been a risk analyst there until four o’clock that afternoon, when she was fired. She came back. Her badge opened the stairwell door at 21:52. She was arrested at home at 03:10, packing nothing.",
+        "The State says it was murder. The defence says it was a fall. Halcyon says its phone lines are open as normal."
+      ],
+      "truth": "guilty",
+      "people": [
+        { "id": "nadia", "role": "defendant", "name": "Nadia Voss", "job": "Risk analyst, fired that day", "age": 34, "side": "defence", "look": "woman, 34, slim, light olive skin, dark brown long bob, no jewellery, oversized grey wool suit, white shirt, black flat shoes, slightly stooped, thoughtful" },
+        { "id": "renner", "role": "victim", "name": "Tobias Renner", "job": "Founder of Halcyon Trust", "age": 58, "side": "state", "dead": true },
+        { "id": "ilse", "role": "family", "name": "Ilse Renner", "job": "The victim’s sister", "age": 55, "side": "state", "look": "woman, 55, tall, thin, pale skin, silver sharp bob, long face, black wool coat, black turtleneck, black trousers, pearl earrings, upright, stern" },
+        { "id": "pell", "role": "witness", "name": "Conrad Pell", "job": "Finance chief, Halcyon Trust", "age": 51, "side": "state", "look": "man, 51, medium build, tan skin, salt and pepper hair, side part, navy chalk stripe suit, white shirt, silver tie, gold watch, black oxfords, composed" },
+        { "id": "joaquin", "role": "witness", "name": "Joaquin Ferris", "job": "Waiter at the party", "age": 27, "side": "state", "look": "man, 27, lean, medium brown skin, black curls, white shirt, black waistcoat, black trousers, black shoes, shy" },
+        { "id": "maureen", "role": "witness", "name": "Maureen Tully", "job": "Night guard, front desk", "age": 61, "side": "state", "look": "woman, 61, short, stout, fair skin, grey curls, navy wool jumper, white shirt, navy trousers, black shoes, sceptical" },
+        { "id": "inez", "role": "witness", "name": "Inez Quintero", "job": "Cleaner, found him", "age": 48, "side": "state", "look": "woman, 48, short, medium build, light brown skin, dark brown low bun, teal cotton shirt, black trousers, white trainers, weary" },
+        { "id": "calloway", "role": "investigator", "name": "Ruth Calloway", "job": "Lieutenant, Homicide", "side": "state", "look": "woman, 52, lean, tall, fair skin, grey shoulder length hair, long face, camel long wool coat, black turtleneck, black trousers, black boots, badge on a chain, no glasses, no jewellery, hands in pockets, walks slowly, thoughtful" },
+        { "id": "farro", "role": "investigator", "name": "Dominic Farro", "job": "Detective, Major Crimes", "side": "state", "look": "man, 41, athletic, olive skin, black slicked back hair, stubble, oxblood leather jacket, open necked white shirt, slim black trousers, no tie, belt badge, sunglasses on head, gold watch, black boots, no glasses, swaggers, amused" },
+        { "id": "reyes", "role": "investigator", "name": "Alma Reyes", "job": "Medical examiner", "side": "state", "look": "woman, 47, plump, medium brown skin, dark brown big curls, round huge tortoiseshell glasses, white coat, coral scrubs, yellow clogs, stethoscope, no bag, bouncy, cheerful" },
+        { "id": "vail", "role": "state", "name": "Constance Vail", "job": "District Attorney", "side": "state", "look": "woman, 49, slim, tall, pale skin, blonde blowout, sharp jaw, ivory skirt suit, white silk camisole, pearls, pearl earrings, ivory heels, no glasses, no bag, upright, glides, aloof" },
+        { "id": "roque", "role": "defence", "name": "Sterling Roque", "job": "Defence lawyer", "side": "defence", "look": "man, 57, tall, broad shoulders, tan skin, silver pompadour, clean shaven, double breasted burgundy chalk stripe suit, cream shirt, gold windsor tie, gold pocket square, gold watch, black crocodile shoes, no glasses, struts, amused" },
+        { "id": "lovelace", "role": "official", "name": "Mr. Lovelace", "job": "He didn’t say", "side": "defence", "look": "man, 66, slim, dark brown skin, white short hair, thin moustache, light grey three piece suit, white shirt, silver windsor tie, watch chain, white gloves, cane, black shoes, no glasses, upright, glides, friendly" },
+        { "id": "teddy", "role": "official", "name": "Teddy Sandoval", "job": "Junior assistant", "side": "state", "look": "man, 24, slim, tall, medium brown skin, messy black curls, clean shaven, pale blue shirt with rolled sleeves, scarlet loosened tie, grey trousers, brown suede shoes, staff pass, pocket pens, no glasses, fidgety, walks quickly, cheerful" }
+      ],
+      "scene": [
+        {
+          "title": "The stairwell",
+          "text": [
+            "Service stairs, concrete, between the 29th floor and the 28th. A single flight of nine steps with a steel rail. No camera. The company’s last safety review recommended one and was filed under “aspirations”.",
+            "Mr. Renner fell once. He did not get up. There is no sign that he was struck, or moved, or that anybody waited there for him."
+          ],
+          "proves": ["struggle"]
+        },
+        {
+          "title": "The party",
+          "text": [
+            "A hundred and forty guests, a string quartet, and an ice sculpture of a handshake. The music could be heard in the stairwell.",
+            "At about ten o’clock several guests complained of a knocking in the pipes. It went on for some time. The quartet was asked to play louder. The building has since confirmed that there are no pipes in that wall.",
+            "Mr. Renner was seen checking his messages at about 21:50. He told a colleague that somebody was “back in the building” and went out by the kitchen door. Nobody asked where he was going. Nobody ever did."
+          ]
+        },
+        {
+          "title": "How she got back in",
+          "text": [
+            "Ms. Voss was called to a meeting at four o’clock. It lasted six minutes. She was given a box, a tissue and a leaflet about her pension.",
+            "Her badge should have been cancelled the same hour. The request is still in a queue, so the building thought she worked there, and it may still think so. When she came back that night, the door simply let her in."
+          ]
+        },
+        {
+          "title": "What the company said",
+          "text": [
+            "Halcyon Trust put out a statement at 23:40, fifty-two minutes after Mr. Renner was found. It says he “passed away surrounded by colleagues”. It says the pension fund is “as strong as it has ever been”, which nobody had asked.",
+            "It is signed by Conrad Pell, who has agreed to lead the company through this difficult time. A second statement, at 23:55, corrects the spelling of Mr. Renner’s name."
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "badges",
+          "title": "The stairwell door’s memory",
+          "by": "calloway",
+          "text": [
+            "A printed list from the lock on the 29th floor stairwell door. It keeps the badge, not the face. The clock on it is right. We checked it against ours.",
+            "21:52, VOSS N. Then 21:56, the door one floor down, VOSS N, going out. Then nothing for a while.",
+            "At 22:20 the upstairs door opened again. The badge says EXECUTIVE 2. It was open for eleven seconds. Then it closed. Nobody has come forward about it, and it’s a short list of people who own a badge with a word on it instead of a name."
+          ],
+          "proves": ["pell"]
+        },
+        {
+          "id": "phone",
+          "title": "Mr. Renner’s phone",
+          "by": "calloway",
+          "text": [
+            "Found by a street sweeper in a drain at the Calder Street tram stop, three streets from the tower. Screen cracked, case expensive. It had not walked there.",
+            "Ms. Voss takes that tram. Mr. Renner has not been on a tram since he bought the company that used to run them.",
+            "It was still switched on when the sweeper picked it up. The battery died in the car on the way to us. The laboratory has it now, in a bag of rice, which I’m told is science."
+          ],
+          "proves": ["phone"]
+        },
+        {
+          "id": "wrist",
+          "title": "What the booking nurse wrote",
+          "by": "calloway",
+          "text": [
+            "Notes taken when Ms. Voss was brought in, before she had seen a lawyer.",
+            "“Bruising round the right wrist. Four marks on one side and one on the other. Fresh. Patient did not mention it. Patient asked whether the lights ever go off.”",
+            "There is also a graze on her left palm, with green paint in it. The rail on that stairwell is green. She must have caught it. He must have missed."
+          ],
+          "proves": ["struggle"]
+        },
+        {
+          "id": "drive",
+          "title": "A small silver drive",
+          "by": "farro",
+          "text": [
+            "Found in her coat, inside a glove. Company property, copied that night from a computer she had no business touching. Trust me, nobody hides a thing in a glove because it’s innocent.",
+            "It’s locked. Our people are working on it. She was offered the chance to give us the password and said, “Read the label.” The label says PENSIONS. In capitals. Underlined.",
+            "So she had a grudge, a stolen drive and a dead man behind her, all inside ten minutes. I’ve closed cases on less."
+          ]
+        },
+        {
+          "id": "glass",
+          "title": "A champagne glass",
+          "by": "farro",
+          "text": [
+            "One glass, broken, on the fourth step. Prints: his. It tells you he left the party in a hurry, or that he didn’t expect to be gone long. It tells you he was relaxed. He was not afraid of what was on those stairs. He should have been.",
+            "She says she never saw a glass. I say you’d notice."
+          ]
+        }
+      ],
+      "witnesses": [
+        {
+          "who": "pell",
+          "asks": "farro",
+          "lines": [
+            { "who": "farro", "text": "You worked with both of them." },
+            { "who": "pell", "text": "I hired her. I’m told I also fired her. It was a busy day." },
+            { "who": "farro", "text": "Did she say anything about Mr. Renner?" },
+            { "who": "pell", "text": "In the corridor, with her box. “He’ll be sorry.” I heard her quite clearly.", "feel": "weary" },
+            { "who": "farro", "text": "Were you surprised?" },
+            { "who": "pell", "text": "People say things on the way out. She’d become difficult. She kept asking about a figure that didn’t concern her." },
+            { "who": "farro", "text": "Which figure?" },
+            { "who": "pell", "text": "A rounding matter." },
+            { "who": "farro", "text": "And you were at the party all evening?" },
+            { "who": "pell", "text": "From the first speech to the last. Ask anybody.", "feel": "calm" },
+            { "who": "farro", "text": "You must be shaken." },
+            { "who": "pell", "text": "One carries on. I’ve asked for the banner to come down." }
+          ]
+        },
+        {
+          "who": "joaquin",
+          "asks": "calloway",
+          "lines": [
+            { "who": "calloway", "text": "Where were you when you heard it?" },
+            { "who": "joaquin", "text": "By the kitchen door, with a tray. I was hiding, a bit. They had a handshake made of ice. It was melting, and they wanted somebody to stand next to it." },
+            { "who": "calloway", "text": "What did you hear?" },
+            { "who": "joaquin", "text": "A man. He shouted, “Give it back.” Twice. Really angry.", "feel": "tense" },
+            { "who": "calloway", "text": "And a woman?" },
+            { "who": "joaquin", "text": "She said, “Let go of me.” Then a sort of bang. Then the quartet started up again." },
+            { "who": "calloway", "text": "Did you go and look?" },
+            { "who": "joaquin", "text": "No. I told my manager. She said if it was important they’d ring.", "feel": "shame" },
+            { "who": "calloway", "text": "About what time?" },
+            { "who": "joaquin", "text": "Before the cake." }
+          ],
+          "proves": ["struggle"]
+        },
+        {
+          "who": "inez",
+          "asks": "calloway",
+          "lines": [
+            { "who": "calloway", "text": "You found him." },
+            { "who": "inez", "text": "Twelve minutes to eleven. I do the stairs last, because nobody uses them." },
+            { "who": "calloway", "text": "Tell me what you saw." },
+            { "who": "inez", "text": "The light was on. That’s the first thing. It’s on a timer. You open the door, you get half an hour, then it’s black. I thought, who’s been in here?", "feel": "weary" },
+            { "who": "calloway", "text": "Go on." },
+            { "who": "inez", "text": "He was at the bottom, on his side. He had his shoe in his hand. I thought, who takes off a shoe to fall down the stairs?" },
+            { "who": "calloway", "text": "Did you touch anything?" },
+            {
+              "who": "inez",
+              "text": "His forehead.",
+              "then": [{ "text": "He was still warm, a little. I said a prayer, and then I rang down.", "feel": "grief" }]
+            },
+            { "who": "calloway", "text": "And then?" },
+            { "who": "inez", "text": "A man in a suit gave me an envelope and told me I could go home early. It was a gift card. For a restaurant." },
+            { "who": "calloway", "text": "Which man?" },
+            { "who": "inez", "text": "They don’t say their names to me.", "act": "shrug" }
+          ],
+          "proves": ["alive", "pell"]
+        },
+        {
+          "who": "maureen",
+          "asks": "farro",
+          "lines": [
+            { "who": "farro", "text": "You saw her leave." },
+            { "who": "maureen", "text": "I see everybody leave. It’s the job." },
+            { "who": "farro", "text": "How did she look?" },
+            { "who": "maureen", "text": "Like someone who’s missed a bus. White as milk. I said, “All right, love?” and she said, “Somebody will come.”" },
+            { "who": "farro", "text": "Somebody will come. For her?" },
+            { "who": "maureen", "text": "That’s what I took it for. I thought she meant a taxi." },
+            { "who": "farro", "text": "What time was this?" },
+            { "who": "maureen", "text": "Two minutes past ten. She signed out. Who comes back to rob a place and signs out? I write it down. Nobody reads it, but I write it down." }
+          ]
+        }
+      ],
+      "defendant": {
+        "who": "nadia",
+        "asks": "farro",
+        "lines": [
+          { "who": "farro", "text": "Why did you go back?" },
+          { "who": "nadia", "text": "To get something I’d left." },
+          { "who": "farro", "text": "The drive." },
+          { "who": "nadia", "text": "The truth. But yes, it’s about that big." },
+          { "who": "farro", "text": "He caught you on the stairs, and you pushed him." },
+          { "who": "nadia", "text": "He had hold of me. I pulled. He fell.", "feel": "fear" },
+          { "who": "farro", "text": "And then?" },
+          { "who": "nadia", "text": "And then I went home.", "act": "look-down" },
+          { "who": "farro", "text": "You didn’t call anybody." },
+          { "who": "nadia", "text": "No." },
+          { "who": "farro", "text": "You had two phones on you. His and yours." },
+          { "who": "nadia", "text": "I know how many phones I had.", "feel": "tense" },
+          { "who": "farro", "text": "When did you know he was dead?" },
+          { "who": "nadia", "text": "When your sergeant told me. In the car." },
+          { "who": "farro", "text": "You didn’t think he was dead before that?" },
+          { "who": "nadia", "text": "I’d like my lawyer now.", "feel": "shame" }
+        ],
+        "proves": ["alive"]
+      },
+      "victim": {
+        "who": "ilse",
+        "asks": "calloway",
+        "lines": [
+          { "who": "calloway", "text": "Tell me about your brother." },
+          { "who": "ilse", "text": "He was loud. He was generous with money and mean with time. He called every Sunday and talked for the whole hour." },
+          { "who": "calloway", "text": "Was he afraid of anybody?" },
+          { "who": "ilse", "text": "Of being ordinary.", "feel": "contempt" },
+          { "who": "calloway", "text": "Did he mention Ms. Voss?" },
+          { "who": "ilse", "text": "On Sunday. He said a clever girl had found a mess, and that Conrad was handling it. He sounded tired. He never sounded tired." },
+          { "who": "calloway", "text": "Conrad Pell." },
+          {
+            "who": "ilse",
+            "text": "Conrad handles everything. He’s handling the funeral. There’s to be a slideshow.",
+            "then": [
+              { "text": "I want to know if he was alone. That’s the only thing I want to know.", "feel": "grief" }
+            ]
+          }
+        ]
+      },
+      "reports": [
+        {
+          "by": "farro",
+          "leans": "guilty",
+          "text": [
+            "She was fired at four. By ten he was dead. I’ve been doing this for nineteen years, and it’s the oldest story there is.",
+            "She told a colleague he’d be sorry. She came back after dark, by the back stairs, on a badge she had no right to use. She knew the building, she knew where he’d be, and she stole company property on the way. That isn’t a woman collecting her umbrella.",
+            "Then she threw his phone down a drain and went home to bed. Trust me. That’s not panic. That’s a plan."
+          ]
+        },
+        {
+          "by": "calloway",
+          "leans": "innocent",
+          "text": [
+            "I don’t think she went there to hurt him. If you want to kill a man, you don’t do it on nine steps, next to a party, and hope. He came out to her. He shouted first. The fall looks like two people pulling on one arm. The State wants murder, and I think the State has it wrong.",
+            "What I can’t explain is afterwards. She left that stairwell at 21:56. She passed the front desk at 22:02. She threw the phone away at 22:11. That’s fifteen minutes in which she could have told somebody, and she told nobody.",
+            "I don’t know what happened on those stairs. I know what didn’t happen next."
+          ]
+        },
+        {
+          "by": "reyes",
+          "leans": "unsure",
+          "text": [
+            "One fall, one head injury, one very expensive shoe still on. No blow, no shove mark, nothing under the nails. Dust on the palm of one hand and a scuffed heel, which I can’t account for yet. He could have been pushed. He could have tripped. The stairs don’t mind which.",
+            "He did not die the moment he landed. I can say that so far. How long it took, I’m still working on, and I’d rather be slow than wrong. It’s the sort of thing people ask me about later, in court, with a lot of eye contact."
+          ]
+        }
+      ],
+      "appeals": [
+        {
+          "by": "vail",
+          "side": "state",
+          "text": [
+            "Your Honour, nine million people trusted Tobias Renner with their old age. He was killed on the night they came to thank him.",
+            "The defendant was angry, she said so, and she came back in the dark. We ask for murder. We ask for all of it: the theft, the trespass, the phone in the drain. Mercy is for people who stay and wait for the ambulance. Let the county see that there is one law on the stairs and on the 29th floor.",
+            "The people of Rumour County are watching. So, I’m told, is the rest of the country."
+          ]
+        },
+        {
+          "by": "roque",
+          "side": "defence",
+          "text": [
+            "Your Honour, my client’s mother raised three children on one salary and never missed a parent evening. I mention it only because nobody else will.",
+            "Nadia Voss found something in the accounts, and by four o’clock she was out on the pavement with a box. Ask who gained from that. She went back for proof, because without proof she was a bitter woman with a story.",
+            "A man twice her weight took hold of her in the dark. She pulled away. Everything the State calls a crime took one second."
+          ],
+          "proves": ["hole"]
+        }
+      ],
+      "interruptions": [
+        {
+          "at": 220,
+          "who": "lovelace",
+          "carries": "papers",
+          "lines": [
+            { "who": "lovelace", "text": "Forgive me, Your Honour. Your clerk said nobody was to come in. I took it as a general remark." },
+            { "who": "judge", "text": "And you are?" },
+            { "who": "lovelace", "text": "Passing. What a beautiful room this is. I always say so. I have something that was going to be shredded.", "feel": "amused" },
+            { "who": "judge", "text": "Who sent you?" },
+            { "who": "lovelace", "text": "Somebody who would like it read. I’m afraid that’s the whole of what I know, or at any rate the whole of what I’m saying." },
+            { "who": "judge", "text": "Is it real?" },
+            { "who": "lovelace", "text": "Oh, perfectly. Everything I bring is real. I do hope you’ll wonder what I didn’t bring.", "act": "hand-over" }
+          ],
+          "leaves": {
+            "title": "A page of the Halcyon ledger",
+            "text": [
+              "One page, photocopied, slightly crooked. The pension fund’s own books, last quarter.",
+              "In the column for what is owed to pensioners there is a number. In the column for what is actually there, the number is smaller by six hundred million.",
+              "Beside it, in small neat handwriting: “N.V. asked about this again. Please deal with it. C.P.”"
+            ]
+          },
+          "proves": ["hole"]
+        },
+        {
+          "at": 110,
+          "who": "teddy",
+          "lines": [
+            { "who": "teddy", "text": "Your Honour! Sorry. Sorry. Dr. Reyes says he didn’t die when you think he did!", "feel": "tense" },
+            { "who": "judge", "text": "When do I think he did?" },
+            { "who": "teddy", "text": "When he fell! Everybody does. It was later. She said to tell you “later”, and then she said not to run, and I ran." },
+            { "who": "judge", "text": "How much later?" },
+            { "who": "teddy", "text": "She wouldn’t say. She said you’d have to ask her properly. Also your ten o’clock has cancelled, and there’s a goat in the car park. It’s evidence. It’s not yours." },
+            { "who": "judge", "text": "Thank you, Teddy." }
+          ],
+          "proves": ["alive"]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "interview",
+          "of": "nadia",
+          "worth": "revealing",
+          "with": ["roque"],
+          "lines": [
+            { "who": "judge", "text": "Ms. Voss. Tell me about the stairs." },
+            { "who": "nadia", "text": "He came out of nowhere. He had my wrist. He kept saying, “Give it back, give it back.” I pulled as hard as I could.", "feel": "fear" },
+            { "who": "judge", "text": "And he fell." },
+            {
+              "who": "nadia",
+              "text": "He made this sound. Then he looked at me.",
+              "then": [{ "text": "He looked right at me.", "act": "look-away" }]
+            },
+            { "who": "roque", "text": "Your Honour, my client’s mother is in the building, and I wonder whether we might take a moment.", "act": "raise-finger" },
+            { "who": "nadia", "text": "He was breathing. He was trying to get his phone out. I thought, if he makes one call, it all disappears. The drive, the money, me." },
+            { "who": "judge", "text": "So you took it." },
+            { "who": "nadia", "text": "I told myself somebody would come. It was a party. There were a hundred and forty people.", "feel": "grief" },
+            { "who": "judge", "text": "Did you tell anyone?" },
+            { "who": "nadia", "text": "I told the lady at the desk that somebody would come. I think I wanted her to ask me why.", "feel": "shame" }
+          ],
+          "proves": ["alive", "struggle", "phone"]
+        },
+        {
+          "kind": "interview",
+          "of": "ilse",
+          "worth": "thin",
+          "with": [],
+          "lines": [
+            { "who": "judge", "text": "Ms. Renner, I’m sorry for your loss." },
+            { "who": "ilse", "text": "Everybody is. There’s a card from the company. It’s signed by the whole legal department.", "feel": "weary" },
+            { "who": "judge", "text": "Did your brother know the money was missing?" },
+            { "who": "ilse", "text": "He knew there was a mess. He thought a mess was something other people clean." },
+            { "who": "judge", "text": "Would he have hurt her?" },
+            { "who": "ilse", "text": "He’d have shouted. He’d have grabbed the thing out of her hand. Then he’d have offered her a better job. That was how he hired most of them.", "act": "sigh" }
+          ]
+        },
+        {
+          "kind": "interview",
+          "of": "pell",
+          "worth": "useful",
+          "with": ["vail"],
+          "lines": [
+            { "who": "judge", "text": "You were at the party all evening, Mr. Pell." },
+            { "who": "pell", "text": "From the first speech to the last.", "feel": "calm" },
+            { "who": "judge", "text": "You never went near the stairs." },
+            { "who": "pell", "text": "I may have gone to take a call. It’s noisy, a quartet.", "act": "adjust-tie" },
+            { "who": "vail", "text": "Judge, Mr. Pell is a witness. He isn’t on trial.", "act": "cough" },
+            { "who": "judge", "text": "Which door did you use for this call?" },
+            { "who": "pell", "text": "I use a great many doors. I’m sorry. I don’t see how this helps poor Tobias.", "feel": "tense" },
+            { "who": "judge", "text": "What was the figure she kept asking about?" },
+            { "who": "pell", "text": "A rounding matter, Your Honour. I believe I said so.", "feel": "smug" }
+          ],
+          "proves": ["pell"]
+        },
+        {
+          "kind": "interview",
+          "of": "joaquin",
+          "worth": "thin",
+          "with": [],
+          "lines": [
+            { "who": "judge", "text": "Is there anything you’d like to add, Mr. Ferris?" },
+            { "who": "joaquin", "text": "Only that I should have opened the door.", "feel": "shame" },
+            { "who": "judge", "text": "Did you see anyone else use it?" },
+            { "who": "joaquin", "text": "People go out there to smoke. I don’t look at faces. We’re told not to." },
+            { "who": "judge", "text": "Told by whom?" },
+            { "who": "joaquin", "text": "It’s on a laminated sheet. “Guests should feel unseen.”", "act": "shrug" }
+          ]
+        },
+        {
+          "kind": "interview",
+          "of": "maureen",
+          "worth": "useful",
+          "with": [],
+          "lines": [
+            { "who": "judge", "text": "You wrote down when she left." },
+            { "who": "maureen", "text": "Two minutes past ten. “Somebody will come,” she said. I’ve been turning it over all night." },
+            { "who": "judge", "text": "And now?" },
+            { "who": "maureen", "text": "You don’t say “somebody will come” about a dead man, do you? You say it about someone who’s waiting.", "feel": "grief" },
+            { "who": "judge", "text": "Did you go up?" },
+            { "who": "maureen", "text": "I rang the 29th floor. A gentleman answered. He said everything was in hand." },
+            { "who": "judge", "text": "Did he give a name?" },
+            { "who": "maureen", "text": "He had lovely manners. That’s all I wrote.", "act": "shake" }
+          ],
+          "proves": ["alive"]
+        },
+        {
+          "kind": "interview",
+          "of": "inez",
+          "worth": "useful",
+          "with": [],
+          "lines": [
+            { "who": "judge", "text": "Ms. Quintero. You said his shoe was in his hand." },
+            { "who": "inez", "text": "By the toe. Like a hammer. There were marks on the rail, all in one place, and the green paint was on the floor like crumbs." },
+            { "who": "judge", "text": "What did you make of that?" },
+            { "who": "inez", "text": "I didn’t, last night. Then this morning my boy was banging on the bathroom door, and I had to sit down.", "act": "look-down" },
+            { "who": "judge", "text": "Did you tell anyone about the marks?" },
+            { "who": "inez", "text": "I told the man in the suit. He said the stairs were due to be repainted." },
+            { "who": "judge", "text": "When?" },
+            { "who": "inez", "text": "Today.", "feel": "contempt" }
+          ],
+          "proves": ["alive"]
+        },
+        {
+          "kind": "interview",
+          "of": "calloway",
+          "worth": "useful",
+          "with": [],
+          "lines": [
+            { "who": "judge", "text": "You don’t think it was murder." },
+            { "who": "calloway", "text": "I think if he’d let go of her, he’d be alive. I think if she’d left him his phone, he’d also be alive." },
+            { "who": "judge", "text": "You can’t both be sure and not sure, Lieutenant." },
+            { "who": "calloway", "text": "I’m sure about 21:52 to 21:56. Four minutes. That’s an argument, not an ambush.", "act": "shrug" },
+            { "who": "judge", "text": "And the fifteen minutes after?" },
+            { "who": "calloway", "text": "At 22:11 she drops the phone in a drain. She stood at that stop for three minutes first. I’d like to know what she was thinking about." },
+            { "who": "judge", "text": "So would I." }
+          ],
+          "proves": ["struggle", "phone"]
+        },
+        {
+          "kind": "interview",
+          "of": "farro",
+          "worth": "thin",
+          "with": [],
+          "lines": [
+            { "who": "judge", "text": "Detective, what makes you certain?" },
+            { "who": "farro", "text": "Nineteen years, Your Honour.", "feel": "smug" },
+            { "who": "judge", "text": "Something from this year, perhaps." },
+            { "who": "farro", "text": "She’s got motive, she’s got the badge, she’s got his phone. Trust me, by the end they always tell you it was an accident." },
+            { "who": "judge", "text": "And if it was?" },
+            { "who": "farro", "text": "Then she’s the unluckiest thief in Vantage. And I’m still right about the thief.", "act": "open-hands" }
+          ]
+        },
+        {
+          "kind": "interview",
+          "of": "reyes",
+          "worth": "revealing",
+          "with": [],
+          "lines": [
+            { "who": "judge", "text": "Dr. Reyes. How much later?" },
+            { "who": "reyes", "text": "Twenty-five to eleven! Give or take five minutes. I’m finished now, so you can hold me to it." },
+            { "who": "judge", "text": "He fell before ten." },
+            {
+              "who": "reyes",
+              "text": "He did. So that’s about forty minutes on a cold floor.",
+              "then": [
+                { "text": "It was a slow bleed. It’s a very treatable thing, if somebody’s there to treat it.", "act": "look-down" }
+              ]
+            },
+            { "who": "judge", "text": "He could have been saved." },
+            { "who": "reyes", "text": "By anyone with a phone. There were four doctors at that party. I’ve met two of them. They’re not even bad doctors.", "act": "nod" },
+            { "who": "judge", "text": "Would he have been awake?" },
+            { "who": "reyes", "text": "For some of it. He’d taken his shoe off to knock with. His sister asked me if he was awake. I told her no.", "act": "sigh" }
+          ],
+          "proves": ["alive"]
+        },
+        {
+          "kind": "evidence",
+          "of": "badges",
+          "worth": "revealing",
+          "by": "calloway",
+          "text": [
+            "EXECUTIVE 2 is not a name, so we asked the company whose it was. They sent us a press release. We asked again with a warrant.",
+            "The badge belongs to Conrad Pell. He opened the upstairs door at 22:20 and held it for eleven seconds. From that doorway you can see all nine steps, and the floor at the bottom, and anybody lying on it.",
+            "At 22:21 the same badge went back into the party. At 22:23 he made a speech. We have the text. The last line is, “Tobias would want us to carry on.”"
+          ],
+          "proves": ["pell"]
+        },
+        {
+          "kind": "evidence",
+          "of": "phone",
+          "worth": "revealing",
+          "by": "calloway",
+          "text": [
+            "The laboratory has dried it out and opened it.",
+            "At 21:55 somebody dialled the first two digits of the emergency number. The third was never pressed. The thumbprint on the screen is Mr. Renner’s. The palm print over it, going the other way, is Ms. Voss’s.",
+            "There are no other prints on it. We looked twice."
+          ],
+          "proves": ["phone", "alive"]
+        },
+        {
+          "kind": "evidence",
+          "of": "wrist",
+          "worth": "useful",
+          "by": "reyes",
+          "text": [
+            "I measured the bruises against his hand, which I still have. They match. He was gripping hard enough to hurt, and pulling her towards him.",
+            "If you let go of a rope in a tug of war, you fall over backwards. That’s all the fall needs. I can’t tell you what was in her heart. It’s not my department, and it isn’t on the form."
+          ],
+          "proves": ["struggle"]
+        },
+        {
+          "kind": "evidence",
+          "of": "drive",
+          "worth": "useful",
+          "by": "calloway",
+          "text": [
+            "It opened with the word on the label.",
+            "It’s the pension fund’s books, the real ones, for six years. The money goes out in small amounts, each one signed for by C. Pell. It adds up to six hundred million. There’s a letter with it, addressed to the regulator, dated yesterday at five in the afternoon. She’d written it on the tram, an hour after she was fired.",
+            "There’s nothing here worth stealing unless you’re the one who took the rest."
+          ],
+          "proves": ["hole"]
+        },
+        {
+          "kind": "evidence",
+          "of": "glass",
+          "worth": "thin",
+          "by": "reyes",
+          "text": [
+            "It’s a champagne glass. It had champagne in it. It’s broken because it fell down the stairs, and so did he.",
+            "I’ve filled in the whole form, because there is one. Under “significance” I’ve put “festive”."
+          ]
+        }
+      ],
+      "hearing": [
+        {
+          "kind": "charges",
+          "who": "vail",
+          "lines": [
+            { "who": "vail", "text": "Nadia Voss is charged with murder, or in the alternative manslaughter, and with four other crimes, all committed in under twenty minutes." },
+            { "who": "vail", "text": "She came back in the dark, Your Honour. Honest people come back in the morning.", "feel": "contempt" }
+          ]
+        },
+        {
+          "kind": "witness",
+          "who": "pell",
+          "lines": [
+            { "who": "vail", "text": "Mr. Pell, what did the defendant say to you that afternoon?" },
+            { "who": "pell", "text": "“He’ll be sorry.” Those were her words." },
+            { "who": "roque", "text": "And that night, sir, you never left the party?" },
+            {
+              "who": "pell",
+              "text": "I never saw Tobias after the speeches.",
+              "feel": "calm",
+              "then": [{ "text": "He looked so peaceful.", "act": "look-down" }]
+            },
+            { "who": "roque", "text": "I beg your pardon?", "act": "raise-finger" },
+            { "who": "pell", "text": "In the photographs. In the newspapers. I meant in the newspapers.", "feel": "shock" }
+          ],
+          "proves": ["pell"]
+        },
+        {
+          "kind": "witness",
+          "who": "reyes",
+          "lines": [
+            { "who": "vail", "text": "Doctor, the fall killed him." },
+            { "who": "reyes", "text": "The fall started it. Forty minutes finished it." },
+            { "who": "roque", "text": "Would he have lived, if he’d been found?" },
+            { "who": "reyes", "text": "Yes. I’m sorry. Yes, I think he would.", "feel": "weary" }
+          ],
+          "proves": ["alive"]
+        },
+        {
+          "kind": "argument",
+          "who": "vail",
+          "lines": [
+            { "who": "vail", "text": "Judge, she took the phone out of a dying man’s hand. Whatever happened on that stair, that was not an accident." },
+            { "who": "vail", "text": "She carried it for three streets. She had fifteen minutes to be a decent person, and she caught a tram." }
+          ],
+          "proves": ["phone"]
+        },
+        {
+          "kind": "argument",
+          "who": "roque",
+          "lines": [
+            { "who": "roque", "text": "She found six hundred million reasons for that company to hate her, and she went back alone to prove it." },
+            { "who": "roque", "text": "He grabbed her. She pulled. Your Honour, there is no plan in the world that begins with somebody else’s hand on your wrist.", "act": "open-hands" }
+          ],
+          "proves": ["hole", "struggle"]
+        },
+        {
+          "kind": "last",
+          "who": "nadia",
+          "lines": [
+            { "who": "nadia", "text": "I keep hearing the music. They were playing something cheerful.", "feel": "grief" },
+            { "who": "nadia", "text": "I went there because nine million people were being lied to. I walked past one man who wasn’t. I don’t know what you do with that." }
+          ]
+        }
+      ],
+      "charges": [
+        { "id": "murder", "name": "Murder", "years": 30, "text": "She meant to kill him, or didn’t care if she did.", "group": "murder" },
+        { "id": "manslaughter", "name": "Manslaughter", "years": 9, "text": "She caused his death without meaning to.", "just": true, "group": "murder" },
+        { "id": "abandoning-a-dying-person", "name": "Abandoning a dying person", "years": 3, "text": "She knew he needed help and left him.", "just": true },
+        { "id": "destroying-evidence", "name": "Destroying evidence", "years": 2, "text": "She threw his phone away.", "just": true },
+        { "id": "theft-of-trade-secrets", "name": "Theft of trade secrets", "years": 6, "text": "She took the company’s secrets to make money out of them." },
+        { "id": "trespass", "name": "Trespass", "years": 1, "text": "She got in with a badge that had been taken away from her." }
+      ],
+      "referrals": [
+        { "who": "ilse", "worth": "wrong" },
+        { "who": "pell", "worth": "right" },
+        { "who": "joaquin", "worth": "wrong" },
+        { "who": "maureen", "worth": "wrong" },
+        { "who": "inez", "worth": "wrong" },
+        { "who": "nobody", "worth": "fair" }
+      ],
+      "facts": { "alive": "Renner was alive when she left him, and lived for about forty minutes more.", "struggle": "He caught her and held on to her. She shoved him to get free. Nobody planned it.", "phone": "She took his phone while he was trying to call for help, and threw it away.", "hole": "Six hundred million really was missing from the pension fund. She had come back for the proof.", "pell": "Conrad Pell opened the same door later, saw him lying there alive, and went back to the party." },
+      "story": [
+        { "when": "16:06", "text": "Nadia Voss is fired, six minutes into a meeting about a figure that didn’t concern her." },
+        { "when": "17:00", "text": "On the tram home she writes to the regulator. She needs the books to prove it." },
+        { "when": "21:52", "text": "Her badge still works. She has the drive and is on her way out when Tobias Renner comes through the door." },
+        { "when": "21:54", "text": "He takes hold of her wrist. She pulls free. He falls nine steps." },
+        { "when": "21:55", "text": "He is awake, and dialling. She takes the phone out of his hand and steps over him." },
+        { "when": "22:00", "text": "He takes off his shoe and knocks on the rail. The quartet is asked to play louder." },
+        { "when": "22:20", "text": "Conrad Pell opens the door, looks down for eleven seconds, and goes back to make a speech." },
+        { "when": "22:35", "text": "Tobias Renner dies. The party is still going." }
+      ],
+      "county": [
+        "Fourteen years. Most people wanted to forgive her for the stairs. Hardly anyone forgave her for the phone.",
+        "They thought murder was a lie. They thought theft was a joke: she was taking it to the regulator, not to a buyer, and you can’t steal the proof of a robbery. Nobody had ever cancelled her badge. They thought nine years for the fall was fair, and that the other five were for the knocking.",
+        "Almost everyone added the same thing at the end. They’d like a word with Conrad Pell."
+      ]
     }
   }
 }

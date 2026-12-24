@@ -4,7 +4,9 @@ export type P3 = [number, number, number];
 export type F = (x: number, y: number, z: number) => number;
 /** One step in making a layer: add a shape, cut one away, or keep only what is inside one. `chain` says which limb it hangs from, for the bones. */
 export interface Op { f: F; lo: P3; hi: P3; k: number; /** k where it changes from place to place: never more than k. */ soft?: F; how: 'add' | 'cut' | 'keep'; chain: Chain }
-export type Chain = 'torso' | 'armL' | 'armR' | 'legL' | 'legR' | 'head' | 'skirt' | 'handL' | 'handR' | 'footL' | 'footR' | 'hair' | 'jaw' | 'cape' | 'bag';
+export type Chain = 'torso' | 'armL' | 'armR' | 'legL' | 'legR' | 'head' | 'skirt' | 'handL' | 'handR' | 'footL' | 'footR' | 'hair' | 'jaw' | 'cape' | 'bag' | Fingers;
+/** The palms and fingers of the hands that act (fingers.ts): 1 is the index finger, 5 the thumb. */
+export type Fingers = `${'palm' | 'f1' | 'f2' | 'f3' | 'f4' | 'f5'}${'L' | 'R'}`;
 const { abs, max, min, sqrt, sin, cos, floor, PI } = Math, hypot = (a: number, b: number, c = 0) => Math.sqrt(a * a + b * b + c * c);   // several times faster than Math.hypot
 
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -95,7 +97,7 @@ export function hoop(c: P3, rx: number, rz: number, r: number, o: Opt & { dip?: 
 }
 /** The same shape on the other side. */
 export const mirror = (o: Op): Op => ({ ...o, f: (x, y, z) => o.f(-x, y, z), ...(o.soft ? { soft: (x: number, y: number, z: number) => o.soft!(-x, y, z) } : {}), lo: [-o.hi[0], o.lo[1], o.lo[2]], hi: [-o.lo[0], o.hi[1], o.hi[2]], chain: OTHER[o.chain] ?? o.chain });
-const OTHER: Partial<Record<Chain, Chain>> = { armL: 'armR', legL: 'legR', handL: 'handR', footL: 'footR', armR: 'armL', legR: 'legL', handR: 'handL', footR: 'footL' };
+const OTHER: Partial<Record<Chain, Chain>> = { armL: 'armR', legL: 'legR', handL: 'handR', footL: 'footR', armR: 'armL', legR: 'legL', handR: 'handL', footR: 'footL', ...Object.fromEntries(['palm', 'f1', 'f2', 'f3', 'f4', 'f5'].flatMap((n) => [[`${n}L`, `${n}R`], [`${n}R`, `${n}L`]])) };
 export const both = (o: Op): Op[] => [o, mirror(o)];
 
 // ————— layers —————

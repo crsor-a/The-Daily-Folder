@@ -131,6 +131,43 @@ The style itself: [graphical-style.md](graphical-style.md). The story behind the
 | Height of The Crawford | About 90 m above the river. Any higher and the floor hides the water from the desk. |
 | Originality | Nothing of Teardown's is used: no textures, models, palettes or names. |
 
+## Gavel
+
+The plan: [gavel-plan.md](gavel-plan.md). All from the owner, 2026-12-23.
+
+| Topic | Decision |
+|---|---|
+| Length | About 15 minutes. Never on the same day as Crawford |
+| Time of day | Its own clock: morning to afternoon on both days, with the night sped up between. The second exception to the real-clock rule, after Crawford |
+| Words only | No photographs or pictures of evidence anywhere in the folder. Evidence is a written description by an investigator |
+| No notes | No pen or underlining: "the point is remembering" |
+| Too much to read | On purpose. Choosing what to read is the first skill |
+| Not guilty | Also asks who should be investigated next |
+| Scoring | 50 for the verdict, 50 for how close the sentence is to what the public would accept if it knew everything |
+| The room's reaction | The same size and split whatever the ruling |
+| Regulars | A permanent cast of about 14, whose habits players learn over time |
+| The sample day | `default.json` holds one of every built game, so it has Gavel and Crawford together. Real days never do |
+| Its own clock (code) | A game may run its own time of day through the Environment Engine. Only Gavel does. The second day uses the first day's weather line |
+| The night | Twelve seconds, in one shot, with the traffic melting into streaks. Nothing flashes while time runs |
+| The courthouse | A free-standing building with steps, columns and a tower (owner: "It's beautiful"). Dark stone, cool inside, warm lamps |
+| Where the witness stands | Standing, in the box beside the bench. You lean to your left to see them past your lamp |
+| Close-ups in the hearing | The camera never leaves the bench while people speak. It leans in instead, like a person paying attention |
+| Your own body | A sleeve, a cuff and a hand, in one medium skin tone for everybody. No ring, no polish, no face, ever |
+| Who fills the room | Everybody in the case and the eight strangers nearest the aisle are full people. The rest are one crowd drawn together, for 6 metres and further |
+| How the verdict is shown | One shot from above with both halves in it, then the defendant, then the family. The same length for guilty and not guilty |
+| Lawyers and investigators | React like people at work: relieved, tired or annoyed. Only the public weeps and cheers |
+| Clothes | Court, press, street, police and custody sets live in the Character Engine's shared wardrobe. A set has to be asked for, so nothing in Crawford changed. No real badge, force or uniform. Nobody wears violet, which is the colour of the stamp |
+| Movement | Feelings, gestures and holding things are off until a game asks for them, so Crawford's people move as before |
+| Traffic | Never part of play. Cars wait before anybody crosses |
+| Fog at night | Outdoors, the exposure allows for the glow round lamps, so a foggy night isn't a yellow whiteout |
+| Closing the folder | Final. Whoever was still going to walk in does so, one after another, and then the requests begin. It never reopens (from a blind play-through, where it took three tries to leave) |
+| After an interruption | You're back on the page you were reading. What the visitor said or left is in the list, marked New |
+| Lamps at dusk and dawn | Lamplight outdoors keeps its night colour. The camera's white balance only acts on daylight |
+| Grey weather | Gavel is exposed a little brighter under a grey sky, so faces stay readable |
+| Loudest sound | Nothing in Gavel is louder than the gavel, thunder included |
+| Two-press buttons (code) | "It won't open again. Close it?" and "Final. Sign it?" stay until the player does something else. They never time out |
+| A wrong charge | Must be wrong in its own words, so a careful reader can always get there ([how](writing-a-case.md)) |
+
 ## Testing
 
 | Command | What it does |
@@ -140,6 +177,10 @@ The style itself: [graphical-style.md](graphical-style.md). The story behind the
 | `tests/games.test.ts` | Game files (encoding, extension, saves), seeding, and each game's logic: Sorts' folder, Chesser's undo and lock-in, Autocomplete's clock and away rule. |
 | `npm run voxel` | Opens every place built with the Fine Voxel Engine, stands at every camera by day, on a wet night and in low sun, and reports shader errors, heavy views and black or burnt pictures. Runs its own server. |
 | `tests/crawford.test.ts` | Seats and wishes, whether a night is fair, the steps of the night, running out of time, the photo in the file. |
+| `npm run play` | Plays Gavel by itself, start to finish, with a picture every few seconds. Fails on any error ([how](testing-graphical-games.md#gavel-plays-itself)). |
+| `npm run case check` | Every written case of Gavel: what's broken, what's weak, how it adds up ([guide](writing-a-case.md)). |
+| `tests/gavel*.test.ts` | How a case goes, its clocks, saving and scoring; the case format and its checker; every case in `cases/`. |
+| `tests/acting.test.ts`, `crowd`, `arm`, `wardrobe`, `traffic` | People acting, holding things and handing them over; the crowd; the judge's arm; the court clothes; cars and crossing the road. |
 | `tests/people.test.ts` | Every word the Character Engine knows, the same people every time, no look-alikes within a party or between days, sizes. |
 | `tests/faces.test.ts` | The chin turns with the head, proportions, resting expressions. |
 | By eye, and by script | What none of these can see, and how to look at it: [testing-graphical-games.md](testing-graphical-games.md). |
