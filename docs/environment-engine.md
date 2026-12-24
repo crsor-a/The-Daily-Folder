@@ -98,6 +98,7 @@ It reads the weather line and the seed once, when it opens. A game left open pas
 | `picture(w, h, use)` | One frame drawn big enough to keep, whatever quality the game is running at. Copy it from the canvas inside `use` |
 | `at(day, hour)`, `speed`, `rush`, `dissolve(seconds)` | [A game with its own clock](#a-game-with-its-own-clock) |
 | `air(draw)` | Light that hangs in the air, drawn over the finished scene. Sunbeams use it: [fine-voxel-engine.md](fine-voxel-engine.md#sunbeams) |
+| `passing(loud, side, pitch)` | The sound of cars going by. [Traffic](fine-voxel-engine.md#traffic) calls it |
 | `setClock`, `setConditions`, `quality`, `settle(frames)` | For previews and tests, not games |
 
 `WorldView` calls `start`, `pause` and `dispose`; games shouldn't. `dispose` also frees every geometry, material and texture in the scene, so don't share those with another open game.
@@ -279,7 +280,7 @@ At normal speed none of this runs, and the picture is exactly what it was before
 - **One unit is noon sunlight,** about 100,000 lux. Lamps and glows are converted from candela and nits.
 - **One directional light does everything:** the sun, the moon, or a lightning flash, whichever leads. So a flash throws real shadows for free.
 - **The sky lights the scene.** A small cube of the sky (64 pixels a side) is redrawn one face per frame, about every 2.5 seconds. It gives the reflections and the ambient light, and measures how much sun gets through.
-- **Exposure follows that measurement,** as a camera would, but lets night stay darker than day. Moonlight is boosted, and moonless nights keep a faint glow.
+- **Exposure follows that measurement,** as a camera would, but lets night stay darker than day. Moonlight is boosted, and moonless nights keep a faint glow. Lamps near the camera count too, and in thick fog so does the glowing air round them, or a foggy street at night would burn out white.
 - **White balance** corrects grey days more than colourful ones, and is capped. If a scene needs more than the cap, the light itself is wrong: fix that instead.
 
 ### The sky
@@ -350,7 +351,6 @@ Our test browser draws in software at a few frames a second. It proves things wo
 ## Limits and what's untested
 
 - **A fast night has only been drawn without a graphics card,** at 12 to 30 frames a second of its own time: how smooth it is on a real one, and what it costs, aren't measured.
-- In heavy fog at night, a street lamp near the camera nearly burns the picture out. Lower `world.exposure` there.
 - Hail and blown leaves aren't drawn past a window.
 - Puddles don't reflect a lightning flash; the sky reflection updates too slowly.
 - Only the four nearest lamps make fog glow. Lamps reach 45 m.
