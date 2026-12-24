@@ -15,6 +15,6 @@ from .tableware import *
 from .lamps import *
 from .plants import *
 from .outdoors import *
+from .chambers import *
 from .gothic import *
 from .public import *
-from .chambers import *
