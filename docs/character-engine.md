@@ -213,6 +213,26 @@ crowd.tick(dt);                                                  // every frame
 
 ---
 
+## The judge's arm
+
+You play the judge, so nobody ever sees one: only a hand on the gavel, a white cuff, and a black sleeve going back to a robed shoulder. It's one fixed model, for one kind of shot, and it has the finest blocks in the engine (1.5 mm).
+
+```ts
+const arm = await wield(null, gavel.group, { home: [0.56, 1.9475, -0.645] });   // early: 2 to 4 seconds on a slow computer, in the background
+arm.into(place);                                       // takes hold
+set.every((dt) => arm.tick(dt));                       // every frame, after the gavel has moved
+arm.into(null);                                        // lets go and is gone. arm.dispose() at the end
+```
+
+- **Move the gavel, never the arm.** The hand is wherever the gavel is, at any height, tilt or turn. The elbow and the cloth follow a little late, which is what bends the wrist when it lands. `home` is where the middle of the grip is with the gavel on its block.
+- **It fits one handle:** the gavel in `tools/gavel/gavel.py`, about 2.6 cm thick where the hand closes. Change that and `arm.ts` has to follow.
+- **There's no head and no neck.** Look at it from in front of the bench, aimed at the gavel or to the side of it away from the judge. Check a very wide window.
+- **It says nothing about the judge:** one medium skin tone (`TONE` in `arm.ts`), no ring, no polish.
+
+![Top of the swing, halfway, and landing](gavel-pictures/movement/judges-arm.jpg)
+
+---
+
 ## Faces
 
 Chosen by the owner on 2026-12-23. Clearly stylized, never halfway to realistic: halfway is where uncanny lives. What keeps a face from being scary:
@@ -268,6 +288,7 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `fingers.ts` | The hands with fingers that move |
 | `held.ts` | Things in hands, handcuffs, and `Laid`: a thing somebody has let go of |
 | `crowd.ts` | A room full of people as one draw |
+| `arm.ts`, `wielding.ts` | The judge's arm: its shape, and how it follows the gavel |
 | `rehearse.ts` | The film strips and the gallery on the lineup page |
 | `figure.ts`, `sculpt.ts` | From a person to something that can be drawn |
 | `studio.ts`, `worker.ts` | The background workers. A game calls `openStudio()` first, and what it returns when it closes |
@@ -353,6 +374,7 @@ Add it here, not in a game, so every game gets it. The tests read every word it 
 Things that already went wrong once.
 
 **Shapes**
+- **Never feed an angle to noise.** It jumps from +180° to −180° somewhere, and leaves a ragged ridge there. Use its sine and cosine.
 - **A layer needs room.** Where two sit closer than a block apart, the lower one shows through as specks. Give the outer one more.
 - **Short hair takes its scalp from the real head.** With a scalp of its own, skin poked through. Big hair doesn't, or an afro grows a visor.
 - **Beards grow from the big shapes of the face only.** In `head.ts`, a new big shape goes above the `forms` line and a detail goes below it.

@@ -11,4 +11,5 @@ export { commission, openStudio } from './studio';
 export type { Person } from './sculpt';
 export { Crowd, type Mood as CrowdMood, type Side, type Spot } from './crowd';
 export { Laid } from './held';
+export { wield, Wielding } from './wielding';
 export { DOINGS, FEELINGS, GESTURES, THINGS, momentOf, naturally, type Doing, type Feeling, type Gesture, type Thing } from './acting';
