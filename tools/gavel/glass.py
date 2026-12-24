@@ -44,14 +44,14 @@ for a, c in ((N - .6, N - .04), (S + .04, S + .3)):
     for p, r in zip(H, H[1:]): y = float(np.interp(r, [k[0] for k in PTS[::-1]], [k[1] for k in PTS[::-1]])); [s.shade((min(w * p, w * r), 0, a), (max(w * p, w * r), y, c)) for w in (-1, 1)]
 
 # ——— two lines of lamplight, for dark days: under the bench, and along the top of the solid wall ———
-strip(s, (3.6, .345, -6.3), (3.6, .345, 1.0), 420, 3000); strip(s, (X - .03, E - .035, N + .1), (X - .03, E - .035, S - .1), 1300, 3000, w=.03)
+strip(s, (3.6, .345, -6.3), (3.6, .345, 1.0), 420, 3900); strip(s, (X - .03, E - .035, N + .1), (X - .03, E - .035, S - .1), 1300, 3900, w=.03)
 
 # ——— the table: long, pale, and nothing on it you could hide behind ———
 TY = .74; t = s.vol((-2.3, 0, -1.65), (2.3, TY, -.75), .01, light=.03, bottom=True); t.box((-2.3, TY - .05, -1.65), (2.3, TY, -.75), 'paleTable'); [t.box((q * 1.5 - .04, 0, -1.55), (q * 1.5 + .04, TY - .05, -.85), 'paleTable') for q in (-1, 1)]; t.box((-1.46, .3, -1.22), (1.46, .36, -1.18), STEEL)
 def seat(at, turn, part='', mat='calf'):
     """A light chair: a thin shell bent from seat to back, on four black rods. Seat .46 high."""
     v = s.vol((-.25, .4, -.27), (.25, .86, .26), .0078125, turn=turn, at=at, part=part, soft=.06, light=.03, bottom=True); A, B = (-.25, .4, -.27), (.25, .86, .26); v.fn(A, B, lambda x, y, z: soft(x, y, z, (0, .435, .01), (.235, .027, .235), .025), mat)
-    v.fn(A, B, lambda x, y, z: soft(x, y, z + (y - .45) * .17 - x * x * .9, (0, .64, -.205), (.232, .205, .022), .02), mat); P = lambda *p: spot_at(at, turn, p)
+    v.fn(A, B, lambda x, y, z: soft(x, y, z + (y - .45) * .05, (0, .64, -.225), (.232, .205, .022), .02), mat); P = lambda *p: spot_at(at, turn, p)
     s.smooth('smoothBlack', join([bar(P(q * .24, .004, z * .25), P(q * .19, .42, z * .19), .009, seg=8, each=.05) for q in (-1, 1) for z in (-1, 1)]), part=part)
 for x in (-1.15, 0, 1.15): seat((x, 0, -2.25), 0)
 seat((0, 0, .12), 180, 'chair')

@@ -15,7 +15,9 @@ for x in (-X + .43, X - .43): v.box((x - .005, -.02, N + .4), (x + .005, 0, S - 
 v.box((-1.9, 0, -9.0), (1.95, .02, -1.55), 'judgeRug')
 for g, m in ((.16, 'calf'), (.18, 'judgeRug'), (.3, 'calf'), (.31, 'judgeRug')): v.box((-1.9 + g, 0, -9.0 + g), (1.95 - g, .02, -1.55 - g), m)
 
-for a, c in (((-10, N - 4.7), (10, N - 4.6)), ((5.76, N - 4.5), (5.86, N - .3)), ((-X - 1.1, N - .3), (-X - 1.0, S + .3))): v = s.vol((a[0], .0, a[1]), (c[0], .24 if c[0] < -7 else 1.4, c[1]), .02, light=.3); v.fill('dark')     # low screens out of sight: the polished floor's mirror peeps under the far and window walls, and would see the sky
+# nothing but dark ground beyond the walls: the floor's mirror looks a little past their feet, and would find the sky there
+DARK = [((-X - 2.2, N - .46), (-X - .01, S + .46)), ((-X, S + .01), (X, S + 2)), ((X + .47, N - .46), (X + 3, S + 2)), ((X + .01, N), (X + .47, -5.25)), ((X + .01, -3.55), (X + .47, S)), ((5.72, N - 5), (X + 3, N - .46)), ((-2.98, N - 5), (.28, N - .46)), ((-10, N - 7), (X + 3, N - 4.32))] + [((a, N - .46), (c, N - .01)) for a, c in ((-X, SUITE - .72), (SUITE + .72, DOOR - .84), (DOOR + .84, X))] + [((min(x + q * a, x + q * (a + .19)), N - .46), (max(x + q * a, x + q * (a + .19)), N - .3)) for x, a in ((SUITE, .53), (DOOR, .65)) for q in (-1, 1)]
+s.smooth('rubberSmooth', join([block((lo[0], .006, lo[1]), (hi[0], .05, hi[1])) for lo, hi in DARK]))
 
 # ——— piers, the arches over them, and a rib down the middle ———
 for z in PIERS:
@@ -37,7 +39,7 @@ def panels(f, a0, a1, h=CAP, each=.72):
     """Flat boards with a shadow line between them, on a stone foot, under a rail with a brass edge."""
     f.box(a0, a1, 0, h, 0, .04, WOOD); f.box(a0, a1, 0, .16, 0, .05, 'hearsaySmooth'); f.box(a0, a1, h - .1, h, 0, .08, across(WOOD)); f.box(a0, a1, h - .11, h - .1, 0, .07, 'oldBrass'); 
     for a in np.arange(np.ceil(a0 / each + .05), a1 / each - .05) * each: f.box(a - .005, a + .005, .16, h - .11, .02, .04, 'dark'); f.box(a - .005, a + .005, .16, h - .11, .03, .04, None)
-panels(n, -X, X); panels(so, -X, X)
+panels(n, -X, X); panels(so, -X, X); [panels(f, .14, S) for f in (w, e)]; panels(e, N, -8.94); panels(w, N, -8.94)
 D = pointed_doorway(s, n, DOOR, 1.26, 3.12, beyond=None, orders=2, step=.07); B = pointed_doorway(s, n, SUITE, 1.02, 2.72, beyond=None, orders=2, step=.06)
 for x, k in ((DOOR, .7), (SUITE, .6)): v = s.vol((x - k, -.1, N - .48), (x + k, 0, N), .01); v.fill('hearsaySmooth')
 pointed_door(s, n, DOOR, D, hinge=1, mat=WOOD, metal='oldBrass', part='door'); pointed_door(s, n, SUITE, B, hinge=1, back=-.46, open_=-64, mat=WOOD, metal='oldBrass')
@@ -47,6 +49,8 @@ p = lambda y, d: n.pt(PX, y, d); s.smooth('smoothBrass', join([bar((PX - .42, 3.
 s.lamp('base', 'area', (PX, 3.145, N + .3), (0, -1, -.24), (.8, .03), 300, 2800)
 t = s.vol((-.85, 0, -.2), (.85, .82, .2), .01, at=(PX, 0, N + .27), light=.03, bottom=True); t.box((-.85, .74, -.2), (.85, .78, .2), G); t.box((-.83, .7, -.19), (.83, .74, .19), across(WOOD)); [t.box((x - .02, 0, z - .02), (x + .02, .7, z + .02), 'oldBrass') for x in (-.8, .8) for z in (-.16, .16)]; t.box((-.8, .12, -.17), (.8, .14, .17), across(WOOD))
 q = vase(s, (PX - .52, .78, N + .27), .3, 'ceramic', 'bottle'); cut_stems(s, q, [((-.35, 1, .1), .55), ((.25, 1, .15), .62), ((.02, 1, .3), .42)], seed=8); wide_bowl(s, (PX + .38, .78, N + .28), .17, .08)
+
+s.lamp('base', 'area', (0, CAP + .015, N + .06), (0, 1, -.12), (2 * X - .3, .03), 1500, 2800)     # a line of light on top of the panelling
 
 # behind the far wall: a lit corridor, and the end of the living suite. Black boxes beyond them, so no sun gets in
 v = s.vol((.3, -.1, N - 2.5), (5.7, 3.5, N - .48), .02, shell=True, light=.08); v.box((.3, -.1, N - 2.5), (5.7, 3.5, N - .48), 'hearsay'); v.box((.5, 0, N - 2.3), (5.5, 3.3, N - .5), None); v.box((.5, -.1, N - 2.3), (5.5, 0, N - .5), 'darkStone'); v.box((DOOR - .76, 0, N - .5), (DOOR + .76, 3.2, N - .4), None); v.box((.5, 3.2, N - 2.3), (5.5, 3.3, N - .5), 'plaster'); v.box((.5, 0, N - 2.3), (5.5, .16, N - 2.26), 'hearsaySmooth')
@@ -64,7 +68,7 @@ f.box(FZ - 1.08, FZ + 1.08, 1.42, 1.50, 0, .2, G); f.box(FZ - 1.04, FZ + 1.04, 1
 h_ = s.vol((-1.2, 0, -.3), (1.2, .06, .3), .01, at=(FX - .3, 0, FZ), turn=90, light=.03); h_.fill(G)
 NI = PointedArch(.86, .75, 3.25); carve(f, FZ - .7, FZ + .7, 1.6, 4.2, 0, .03, lambda a, y: NI.within(a - FZ, y, .1) & (y > 1.68), 'hearsaySmooth'); carve(f, FZ - .7, FZ + .7, 1.6, 4.2, 0, .04, lambda a, y: NI.line(a - FZ, y, .02, .09) & (y > 1.68), 'oldBrass'); carve(f, FZ - .6, FZ + .6, 1.7, 4.2, -.38, .04, lambda a, y: NI.within(a - FZ, y, .05) & (y > 1.73), None)
 nv = s.vol((FX, 1.7, FZ - .52), (X, 4.12, FZ + .52), .01, soft=.05, light=.03, bottom=True); g = Face(nv, 'x', FX, -1); IN = lambda k: (lambda a, y: NI.within(a - FZ, y, k) & (y > 1.78 - k)); carve(g, FZ - .52, FZ + .52, 1.7, 4.12, -.36, 0, IN(.05), 'hearsaySmooth'); carve(g, FZ - .52, FZ + .52, 1.7, 4.12, -.36, 0, IN(0), G); carve(g, FZ - .52, FZ + .52, 1.7, 4.12, -.34, 0, IN(0), None)
-justice(s, (FX + .15, 1.78, FZ), -90, 1.72, b=.01); s.lamp('base', 'area', (FX + .06, 3.72, FZ), (.35, -1, 0), (.05, .4), 380, 2800); downlight(s, 3.7, 4.86, FZ, (FX + .1, 3.1, FZ), 1500, 20); [s.lamp('base', 'area', (FX + .02, 1.8, FZ + .42 * q), (.5, 1, -q * .5), (.03, .06), 90, 2700) for q in (-1, 1)]
+justice(s, (FX + .155, 1.78, FZ), -90, 1.72, b=.01); s.lamp('base', 'area', (FX + .06, 3.72, FZ), (.35, -1, 0), (.05, .4), 380, 2800); downlight(s, 3.7, 4.86, FZ, (FX + .1, 3.1, FZ), 1500, 20); [s.lamp('base', 'area', (FX + .02, 1.8, FZ + .42 * q), (.5, 1, -q * .5), (.03, .06), 90, 2700) for q in (-1, 1)]
 for q in (-1, 1): s.smooth('smoothBrass', lathe([(0, 0), (.05, 0), (.052, .008), (.02, .02), (.009, .04), (.009, .2), (.016, .21), (.009, .22), (.009, .28), (.026, .295), (.026, .3), (0, .3)], 28).move((FX - .1, 1.5, FZ + q * .88))); s.smooth('wax', lathe([(0, 0), (.0115, 0), (.0115, .2), (0, .203)], 16).move((FX - .1, 1.8, FZ + q * .88)))
 rng = np.random.default_rng(3); v = s.vol((X, 0, FZ - .7), (X + .42, .5, FZ + .7), .01, bottom=True, light=.03)
 for i in range(60): a, d, r = rng.uniform(-.5, .5), rng.uniform(.1, .34), rng.uniform(.012, .03); v.ball((X + d, .07 + r * .5, FZ + a), r, 'ember' if rng.random() < .5 else 'soot')
@@ -73,9 +77,9 @@ for a in (-.32, -.1, .12, .34): s.lamp('fire', 'point', (X + .16, .36, FZ + a), 
 s.fire((X + .2, .14, FZ - .42), (X + .2, .14, FZ + .42), .5)
 
 # ——— the law, floor to ceiling, either side of it ———
-SETS = ('calf', 'calf', 'calf', 'officeLeather', 'courtRed', 'blackLeather')
+SETS = ('calf', 'calf', 'calf', 'officeLeather', 'oxblood', 'blackLeather')
 for z, k in ((-1.6, 5), (-7.2, 9)):
-    d = law_library(s, (X - .18, 0, z + .004), -90, 2.15, 4.72, .36, mat=WOOD, metal='oldBrass', sets=SETS, title=('blackLeather', 'courtRed', 'oldBrass', 'oldBrass'), seed=k, open_={5: ((1, 4),), 9: ((2, 3),)}[k])
+    d = law_library(s, (X - .175, 0, z + .004), -90, 2.15, 4.72, .36, mat=WOOD, metal='oldBrass', sets=SETS, title=('blackLeather', 'oxblood', 'oldBrass', 'oldBrass'), seed=k, open_={5: ((1, 4),), 9: ((2, 3),)}[k])
     c = s.vol((-1.0, -.02, -.02), (1.0, .02, .02), .01, turn=90, at=(X - .62, 4.6, z), bottom=True); c.fill('oldBrass'); s.lamp('base', 'area', (X - .62, 4.57, z), (.3, -1, 0), (.04, 1.9), 650, 2800)
     s.smooth('smoothBrass', bar((X - .45, 3.0, z - 1.1), (X - .45, 3.0, z + 1.1), .014, seg=12))
 LZ = -7.75; P = lambda x, y, z: (X - .47 - x, y, LZ + z); s.smooth('smoothBrass', join([pipe([P(-.03, 3.02, q), P(.03, 3.06, q), P(.05, 3.0, q)], .01, 8, .03) for q in (-.2, .2)]))
@@ -93,7 +97,7 @@ sofa(s, (-4.65, .02, -4.4), 90, 2.3, mat='bottleVelvet'); club_chair((-2.7, .02,
 books(s, (t[0] - .1, t[1], t[2] - .12), 24, 3, 6, lying=True); glass(s, (t[0] + .16, t[1], t[2] + .12), 'tumbler'); glass(s, (t[0] + .04, t[1], t[2] + .22), 'tumbler'); bottle(s, (t[0] - .1, t[1], t[2] + .22), 0, 'spirit', 'amberGlass', None)
 lamp((-5.35, 0, -5.98), 1.62, .2, 800)
 club_chair((4.5, 0, -5.45), 112); u = drum_table(s, (4.75, 0, -4.35), .2, .5, G); mug(s, (u[0] + .02, u[1], u[2]), 30, 'porcelain')
-fern(s, pot(s, (-5.75, 0, -9.65), .24, .52), 17, .66)
+fern(s, pot(s, (-5.75, 0, -9.65), .24, .52), 17, .66); s.lamp('base', 'area', (-6.15, .06, -10.1), (.12, 1, -.05), (.2, .2), 900, 2700)     # up through the leaves, onto the corner
 
 # ——— your desk: half-centimetre blocks on top ———
 TY = .76; Q = .005; d = s.vol((-1.25, .69, -1.2), (1.25, TY, -.3), Q, light=.02, bottom=True); d.box((-1.25, .7, -1.2), (1.25, TY, -.3), 'blackWalnutAcross'); d.box((-1.25, .69, -1.2), (1.25, .7, -.3), 'oldBrass')
@@ -104,6 +108,7 @@ for q in (-1, 1): a, c = sorted((q * .72, q * 1.2)); k.box((a, .06, -1.15), (c, 
 k.box((-.72, .12, -1.13), (.72, .69, -1.1), WOOD); [k.box((x, .1, -1.17), (x + .03, .67, -1.15), WOOD) for x in np.arange(-1.18, 1.17, .06)]
 library_lamp(s, (-.70, TY, -1.0), 8, .37, .28, shade='lampGreen', lm=420)
 telephone(s, (.86, TY, -.98), -14)
+s.lamp('base', 'spot', (0, 4.7, -.42), (0, -1, -.05), .08, 2600 * 12.6, 2900, angle=36, blend=.95); s.lamp('base', 'spot', (-.9, 3.6, 2.2), (1.3, -2.0, -4.2), .1, 4200 * 12.6, 2900, angle=26, blend=.95)     # one for what lies on the desk, and one from behind you for the face of whoever stands at it
 CX, CZ = -.68, -.60; s.smooth('porcelain', lathe(fine(dish(.074, .012, t=.003), .01, 3), 48).move((CX, TY, CZ))); a = np.linspace(-1.3, 1.3, 12)
 s.smooth('porcelain', join([lathe(vessel(curve([(0, 0), (.022, 0), (.024, .004), (.036, .022), (.041, .045), (.043, .058)]), .0025), 48), pipe([(.038 + .02 * np.cos(k_), .034 + .017 * np.sin(k_), 0) for k_ in a], .0032, 8)]).move((CX, TY + .005, CZ), 145)); s.smooth('soil', lathe([(.0385, .044), (.02, .0442), (0, .044)], 32).move((CX, TY + .005, CZ))); s.smooth('smoothSteel', spoon().move((CX + .012, TY + .012, CZ + .055), 98, (.75, 1, .62)))
 tr = s.vol((-.12, 0, -.035), (.12, .015, .035), Q, turn=-5, at=(-.98, TY, -.62), light=.02); tr.fill(WOOD); tr.box((-.11, .005, -.025), (.11, .015, .025), 'officeLeather'); tr.box((-.11, .01, -.025), (.11, .015, .025), None)
@@ -116,6 +121,9 @@ for q in (-1, 1): c.fn(A_, B_, lambda x, y, z: soft(x, y, z, (q * .315, .64, .02
 # ——— the wall behind you ———
 TH = PointedArch(1.8, 1.56, 1.6); so.box(-1.3, 1.3, 0, 3.35, 0, .09, None); carve(so, -1.3, 1.3, 0, 3.4, 0, .06, lambda a, y: TH.within(a, y, .14), 'hearsaySmooth'); carve(so, -1.3, 1.3, 0, 3.4, .03, .07, lambda a, y: TH.within(a, y, .03), 'oldBrass'); carve(so, -1.3, 1.3, 0, 3.4, .02, .08, lambda a, y: TH.within(a, y), G); carve(so, -1.3, 1.3, 0, 3.4, .05, .1, lambda a, y: TH.within(a, y), None)
 for x in (-3.2, 3.2): sconce(s, so, x, 2.1, lm=450)
+sconce(s, w, 1.3, 2.1, lm=450)
+
+e.box(.67, 1.83, 1.25, 2.75, .04, .07, 'oldBrass'); e.box(.69, 1.81, 1.27, 2.73, .05, .07, None); e.box(.69, 1.81, 1.27, 2.73, .04, .05, 'officeLeather'); [e.box(1.25 - w_, 1.25 + w_, y_, y_ + .01, .05, .06, 'oldBrass') for y_, w_ in ((1.62, .4), (1.66, .4), (1.86, .3), (2.1, .2), (2.36, .1))]; [e.box(a_ - .005, a_ + .005, 1.67, top_, .05, .06, 'oldBrass') for a_, top_ in ((.95, 1.86), (1.55, 1.86), (1.05, 2.1), (1.45, 2.1), (1.15, 2.36), (1.35, 2.36), (1.25, 2.6))]; s.lamp('base', 'area', (X - .32, 2.98, 1.25), (.3, -1, 0), (.03, .9), 260, 2800); s.smooth('smoothBrass', bar((X - .32, 3.0, .8), (X - .32, 3.0, 1.7), .016, seg=14)); s.smooth('smoothBrass', pipe([(X - .05, 2.95, 1.25), (X - .16, 3.03, 1.25), (X - .32, 3.0, 1.25)], .008, 8, .04))
 
 # ——— light from the tops of the piers, up into the arches ———
 for z in PIERS:

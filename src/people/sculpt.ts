@@ -19,6 +19,8 @@ export const BLOCK = { body: 0.0052, head: 0.0026, hand: 0.0029, fine: 0.0027, b
 
 /** For somebody in a crowd: bigger blocks, one light skin, and no hands that act. */
 const COARSE = { body: 0.0138, head: 0.0062, hand: 0.0075, fine: 0.0062, bag: 0.0105 };
+/** Half the width of what they wear, beside a hanging wrist, knuckles and fingertips. A full skirt is much wider there than at the hips. */
+function skirted(out: (d: P3, y: number) => number, A: Bones['at'], H: number): [number, number, number] { const arm = Math.hypot(...([0, 1, 2].map((i) => A.foreL[i] - A.armL[i]))) + Math.hypot(...([0, 1, 2].map((i) => A.handL[i] - A.foreL[i]))), at = (d: number) => out([1, 0, 0], A.armL[1] - arm - d * H); return [at(0), at(0.05), at(0.1)]; }
 /** only: 'head' is just the head, for looking at a face quickly; 'crowd' is somebody to be seen from six metres or more. */
 export function sculpt(p: Person, only?: 'head' | 'crowd'): Sculpt {
   const body = makeBody(p.shape); body.bones.fingers = joints(body); const head = makeHead(body, p.face), paints: Paint[] = [], add = (x: Paint) => paints.push(x) - 1, T = p.tone;
@@ -51,6 +53,6 @@ export function sculpt(p: Person, only?: 'head' | 'crowd'): Sculpt {
   const acting = handL.length && !only ? regions.length : -1; if (acting > 0) for (const s of [1, -1]) { const right = s < 0, gl = clothes.hands.length ? clothes.hands.map((l) => ({ ...l, ops: livingHand(body, right, 0.0022) })) : [{ ...hands, ops: livingHand(body, right) }], [lo, hi] = span(gl, [-2, -1, -1], [2, 3, 1]); regions.push({ layers: gl, lo, hi: [hi[0], Math.min(hi[1], A.handL[1] + 0.035), hi[2]], size: BLOCK.hand, hull: [2, 4] }); }
   if (only === 'crowd') { const S = [COARSE.body, COARSE.head, COARSE.hand, COARSE.hand, COARSE.fine, COARSE.bag]; regions.forEach((r, i) => { r.size = S[i]; r.thin = r.thin || i === 0 || i === 2 || i === 3; r.hull = [[5, 5, 4, 4, 4, 6][i], 0]; }); }
   if (paints.length > PAINTS) throw new Error(`Too many materials on one person: ${paints.length}`);
-  return { built: build(only === 'head' ? [regions[1]] : regions, body.bones), paints, bones: body.bones, live: l, made: p.made, tone: T, height: H, extras: clothes.extras, shape: p.shape, manner: p.manner, hands: [handL.length && !only ? 2 : -1, acting], build: { girth: Math.max(...[-0.05, 0, 0.045].map((d) => out([1, 0, 0], A.hips[1] + d * H))), front: out([0, 0, 1], (A.belly[1] + A.hips[1]) / 2), back: out([0, 0, -1], (A.belly[1] + A.hips[1]) / 2), tight: [p.outfit.dress, p.outfit.skirt].some((g) => g && g.long > 0.45 && (g.flare ?? 0) < 0.3), bag: p.outfit.bag?.kind, bagTall: bagTall(p.outfit.bag?.kind ?? ''), cape: !!p.outfit.cape } };
+  return { built: build(only === 'head' ? [regions[1]] : regions, body.bones), paints, bones: body.bones, live: l, made: p.made, tone: T, height: H, extras: clothes.extras, shape: p.shape, manner: p.manner, hands: [handL.length && !only ? 2 : -1, acting], build: { girth: Math.max(...[-0.05, 0, 0.045].map((d) => out([1, 0, 0], A.hips[1] + d * H))), skirt: skirted(out, A, H), front: out([0, 0, 1], (A.belly[1] + A.hips[1]) / 2), back: out([0, 0, -1], (A.belly[1] + A.hips[1]) / 2), tight: [p.outfit.dress, p.outfit.skirt].some((g) => g && g.long > 0.45 && (g.flare ?? 0) < 0.3), bag: p.outfit.bag?.kind, bagTall: bagTall(p.outfit.bag?.kind ?? ''), cape: !!p.outfit.cape } };
 }
 export type { Body, Head };

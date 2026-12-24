@@ -122,5 +122,7 @@ export class FilmSet {
   }
   /** Runs a scene. Whatever goes wrong inside one, the case goes on. */
   async play(scene: () => Promise<unknown>) { try { await this.reel.play(async () => { await scene(); }); } catch (e) { console.error('Gavel: a scene was cut short', e); } if (!this.gone) await this.black(false); }
+  /** Something to let go of when the game closes. */
+  onEnd(f: () => void) { this.stops.push(f); }
   dispose() { this.gone = true; this.stops.forEach((f) => f()); this.reel.close(); this.life.close(); this.sound.dispose(); this.cast.dispose(); this.laid.forEach((l) => l.dispose()); this.loose.forEach((l) => l.dispose()); this.air.forEach((a) => a.dispose()); this.places.forEach((p) => p.dispose()); this.studio(); }
 }

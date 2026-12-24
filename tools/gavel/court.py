@@ -63,7 +63,7 @@ def boards(axis, at, side, a0, a1, keep=()):
 lw, le = boards('x', -W, 1, N, S), boards('x', W, -1, N, S); ln, lb = boards('z', N, 1, -W, W), boards('z', S, -1, -W, W)
 for q in (-1, 1): [panel('base', (q * (W - .16), OAK + .03, z), (q * .1, 1, 0), .06, 4.2, 900, 2900) for z in BAYS]     # light hidden behind the top board, running up the stone
 for q in (-1, 1): [panel('base', (q * (W - .33), 3.86, z), (q * .28, -1, 0), .04, 4.3, 1000 if q > 0 else 1900, 2800) for z in BAYS]     # and under the same board, running down the oak
-panel('base', (-4.4, 5.6, -4.2), (-.45, -1, 0), .3, 1.6, 1100, 2800)     # the jury box, which would otherwise be lost under the windows
+panel('base', (-2.6, 4.7, -4.2), (-1, -.8, 0), .3, 1.6, 1500, 2800)     # the jury box, which would otherwise be lost under the windows
 for x in (-5.2, 5.2): panel('base', (x, 3.86, N + .33), (0, -1, -.28), 5.6, .04, 750, 2800); panel('base', (x, 3.86, S - .33), (0, -1, .28), 5.6, .04, 750, 2800)
 # the roof: boards in broad steps up to one deep keel
 r = s.vol((-W - .1, TOP - .2, N - .1), (W + .1, RIDGE + .1, S + .1), .05, shell=True, light=.2); r.box((-W - .1, TOP, N - .1), (W + .1, RIDGE + .1, S + .1), O)
@@ -214,8 +214,8 @@ def sheet(x, y, z): back = np.exp(-((x + 8.42) / .10) ** 4); seat = np.exp(-((x 
 gx, gz = np.linspace(-8.62, -7.36, 34), np.linspace(J0 + .3, J1 - .3, 130); GX, GZ = np.meshgrid(gx, gz, indexing='ij'); H = sheet(GX, 0, GZ); H[[0, -1]] = .44; dx, dz = np.gradient(H, gx, gz); nn = np.stack([-dx, np.ones_like(H), -dz], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
 k = (np.arange(33)[:, None] * 130 + np.arange(129)).ravel(); s.smooth('dustSheet', Mesh(np.stack([GX, H, GZ], -1), nn, np.concatenate([np.stack([k, k + 1, k + 130], 1), np.stack([k + 1, k + 131, k + 130], 1)])))
 FONT = dict(S='01110 10000 10000 01110 00001 00001 11110', U='10001 10001 10001 10001 10001 10001 01110', P='11110 10001 10001 11110 10000 10000 10000', E='11111 10000 10000 11110 10000 10000 11111', N='10001 11001 11001 10101 10011 10011 10001', D='11110 10001 10001 10001 10001 10001 11110', F='11111 10000 10000 11110 10000 10000 10000', O='01110 10001 10001 10001 10001 10001 01110', R='11110 10001 10001 11110 10100 10010 10001', T='11111 00100 00100 00100 00100 00100 00100', H='10001 10001 10001 11111 10001 10001 10001', M='10001 11011 10101 10101 10001 10001 10001')
-FONT = {k_: g.split() for k_, g in FONT.items()}; sign = s.vol((0, 0, -.62), (.02, .42, .62), B, at=(-7.0, .40, -4.0), light=.03); sign.fill('courtBrass')
-hood = s.vol((0, 0, -.5), (.07, .03, .5), B, at=(-7.0, .87, -4.0), bottom=True); hood.fill('courtBrass'); hood.box((.02, 0, -.46), (.05, .01, .46), 'strip'); s.lamp('base', 'area', (-6.955, .865, -4.0), (-.45, -1, 0), (.03, .9), 200, 2800)
+FONT = {k_: g.split() for k_, g in FONT.items()}; sign = s.vol((0, 0, -.62), (.02, .42, .62), B, at=(-7.0, .40, -4.0), light=.03); sign.fill('courtGilt')     # not metal: real metal stays dark under its own light, and the letters vanished
+hood = s.vol((0, 0, -.5), (.07, .03, .5), B, at=(-7.0, .87, -4.0), bottom=True); hood.fill('courtBrass'); hood.box((.02, 0, -.46), (.05, .01, .46), 'strip'); s.lamp('base', 'area', (-6.955, .865, -4.0), (-.45, -1, 0), (.03, .9), 90, 2800)
 for j, line in enumerate(('SUSPENDED', 'FOR THE', 'SUMMER')):
     z0 = len(line) * .06 / 2 - .01
     for i, ch in enumerate(line):
@@ -238,7 +238,7 @@ HUB = (0, 9.4, RZ); s.smooth('smoothIron', join([bar((RR * np.cos(a), RY + TALL 
 
 # ————————————————————————————— cameras flashing, and what the browser needs to know —————————————————————————————
 s.lamp('press', 'area', (0, 2.3, -13.2), (0, .02, 1), (9, 1.0), 26000); s.lamp('press', 'area', (0, 2.3, -20.0), (0, .0, -1), (8, 1.0), 16000)
-s.group('press', colour=(.9, .96, 1.1), level=0); s.group('lamps', colour=lampcol(2650)); s.extra['marks'] = marks
+s.group('press', colour=(5.4, 5.8, 6.6), level=0); s.group('lamps', colour=lampcol(2650)); s.extra['marks'] = marks
 s.grid((-8.3, .3, -29.6), (8.3, 3.1, 2.8), (16.6 / 14, .7, 32.4 / 27)); s.look(box=[(-W, 0, -30.4), (W, RIDGE, S + 1.05)], eye=(0, 2.0, -9.6), roof=dict(x=[-W - 1, W + 1], z=[N - 4, S + 1], y=RIDGE + .5))
 s.shot('bench', (0, 2.35, 0), (0, 1.75, -9.0), fov=48, wide=76); s.shot('enter', (0, 1.62, -25.9), (0, 3.6, 0), fov=44, wide=70); s.shot('aisle', (0, 1.62, -17.4), (0, 3.1, 0), fov=44, wide=70); s.shot('wide', (4.9, 4.7, -25.3), (-1.6, 2.7, -3.0), fov=54, wide=82)
 s.shot('witness', (.55, 1.95, -3.3 + .3), (3.1, 1.62, -2.4), fov=34, wide=48); s.shot('state', (-1.7, 1.55, -5.4), (-3.2, 1.12, -8.86), fov=36, wide=52); s.shot('defence', (1.7, 1.55, -5.4), (3.2, 1.12, -8.86), fov=36, wide=52); s.shot('gallery', (-.35, 1.9, -9.9), (2.0, 1.2, -17.0), fov=42, wide=62); s.shot('gavel', (1.0, 2.12, -.38), (.5, 1.92, -.86), fov=30, wide=44)
