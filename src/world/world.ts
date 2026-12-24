@@ -10,7 +10,7 @@ import { Ambience } from './ambience';
 import { heavens, type Heavens } from './almanac';
 import { mixConditions, type Conditions, type WeatherId } from './conditions';
 import { Falling } from './falling';
-import { Finish } from './finish';
+import { Finish, type AirLight } from './finish';
 import { parseWeather, weatherAt, weatherOn } from './forecast';
 import { AIR, AMBIENT, NOISE, SKY_READ } from './glsl';
 import { Lightning } from './lightning';
@@ -63,6 +63,9 @@ export interface Lamp { light: THREE.PointLight; candela: number; auto: boolean;
 /** The light on a place right now, in lux. */
 export interface Daylight { sky: THREE.Vector3; sun: THREE.Vector3 }
 export interface Reading { weather: WeatherId; conditions: Conditions; time: Date; heavens: Heavens; lux: number; dark: number; level: Level; fps: number; gpuMs: number | null; pixels: [number, number] }
+
+/** How much of a lamp's glow in fog the camera's own brightness allows for. */
+const FOG_GLOW = 6;
 
 export class WorldUnsupported extends Error { name = 'WorldUnsupported'; constructor() { super('This computer’s browser can’t draw 3D.'); } }
 
@@ -203,8 +206,13 @@ export class World {
   }
   /** Makes a material shine by itself, in nits (a window at night is about 300, a bulb 20,000). */
   glow(m: THREE.MeshStandardMaterial, nits: number, auto = true) { this.glows.push({ m, nits, auto }); return m; }
+  /** Adds light that hangs in the air (src/voxel/beams.ts), drawn over the finished scene where it can tell how far away everything is and what the sun reaches. Give back what this returns to take it away. */
+  air(f: AirLight) { this.airs.add(f); return () => { this.airs.delete(f); }; }
+  private airs = new Set<AirLight>();
   start() { if (this.running || this.dead) return this; this.running = true; this.last = performance.now(); const loop = (ms: number) => { if (!this.running) return; this.raf = requestAnimationFrame(loop); const dt = (ms - this.last) / 1000; this.last = ms; if (document.hidden || !this.size[0]) return; if (!this.rush) this.governor.frame(dt); this.step(Math.min(0.05, Math.max(0, dt))); }; this.raf = requestAnimationFrame(loop); return this; }
   /** Stops drawing entirely: minimized, covered, or paused. */
+  /** What passing cars sound like from here: how loud (0 to 1), how far to the right (-1 to 1), and their pitch. Traffic calls this. */
+  passing(loud: number, side = 0, pitch = 1) { Object.assign(this.ambience.road, { loud, side, pitch }); }
   pause() { this.running = false; cancelAnimationFrame(this.raf); this.ambience.hush(); }
   /** Draws a finished still: enough frames for the clouds to come together. */
   settle(frames = 20, dt = 1 / 30) { for (let i = 0; i < frames; i++) this.step(dt); }
@@ -307,6 +315,8 @@ export class World {
     for (const l of this.lamps) { const goal = l.auto ? wantOn : 1; l.on = this.jumped ? goal : l.on + (goal - l.on) * Math.min(1, dt * 2.5); const flick = !rush && l.on > 0.05 && l.on < 0.9 ? 0.6 + 0.4 * Math.sin(this.t * 41) : 1; l.light.intensity = (l.candela / LUX) * pre * l.on * flick; }
     const ahead = this.camera.getWorldDirection(V()); // a lamp you're looking at fools the camera more than one behind you
     this.lampGlow = near.slice(0, 4).reduce((n, l) => { const q = l.light.getWorldPosition(V()).sub(this.camera.position), d2 = q.lengthSq(); return n + ((l.on * l.candela) / LUX / (d2 + 16)) * (0.25 + 0.75 * smooth(-0.1, 0.75, q.dot(ahead) / Math.sqrt(d2 + 1e-6))); }, 0) * (this.room ? 0 : 0.4);
+    // In thick fog the air round a lamp shines too, and a camera takes that in as well
+    if (!this.room) this.lampGlow += smooth(4, 14, c.fog) * (c.fog / 1000) * near.slice(0, 4).reduce((n, l) => n + (l.on * l.candela) / LUX / (l.light.getWorldPosition(V()).distanceTo(this.camera.position) + 3), 0) * FOG_GLOW;
     for (let i = 0; i < 4; i++) { const l = near[i]; if (!l || l.on < 0.01) { U.uLampP.value[i].w = 0; continue; } const p = l.light.getWorldPosition(V()); U.uLampP.value[i].set(p.x, p.y, p.z, 1); U.uLampC.value[i].set(l.light.color.r, l.light.color.g, l.light.color.b).multiplyScalar(l.light.intensity * 4 * Math.PI * 0.32); }
     this.room?.spill?.slice(0, 4).forEach((s, i) => { U.uLampP.value[i].set(...s.at, 1); U.uLampC.value[i].set(...s.colour); });
     for (const g of this.glows) g.m.emissiveIntensity = (g.nits / LUX) * pre * (g.auto ? (this.lamps.find((l) => l.auto)?.on ?? wantOn) : 1);
@@ -355,7 +365,7 @@ export class World {
     U.uPrevVP.value.copy(this.count ? this.rays.vpWas : this.rays.vp); U.uAO.value = this.finish.ao[0].texture; U.uAOon.value = q.ao && !this.room && this.count > 0 ? 1 : 0;
     gl.setRenderTarget(this.finish.scene); gl.clear(); gl.render(this.scene, cam);
     const map = this.key.shadow.map; this.finish.local.uKeyShadowM.value.copy(this.key.shadow.matrix);
-    this.finish.run(null, { ao: q.ao && !this.room, shafts: q.shafts && !this.room && U.uFog.value.x > 2e-4 && this.U.uKeyVis.value > 0.03, shadow: map?.depthTexture ?? null });
+    this.finish.run(null, { ao: q.ao && !this.room, shafts: q.shafts && !this.room && U.uFog.value.x > 2e-4 && this.U.uKeyVis.value > 0.03, shadow: map?.depthTexture ?? null, airs: this.airs });
     this.governor.end(); this.rays.was.copy(this.rays.now); this.rays.vpWas.copy(this.rays.vp); this.count++;
   }
 }

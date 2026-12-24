@@ -33,7 +33,7 @@ vec4 outside(vec3 eye, vec3 d, float blur) {
   k = towers(eye, d, 820., uCitySeed + 6.3, 1.2, blur, hit); c = vec4(mix(c.rgb, k, hit), max(c.a, hit));
   k = towers(eye, d, 420., uCitySeed + 12.9, .62, blur, hit); c = vec4(mix(c.rgb, k, hit), max(c.a, hit));
   k = towers(eye, d, uCityNear, uCitySeed + 19.1, .3, blur, hit); c = vec4(mix(c.rgb, k, hit), max(c.a, hit));
-  return c;
+  return vec4(c.rgb / max(c.a, 1e-3), c.a);
 }`;
 /** up: metres from the street to the floor of the place looking out. dip: how much lower the city is straight ahead (−z), so the courthouse keeps its sky. near: how far the closest row of buildings is. */
 export const vantage = (world: World, o: { up?: number; seed?: number; dip?: number; near?: number } = {}) => ({ code: CODE, uniforms: { uEyeUp: { value: o.up ?? 18 }, uCitySeed: { value: o.seed ?? 4 }, uCityDip: { value: o.dip ?? 0 }, uCityNear: { value: o.near ?? 170 }, uCityLit: { get value() { return world.evening; } } } });

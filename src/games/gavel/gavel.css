@@ -36,6 +36,8 @@
 /* the gavel */
 .gv .gv-strike { position: absolute; inset: 0; width: 100%; } .gv-strike span { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 12px 24px 10px; border-radius: 2px; background: var(--paper); color: var(--ink); font-family: var(--head); font-size: 22px; font-weight: 700; animation: gv-in .5s .3s ease both; } .gv .gv-strike:hover span { background: #fffaf0; } .gv[data-keys] .gv-strike:focus { outline: none; } .gv[data-keys] .gv-strike:focus span { outline: 2px solid var(--chalk); outline-offset: 3px; }
 .gv-dark { position: absolute; inset: 0; background: #060709; opacity: 0; pointer-events: none; transition: opacity .24s; } .gv-dark.is-on { opacity: 1; }
+/* Only when the dark goes on for longer than a cut: the room is still filling up */
+.gv-dark::after { content: 'Everyone is finding their seats'; position: absolute; left: 0; right: 0; bottom: 42%; text-align: center; font: 500 15px/1.4 var(--gv-sans, inherit); letter-spacing: .02em; color: #cfc6b4; opacity: 0; } .gv-dark.is-on::after { opacity: .8; transition: opacity .6s 2.2s; }
 .gv-away { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; background: rgb(12 13 16 / .97); text-align: center; } .gv .gv-away h1 { font-family: var(--head); font-size: 44px; font-weight: 700; line-height: 1.05; } .gv .gv-away p { color: var(--mist); font-size: 17px; } .gv .gv-away .gv-press { margin-top: 18px; } .gv-away > span { font-family: var(--head); font-size: 170px; font-weight: 700; line-height: 1; animation: gv-count .8s ease both; }
 
 /* the folder: 1180 × 730 of its own pixels, laid over the paper on the desk. Multiplied, so the ink takes the paper's own light */
