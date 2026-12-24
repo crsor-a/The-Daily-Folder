@@ -51,7 +51,8 @@ def lancet_window(s, f, a, w, sill, spring, rise, deep=.9, glass_at=.68, splay=.
     k = 1
     while y0 + k * tall < y1 - .3: y = y0 + k * tall; h = w / 2 if y < A.spring else -A.c + np.sqrt(max(A.R ** 2 - (y - A.spring) ** 2, 0)); ms.append(block((-h, y - bar / 4, z[0]), (h, y + bar / 4, z[1]))); k += 1
     s.smooth(frame, join([q.move(f.pt(a, 0, -glass_at), f.turn) for q in ms])); f.cuts.append((a - w / 2, a + w / 2, y0, y1)); s.window(w, y1 - y0, f.pt(a, (y0 + y1) / 2, -glass_at - .035), f.turn, bay=w / n, spill=False)
-    if day: h = (A.spring - y0) + rise * .62; s.daylight(f.pt(a, y0 + h / 2, -deep - .03), f.out(), w * .97, h)
+    if day:   # a panel facing along x takes its height first: Blender turns it on its side otherwise
+        h = (A.spring - y0) + rise * .62; s.daylight(f.pt(a, y0 + h / 2, -deep - .03), f.out(), *((h, w * .97) if f.axis == 'x' else (w * .97, h)))
     return A
 
 def shafts(s, f, a, y0, y1, big=.13, mid=.085, small=.06, back=(.36, .3), mat='limestone', band='limestone', bands=(), b=.025, light=.1, capital=.34, base=.42):

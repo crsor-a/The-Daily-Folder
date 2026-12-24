@@ -32,7 +32,7 @@ T = s.vol((-.75, 0, -1.45), (.75, TOP + .06, -.55), .005, light=.02, bottom=True
 for x in (-.62, .62):
     for z in (-1.36, -.64): T.box((x - .03, 0, z - .03), (x + .03, TOP - .03, z + .03), 'gatePaint'); T.box((x - .075, 0, z - .075), (x + .075, .01, z + .075), 'steel'); [T.box((x + i * .055 - .01, .01, z + j * .055 - .01), (x + i * .055 + .01, .02, z + j * .055 + .01), 'zinc') for i in (-1, 1) for j in (-1, 1)]
 rng = np.random.default_rng(7)
-for _ in range(30): x, z, l = rng.normal(0, .3), rng.normal(-1.08, .15), rng.uniform(.02, .11); T.box((x, TOP - .005, z), (x + l, TOP, z + .005), 'tableScratch') if rng.random() < .7 else T.box((x, TOP - .005, z), (x + .005, TOP, z + l * .6), 'tableScratch')
+for _ in range(15): x, z, l = rng.normal(0, .3), rng.normal(-1.08, .15), rng.uniform(.03, .16); T.box((x, TOP - .005, z), (x + l, TOP, z + .005), 'tableScratch') if rng.random() < .85 else T.box((x, TOP - .005, z), (x + .005, TOP, z + l * .6), 'tableScratch')
 s.smooth('cuffBar', pipe([(-.2, TOP, -1.22), (-.2, TOP + .035, -1.22), (-.185, TOP + .05, -1.22), (-.1, TOP + .052, -1.22), (0, TOP + .052, -1.22), (.1, TOP + .052, -1.22), (.185, TOP + .05, -1.22), (.2, TOP + .035, -1.22), (.2, TOP, -1.22)], .009, 12))
 for x in (-.2, .2): T.box((x - .035, TOP, -1.245), (x + .035, TOP + .005, -1.195), 'tableScratch')
 def steel_chair(at, turn, part=''):

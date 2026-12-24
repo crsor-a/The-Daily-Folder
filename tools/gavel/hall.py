@@ -75,7 +75,7 @@ for (q, i), f in LOWS.items():    # a slim wall light in every recess, up and do
 
 # ——— a public building in 2026 ———
 L_ = lambda q, i: LOWS[(q, i)]
-security_arch(s, (-2.9, 0, -1.6), 0); baggage_scanner(s, (-4.3, 0, -1.45), 90); queue_line(s, [(-2.25, 1.0), (-2.25, -.8)]); queue_line(s, [(-3.6, 1.6), (-3.6, .1)])
+security_arch(s, (-3.2, 0, -1.2), 0); baggage_scanner(s, (-4.6, 0, -1.3), 90); queue_line(s, [(-2.5, 1.2), (-2.5, -.4)]); queue_line(s, [(-3.9, 1.8), (-3.9, .4)])
 D = info_desk(s, (-4.55, 0, MID[1]), 90, 2.7); marks['desk'] = [-5.4, 0, MID[1], 90]
 P = lambda x, z: (D[0] + z, D[1], D[2] - x)
 s.smooth('smoothBlack', join([block((-.26, .1, -.012), (.26, .43, .012)), rod((0, .01, 0), (0, .2, -.02), .018, seg=10), block((-.12, 0, -.09), (.12, .012, .09))]).move(P(.62, -.12), 68)); papers(s, P(-.2, .1), 4); mug(s, P(-.62, -.18), 30)
@@ -89,7 +89,8 @@ queue_line(s, [(-2.1, -31.2), (-2.1, -33.0)]); queue_line(s, [(2.1, -31.2), (2.1
 v = s.vol((-.2, 0, -.2), (.2, .82, .2), .01, at=(4.75, 0, LINE[2] + 1.0), light=.05); v.box((-.2, .02, -.2), (.2, .8, .2), 'blackSteel'); v.box((-.18, 0, -.18), (.18, .02, .18), 'dark'); v.box((-.12, .79, -.12), (.12, .8, .12), None)
 
 # nothing but dark ground beyond the walls: the floor's mirror looks a little past their feet, and would find the sky there
-for lo, hi in (((-X - 6, Z0 - 6), (-X - .55, Z1 + 6)), ((X + .55, Z0 - 6), (X + 6, Z1 + 6)), ((-X - .55, Z0 - 6), (X + .55, Z0 - 1.02)), ((-X - .55, Z1 + 1.0), (X + .55, Z1 + 6))): v = s.vol((lo[0], .05, lo[1]), (hi[0], .1, hi[1]), .05, bottom=True, light=2); v.fill('dark')
+DARK = [((-X - 6, Z0 - 6), (-X - .55, Z1 + 6)), ((X + .55, Z0 - 6), (X + 6, Z1 + 6)), ((-X - .55, Z0 - 6), (X + .55, Z0 - 1.02)), ((-X - .55, Z1 + 1.0), (X + .55, Z1 + 6))] + [((min(q * 1.95, q * (X + .5)), min(z, z + d)), (max(q * 1.95, q * (X + .5)), max(z, z + d))) for q in (-1, 1) for z, d in ((Z0 - .05, -.9), (Z1 + .05, .9))] + [((min(q * (X + .05), q * (X + .5)), z - .8), (max(q * (X + .05), q * (X + .5)), z + .8)) for q in (-1, 1) for z in LINE[1:-1]]
+for lo, hi in DARK: v = s.vol((lo[0], .05, lo[1]), (hi[0], .1, hi[1]), .05, bottom=True, light=2); v.fill('dark')
 
 for n, (x, z, a) in enumerate([(2.0, -4.2, 70), (2.75, -3.95, -110), (-2.2, -9.0, 60), (-1.45, -8.7, -100), (-1.9, -9.65, 10), (2.1, -13.6, 95), (2.9, -13.75, -80), (-2.6, -18.6, 50), (-2.0, -18.1, -130), (2.0, -26.2, 80), (2.85, -26.0, -95), (2.45, -26.85, 0)], 1): marks[f'stand{n}'] = [x, 0, z, a]
 marks['you'] = [0, 0, 1.4, 180]; marks['before'] = [0, 0, Z0 + 3, 180]; s.extra['marks'] = marks

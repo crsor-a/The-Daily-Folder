@@ -65,8 +65,8 @@ def tube(z, lm=1500, group='base', dead=False):
     s.smooth('tubeGlow' if group == 'base' and not dead else 'tubeSmooth', bar((-.62, H - .065, z), (.62, H - .065, z), .015, seg=10, each=.1))
     if not dead: s.lamp(group, 'area', (0, H - .085, z), (0, -1, 0), (1.22, .03), lm * .75, TUBE); [s.lamp(group, 'area', (0, H - .06, z + q * .03), (0, -.1, q), (1.22, .02), lm * .125, TUBE) for q in (-1, 1)]
 s.group('broken', 'broken', COL(TUBE), 1, 2.0)
-for z, lm in ((-.6, 900), (-3.7, 1050), (-12.9, 1050), (-16.0, 800)): tube(z, lm)
-tube(-6.8, dead=True); tube(-9.8, 1100, group='broken'); tube(-19.1, dead=True); tube(-23.1, 260)
+for z, lm in ((-.6, 620), (-3.7, 900), (-12.9, 1050), (-16.0, 800)): tube(z, lm)
+tube(-6.8, dead=True); tube(-9.8, 1100, group='broken'); tube(-19.1, dead=True); tube(-23.1, 330)
 
 # ——— the guard's window: warm, cramped, somebody's ———
 G, gw, g0, g1 = -3.45, 1.5, 1.02, 2.06; E.box(G - gw / 2 - .06, G + gw / 2 + .06, g0 - .06, g1 + .06, -.4, .02, 'gatePaint'); E.box(G - gw / 2, G + gw / 2, g0, g1, -.4, .06, None); E.box(G - gw / 2 - .06, G + gw / 2 + .06, g0 - .04, g0, -.4, .05, 'steel')
@@ -75,7 +75,7 @@ wl = s.vol((X + .4, 0, G - 1.3), (X + .44, 2.6, G + 1.3), .02, light=.08); wl.bo
 s.smooth('glass', block((X + .2, g0, G - gw / 2), (X + .206, g1, G + gw / 2))); s.smooth('smoothGate', join([bar((X + .3, g0, z), (X + .3, g1, z), .008, seg=8, each=.12) for z in (G - .25, G + .25)]))
 dk = s.vol((X + .44, .7, G - .95), (X + 1.0, .98, G + .95), .01, light=.03, bottom=True); dk.box((X + .44, .94, G - .95), (X + 1.0, .98, G + .95), 'ash')
 s.smooth('smoothBlack', join([block((-.24, .1, -.01), (.24, .4, .015)), rod((0, 0, -.03), (0, .15, -.02), .014, seg=8), block((-.1, 0, -.1), (.1, .012, .06))]).move((X + .82, .98, G - .52), -66)); cc = s.vol((-.225, 0, 0), (.225, .27, .005), .005, turn=-66, at=spot_at((X + .82, 1.095, G - .52), -66, (0, 0, .016)), light=.03)
-for q, (x, y) in enumerate(((-.22, .01), (.005, .01), (-.22, .14), (.005, .14))): cc.box((x, y, 0), (x + .215, y + .12, .005), 'cctv'); cc.fn((x, y, 0), (x + .215, y + .12, .005), lambda a, b, c: np.abs(a - x - .11) > .02 + (y + .1 - b) * (.9 + .2 * q), 'cctvDark'); cc.box((x + .01, y + .1, 0), (x + .05, y + .11, .005), 'cctv')
+for q, (x, y) in enumerate(((-.22, .01), (.005, .01), (-.22, .14), (.005, .14))): cc.box((x, y, 0), (x + .215, y + .12, .005), 'cctv'); cc.fn((x, y, 0), (x + .215, y + .12, .005), lambda a, b, c: np.abs(a - x - .1 - .008 * q) > .014 + np.abs(y + .068 + .006 * q - b) * 1.25, 'cctvDark'); cc.box((x + .01, y + .1, 0), (x + .05, y + .11, .005), 'cctv')
 mug(s, (X + .6, .98, G + .28), 50, 'enamelRed' if False else 'porcelain'); snake_plant(s, pot(s, (X + .6, .98, G + .62), .06, .1), h=.26); papers(s, (X + .68, .98, G + .02), 4); books(s, (X + .92, .98, G + .45), 90, 4, 3)
 sh = Face(None, 'x', X + 2.3, -1); shelf(s, sh, G + .5, 1.6, .9, .22, 'ash', 'blackSteel'); books(s, (X + 2.18, 1.6, G + .5), -90, 9, 5); noticeboard(s, sh, G - .45, 1.62, .8, .7, n=6, seed=9); s.smooth('paintedNavy', slab(pill(.4, .12, .05), .9, 1.5, .05).move((X + 1.9, .25, G + 1.05), 0))
 sc = X + .8, 2.35, G - .1; s.lamp('base', 'area', (sc[0] + .2, 2.55, sc[2]), (-.1, -1, 0), (.5, .5), 1500, 2850); dl = s.vol((-.26, 0, -.26), (.26, .04, .26), .02, at=(sc[0] + .2, 2.56, sc[2]), bottom=True); dl.fill('strip')
@@ -118,8 +118,8 @@ s.extra['clock'] = dict(hour='clockHour', minute='clockMinute', late=2)
 # the end of the corridor, and the way you came
 office_door(s, FAR, -.35, 1.0, 2.1, mat='wingDoor', handle='smoothSteel'); painted(FAR, -.35, 2.27, 'FIRE EXIT', .15, 'stencilDark'); office_door(s, NEAR, 0, 1.1, 2.1, mat='wingDoor', handle='smoothSteel')
 
-s.extra['marks'] = dict(guard1=[.85, 0, -5.75, -35], guard2=[.72, 0, -21.05, 0], door=[.75, 0, CD, 90]); s.extra['walk'] = [[0, 1.62, .4], [0, 1.62, -3.6], [.05, 1.62, -6.5], [0, 1.62, -10], [.05, 1.62, -12.8], [0, 1.62, -17], [-.1, 1.62, -20.4], [-.3, 1.62, -22]]
+s.extra['marks'] = dict(guard1=[.85, 0, -5.75, -35], guard2=[.95, 0, -23.05, -35], door=[.75, 0, CD, 90]); s.extra['walk'] = [[0, 1.62, .4], [0, 1.62, -3.6], [.05, 1.62, -6.5], [0, 1.62, -10], [.05, 1.62, -12.8], [0, 1.62, -17], [-.1, 1.62, -20.4], [-.3, 1.62, -22]]
 s.sky = (.0006, .0007, .0007); s.grid((-1.1, .25, Z0 + .3), (1.1, 2.65, Z1 - .3), (.55, .8, .7625))
-s.look(box=[(-X - .3, 0, Z0 - .1), (X + 2.95, H, Z1 + .1)], eye=(0, 1.6, -9), mirror=0, exposure=.17)
+s.look(box=[(-X - .3, 0, Z0 - .1), (X + 2.95, H, Z1 + .1)], eye=(0, 1.6, -9), mirror=0, exposure=.15)
 s.shot('start', (0, 1.62, .4), (.12, 1.5, -10), fov=50, wide=74); s.shot('gate', (-.25, 1.62, -3.0), (.35, 1.55, -9), fov=48, wide=72); s.shot('middle', (.2, 1.62, -8.6), (-.12, 1.3, -14), fov=50, wide=74); s.shot('last', (-.5, 1.62, -18.9), (.5, 1.4, -22.6), fov=50, wide=74); s.shot('window', (.1, 1.55, -2.3), (1.9, 1.35, -3.9), fov=44, wide=66)
 s.finish()
