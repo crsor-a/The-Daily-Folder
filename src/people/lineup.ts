@@ -1,6 +1,7 @@
 // The lineup (/people.html, development only): a whole party side by side, from descriptions or from thin air.
 //   ?seed=friday      ten random people; the same seed is always the same ten
 //   ?w=man, 60s, tall|woman, huge emerald fur      people from descriptions
+//   ?crowd=45      a gallery full of people (rehearse.ts)
 //   ?day=default      today's Crawford party (any file in public/days)
 // Scripts add `shot` for one still picture. See the bottom of the file for everything else they can ask for.
 import * as THREE from 'three';
@@ -22,6 +23,7 @@ async function guests(): Promise<{ p: Person; name: string }[]> {
   if (w) { const v = w.split('|'); return (v.length > 1 ? party(v.map((words, i) => ({ id: `${q.get('seed') ?? ''}${i}`, words }))) : v.map((x) => style(q.get('seed') ?? '0', x))).map((p, i) => ({ p, name: v[i] })); }
   const seed = q.get('seed') ?? new Date().toDateString(); return party(Array.from({ length: from + n }, (_, i) => ({ id: `${seed}-${i}` }))).map((p, i) => ({ p, name: `${i}` }));
 }
+if (q.has('crowd')) { const { gallery } = await import('./rehearse'); await gallery(gl, scene, R); await new Promise(() => {}); }
 interface One { f: Figure; pup: Puppet; p: Person; name: string; at: THREE.Vector3; tag: HTMLElement; still: number }
 const all: One[] = [], light = [[-1, 2.3], [1, 0.2], [0, 0.1], [0, 1.9], [0, 0.35], [0, 0.6]], cam = new THREE.PerspectiveCamera(num('fov', 14), 1, 0.05, 80), group = new THREE.Group(); scene.add(group);
 const say = (p: Person) => { const o = p.outfit, up = o.coat ?? o.cape ?? o.dress ?? o.jacket ?? o.jumper ?? o.shirt; return `${Math.round(p.shape.age)}, ${p.shape.height.toFixed(2)} m, ${up?.fabric ?? ''} ${o.coat ? 'coat' : o.cape ? 'cape' : o.dress ? 'dress' : o.jacket ? 'jacket' : 'top'}, ${p.hair.cut}`; };

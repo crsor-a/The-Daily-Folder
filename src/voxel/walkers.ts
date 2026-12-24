@@ -79,6 +79,10 @@ export class Person<W extends { id: string }> {
   async face(reel: Reel, yaw: number, seconds = 0.5) { const a = this.yaw, d = Math.atan2(Math.sin(yaw - a), Math.cos(yaw - a)); await reel.move(seconds, (k) => { this.yaw = a + d * k; }); }
   look(p: THREE.Vector3 | null) { this.pose.gaze = p; }
   sit() { this.pose.gait = 'sit'; } stand() { this.pose.gait = 'stand'; }
+  /** Gets up from a seat or sits back down, moving over their own feet, so nobody passes through the chair. */
+  async rise(reel: Reel) { if (this.pose.gait === 'sit') { this.stand(); await this.over(reel, 0.3); } }
+  async settle(reel: Reel) { if (this.pose.gait !== 'sit') { this.sit(); await this.over(reel, -0.3); } }
+  private async over(reel: Reel, by: number) { const a = this.at.clone(), mine = ++this.going, x = Math.sin(this.yaw) * by, z = Math.cos(this.yaw) * by; await reel.move(0.95, (k) => { if (mine === this.going) this.at.set(a.x + x * k, a.y, a.z + z * k); }); }
   /** Shows a feeling until told otherwise. The face and shoulders take a moment to get there. */
   feel(what: Feeling, much = 1) { this.pose.feel = { what, much }; }
   /** Does something once, and settles when it's over. Skipping the scene ends it. seconds: instead of its own natural length. moment: called once, exactly when it happens (the palm lands, the paper is let go), with where whatever they hold is then. Handing something over empties the hand. */

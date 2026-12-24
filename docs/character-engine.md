@@ -147,7 +147,31 @@ person.bind();                                       // handcuffs
 - **`much` around 0.5 to 0.8 is a person; 1 is a scene.**
 - **Let feelings overlap lines.** Set the next one half a second before the words: faces move first.
 - `film` and `write` bring their own phone, pad or pen when the hands are empty.
+- **`rise(reel)` and `settle(reel)`** get somebody out of a seat and back, over their own feet. Plain `stand()` leaves them standing in the chair.
 - Without `lively` or any of these words, people move exactly as they did in Crawford. `tests/acting.test.ts` compares every number.
+
+---
+
+## A crowd
+
+`Crowd` (`src/people/crowd.ts`) fills a room with people seen from six metres or more. About 45 people cost one draw, 130,000 triangles and 15 MB.
+
+```ts
+const crowd = new Crowd(world, { id: 'voss', spots, people });   // spots: { at: [x, y, z, yaw°], sits, side }[], people from party()
+crowd.into(place); await crowd.ready;
+crowd.look(point);  crowd.look(null);                            // every head turns, one after another
+crowd.mood('state', 'cheer');  crowd.mood('defence', 'dismay');  // also murmur, hush, stand
+crowd.tick(dt);                                                  // every frame
+```
+
+- **Everybody is somebody.** Each has their own body, face and clothes, compared with everyone else's by `party()`. Give it as many people as spots, or some will be twins.
+- **Ask for it early.** Making 45 people takes 20 to 30 seconds of background work on a slow computer. Open the studio first (`openStudio()`).
+- **Two sides told opposite things react equally:** the same share stands, the same share moves, in the same time. It says who won, never who was right.
+- **Moods spread** from somebody in the middle of it, and last until the next one. `hush` calms people and sits them down. `stand` is all together, in about a second and a half.
+- **Left alone, they live:** they cough, sigh, check the time and whisper to their neighbour. Less so while there's something to watch.
+- **`press` people** stand at the back with cameras, notebooks, phones and recorders, and use them.
+- They don't walk, wear glasses or carry bags. For somebody who does, use a `Person`.
+- **Look at it:** `/people.html?crowd=45`, with `look=doors`, `mood=cheer` (the other side does the opposite), `at=1.2` (seconds after), `strip=4&to=3`, and `view=bench`, `side`, `near`, `bare` or `back`.
 
 ---
 
@@ -200,7 +224,8 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `acting.ts` | What people do when they're directed: feelings, gestures, doings, talking hands |
 | `fingers.ts` | The hands with fingers that move |
 | `held.ts` | Things in hands, handcuffs, and `Laid`: a thing somebody has let go of |
-| `rehearse.ts` | The film strips on the lineup page |
+| `crowd.ts` | A room full of people as one draw |
+| `rehearse.ts` | The film strips and the gallery on the lineup page |
 | `figure.ts`, `sculpt.ts` | From a person to something that can be drawn |
 | `studio.ts`, `worker.ts` | The background workers. A game calls `openStudio()` first, and what it returns when it closes |
 
@@ -219,6 +244,7 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | Check | Catches |
 |---|---|
 | `npx vitest run tests/people.test.ts` | Words that don't work, people who aren't the same twice, look-alikes, bad sizes, too many blocks |
+| `npx vitest run tests/acting.test.ts tests/crowd.test.ts` | Sliding feet, staring eyes, gestures that miss the desk, a crowd over its budget, two sides that don't match, and anybody moving differently from before |
 | `npx vitest run tests/faces.test.ts` | A chin that doesn't turn with the head, staring eyes, odd proportions, everyone wearing the same expression |
 | `/people.html?day=…` | Anything that looks wrong. Add `&shot&face` for faces only, then `&yaw=60` for turned, `&talk=1`, `&smile=1`, or `&blink` for shut eyes |
 | The game itself | How they sit, walk through doors and take the light |
@@ -292,6 +318,9 @@ Things that already went wrong once.
 - **Feet are planted in the scene,** not on the body. Moving `person.at` a little makes them step; moving it far makes them appear there.
 - **A gesture that uses the table bends them as far as their own arms need,** so tall people bend more. Tell them there's a table (`table()`) or their hands land at 0.76.
 - **Cloth across the armpit is only drawn for people who act.** Nobody else lifts an arm that far.
+
+**Crowd**
+- **It reuses the ordinary skin shader by rewriting its text** (`mod` in `crowd.ts`): `uPaints[…]` becomes a look-up. Never put one square bracket inside another in `skin.ts`.
 
 **Code**
 - **The comment `// end of the block` in `skin.ts` is used by the code,** and so is the start of that block, `{ vec4 at = uAt`. `trimMaterial` cuts there to draw glasses and jewellery. Move it, and they break.
