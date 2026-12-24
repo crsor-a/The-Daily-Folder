@@ -21,7 +21,7 @@ export interface GavelPerson {
   /** Defendant only: not in custody, so an interview happens in the Glass Room and there are no handcuffs. */
   bail?: true;
 }
-export interface Line { /** 'judge', or somebody's id. */ who: string; text: string; feel?: Feeling; act?: Gesture }
+export interface Line { /** 'judge', or somebody's id. */ who: string; text: string; feel?: Feeling; act?: Gesture; /** The same breath going on, after something changes in them. */ then?: { text: string; feel?: Feeling; act?: Gesture }[] }
 /** A page of plain words. proves: the ids of facts it gives away. For the checks only. */
 export interface Paper { title: string; text: string[]; proves?: string[] }
 /** by: the investigator who wrote the description. */
@@ -30,7 +30,7 @@ export interface Evidence extends Paper { id: string; by: string }
 export interface Talk { who: string; asks: string; lines: Line[]; proves?: string[] }
 export interface Report { by: string; leans: 'guilty' | 'innocent' | 'unsure'; text: string[]; proves?: string[] }
 export interface Appeal { by: string; side: Side; text: string[]; proves?: string[] }
-export interface Interruption { /** Seconds left on the clock when the door opens. */ at: number; who: string; lines: Line[]; /** What they drop on the desk. It goes under Interruptions. */ leaves?: Paper; proves?: string[] }
+export interface Interruption { /** Seconds left on the clock when the door opens. */ at: number; who: string; lines: Line[]; /** What they're holding when they come in. */ carries?: Thing; /** What they drop on the desk. It goes under Interruptions. */ leaves?: Paper; proves?: string[] }
 export type Worth = 'revealing' | 'useful' | 'thin';
 /** One thing that can be queued. Everybody who can be interviewed has one, and so has every piece of evidence. */
 export type Action =
