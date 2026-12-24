@@ -15,7 +15,7 @@ for x in (-X + .43, X - .43): v.box((x - .005, -.02, N + .4), (x + .005, 0, S - 
 v.box((-1.9, 0, -9.0), (1.95, .02, -1.55), 'judgeRug')
 for g, m in ((.16, 'calf'), (.18, 'judgeRug'), (.3, 'calf'), (.31, 'judgeRug')): v.box((-1.9 + g, 0, -9.0 + g), (1.95 - g, .02, -1.55 - g), m)
 
-v = s.vol((-X, -.14, N - .46), (X, -.03, N + .04), .02, light=.2); v.fill('dark')     # under the far wall: its side of the room isn't boxed in black, and the sky showed through the hairline where it meets the floor
+for a, c in (((-10, N - 4.7), (10, N - 4.6)), ((5.76, N - 4.5), (5.86, N - .3)), ((-X - 1.1, N - .3), (-X - 1.0, S + .3))): v = s.vol((a[0], .0, a[1]), (c[0], .24 if c[0] < -7 else 1.4, c[1]), .02, light=.3); v.fill('dark')     # low screens out of sight: the polished floor's mirror peeps under the far and window walls, and would see the sky
 
 # ——— piers, the arches over them, and a rib down the middle ———
 for z in PIERS:
@@ -82,12 +82,17 @@ LZ = -7.75; P = lambda x, y, z: (X - .47 - x, y, LZ + z); s.smooth('smoothBrass'
 for q in (-1, 1): l = s.vol((-.02, 0, -.02), (.86, 3.08, .02), .01, at=(X - .43, 0, LZ + q * .21), turn=180, light=.05); l.fn((-.02, 0, -.02), (.86, 3.08, .02), lambda x, y, z: np.abs(x - .06 - (3.05 - y) * .2) < .03, WOOD)
 for i in range(1, 10): y = i * .3; l = s.vol((-.03, 0, -.19), (.03, .02, .19), .01, at=(X - .43 - .06 - (3.05 - y) * .2, y, LZ), light=.05); l.fill(across(WOOD))
 
+def club_chair(at, turn, mat='calf'):
+    """A low square armchair in one leather, on a dark plinth."""
+    v = s.vol((-.42, 0, -.42), (.42, .74, .42), .01, turn=turn, at=at, soft=.04, light=.03); v.box((-.36, 0, -.36), (.36, .07, .36), 'dark'); rounded(v, (-.41, .07, -.41), (.41, .3, .4), .03, mat); rounded(v, (-.27, .28, -.24), (.27, .46, .41), .06, mat); v.fn((-.42, .2, -.42), (.42, .74, -.1), lambda x, y, z: soft(x, y, z + (y - .4) * .14, (0, .48, -.27), (.41, .25, .1), .06), mat)
+    for q in (-1, 1): rounded(v, (min(q * .28, q * .41), .2, -.38), (max(q * .28, q * .41), .59, .4), .05, mat)
+
 # ——— somewhere to talk, by the middle window; somewhere to read, by the fire ———
 v = s.vol((-1.55, 0, -1.45), (1.55, .02, 1.45), .01, at=(-3.75, 0, -4.4), light=.05); v.fill('rug')
-sofa(s, (-4.65, .02, -4.4), 90, 2.3, mat='bottleVelvet'); tub_chair(s, (-2.75, .02, -5.05), -78, b=.01, mat='calf'); tub_chair(s, (-2.75, .02, -3.72), -104, b=.01, mat='calf'); t = drum_table(s, (-3.65, .02, -4.4), .42, .34, 'travertine')
+sofa(s, (-4.65, .02, -4.4), 90, 2.3, mat='bottleVelvet'); club_chair((-2.7, .02, -5.15), -80); club_chair((-2.7, .02, -3.65), -101); t = drum_table(s, (-3.65, .02, -4.4), .42, .34, 'travertine')
 books(s, (t[0] - .1, t[1], t[2] - .12), 24, 3, 6, lying=True); glass(s, (t[0] + .16, t[1], t[2] + .12), 'tumbler'); glass(s, (t[0] + .04, t[1], t[2] + .22), 'tumbler'); bottle(s, (t[0] - .1, t[1], t[2] + .22), 0, 'spirit', 'amberGlass', None)
 lamp((-5.35, 0, -5.98), 1.62, .2, 800)
-armchair(s, (4.55, 0, -5.35), 118, 'calf', WOOD, b=.0078125); u = drum_table(s, (4.75, 0, -4.35), .2, .5, G); mug(s, (u[0] + .02, u[1], u[2]), 30, 'porcelain')
+club_chair((4.5, 0, -5.45), 112); u = drum_table(s, (4.75, 0, -4.35), .2, .5, G); mug(s, (u[0] + .02, u[1], u[2]), 30, 'porcelain')
 fern(s, pot(s, (-5.75, 0, -9.65), .24, .52), 17, .66)
 
 # ——— your desk: half-centimetre blocks on top ———
@@ -117,7 +122,7 @@ for z in PIERS:
     for q in (-1, 1): [s.lamp('base', 'area', (q * (X - .2), CAP + .03, z + k * .2), (-q * .4, 1, k * .1), (.14, .08), 110, 2700) for k in (-1, 1)]
 
 s.group('fire', 'fire'); s.lamp('flash', 'area', (-X - .6, 3.0, -4.4), (1, -.25, 0), (3.5, 7.5), 2600)
-s.look(box=((-X, 0, N), (X, H, S)), eye=(0, 1.6, -3.6), mirror=0, above=11)
+s.look(box=((-X, 0, N), (X, H, S)), eye=(0, 1.6, -3.6), mirror=0, above=11, stops=-.6)
 s.window(.02, .02, (4.9, 3.24, N - 4.45), 0, spill=False)     # never seen: a room is boxed in black except where it has windows, and this one tells the engine there is something behind the far wall
 s.grid((-X + .5, .3, N + .4), (X - .5, 2.7, S - .5), (1.0, .8, .96))
 

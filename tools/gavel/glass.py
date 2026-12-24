@@ -19,12 +19,10 @@ v = s.vol((-X, 0, N - .62), (X, TOP + .05, N + .12), .01, shell=True, light=.05)
 G = PointedArch(4.3, 3.5, 2.05); carve(f, -3, 3, 0, 6.6, 0, .05, lambda x, y: G.within(x, y, .52), 'hearsaySmooth')
 for i, g in enumerate((.36, .24, .12, 0)): carve(f, -3, 3, 0, 6.6, -.075 * (i + 1), .12 if i == 0 else -.075 * i, lambda x, y: G.within(x, y, g + .02), 'hearsaySmooth'); carve(f, -3, 3, 0, 6.6, -.075 * (i + 1), .12, lambda x, y: G.within(x, y, g), None)
 carve(f, -3, 3, 0, 6.6, -.62, -.3, lambda x, y: G.within(x, y, .05), 'paleStone'); f2 = Face(v, 'z', N - .3, 1); f2.thick = .32; f2.cuts = []
-for q in (-1, 1):
-    for c, r in ((2.15 + .06, .07), (2.15 + .31, .07)): v.cyl((q * c, N + .02 - (.12 if c < 2.3 else -.02)), r, 0, 2.05, 'hearsaySmooth')
 f.box(-X, X, 0, .22, 0, .04, 'hearsaySmooth'); f.box(-2.66, 2.66, 0, .22, 0, .12, None); carve(f, -3, 3, 0, 2.2, 0, .05, lambda x, y: G.within(x, y, .52) & ~G.within(x, y, .36), 'hearsaySmooth')
 D = pointed_doorway(s, f2, 0, 1.3, 2.95, trim='hearsaySmooth', orders=1, step=.07, hood=.05, beyond=None); pointed_door(s, f2, 0, D, hinge=1, back=-.2, mat='blackWalnut', metal='oldBrass', part='door')
 v = s.vol((-1.4, -.1, N - 2.6), (3.6, 3.4, N - .6), .02, shell=True, light=.08); v.box((-1.4, -.1, N - 2.6), (3.6, 3.4, N - .6), 'hearsay'); v.box((-1.2, 0, N - 2.4), (3.4, 3.2, N - .62), None); v.box((-1.2, -.1, N - 2.4), (3.4, 0, N - .62), 'darkStone'); v.box((-.74, 0, N - .62), (.74, 3.1, N - .5), None); v.box((-.7, -.1, N - .62), (.7, 0, N - .5), 'darkStone')
-t = s.vol((-.7, -.1, N - .6), (.7, 0, N), .01); t.fill('hearsaySmooth'); s.lamp('door', 'area', (1.0, 3.1, N - 1.5), (0, -1, 0), (4.0, .5), 4200); s.hide['door'] = ['door']; s.group('door', colour=(1, .74, .46), level=0)
+t = s.vol((-2.6, -.1, N - .6), (2.6, 0, N), .01); t.fill('hearsaySmooth'); s.lamp('door', 'area', (1.0, 3.1, N - 1.5), (0, -1, 0), (4.0, .5), 4200); s.hide['door'] = ['door']; s.group('door', colour=(1, .74, .46), level=0)
 
 # ——— the glass: one wall of it, and the roof ———
 v = s.vol((-X - .1, 0, N), (-X + .1, E + .12, S), .01, light=.05, bottom=True); STEEL = 'blackSteel'; Z = np.arange(N, S + .01, 1.25)
@@ -50,9 +48,9 @@ strip(s, (3.6, .345, -6.3), (3.6, .345, 1.0), 420, 3000); strip(s, (X - .03, E -
 
 # ——— the table: long, pale, and nothing on it you could hide behind ———
 TY = .74; t = s.vol((-2.3, 0, -1.65), (2.3, TY, -.75), .01, light=.03, bottom=True); t.box((-2.3, TY - .05, -1.65), (2.3, TY, -.75), 'paleTable'); [t.box((q * 1.5 - .04, 0, -1.55), (q * 1.5 + .04, TY - .05, -.85), 'paleTable') for q in (-1, 1)]; t.box((-1.46, .3, -1.22), (1.46, .36, -1.18), STEEL)
-def seat(at, turn, part='', mat='sandWool'):
+def seat(at, turn, part='', mat='calf'):
     """A light chair: a thin shell bent from seat to back, on four black rods. Seat .46 high."""
-    v = s.vol((-.25, .4, -.27), (.25, .86, .26), .0078125, turn=turn, at=at, part=part, soft=.04, light=.03, bottom=True); A, B = (-.25, .4, -.27), (.25, .86, .26); v.fn(A, B, lambda x, y, z: soft(x, y, z, (0, .435, .01), (.235, .027, .235), .025), mat)
+    v = s.vol((-.25, .4, -.27), (.25, .86, .26), .0078125, turn=turn, at=at, part=part, soft=.06, light=.03, bottom=True); A, B = (-.25, .4, -.27), (.25, .86, .26); v.fn(A, B, lambda x, y, z: soft(x, y, z, (0, .435, .01), (.235, .027, .235), .025), mat)
     v.fn(A, B, lambda x, y, z: soft(x, y, z + (y - .45) * .17 - x * x * .9, (0, .64, -.205), (.232, .205, .022), .02), mat); P = lambda *p: spot_at(at, turn, p)
     s.smooth('smoothBlack', join([bar(P(q * .24, .004, z * .25), P(q * .19, .42, z * .19), .009, seg=8, each=.05) for q in (-1, 1) for z in (-1, 1)]), part=part)
 for x in (-1.15, 0, 1.15): seat((x, 0, -2.25), 0)
@@ -67,7 +65,7 @@ r = s.vol((-.03, 0, -.065), (.03, .02, .065), .005, turn=-12, at=(-.2, TY, -1.18
 TX, TZ = -2.55, -5.35; s.smooth('bowl', lathe(vessel([(0, 0), (.34, 0), (.36, .015), (.46, .16), (.52, .36), (.53, .46), (.53, .5)], .025), 72).move((TX, 0, TZ))); s.smooth('soil', lathe([(.505, .44), (.3, .455), (0, .46)], 48).move((TX, 0, TZ))); olive_tree(s, (TX, .44, TZ), 3.5, 5, 1.15)
 
 s.lamp('flash', 'area', (-X - .4, 4.6, MID), (1, -.6, 0), (3, 8), 2600)
-s.look(box=((-X, 0, N), (X, TOP, S)), eye=(0, 1.7, -3.6), mirror=0, above=11, roof=dict(x=[-X - .5, X + .6], z=[N - 3, S + .6], y=TOP + .5))
+s.look(box=((-X, 0, N), (X, TOP, S)), eye=(0, 1.7, -3.6), mirror=0, above=11, stops=-1.7, roof=dict(x=[-X - .5, X + .6], z=[N - 3, S + .6], y=TOP + .5))
 s.grid((-X + .4, .3, N + .4), (X - .4, 2.7, S - .4), (.8, .8, .92))
 s.extra['marks'] = {'guest': [0, 0, -2.25, 0], 'counsel': [1.15, 0, -2.25, 0], 'other': [-1.15, 0, -2.25, 0], 'door': [0, 0, -6.7, 0], 'out': [2.6, 0, -9.0, -90]}
 s.shot('seat', (0, 1.2, 0), (0, 1.32, -2.25), fov=44, wide=70); s.shot('close', (0, 1.22, -.3), (0, 1.24, -2.25), fov=36); s.shot('side', (2.9, 1.35, -.4), (-.7, 1.1, -2.2), fov=36, wide=54); s.shot('door', (.5, 1.5, -1.0), (0, 1.4, N), fov=34, wide=52); s.shot('wide', (3.3, 1.7, 1.9), (-1.6, 1.9, -5.4), fov=58, wide=84)
