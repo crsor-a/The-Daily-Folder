@@ -1,6 +1,6 @@
 // The manila folder: real type on real paper. Every page the judge ever reads is here. It's laid over the folder on the desk (scene/stage.ts), and multiplied into it, so the ink takes the paper's own light.
 // Always 1180 × 730 of its own pixels, so its layout never depends on the window. Words only: there are no pictures in a case.
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ACTIONS, actionId, JUDGE, person, type Action, type GavelCase, type Line } from './data';
 import { sections, type Sheet } from './pages';
 import { complete, tick, type GavelRecord } from './logic';
@@ -78,11 +78,11 @@ export function Folder(o: FolderProps) {
 }
 /** Closing the folder early takes two presses: it doesn't open again. The question stands until another page is opened. */
 function Shut({ live, onClose }: { live: boolean; onClose: () => void }) {
-  const [sure, setSure] = useState(false);
+  const [sure, setSure] = useState(false); useEffect(() => { if (!live) setSure(false); }, [live]);   // somebody walking in takes the question away with the folder
   return <button className="gv-shut" disabled={!live} onClick={() => (sure ? onClose() : setSure(true))}>{sure ? 'It won’t open again. Close it?' : 'I’ve seen enough'}</button>;
 }
 /** So does signing. That question stands until something in the order changes. */
 function Sign({ live, ready, onSign }: { live: boolean; ready: boolean; onSign: () => void }) {
-  const [sure, setSure] = useState(false);
+  const [sure, setSure] = useState(false); useEffect(() => { if (!ready || !live) setSure(false); }, [ready, live]);
   return <button className="gv-btn is-sign" disabled={!live || !ready} onClick={() => (sure ? onSign() : setSure(true))}>{sure ? 'Final. Sign it?' : 'Sign the order'}</button>;
 }

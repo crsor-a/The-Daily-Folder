@@ -20,7 +20,7 @@ src/shells/fruitx/apps/games/gameApps.tsx       hosts every game as a Fruit X ap
 src/shells/glasspanes/apps/games/gpGames.tsx    hosts every game as a GlassPanes program
 ```
 
-What a game may touch: the shared file system, its own state record, the day's puzzle data, and the `GameHost` it is handed (`fileBrowser`, `trashName`, `displayName`, `reveal`, `openFolder`, `putBack`, `sounds`, `close`). It never asks which OS is running. If it needs something else from the OS, extend `GameHost` and implement it in **both** hosts.
+What a game may touch: the shared file system, its own state record, the day's puzzle data, and the `GameHost` it is handed (`fileBrowser`, `trashName`, `displayName`, `reveal`, `openFolder`, `putBack`, `sounds`, `close`). It never asks which OS is running. If it needs something else from the OS, extend `GameHost` and implement it in **both** hosts. A game with a clock also uses the `front` prop: false whenever its window isn't the front one, or a menu, message or search is open over it. Clicks and `blur` alone miss every keyboard way of leaving (Alt+Tab, the Start menu, Spotlight, the Open dialog).
 
 ## Adding a game, step by step
 
