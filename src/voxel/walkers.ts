@@ -47,6 +47,8 @@ export class Person<W extends { id: string }> {
   /** Settles once they have a body (or never will). Making one can take a second, so ask for people before they are needed. */
   dressed: Promise<void> = Promise.resolve(); private out = false;
   dress() { const make = this.cast.makeBody; if (make && !this.body) this.dressed = (async () => { const b = await (await make)(this.who, this.cast.world, this.place); if (this.gone) return b.dispose(); this.body = b; this.shade = this.cast.shades.make(); if (!this.out) { b.enter?.(this.place); this.place.group.add(b.object, this.shade); } this.n = 0; this.tick(0); })().catch((e) => { if (!this.gone) console.error('Nobody to show for', this.who.id, e); }); return this.dressed; }
+  /** Whether they're in a place at all, body or not. */
+  get shown() { return !this.out; }
   private going = 0;   // the newest order wins: a walk still running from the last shot lets go
   /** Stands them somewhere, whatever they were doing. */
   put(x: number, y: number, z: number, yaw = this.yaw) { this.going++; if (this.pose.gait === 'walk') { this.pose.gait = 'stand'; this.pose.speed = 0; } this.at.set(x, y, z); this.yaw = yaw; return this; }

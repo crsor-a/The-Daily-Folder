@@ -7,7 +7,6 @@ import { useFS } from '../../core/fs';
 import { useDay } from '../../core/day';
 import { parseDayKey, MONTHS } from '../../core/time';
 import { WorldView } from '../../world/WorldView';
-import { Curtain } from '../../voxel/film';
 import { Skip } from '../../voxel/Skip';
 import { calm, useScreens } from '../../voxel/useScreens';
 import { useGameState } from '../state';
@@ -20,6 +19,8 @@ import { action, acted, adjourn, ask, begin, closeInfo, due, heard, interrupted,
 import { total, type Ruling } from './score';
 import { Talk } from './Talk';
 
+/** Twenty to nine, in the square outside. */
+const WAKE = { day: 0, hour: 8.67 };
 const shortDay = (day: string) => { const d = parseDayKey(day); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
 /** While developing: no pictures, so the case itself can be tried on its own. */
 const plain = () => import.meta.env.DEV && new URLSearchParams(location.search).has('plain');
@@ -43,17 +44,17 @@ interface Speech { key: string; lines: Line[]; done: () => void }
 interface CaseProps { day: string; c: GavelCase; r: Partial<GavelRecord>; host: GameHost; saved: boolean; fileName: string; inFinished: boolean; onSave: () => void }
 
 function Case({ day, c, r, host, saved, fileName, inFinished, onSave }: CaseProps) {
-  const root = useRef<HTMLDivElement>(null), page = useRef<HTMLDivElement>(null), set = useRef<Director | null>(null), run = useRef(0), curtain = useRef(new Curtain());
+  const root = useRef<HTMLDivElement>(null), page = useRef<HTMLDivElement>(null), set = useRef<Director | null>(null), run = useRef(0);
   const { shown: ui, show, on } = useScreens<Ui>('title'), [ready, setReady] = useState(false), [talk, setTalk] = useState<Speech | null>(null), [where, setWhere] = useState<{ where: string; when: string } | null>(null), [dark, setDark] = useState(false), [away, setAway] = useState<false | true | number>(false), [open, setOpen] = useState('scene.0'), [draft, setDraft] = useState<Partial<Ruling>>({ charges: [], next: null }), [busy, setBusy] = useState(false), [face, setFace] = useState<string | null>(null);
   const step: Step = r.step ?? 'file', quick = calm(), extra = step === 'acts' ? action(c, r.asked?.[r.acted ?? 0] ?? '') : undefined, leaf: Leaf = step === 'file' ? 'cover' : step === 'info' ? 'info' : step === 'queue' ? 'queue' : step === 'acts' ? 'extra' : 'ruling', timing = ui === 'folder' && (step === 'info' || step === 'queue'), covered = timing && away !== false;
 
   // ————— the film set —————
   const arrive = useCallback((d: Director) => {
-    set.current = d; run.current++; const rec = record(day); d.onPlace = (a, b) => setWhere({ where: a, when: b }); setTalk(null); setWhere(null); setDark(false); setAway(false); setBusy(false);
+    set.current = d; run.current++; const rec = record(day); d.onPlace = (a, b) => setWhere({ where: a, when: b }); d.onDark = setDark; setTalk(null); setWhere(null); setDark(false); setAway(false); setBusy(false);
     if (rec.step === 'done') { d.after(); show('end'); } else { d.title(rec.step ?? 'file'); show('title'); } setReady(true); if (import.meta.env.DEV) (window as any).__stage = d;
     return () => { run.current++; set.current = null; d.dispose(); setReady(false); };
   }, [day, show]);
-  const build = useCallback(async (world: import('../../world').World) => { const { Stage } = await import('./scene/stage'), s = new Stage(world, { c, base: `${import.meta.env.BASE_URL}gavel/`, calm: calm(), sounds: host.sounds, page: () => page.current }); await s.load(record(day)); return arrive(s); }, [c, day, host, arrive]);
+  const build = useCallback(async (world: import('../../world').World) => { const { Stage } = await import('./scene/stage'), s = new Stage(world, { c, base: `${import.meta.env.BASE_URL}gavel/`, calm: calm(), sounds: host.sounds, page: () => page.current, record: () => record(day), day }); await s.load(record(day)); return arrive(s); }, [c, day, host, arrive]);
   const bare = plain(); useEffect(() => { if (bare) return arrive(new Plain()); }, [bare, arrive]);
 
   // ————— two days —————
@@ -61,8 +62,7 @@ function Case({ day, c, r, host, saved, fileName, inFinished, onSave }: CaseProp
   const go = async (cut = false) => {
     const s = set.current; if (!s) return; const me = run.current, live = () => me === run.current && !!set.current, film = () => { setTalk(null); show('film'); };
     const say = (key: string, lines: Line[]) => new Promise<void>((done) => { if (!lines.length) { done(); return; } setWhere(null); setTalk({ key, lines, done }); show('talk'); });
-    /** Coming back to a case half done, the first scene opens out of the dark. */
-    const through = async (f: () => Promise<void>) => { film(); if (!cut) return f(); cut = false; const on_: Promise<void>[] = []; await curtain.current.draw(() => { on_.push(f()); }, setDark, quick ? 60 : 260, live); await Promise.all(on_); };
+    const through = async (f: () => Promise<void>) => { film(); cut = false; await f(); };
     for (;;) {
       const rec = record(day);
       if (rec.step === 'file') { await through(() => s.desk()); if (live()) show('folder'); return; }
@@ -123,7 +123,7 @@ function Case({ day, c, r, host, saved, fileName, inFinished, onSave }: CaseProp
   </>;
   return (
     <div className={`gv gv-on-${ui}${bare ? ' is-plain' : ''}`} ref={root} tabIndex={-1} onKeyDownCapture={(e) => { e.currentTarget.dataset.keys = ''; }} onPointerDownCapture={(e) => { delete e.currentTarget.dataset.keys; }}>
-      {bare ? <>{folder}{over}</> : <WorldView label={LABEL[ui]} facing={255} hour="8:40" sounds={host.sounds} paused={away === true} build={build}>{folder}{over}</WorldView>}
+      {bare ? <>{folder}{over}</> : <WorldView label={LABEL[ui]} facing={255} starts={WAKE} sounds={host.sounds} paused={away === true} build={build}>{folder}{over}</WorldView>}
     </div>
   );
 }
