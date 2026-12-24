@@ -16,7 +16,10 @@ const side = (w: Inside['who'], s: string) => w.filter((o) => o.spot.side === s)
 
 describe('a crowd', () => {
   it('fits forty-five different people into its budget', () => { const some = party(Array.from({ length: 5 }, (_, i) => ({ id: `budget-${i}`, words: 'no cane' }))).map((p) => sculpt(p, 'crowd').built), mean = (f: (b: (typeof some)[0]) => number) => some.reduce((a, b) => a + f(b), 0) / some.length; expect(mean((b) => b.hulls[0].index.length / 3) * 45).toBeLessThan(130000); expect((mean((b) => b.blocks.byteLength + b.bricks.byteLength + b.index.byteLength * 2 + b.hulls[0].near.length * 31 + b.hulls[0].index.length * 4) * 45) / 1e6).toBeLessThan(30); }, 40000);
-  it('is one thing to draw', async () => { const { c } = await room(6); expect(c.mesh.geometry.index!.count / 3).toBe(c.stats.triangles); expect(c.stats.people).toBe(6); expect((c.mesh.material as THREE.Material).visible).toBe(true); }, 20000);
+  it('is drawn a few neighbours at a time, and roughly for shadows and reflections', async () => {
+    const { c } = await room(20), all = c.mesh.children as THREE.Mesh[]; expect(c.stats.people).toBe(20); expect(all.length).toBeLessThanOrEqual(4); expect(all.every((m) => (m.material as THREE.Material).visible)).toBe(true); const drawn = () => all.reduce((n, m) => n + m.geometry.drawRange.count / 3, 0), cam = new THREE.PerspectiveCamera(), aim = () => all.forEach((m) => m.onBeforeRender(null!, null!, cam, m.geometry, null!, null!));
+    aim(); expect(drawn()).toBe(c.stats.triangles); cam.name = 'mirror'; aim(); expect(drawn()).toBeLessThan(c.stats.triangles * 0.62); expect(drawn()).toBeGreaterThan(c.stats.triangles * 0.2);
+  }, 20000);
   it('turns every head towards the doors, one after another', async () => {
     const { c, who, run } = await room(); run(0.5); const when = new Map<unknown, number>(); let t = 0; c.look(new THREE.Vector3(0, 1.7, -26.5)); run(2.2, () => { t += 1 / 60; for (const o of who) if (o.pose.gaze && !when.has(o)) when.set(o, t); }); expect(when.size).toBe(who.length); const v = [...when.values()].sort((a, b) => a - b); expect(v[v.length - 1] - v[0]).toBeGreaterThan(0.45); expect(v[v.length - 1]).toBeLessThan(1.7); expect(new Set(v.map((x) => x.toFixed(2))).size).toBeGreaterThan(12);
   }, 20000);

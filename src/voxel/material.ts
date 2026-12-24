@@ -166,7 +166,9 @@ export function bodyMaterial(U: RoomUniforms, own: Record<string, { value: unkno
   const made: { uniforms: Record<string, unknown> }[] = []; m.userData.move = (to: RoomUniforms) => { U = to; for (const s of made) Object.assign(s.uniforms, to, own); };
   m.onBeforeCompile = (s) => {
     made.push(s); Object.assign(s.uniforms, U, own);
-    s.vertexShader = defs + s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; varying float vFoot;\n${code.vertex}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${code.move}\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vFoot = modelMatrix[3].y;`);
+    s.vertexShader = defs + s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; varying float vFoot;\n${code.vertex}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${code.move}\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vFoot = modelMatrix[3].y;`)
+      // A body's corners have no normals of their own, and looking up the sun's shadow with none finds sunshine everywhere. Towards the sun will do
+      .replace('#include <shadowmap_vertex>', '#if defined(VX_WEATHER) || defined(VX_SUNNY)\ntransformedNormal = (viewMatrix * vec4(uKeyDir, 0.)).xyz;\n#endif\n#include <shadowmap_vertex>').replace('#include <common>', '#include <common>\n#if defined(VX_WEATHER) || defined(VX_SUNNY)\nuniform vec3 uKeyDir;\n#endif');
     s.fragmentShader = defs + s.fragmentShader.replace('#include <common>', `#include <common>\n${pars}\n${code.fragment}`).replace('#include <map_fragment>', code.look)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vxC.a;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vxM.a;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(bodyN, 0.)).xyz);').replace('#include <emissivemap_fragment>', GLOW.replace('.82 + .36 * vxC.g', '1.')).replace('#include <lights_fragment_maps>', o.weather ? OUTSIDE : LIGHT);
