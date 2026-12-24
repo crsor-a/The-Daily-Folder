@@ -11,7 +11,7 @@ import * as street from './street';
 
 export interface StageOptions { c: GavelCase; base: string; calm: boolean; sounds: () => boolean; page: () => HTMLElement | null; /** How far the case has got, at this moment. */ record: () => Partial<GavelRecord>; /** The day being played, as YYYY-MM-DD. */ day: string }
 /** When each step happens, for the picture behind the title. */
-export const WHEN: Record<Step, { day: number; hour: number }> = { file: { day: 0, hour: 8.67 }, info: { day: 0, hour: 10 }, queue: { day: 0, hour: 12.2 }, acts: { day: 0, hour: 13 }, night: { day: 0, hour: 16.5 }, hearing: { day: 1, hour: 9 }, ruling: { day: 1, hour: 14.4 }, gavel: { day: 1, hour: 14.7 }, done: { day: 1, hour: 15.6 } };
+export const WHEN: Record<Step, { day: number; hour: number }> = { file: { day: 0, hour: 8.67 }, info: { day: 0, hour: 10 }, queue: { day: 0, hour: 12.2 }, acts: { day: 0, hour: 13 }, night: { day: 0, hour: 16.5 }, hearing: { day: 1, hour: 9 }, ruling: { day: 1, hour: 14.4 }, gavel: { day: 1, hour: 14.7 }, done: { day: 1, hour: street.LEAVING } };
 type Interview = Extract<Action, { kind: 'interview' }>; type Closer = Extract<Action, { kind: 'evidence' }>;
 
 export class Stage implements Director {

@@ -6,6 +6,7 @@ import { ease, heading, placed, Reel, Rig, type Ease, type Shot } from '../../..
 import type { Screen } from '../../../voxel/load';
 import { loadLoose, type Loose } from '../../../voxel/loose';
 import { loadPlace, type Place } from '../../../voxel/place';
+import { buildBeams, type Beams } from '../../../voxel/beams';
 import { layOver, readShot } from '../../../voxel/screens';
 import { Cast, type Person } from '../../../voxel/walkers';
 import type { World } from '../../../world';
@@ -25,6 +26,8 @@ export interface SetOptions { c: GavelCase; base: string; calm: boolean; sounds:
 export const RAD = Math.PI / 180, turn = (m: Mark) => m[3] * RAD, at = (m: Mark | P3): P3 => [m[0], m[1], m[2]];
 /** How far the reading camera leans back from straight above the folder, in degrees: enough to feel like a desk, not enough to make a line hard to read. */
 const LEAN = 9;
+/** How thick the air is where the sun comes in. */
+const HAZE: Partial<Record<Where, number>> = { office: 0.9, hall: 1.1, court: 1, glass: 0.8 };
 
 export class FilmSet {
   readonly reel = new Reel(); /** Everything that carries on whether or not a scene is skipped: people in the street, cars. */ readonly life = new Reel(); readonly rig: Rig; readonly eye: Eye; readonly cast: Cast<Who>; readonly sound: Sound; readonly looks: Map<string, Look>;
@@ -40,13 +43,14 @@ export class FilmSet {
   private get ground(): 'stone' | 'wood' | 'hard' { return this.where === 'office' || this.where === 'court' ? 'wood' : this.where === 'wing' || this.where === 'cell' ? 'hard' : 'stone'; }
   get calm() { return this.o.calm; }
 
+  private air = new Map<Where, Beams>();
   // ————— places —————
   /** Fetches a place, once. Ask early. A place that can't be had is null, and its scenes are left out: a missing room must never stop a case. */
   want(name: Where): Promise<Place | null> {
-    let p = this.asked.get(name); if (!p) { p = loadPlace(this.world, { base: this.o.base, own, name, outside: outlook(this.world, name), calm: this.o.calm }).then((x) => { if (this.gone) { x.dispose(); return null; } this.places.set(name, x); return x; }, (e) => { if (!this.gone) console.error(`Gavel: no ${name}`, e); return null; }); this.asked.set(name, p); } return p;
+    let p = this.asked.get(name); if (!p) { p = loadPlace(this.world, { base: this.o.base, own, name, outside: outlook(this.world, name), calm: this.o.calm }).then((x) => { if (this.gone) { x.dispose(); return null; } this.places.set(name, x); const thick = HAZE[name]; if (thick) this.air.set(name, buildBeams(this.world, x, { strength: thick, calm: this.o.calm })); return x; }, (e) => { if (!this.gone) console.error(`Gavel: no ${name}`, e); return null; }); this.asked.set(name, p); } return p;
   }
   /** Done with a place for good. */
-  drop(...names: Where[]) { for (const n of names) { const p = this.places.get(n); if (!p || p === this.here) continue; for (const w of this.cast.everyone.values()) if (w.place === p) w.into(null); this.laid = this.laid.filter((l) => { if (l.object.parent !== p.group) return true; l.dispose(); return false; }); if (this.folder?.group.parent === p.group) this.folder.into(null); if (this.shut?.group.parent === p.group) this.shut.into(null); this.places.delete(n); p.group.removeFromParent(); p.dispose(); } }
+  drop(...names: Where[]) { for (const n of names) { const p = this.places.get(n); if (!p || p === this.here) continue; this.air.get(n)?.dispose(); this.air.delete(n); for (const w of this.cast.everyone.values()) if (w.place === p) w.into(null); this.laid = this.laid.filter((l) => { if (l.object.parent !== p.group) return true; l.dispose(); return false; }); if (this.folder?.group.parent === p.group) this.folder.into(null); if (this.shut?.group.parent === p.group) this.shut.into(null); this.places.delete(n); p.group.removeFromParent(); p.dispose(); } }
   async props() { const get = (name: string) => loadLoose(this.world, { base: this.o.base, name, own, where: 'sunny' }).then((l) => { if (this.gone) { l.dispose(); return null; } this.loose.add(l); return l; }, (e) => { console.error(`Gavel: no ${name}`, e); return null; }); [this.folder, this.shut] = await Promise.all([get('folder'), get('shut')]); return get; }
   /**
    * Cuts to a place through the dark. `ready` puts the camera and the people where they start; nobody sees it happen. False if the place can't be had.
@@ -54,7 +58,7 @@ export class FilmSet {
    */
   async cutTo(name: Where, day: number, hour: number, ready: (p: Place) => void, fast = false, until?: () => Promise<unknown>): Promise<boolean> {
     if (!fast) await this.black(true); const p = await this.want(name); if (!p || this.gone) { await this.black(false); return false; }
-    this.reading = false; for (const w of this.cast.everyone.values()) w.into(null); if (this.here !== p) { this.here?.leave(); this.here = p; this.where = name; p.enter(); } this.hour = hour; this.day = day; this.world.at(day, hour); this.view = 'rig'; ready(p);
+    this.reading = false; for (const w of this.cast.everyone.values()) w.into(null); if (this.here !== p) { this.here?.leave(); this.here = p; this.where = name; p.enter(); } this.hour = hour; this.day = day; this.world.exposure = 0; this.world.at(day, hour); this.view = 'rig'; ready(p);
     // People turn up a moment late the first time. Give them a breath in the dark, but never hold the film up for them
     const wait = [...this.cast.everyone.values()].filter((w) => w.shown && !w.body).map((w) => w.dressed); if (wait.length && !this.reel.rushing) await Promise.race([Promise.all(wait), new Promise((f) => setTimeout(f, until ? 30000 : 4000))]); if (until) await Promise.race([until().catch(() => {}), new Promise((f) => setTimeout(f, 30000))]); if (this.gone) return false;
     this.world.cut(); this.world.step(0); p.shine(); this.world.cut(); this.sound.room(name); if (!fast) await this.black(false); return true;
@@ -111,12 +115,12 @@ export class FilmSet {
   every(f: (dt: number, t: number) => void) { this.each.add(f); return () => { this.each.delete(f); }; }
   add(l: Loose) { this.loose.add(l); return l; }
   private tick(t: number, dt: number) {
-    if (this.gone || !this.here) return; this.reel.tick(dt); this.life.tick(dt); this.each.forEach((f) => f(dt, t)); this.cast.tick(dt); this.loose.forEach((l) => l.tick()); this.here.tick(t, dt);
+    if (this.gone || !this.here) return; this.reel.tick(dt); this.life.tick(dt); this.each.forEach((f) => f(dt, t)); this.cast.tick(dt); this.loose.forEach((l) => l.tick()); this.here.tick(t, dt); if (this.where) this.air.get(this.where)?.tick(t);
     const s = this.view === 'rig' ? this.rig.view : this.view === 'eye' ? this.eye.tick(dt, this.world.camera.aspect) : this.view(dt); if (this.view !== 'rig') this.rig.view = s; this.last = s; this.rig.frame(s, t);
     const el = this.o.page(); if (el && this.paper) layOver(el, this.paper, this.world.camera, this.world.canvas, this.reading, 0, 0.0004);
     if (this.here.dirty) { const p = this.here; p.dirty = false; queueMicrotask(() => { if (!this.gone && p === this.here) p.shine(); }); }
   }
   /** Runs a scene. Whatever goes wrong inside one, the case goes on. */
   async play(scene: () => Promise<unknown>) { try { await this.reel.play(async () => { await scene(); }); } catch (e) { console.error('Gavel: a scene was cut short', e); } if (!this.gone) await this.black(false); }
-  dispose() { this.gone = true; this.stops.forEach((f) => f()); this.reel.close(); this.life.close(); this.sound.dispose(); this.cast.dispose(); this.laid.forEach((l) => l.dispose()); this.loose.forEach((l) => l.dispose()); this.places.forEach((p) => p.dispose()); this.studio(); }
+  dispose() { this.gone = true; this.stops.forEach((f) => f()); this.reel.close(); this.life.close(); this.sound.dispose(); this.cast.dispose(); this.laid.forEach((l) => l.dispose()); this.loose.forEach((l) => l.dispose()); this.air.forEach((a) => a.dispose()); this.places.forEach((p) => p.dispose()); this.studio(); }
 }
