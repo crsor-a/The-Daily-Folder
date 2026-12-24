@@ -108,11 +108,14 @@ export class Place {
   }
   leave() { this.group.visible = false; this.lights.forEach((l) => { l.visible = false; }); }
   /** Photographs the room so shiny things have something to reflect. Call once it is on screen and lit, and again after a big change of light. Outdoors, shiny things reflect the sky and this does nothing. */
-  shine(size = 256) { if (this.kind === 'open') return; this.room.capture(this.world.scene, this.eye, this.box, this.sides, size); this.stale = true; this.shone = this.k; }
+  shine(size = 256, times = 2) { if (this.kind === 'open') return; this.room.capture(this.world.scene, this.eye, this.box, this.sides, size, times); this.stale = true; this.shone = this.k; }
   private shone = 0;
+  /** After a cut, and once a frame has been drawn there: the camera's exposure is right at once, instead of finding its way while people watch (and the reflections then being taken again). */
+  settle() { this.k = 0; this.tick(this.at, 0); }
+  private at = 0;
 
   tick(t: number, dt = 1 / 60) {
-    const r = this.room, U = r.U, w = this.world, calm = !!this.o.calm; if (!this.group.visible) return; this.stirred += (this.stir - this.stirred) * Math.min(1, dt * 6); this.stir *= Math.exp(-dt * 2.5); const s = this.stirred;
+    const r = this.room, U = r.U, w = this.world, calm = !!this.o.calm; if (!this.group.visible) return; this.at = t; this.stirred += (this.stir - this.stirred) * Math.min(1, dt * 6); this.stir *= Math.exp(-dt * 2.5); const s = this.stirred;
     let first = true; for (const [n, h] of Object.entries(this.how)) {
       const l = r.lamps[n], d = this.dials[n]; if (h.like === 'candle') { const b = calm ? 1 : breath(t, h.phase, s); l.level = d * b; if (first) { this.warm.value = d * b; first = false; } }
       else if (h.like === 'fire') { l.level = d * (calm ? 1 : flicker(t)); this.fires.forEach((f) => { f.level.value = d; f.group.visible = d > 0.01; }); } else if (h.like === 'flash') l.level = d * w.flash.level; else if (h.like === 'dusk') l.level = d * w.evening; else if (h.like === 'broken') l.level = d * (calm ? 1 : stutter(t, h.phase)); else if (h.like === 'steady') l.level = d;

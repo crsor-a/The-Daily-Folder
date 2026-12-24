@@ -61,7 +61,12 @@ export class FilmSet {
     this.reading = false; for (const w of this.cast.everyone.values()) w.into(null); if (this.here !== p) { this.here?.leave(); this.here = p; this.where = name; p.enter(); } this.hour = hour; this.day = day; this.world.exposure = 0; this.world.at(day, hour); this.view = 'rig'; ready(p);
     // People turn up a moment late the first time. Give them a breath in the dark, but never hold the film up for them
     const wait = [...this.cast.everyone.values()].filter((w) => w.shown && !w.body).map((w) => w.dressed); if (wait.length && !this.reel.rushing) await Promise.race([Promise.all(wait), new Promise((f) => setTimeout(f, until ? 30000 : 4000))]); if (until) await Promise.race([until().catch(() => {}), new Promise((f) => setTimeout(f, 30000))]); if (this.gone) return false;
-    this.world.cut(); this.world.step(0); p.shine(); this.world.cut(); this.sound.room(name); if (!fast) await this.black(false); return true;
+    this.world.cut(); this.world.step(0); p.settle(); p.shine(); this.world.cut(); if (!fast) { this.world.step(0); await this.drawn(); if (this.gone) return false; } this.sound.room(name); if (!fast) await this.black(false); return true;
+  }
+  /** Resolves when the graphics card has finished everything it was given, so a slow first picture is waited for in the dark. Never longer than three seconds. */
+  private async drawn() {
+    if (this.reel.rushing) return; const c = this.world.gl.getContext() as WebGL2RenderingContext, f = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0), end = performance.now() + 3000; if (!f) return; c.flush();
+    while (!this.gone && !c.isContextLost() && performance.now() < end) { const s = c.clientWaitSync(f, 0, 0); if (s !== c.TIMEOUT_EXPIRED) break; await new Promise((r) => setTimeout(r, 8)); } c.deleteSync(f);
   }
   /** Fades to black, or back. */
   async black(on: boolean) { if (on === this.dimmed) return; this.dimmed = on; this.o.dark(on); if (on && !this.reel.rushing) await new Promise((f) => setTimeout(f, this.calm ? 80 : 270)); }
@@ -118,7 +123,7 @@ export class FilmSet {
     if (this.gone || !this.here) return; this.reel.tick(dt); this.life.tick(dt); this.each.forEach((f) => f(dt, t)); this.cast.tick(dt); this.loose.forEach((l) => l.tick()); this.here.tick(t, dt); if (this.where) this.air.get(this.where)?.tick(t);
     const s = this.view === 'rig' ? this.rig.view : this.view === 'eye' ? this.eye.tick(dt, this.world.camera.aspect) : this.view(dt); if (this.view !== 'rig') this.rig.view = s; this.last = s; this.rig.frame(s, t);
     const el = this.o.page(); if (el && this.paper) layOver(el, this.paper, this.world.camera, this.world.canvas, this.reading, 0, 0.0004);
-    if (this.here.dirty) { const p = this.here; p.dirty = false; queueMicrotask(() => { if (!this.gone && p === this.here) p.shine(); }); }
+    if (this.here.dirty) { const p = this.here; p.dirty = false; queueMicrotask(() => { if (!this.gone && p === this.here) p.shine(256, 1); }); }
   }
   /** Runs a scene. Whatever goes wrong inside one, the case goes on. */
   async play(scene: () => Promise<unknown>) { try { await this.reel.play(async () => { await scene(); }); } catch (e) { console.error('Gavel: a scene was cut short', e); } if (!this.gone) await this.black(false); }
