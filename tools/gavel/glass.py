@@ -7,7 +7,9 @@ under = lambda x, y, g=0: y < np.interp(np.abs(x), [p[0] for p in PTS[::-1]], [p
 
 # ——— floor, and the two solid sides ———
 v = s.vol((-X - .1, -.1, N - .1), (X + .1, .1, S + .1), .01, shell=True, light=.05); v.box((-X, -.1, N), (X, 0, S), 'paleFloor'); v.box((-X, -.02, N), (-X + .12, 0, S), 'dark')
-k = s.vol((-X - .4, -.3, N - .6), (X + .4, -.12, S + .4), .02, light=.2); k.fill('dark')
+# dark ground beyond the solid walls: the floor's mirror looks a little past their feet, and would find the sky there
+DARK = [((X + .01, N - 6), (X + 3, S + 2)), ((-X, S + .01), (X, S + 2)), ((-X, N - 6), (X, N - 2.62)), ((-X, N - 2.62), (-1.42, N - .32)), ((3.62, N - 2.62), (X, N - .32)), ((-X, N - .32), (-2.72, N - .01)), ((2.72, N - .32), (X, N - .01)), ((-1.42, N - .6), (-.78, N - .32)), ((.78, N - .6), (3.62, N - .32))]
+s.smooth('rubberSmooth', join([block((lo[0], .006, lo[1]), (hi[0], .05, hi[1])) for lo, hi in DARK]))
 v = s.vol((X - .12, 0, N), (X + .3, E, S), .01, shell=True, light=.05); v.box((X, 0, N), (X + .3, E, S), 'paleStone'); e = Face(v, 'x', X, -1); e.box(N, S, 0, .03, -.02, 0, 'dark')
 for z in np.arange(N + 1.25, S - .1, 1.25): e.box(z - .005, z + .005, .03, E, -.01, 0, None)
 b = s.vol((3.46, 0, -6.6), (X, .46, 1.3), .01, light=.03, bottom=True); b.box((3.46, .36, -6.6), (X, .46, 1.3), 'paleTable'); b.box((3.62, 0, -6.4), (X, .36, 1.1), 'hearsaySmooth')
@@ -44,7 +46,7 @@ for a, c in ((N - .6, N - .04), (S + .04, S + .3)):
     for p, r in zip(H, H[1:]): y = float(np.interp(r, [k[0] for k in PTS[::-1]], [k[1] for k in PTS[::-1]])); [s.shade((min(w * p, w * r), 0, a), (max(w * p, w * r), y, c)) for w in (-1, 1)]
 
 # ——— two lines of lamplight, for dark days: under the bench, and along the top of the solid wall ———
-strip(s, (3.6, .345, -6.3), (3.6, .345, 1.0), 420, 3900); strip(s, (X - .03, E - .035, N + .1), (X - .03, E - .035, S - .1), 1300, 3900, w=.03)
+strip(s, (3.6, .345, -6.3), (3.6, .345, 1.0), 420, 5000); strip(s, (X - .03, E - .035, N + .1), (X - .03, E - .035, S - .1), 1300, 5000, w=.03)
 
 # ——— the table: long, pale, and nothing on it you could hide behind ———
 TY = .74; t = s.vol((-2.3, 0, -1.65), (2.3, TY, -.75), .01, light=.03, bottom=True); t.box((-2.3, TY - .05, -1.65), (2.3, TY, -.75), 'paleTable'); [t.box((q * 1.5 - .04, 0, -1.55), (q * 1.5 + .04, TY - .05, -.85), 'paleTable') for q in (-1, 1)]; t.box((-1.46, .3, -1.22), (1.46, .36, -1.18), STEEL)
