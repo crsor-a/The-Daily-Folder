@@ -1,7 +1,7 @@
 // Where people get sculpted: a few workers behind a queue. Ask for someone early and they are ready when the door opens.
 import type { Person, Sculpt } from './sculpt';
 
-interface Job { n: number; person: Person; only?: 'head'; yes: (s: Sculpt) => void; no: (e: Error) => void }
+interface Job { n: number; person: Person; only?: 'head' | 'crowd'; yes: (s: Sculpt) => void; no: (e: Error) => void }
 let crew: { w: Worker; job: Job | null }[] | null = null, count = 0; const queue: Job[] = [], ready = new Map<string, Promise<Sculpt>>();
 /** Half the machine at most, so the game itself keeps running smoothly. */
 const hands = () => Math.max(1, Math.min(3, Math.floor((navigator.hardwareConcurrency || 4) / 2)));
@@ -10,7 +10,7 @@ function next() {
   for (const c of crew) if (!c.job && queue.length) { c.job = queue.shift()!; c.w.postMessage({ n: c.job.n, person: c.job.person, only: c.job.only }); }
 }
 /** Sculpts someone. The same person asked for twice is only made once. first: jump the queue. */
-export function commission(person: Person, o: { only?: 'head'; first?: boolean } = {}): Promise<Sculpt> {
+export function commission(person: Person, o: { only?: 'head' | 'crowd'; first?: boolean } = {}): Promise<Sculpt> {
   const key = `${o.only ?? ''}${JSON.stringify(person)}`, had = ready.get(key); if (had) { if (o.first) { const i = queue.findIndex((j) => j.person === person); if (i > 0) queue.unshift(...queue.splice(i, 1)); } return had; }
   const made = new Promise<Sculpt>((yes, no) => { const j = { n: ++count, person, only: o.only, yes, no }; if (o.first) queue.unshift(j); else queue.push(j); next(); }); made.catch(() => ready.delete(key)); ready.set(key, made); return made;
 }
