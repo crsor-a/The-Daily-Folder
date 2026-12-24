@@ -18,6 +18,7 @@ import { CUT, OwnClock, pace, rushAt, skyGlow, type Moment } from './passage';
 import type { Uniforms } from './pass';
 import { Governor, LEVELS, guessLevel, type Level } from './quality';
 import { Sky } from './sky';
+import { StillShadow } from './still';
 import { repatch, weatherize, type PatchState } from './surfaces';
 import { seeded } from '../games/tickets';
 
@@ -106,7 +107,7 @@ export class World {
   now!: Reading;
   private U: Uniforms; private sky: Sky; private falling: Falling; private lightning: Lightning; private finish: Finish; private ambience: Ambience; private governor: Governor;
   private key = new THREE.DirectionalLight(0xffffff, 1); private state: PatchState = { ssr: false, taps: 3 };
-  private shelter: THREE.WebGLRenderTarget; private shelterCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 70); private shelterMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+  private kept: StillShadow; private shelter: THREE.WebGLRenderTarget; private shelterCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 70); private shelterMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
   private thin: [THREE.InstancedMesh, number][] = []; private lamps: Lamp[] = []; private glows: { m: THREE.MeshStandardMaterial; nits: number; auto: boolean }[] = []; private frames = new Set<(t: number, dt: number) => void>();
   private spot = { x: 0, y: 0, z: 0, r: 34 }; private t = 0; private count = 0; private raf = 0; private last = 0; private running = false; private dead = false; private jumped = true; private size: [number, number] = [0, 0];
   private pre = 1; private rays = { now: new THREE.Matrix4(), was: new THREE.Matrix4(), vp: new THREE.Matrix4(), vpWas: new THREE.Matrix4() }; private clock: () => Date; private line: unknown; private override: Conditions | null = null; private felt: Conditions | null = null; private slide = 10;
@@ -135,7 +136,7 @@ export class World {
     this.falling = new Falling(this.U); this.ambience = new Ambience(opts.sound ?? (() => false)); this.lightning = new Lightning(this.U, rand, (km) => this.ambience.thunder(km));
     this.finish = this.makeFinish(level); this.governor = new Governor(ctx, level, !!opts.quality, () => this.requality());
     this.shelter = new THREE.WebGLRenderTarget(512, 512, { depthTexture: new THREE.DepthTexture(512, 512, THREE.UnsignedIntType), type: THREE.UnsignedByteType }); this.shelterCam.up.set(0, 0, -1); this.shelterCam.layers.set(9); this.U.uShelter.value = this.shelter.depthTexture;
-    const k = this.key; k.castShadow = true; k.shadow.autoUpdate = false; k.shadow.bias = -0.0004; k.shadow.normalBias = 0.035; k.shadow.radius = 1.6; k.shadow.camera.near = 1; k.shadow.camera.far = 260;
+    const k = this.key; k.castShadow = true; k.shadow.autoUpdate = false; k.shadow.bias = -0.0004; k.shadow.normalBias = 0.035; k.shadow.radius = 1.6; k.shadow.camera.near = 1; k.shadow.camera.far = 260; this.kept = new StillShadow(gl, k);
     this.scene.add(k, k.target, this.sky.dome, this.sky.stars, this.sky.trails, this.falling.group, this.lightning.bolt);
     this.requality(true); this.watch = new ResizeObserver(() => this.fit()); this.watch.observe(host); this.fit();
     canvas.addEventListener('webglcontextlost', () => { if (this.dead) return; this.pause(); opts.onLost?.(); });
@@ -151,16 +152,16 @@ export class World {
   add(...o: THREE.Object3D[]) { this.scene.add(...o); return this; }
   onFrame(fn: (t: number, dt: number) => void) { this.frames.add(fn); return () => { this.frames.delete(fn); }; }
   /** The part of the scene that gets shadows and shelter from rain: usually around the player. */
-  focus(x: number, z: number, radius = this.spot.r, ground = this.spot.y) { this.spot = { x, y: ground, z, r: radius }; }
+  focus(x: number, z: number, radius = this.spot.r, ground = this.spot.y) { this.spot = { x, y: ground, z, r: radius }; this.kept.changed(); }
   /** Puts the camera indoors. The room must bring its own light (materials marked `baked`): see docs/environment-engine.md. Call it from `build`. */
   indoors(room: Room) {
-    this.room = room; this.key.castShadow = !!room.sun; this.U.uSunIn.value = 0; const { x, z, y } = room.roof, c = room.city ?? [0, 0, 0]; this.U.uCity.value.set(c[0], c[1], c[2], 0.5);
+    this.kept.changed(); this.room = room; this.key.castShadow = !!room.sun; this.U.uSunIn.value = 0; const { x, z, y } = room.roof, c = room.city ?? [0, 0, 0]; this.U.uCity.value.set(c[0], c[1], c[2], 0.5);
     if (this.roof) { this.scene.remove(this.roof); this.roof.geometry.dispose(); }   // moving to another room of the same building
-    const roof = this.roof = new THREE.Mesh(new THREE.BoxGeometry(x[1] - x[0], 0.5, z[1] - z[0]), new THREE.MeshBasicMaterial()); roof.position.set((x[0] + x[1]) / 2, y, (z[0] + z[1]) / 2); roof.layers.set(9); roof.userData.wx = true; this.scene.add(roof); this.ambience.inside = true;
+    const roof = this.roof = new THREE.Mesh(new THREE.BoxGeometry(x[1] - x[0], 0.5, z[1] - z[0]), new THREE.MeshBasicMaterial()); roof.position.set((x[0] + x[1]) / 2, y, (z[0] + z[1]) / 2); roof.layers.set(9); roof.layers.enable(StillShadow.layer); roof.userData.wx = true; this.scene.add(roof); this.ambience.inside = true;
     if (this.spot.r < 30) this.focus((x[0] + x[1]) / 2, (z[0] + z[1]) / 2, 30, y - 3);
   }
   /** Back out of doors, after `indoors`. */
-  outdoors() { if (!this.room) return; this.room = null; this.key.castShadow = true; this.U.uCity.value.set(0, 0, 0, 0); if (this.roof) { this.scene.remove(this.roof); this.roof.geometry.dispose(); this.roof = null; } this.ambience.inside = false; this.count = 0; this.jump(); }
+  outdoors() { this.kept.changed(); if (!this.room) return; this.room = null; this.key.castShadow = true; this.U.uCity.value.set(0, 0, 0, 0); if (this.roof) { this.scene.remove(this.roof); this.roof.geometry.dispose(); this.roof = null; } this.ambience.inside = false; this.count = 0; this.jump(); }
   /** What one lux looks like at the camera's exposure right now. For light a game has worked out itself. */
   get perLux() { return this.pre / LUX; }
   /** Whether lamps that come on at dusk are on, 0 to 1. Dark weather counts. */
@@ -222,7 +223,7 @@ export class World {
   }
   set quality(l: Level | 'auto') { (this.governor as any).fixed = l !== 'auto'; if (l !== 'auto') this.governor.set(l); }
   dispose() {
-    this.dead = true; this.pause(); this.sky.stop = true; document.removeEventListener('visibilitychange', this.away); this.watch.disconnect(); this.ambience.dispose(); this.sky.dispose(); this.falling.dispose(); this.lightning.dispose(); this.finish.dispose(); this.shelter.depthTexture?.dispose(); this.shelter.dispose(); this.shelterMat.dispose(); this.key.dispose();
+    this.dead = true; this.pause(); this.sky.stop = true; document.removeEventListener('visibilitychange', this.away); this.watch.disconnect(); this.ambience.dispose(); this.sky.dispose(); this.falling.dispose(); this.lightning.dispose(); this.finish.dispose(); this.shelter.depthTexture?.dispose(); this.shelter.dispose(); this.kept.dispose(); this.shelterMat.dispose(); this.key.dispose();
     const kill = (m: any) => { for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose(); m.dispose(); };
     this.scene.traverse((o: any) => { o.geometry?.dispose(); o.customDepthMaterial?.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(kill); if (o.isInstancedMesh) o.dispose(); });
     this.gl.dispose(); this.gl.forceContextLoss(); this.canvas.remove();
@@ -335,7 +336,7 @@ export class World {
     k.target.position.copy(c); k.position.copy(c).addScaledVector(lift, 130); k.target.updateMatrixWorld(); k.updateMatrixWorld();
   }
   private drawShelter() {
-    const { x, y, z, r } = this.spot, s = r * 1.15, c = this.shelterCam; c.left = c.bottom = -s; c.right = c.top = s; c.position.set(x, y + 45, z); c.lookAt(x, y, z); c.near = 0; c.far = 70; c.updateProjectionMatrix(); c.updateMatrixWorld();
+    const { x, y, z, r } = this.spot, s = r * 1.15, c = this.shelterCam; c.layers.set(this.kept.on ? StillShadow.layer : 9); this.kept.bare = false; c.left = c.bottom = -s; c.right = c.top = s; c.position.set(x, y + 45, z); c.lookAt(x, y, z); c.near = 0; c.far = 70; c.updateProjectionMatrix(); c.updateMatrixWorld();
     this.U.uShelterAt.value.set(x, z, s, y + 45); this.U.uShelterDeep.value = 70; const env = this.scene.environment, vis = this.key.visible; this.scene.overrideMaterial = this.shelterMat; this.scene.environment = null; this.gl.shadowMap.enabled = false; this.key.visible = vis;
     this.gl.setRenderTarget(this.shelter); this.gl.clear(); this.gl.render(this.scene, c); this.scene.overrideMaterial = null; this.scene.environment = env; this.gl.shadowMap.enabled = true;
   }
@@ -346,7 +347,7 @@ export class World {
   }
   private ridgeAt(d: THREE.Vector3) { const n = this.ridge.length, a = (Math.atan2(d.x, -d.z) / (2 * Math.PI) + 0.5) * n - 0.5, i = Math.floor(a), f = a - i, g = (k: number) => this.ridge[((k % n) + n) % n]; return g(i) * (1 - f) + g(i + 1) * f; }
   private adopt() {
-    this.scene.traverse((o: any) => { if (!o.isMesh || o.userData.wx) return; o.userData.wx = true; if (o.material.userData?.far && !o.isInstancedMesh) this.skyline(o); if (o.userData.weather?.shelter !== false && (o.castShadow || o.receiveShadow)) o.layers.enable(9); if (o.isInstancedMesh && o.userData.weather?.thin) { this.thin.push([o, o.count]); o.count = Math.ceil(o.count * LEVELS[this.governor.level].share); } (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: THREE.Material) => weatherize(m, o, this.U, this.state)); });
+    this.scene.traverse((o: any) => { if (!o.isMesh || o.userData.wx) return; o.userData.wx = true; this.kept.sort(o); if (o.material.userData?.far && !o.isInstancedMesh) this.skyline(o); if (o.userData.weather?.shelter !== false && (o.castShadow || o.receiveShadow)) o.layers.enable(9); if (o.isInstancedMesh && o.userData.weather?.thin) { this.thin.push([o, o.count]); o.count = Math.ceil(o.count * LEVELS[this.governor.level].share); } (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: THREE.Material) => weatherize(m, o, this.U, this.state)); });
   }
 
   /** One frame. */
@@ -360,7 +361,8 @@ export class World {
     const was = this.pre; if (this.jumped) { sky.run(false); for (let i = 0; i < 4; i++) { this.read(0); sky.cut(); sky.prepare(this.t, true); } this.jumped = false; this.count = 0; }
     this.read(dt); sky.prepare(this.t); sky.clouds(this.count ? this.rays.was : this.rays.now, this.count ? this.pre / was : 1);
     if (sky.environment) { this.scene.environment = sky.environment.texture; this.scene.environmentIntensity = (this.pre / sky.envPre) * sky.sinceEnv; sky.tint(U.uEnvTint.value); }
-    this.aimLight(); if (this.count % 40 === 0) this.drawShelter(); if (this.count % (this.rush ? Math.min(2, q.shadowEvery) : q.shadowEvery) === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;
+    this.aimLight(); if (this.kept.on ? this.kept.bare : this.count % 40 === 0) this.drawShelter();   // where nothing moves but people, cover from the rain stays where it is
+     if (this.count % (this.rush ? Math.min(2, q.shadowEvery) : q.shadowEvery) === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;
     if (this.finish.prev) { this.finish.swap(); U.uPrevColor.value = this.finish.prev.texture; U.uPrevDepth.value = this.finish.prev.depthTexture; }
     U.uPrevVP.value.copy(this.count ? this.rays.vpWas : this.rays.vp); U.uAO.value = this.finish.ao[0].texture; U.uAOon.value = q.ao && !this.room && this.count > 0 ? 1 : 0;
     gl.setRenderTarget(this.finish.scene); gl.clear(); gl.render(this.scene, cam);

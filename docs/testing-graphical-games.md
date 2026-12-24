@@ -80,6 +80,16 @@ The screen the game is on is a class on `.cf`: `cf-is-film`, `cf-is-desk`, `cf-i
 
 Allow several minutes. There's no saved copy of this script in the project yet; making it a command is in the [roadmap](roadmap.md#stage-1-games).
 
+### Gavel plays itself
+
+```bash
+npm run play -- voss guilty
+```
+
+It clicks what a player would, from Start the Day to "Court is adjourned", and leaves a picture every four seconds of film in `play-shots/`. Name a step to start there (`npm run play -- pym innocent night`). The other options are at the top of `scripts/play.mjs`. A whole game takes about 15 minutes on a slow computer, because the reading clock is the real one. It fails if anything goes wrong on the page or in the console.
+
+**What it can't tell you:** whether a picture is any good. Look at them.
+
 ## Judging a change to how something looks
 
 1. **Compare old and new side by side,** same person, same camera, same light. Memory flatters whatever is newest.

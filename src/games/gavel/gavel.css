@@ -19,7 +19,7 @@
 .gv .gv-title p { max-width: 44ch; margin: 26px 0 20px; font-size: 18px; } .gv .gv-end h1 { font-family: var(--head); font-size: clamp(44px, 11cqh, 84px); font-weight: 700; line-height: .95; letter-spacing: -.02em; } .gv .gv-end p { max-width: 48ch; margin: 14px 0 20px; font-size: 17px; }
 
 /* where and when */
-.gv-where { position: absolute; left: 44px; bottom: 34px; animation: gv-in .5s .15s ease both; text-shadow: 0 1px 14px rgb(0 0 0 / .7); pointer-events: none; }
+.gv-where { position: absolute; left: 44px; bottom: 34px; animation: gv-in .5s .15s ease backwards, gv-out .9s 4.8s ease forwards; text-shadow: 0 1px 14px rgb(0 0 0 / .7); pointer-events: none; }
 .gv-where b { display: block; font-family: var(--head); font-size: 34px; font-weight: 700; line-height: 1; } .gv-where span { display: block; margin-top: 5px; font-family: var(--type); font-size: 16px; color: #ded6c8; }
 .gv .gv-skip { position: absolute; right: 22px; top: 18px; padding: 6px 13px 5px; border-radius: 2px; background: rgb(12 13 16 / .5); color: #e6dfd2; font-family: var(--type); font-size: 15px; animation: gv-in .4s ease both; } .gv .gv-skip:hover { background: rgb(12 13 16 / .85); }
 
@@ -82,6 +82,6 @@
 
 /* no pictures: for testing the case on its own */
 .gv.is-plain .gv-paper { visibility: visible; mix-blend-mode: normal; background: var(--paper); box-shadow: inset 590px 0 0 rgb(0 0 0 / .03); transform: scale(var(--fit, .89)); } .gv.is-plain:not(.gv-on-folder) .gv-paper { visibility: hidden; }
-@keyframes gv-in { from { opacity: 0; } } @keyframes gv-count { from { opacity: 0; transform: scale(1.12); } 30% { opacity: 1; transform: none; } }
+@keyframes gv-in { from { opacity: 0; } } @keyframes gv-out { to { opacity: 0; } } @keyframes gv-count { from { opacity: 0; transform: scale(1.12); } 30% { opacity: 1; transform: none; } }
 @container (max-width: 860px) { .gv-talk { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 14px; } .gv-said { flex: none; min-height: 0; } .gv-reply { max-width: none; } }
 @media (prefers-reduced-motion: reduce) { .gv *, .gv *::before { animation-duration: .01s !important; transition-duration: .01s !important; } }
