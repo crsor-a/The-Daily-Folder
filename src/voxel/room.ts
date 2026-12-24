@@ -5,6 +5,7 @@ import { blockGeometry, open, smoothGeometry, type Packed, type Raw } from './lo
 import { blockMaterial, roomUniforms, type BlockLook, type RoomUniforms } from './material';
 import { library, paletteTexture, type Block, type Blocks } from './palette';
 import { paint } from './paint';
+import { splitBlocks, splitSmooth } from './cells';
 
 const bitmaps = () => { const l = new THREE.ImageBitmapLoader(); l.setOptions({ premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); return l; };
 export async function picture(url: string, mips = false): Promise<THREE.Texture> { const t = new THREE.Texture(await bitmaps().loadAsync(url)); t.flipY = false; t.generateMipmaps = mips; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.needsUpdate = true; return t; }
@@ -18,7 +19,7 @@ function unstack(gl: THREE.WebGLRenderer, base: THREE.Texture, more: THREE.Textu
   };
   return [pass('vec4(A(0), A(1), A(2), B(0))'), pass('vec4(B(1), B(2), B(3), 1.)')];
 }
-export interface RoomOptions { /** Where the files are, with a slash on the end. */ base: string; name: string; /** Materials only this game has. */ own?: Blocks; /** For materials of kind "picture": one image with them stacked in a column, and how many. */ pictures?: THREE.Texture; pics?: number; look?: BlockLook | ((h: Packed) => BlockLook) }
+export interface RoomOptions { /** Where the files are, with a slash on the end. */ base: string; name: string; /** Materials only this game has. */ own?: Blocks; /** For materials of kind "picture": one image with them stacked in a column, and how many. */ pictures?: THREE.Texture; pics?: number; look?: BlockLook | ((h: Packed) => BlockLook); /** Draw it in pieces, leaving out what can't be seen (cells.ts). For big places. */ split?: boolean }
 
 export class Room {
   readonly group = new THREE.Group(); readonly U: RoomUniforms = roomUniforms(); readonly parts: Record<string, THREE.Group> = {}; readonly flames: Record<string, THREE.Mesh> = {}; head: Packed;
@@ -29,10 +30,11 @@ export class Room {
     const h = this.head = raw.head, U = this.U, all_ = this.blocks = library(o.own), names = h.mats, pal = paletteTexture(all_, names), painted = paint(gl, raw, pal, o.pictures ?? null, o.pics ?? 1); this.group.name = o.name;
     U.uPaint.value = painted.texture; U.uPaintSize.value.set(...h.atlas); const [light, lamps] = unstack(gl, base, more, raw.head.light, raw.head.groups.length); base.dispose(); more?.dispose(); U.uLight.value = light.texture; U.uLamps.value = lamps.texture; U.uMu.value = h.mu; U.uTops.value = [0, 1, 2, 3, 4].map((i) => h.top[i] ?? 0); U.uPalette.value = pal; h.groups.forEach((g) => { this.lamps[g] = { level: h.how?.[g]?.level ?? 1, colour: new THREE.Color(...(h.how?.[g]?.colour ?? [1, 1, 1])) }; });
     const dark = new THREE.WebGLCubeRenderTarget(4, { type: THREE.HalfFloatType }); this.junk.push(painted, light, lamps, pal, dark); U.uProbe.value = dark.texture;
-    const look = (typeof o.look === 'function' ? o.look(h) : o.look) ?? {}, blocks = blockMaterial(U, look), smooth = blockMaterial(U, { ...look, smooth: true }), is = (m: number) => all_[names[m - 1]], casts = !!(look.weather || look.sunny || look.loose), mesh = (g: THREE.BufferGeometry, m: THREE.Material) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = casts; return x; };
-    const all = new Set([...h.vols.map((v) => v.part), ...h.meshes.map((m) => m[1]).filter((p) => !p.startsWith('flame:'))]);
+    const look = (typeof o.look === 'function' ? o.look(h) : o.look) ?? {}, blocks = blockMaterial(U, look), smooth = blockMaterial(U, { ...look, smooth: true }), is = (m: number) => all_[names[m - 1]], casts = !!(look.weather || look.sunny || look.loose), dress = (x: THREE.Mesh) => { x.castShadow = x.receiveShadow = casts; return x; }, mesh = (g: THREE.BufferGeometry, m: THREE.Material) => dress(new THREE.Mesh(g, m));
+    const rooted = (x: THREE.Mesh) => { x.userData.still = true; return dress(x); }, all = new Set([...h.vols.map((v) => v.part), ...h.meshes.map((m) => m[1]).filter((p) => !p.startsWith('flame:'))]);
     for (const part of all) {
       const g = part ? (this.parts[part] = new THREE.Group()) : this.group, b = blockGeometry(raw, part), s = smoothGeometry(raw, (m, p) => p === part && !is(m).glass), at = part ? h.vols.find((v) => v.part === part)?.at : undefined;
+      if (o.split && !part) { if (b) splitBlocks(b, blocks).forEach((x) => g.add(rooted(x))); if (s) splitSmooth(s, smooth).forEach((x) => g.add(rooted(x))); continue; }
       if (b) g.add(mesh(b, blocks));
       if (s) { if (at) s.translate(-at[0], -at[1], -at[2]); g.add(mesh(s, smooth)); }
       if (part) { g.name = part; if (at) g.position.fromArray(at); this.group.add(g); }

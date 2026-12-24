@@ -9,8 +9,8 @@ import { Puppet } from './puppet';
 import type { Person, Sculpt } from './sculpt';
 import { commission } from './studio';
 
-type Sky = { weather: boolean; sunny: boolean };
-const skyOf = (p: Place): Sky => ({ weather: p.kind === 'open', sunny: p.kind === 'room' && p.room.head.groups.includes('day') });
+type Sky = { weather: boolean; sunny: boolean; lean: boolean };
+const skyOf = (p: Place): Sky => ({ weather: p.kind === 'open', sunny: p.kind === 'room' && p.room.head.groups.includes('day'), lean: !!p.split });
 /** Above this, light on people climbs slowly: right under a lamp a pale face would lose its features. */
 const BRIGHT = 1.35;
 export class Actor implements Body {
@@ -18,7 +18,7 @@ export class Actor implements Body {
   private had = ''; private room: Place;
   constructor(readonly s: Sculpt, place: Place, seed = 0) { this.room = place; this.sky = skyOf(place); this.figure = new Figure(s, place.room.U, this.sky); this.object.add(this.figure.object); this.puppet = new Puppet(s.bones, s.shape, s.manner, s.build, seed); this.step = this.puppet.step; this.pace = s.manner.pace; }
   enter(place: Place) {
-    this.room = place; const sky = skyOf(place); if (sky.weather === this.sky.weather && sky.sunny === this.sky.sunny) { this.figure.materials.forEach((m) => moveBody(m, place.room.U)); return; }
+    this.room = place; const sky = skyOf(place); if (sky.weather === this.sky.weather && sky.sunny === this.sky.sunny && sky.lean === this.sky.lean) { this.figure.materials.forEach((m) => moveBody(m, place.room.U)); return; }
     this.sky = sky; this.figure.dispose(); this.figure = new Figure(this.s, place.room.U, sky); this.object.add(this.figure.object); this.had = '';
   }
   /** Where a joint is in the scene right now: a shoulder to lay a hand on, a head to look at. */

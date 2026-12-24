@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { pane, type World } from '../world';
 import { clearMaterial, roomReads } from './clear';
 import { breath, buildFire, FLAME, flicker, stutter, type Fire } from './fx';
-import { grow } from './grown';
+import { grow, growSplit } from './grown';
 import type { Glass, How } from './load';
 import { ROOM_READ } from './material';
 import { Mirror } from './mirror';
@@ -26,6 +26,8 @@ export interface PlaceOptions {
   outside?: { code: string; uniforms?: Record<string, { value: unknown }> };
   /** The player asked for less movement: candles hold still. */
   calm?: boolean;
+  /** Draw it in pieces, leaving out whatever the camera can't see. The picture is the same; worth it for a big place. */
+  split?: boolean;
 }
 const V = (a: number[]) => new THREE.Vector3(a[0], a[1], a[2]), smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, luma = (v: THREE.Vector3) => v.x * 0.2126 + v.y * 0.7152 + v.z * 0.0722;
 /** Which way a sheet of glass faces the world outside. */
@@ -39,6 +41,8 @@ export class Place {
   stale = true;
   /** Air stirred by someone passing: makes the candles lean for a moment. */
   stir = 0;
+  /** Whether it is drawn in pieces, which also asks people in it to go easy on the graphics card. */
+  get split() { return !!this.o.split; }
   /** Fades the whole room: 1 is as it should be. */
   dim = 1;
   /** Takes over the exposure: how bright the camera sees the room's own light. Normally the room's script says, or it follows the light by itself. */
@@ -60,7 +64,7 @@ export class Place {
     // The thickness of the walls, for the sun's shadow only: what you see of a wall is a thin skin, and light would creep in where two of them meet
     if (h.shades?.length && (this.sunny || this.kind === 'open')) {
       const one = new THREE.BoxGeometry(), solid = new THREE.InstancedMesh(one, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: THREE.FrontSide }), h.shades.length), m = new THREE.Matrix4(), at = new THREE.Vector3(), size = new THREE.Vector3(), q = new THREE.Quaternion();
-      h.shades.forEach(([a, b], i) => solid.setMatrixAt(i, m.compose(at.set(a[0] + b[0], a[1] + b[1], a[2] + b[2]).multiplyScalar(0.5), q, size.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])))); solid.castShadow = true; solid.frustumCulled = false; solid.name = 'shades'; solid.userData.weather = false; g.add(solid);
+      h.shades.forEach(([a, b], i) => solid.setMatrixAt(i, m.compose(at.set(a[0] + b[0], a[1] + b[1], a[2] + b[2]).multiplyScalar(0.5), q, size.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])))); solid.castShadow = true; solid.frustumCulled = false; solid.name = 'shades'; solid.userData.weather = false; if (o.split) solid.userData.still = true; g.add(solid);
     }
     // Outdoors, the same bit of code that fills a window paints the far distance: a town, hills, the sea
     if (this.kind === 'open' && out) {
@@ -84,7 +88,7 @@ export class Place {
     clear.forEach(({ name, block: b, geometry }, i) => { const m = new THREE.Mesh(geometry, clearMaterial(world, U, { tint: b.tint, body: b.body, glow: b.warm ? this.warm : undefined })); m.name = name; m.renderOrder = 955 + i; m.userData.weather = { shelter: false }; g.add(m); });
     for (const f of Object.values(room.flames)) (f.material as THREE.MeshBasicMaterial).color.copy(FLAME);
     for (const f of h.fires ?? []) { const x = buildFire(world, V(f.a), V(f.b), f.h); this.fires.push(x); g.add(x.group); }
-    for (const x of h.grown ?? []) { const m = grow(x); g.add(m); this.stops.push(() => m.dispose()); }
+    for (const x of h.grown ?? []) for (const m of o.split ? growSplit(x) : [grow(x)]) { g.add(m); this.stops.push(() => m.dispose()); }
     for (const b of h.beacons ?? []) { const l = world.lamp(V(b.at), b.cd, new THREE.Color(...(b.colour as [number, number, number])), this.how[b.group]?.like !== 'steady', true); l.visible = false; this.lights.push(l); }
     if (p.mirror !== undefined) { this.mirror = new Mirror(world.gl, new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, p.mirror, 0), 0.5, ['weather']); U.uMirrorAt.value.set(0, p.mirror, 0, 1); }
     if (typeof this.exposure === 'number') U.uRoomK.value = this.exposure; for (const n of h.groups) room.lamps[n].level = this.dials[n];
@@ -140,5 +144,5 @@ const day = { sky: new THREE.Vector3(), sun: new THREE.Vector3() };
 const pics = new Map<string, Promise<THREE.Texture>>();
 export async function loadPlace(world: World, o: PlaceOptions): Promise<Place> {
   const own = o.own as Blocks | undefined, url = o.pictures ? o.base + o.pictures : '', art = url ? await (pics.get(url) ?? pics.set(url, picture(url, true)).get(url)!) : undefined;
-  const { room, raw } = await loadRoom(world.gl, { base: o.base, name: o.name, own, pictures: art, pics: o.pics, look: (h) => (h.kind === 'open' ? { weather: true } : { sunny: h.groups.includes('day') }) }); const p = new Place(world, room, Room.clear(raw, own), o); world.add(p.group); return p;
+  const { room, raw } = await loadRoom(world.gl, { base: o.base, name: o.name, own, pictures: art, pics: o.pics, split: o.split, look: (h) => (h.kind === 'open' ? { weather: true } : { sunny: h.groups.includes('day') }) }); const p = new Place(world, room, Room.clear(raw, own), o); world.add(p.group); return p;
 }

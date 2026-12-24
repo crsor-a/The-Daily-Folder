@@ -5,15 +5,15 @@ import { clamp, close, FAR, field, layerAt, prune, smooth, top, type Chain, type
 import { weigh, type Bones } from './bones';
 
 /** One region at one block size: the head is finer than a coat. hull: how many blocks across one patch of skin is, close to and far away. */
-export interface Region { layers: Layer[]; lo: P3; hi: P3; size: number; hull: [near: number, far: number]; /** Has things in it thinner than a patch, like a hat's brim. */ thin?: boolean; /** Light is blocked from above by things outside this region too: a hat, a hood. */ over?: Layer[]; /** Which feature of the face a block belongs to, if any. */ feature?: (x: number, y: number, z: number) => number; /** The layer whose light should fall softly, as on a face: which way a block faces is read over a wider patch. */ gentle?: number }
+export interface Region { layers: Layer[]; lo: P3; hi: P3; size: number; hull: [near: number, far: number, low?: number]; /** Has things in it thinner than a patch, like a hat's brim. */ thin?: boolean; /** Light is blocked from above by things outside this region too: a hat, a hood. */ over?: Layer[]; /** Which feature of the face a block belongs to, if any. */ feature?: (x: number, y: number, z: number) => number; /** The layer whose light should fall softly, as on a face: which way a block faces is read over a wider patch. */ gentle?: number }
 export interface Hull { at: Float32Array; bone: Uint8Array; hold: Uint8Array; region: Uint8Array; near: Uint32Array; index: Uint32Array; /** How loosely each corner hangs, 0 to 15: the hem of a coat flies, a sleeve doesn't. */ loose: Uint8Array; /** Where each region's triangles begin. */ starts: number[]; /** Cloth across the gaps that open under an arm. Only somebody who acts lifts one that far. */ patch: Uint32Array; /** The same between a hem and the legs under it. Only a crowd needs it: its blocks are big enough for those gaps to show. */ hems: Uint32Array }
-export interface Built { index: Uint16Array; bricks: Uint32Array; blocks: Uint16Array; regions: { lo: P3; size: number; n: P3; at: number }[]; hulls: [Hull, Hull]; count: number; box: [P3, P3] }
+export interface Built { index: Uint16Array; bricks: Uint32Array; blocks: Uint16Array; regions: { lo: P3; size: number; n: P3; at: number }[]; hulls: [near: Hull, far: Hull, /** Far off, in a floor's reflection, and for shadows. */ low: Hull]; count: number; box: [P3, P3] }
 
 const { abs, ceil, floor, max, min, round, sqrt } = Math, hypot = (a: number, b: number, c: number) => Math.sqrt(a * a + b * b + c * c);
 const oct = (x: number, y: number, z: number) => { const s = abs(x) + abs(y) + abs(z) || 1; let a = x / s, b = y / s; if (z < 0) { const t = a; a = (1 - abs(b)) * (t < 0 ? -1 : 1); b = (1 - abs(t)) * (b < 0 ? -1 : 1); } return (round((a * 0.5 + 0.5) * 255) << 8) | round((b * 0.5 + 0.5) * 255); };
 
 export function build(regions: Region[], bones: Bones): Built {
-  const index: number[][] = [], heads: Built['regions'] = []; let bricksN = 1, base = 0; const BR: number[] = [0, 0, 0, 0], VX: number[] = []; const hulls: Part[][] = [[], []]; const box: [P3, P3] = [[9, 9, 9], [-9, -9, -9]];
+  const index: number[][] = [], heads: Built['regions'] = []; let bricksN = 1, base = 0; const BR: number[] = [0, 0, 0, 0], VX: number[] = []; const hulls: Part[][] = [[], [], []]; const box: [P3, P3] = [[9, 9, 9], [-9, -9, -9]];
   regions.forEach((R, ri) => {
     const s = R.size, B = 4 * s, lo = R.lo.map((v) => floor(v / B) * B) as P3, n = R.hi.map((v, i) => ceil((v - lo[i]) / B)) as P3, N = n[0] * n[1] * n[2], half = (B * sqrt(3)) / 2, mid = new Float32Array(N).fill(FAR), id = new Int32Array(N).fill(-1), val: Float32Array[] = [], who: Uint8Array[] = [], order = new Map(R.layers.map((l, i) => [l, i]));
     const at = (i: number, j: number, k: number) => i + n[0] * (j + n[1] * k);
@@ -53,10 +53,10 @@ export function build(regions: Region[], bones: Bones): Built {
     }
     heads.push({ lo, size: s, n, at: base }); base += N; index.push(idx);
     const nearest = (p: P3, g: P3) => { for (let h = -2; h < 5; h += 0.5) { const x = floor((p[0] - g[0] * h * s - lo[0]) / s), y = floor((p[1] - g[1] * h * s - lo[1]) / s), z = floor((p[2] - g[2] * h * s - lo[2]) / s), r = rec.get(x + V[0] * (y + V[1] * z)); if (r !== undefined) return first + r; } for (let r = 1; r < 4; r++) for (let q = 0; q < (2 * r + 1) ** 3; q++) { const w = 2 * r + 1, x = floor((p[0] - lo[0]) / s) + (q % w) - r, y = floor((p[1] - lo[1]) / s) + (floor(q / w) % w) - r, z = floor((p[2] - lo[2]) / s) + floor(q / w / w) - r, k = rec.get(x + V[0] * (y + V[1] * z)); if (k !== undefined) return first + k; } return first; };
-    R.hull.forEach((h, i) => { if (h > 0) hulls[i].push(wrap({ lo, V, s, fine, get: R.thin ? (x, y, z) => get(x, y, z) - 0.3 * h * s : get, ops: (p) => { const a = at(...(p.map((v, q) => min(n[q] - 1, max(0, floor((v - lo[q]) / B)))) as P3)); return nears.get(a) ?? close(R.layers, p[0], p[1], p[2], 0.03); } }, ri, h, bones, nearest)); });
+    R.hull.forEach((h, i) => { if (h) hulls[i].push(wrap({ lo, V, s, fine, get: R.thin ? (x, y, z) => get(x, y, z) - 0.3 * h * s : get, ops: (p) => { const a = at(...(p.map((v, q) => min(n[q] - 1, max(0, floor((v - lo[q]) / B)))) as P3)); return nears.get(a) ?? close(R.layers, p[0], p[1], p[2], 0.03); } }, ri, h, bones, nearest)); });
   });
   if (bricksN > 65535) throw new Error(`Too many blocks for one person: ${bricksN} groups`);
-  return { index: Uint16Array.from(index.flat()), bricks: Uint32Array.from(BR), blocks: Uint16Array.from(VX), regions: heads, hulls: [join(hulls[0]), join(hulls[1])], count: VX.length / 4, box };
+  return { index: Uint16Array.from(index.flat()), bricks: Uint32Array.from(BR), blocks: Uint16Array.from(VX), regions: heads, hulls: [join(hulls[0]), join(hulls[1]), join(hulls[2])], count: VX.length / 4, box };
 }
 
 // ————— the skin —————

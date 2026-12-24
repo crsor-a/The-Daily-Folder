@@ -150,7 +150,7 @@ After the third chat, the finish page lists the chats (each one rereadable) and 
 
 ## Gavel
 
-**Class:** Graphical. **File:** `Gavel.gvel`. **Icon:** a gavel on its block. The full reference is [gavel-plan.md](gavel-plan.md); how to write a day of it is [writing-a-case.md](writing-a-case.md).
+**Class:** Graphical. **File:** `Gavel.gvl`. **Icon:** a gavel on its block. The full reference is [gavel-plan.md](gavel-plan.md); how to write a day of it is [writing-a-case.md](writing-a-case.md).
 
 **The rule:** one case. A day to investigate it, a day to rule on it.
 
