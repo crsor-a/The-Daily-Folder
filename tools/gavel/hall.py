@@ -89,13 +89,13 @@ queue_line(s, [(-2.1, -31.2), (-2.1, -33.0)]); queue_line(s, [(2.1, -31.2), (2.1
 v = s.vol((-.2, 0, -.2), (.2, .82, .2), .01, at=(4.75, 0, LINE[2] + 1.0), light=.05); v.box((-.2, .02, -.2), (.2, .8, .2), 'blackSteel'); v.box((-.18, 0, -.18), (.18, .02, .18), 'dark'); v.box((-.12, .79, -.12), (.12, .8, .12), None)
 
 # nothing but dark ground beyond the walls: the floor's mirror looks a little past their feet, and would find the sky there
-DARK = [((-X - 6, Z0 - 6), (-X - .55, Z1 + 6)), ((X + .55, Z0 - 6), (X + 6, Z1 + 6)), ((-X - .55, Z0 - 6), (X + .55, Z0 - 1.02)), ((-X - .55, Z1 + 1.0), (X + .55, Z1 + 6))] + [((min(q * 1.95, q * (X + .5)), min(z, z + d)), (max(q * 1.95, q * (X + .5)), max(z, z + d))) for q in (-1, 1) for z, d in ((Z0 - .05, -.9), (Z1 + .05, .9))] + [((min(q * (X + .05), q * (X + .5)), z - .8), (max(q * (X + .05), q * (X + .5)), z + .8)) for q in (-1, 1) for z in LINE[1:-1]]
-for lo, hi in DARK: v = s.vol((lo[0], .05, lo[1]), (hi[0], .1, hi[1]), .05, bottom=True, light=2); v.fill('dark')
+DARK = [((-X - 6, Z0 - 6), (-X - .55, Z1 + 6)), ((X + .55, Z0 - 6), (X + 6, Z1 + 6)), ((-X - .55, Z0 - 6), (X + .55, Z0 - 1.02)), ((-X - .55, Z1 + 1.0), (X + .55, Z1 + 6))] + [((min(q * 1.95, q * (X + .5)), min(z, z + d)), (max(q * 1.95, q * (X + .5)), max(z, z + d))) for q in (-1, 1) for z, d in ((Z0 - .01, -1.0), (Z1 + .01, 1.0))] + [((min(q * (X + .01), q * (X + .5)), z - .8), (max(q * (X + .01), q * (X + .5)), z + .8)) for q in (-1, 1) for z in LINE[1:-1]]
+s.smooth('rubberSmooth', join([block((lo[0], .006, lo[1]), (hi[0], .05, hi[1])) for lo, hi in DARK]))
 
 for n, (x, z, a) in enumerate([(2.0, -4.2, 70), (2.75, -3.95, -110), (-2.2, -9.0, 60), (-1.45, -8.7, -100), (-1.9, -9.65, 10), (2.1, -13.6, 95), (2.9, -13.75, -80), (-2.6, -18.6, 50), (-2.0, -18.1, -130), (2.0, -26.2, 80), (2.85, -26.0, -95), (2.45, -26.85, 0)], 1): marks[f'stand{n}'] = [x, 0, z, a]
 marks['you'] = [0, 0, 1.4, 180]; marks['before'] = [0, 0, Z0 + 3, 180]; s.extra['marks'] = marks
 
-s.group('day', 'day', level=.7); s.sky = (.004, .005, .007); s.grid((-5.4, .3, Z0 + .6), (5.4, 5.1, Z1 - .6), (1.8, .8, 1.84))
+s.group('day', 'day', level=.42); s.sky = (.004, .005, .007); s.grid((-5.4, .3, Z0 + .6), (5.4, 5.1, Z1 - .6), (1.8, .8, 1.84))
 s.shade((-X - 1, H - .02, Z0 - 1), (X + 2.6, H + .6, Z1 + 1))
 s.look(box=[(-X - .45, 0, Z0 - 1.3), (X + 2.1, H, Z1 + .8)], eye=(0, 4.8, -14), mirror=0, roof=dict(x=[-X - 1.3, X + 2.6], z=[Z0 - 2, Z1 + 2], y=H + 1), above=0)
 s.shot('wide', (.7, .72, 2.45), (-.5, 4.3, -16), fov=62, wide=92); s.shot('eye', (0, 1.62, 1.4), (0, 3.0, -16), fov=52, wide=80); s.shot('benches', (-2.6, 1.35, -5.6), (5.2, 1.2, -13.4), fov=44, wide=70); s.shot('whisper', (1.45, 1.6, -11.9), (2.9, 1.5, -15.5), fov=36, wide=56); s.shot('up', (.6, 1.2, -9.5), (-1.2, 14.5, -21), fov=60, wide=88); s.shot('doors', (0, 1.5, -26.4), (0, 3.5, Z0), fov=46, wide=72)
