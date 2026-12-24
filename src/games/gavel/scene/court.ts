@@ -51,13 +51,14 @@ export class Court {
   private full = () => this.room?.ready ?? Promise.resolve();
   /** Everybody where they belong. */
   private fill() {
-    const s = this.s; this.plan(); for (const id of this.seats.keys()) this.seat(id); const d = this.everyone('defendant')[0], who = d ? s.cast.everyone.get(d) : null; who?.feel('tense', 0.5);
+    const s = this.s; this.standing = false; this.plan(); for (const id of this.seats.keys()) this.seat(id); const d = this.everyone('defendant')[0], who = d ? s.cast.everyone.get(d) : null; who?.feel('tense', 0.5);
     this.seating(); if (this.room && s.here) this.room.into(s.here); this.props(); for (const k of ['doorL', 'doorR']) if (s.here?.parts[k]) s.here.parts[k].rotation.y = 0;
   }
   private props() { const s = this.s; this.arm?.into(null); this.stopArm?.(); this.stopArm = null; s.lay(...FOLDER, false); if (!s.here) return; this.base?.into(s.here).put(...BLOCK); const R = this.reach; this.gavel?.into(s.here).put(BLOCK[0] + 0.02, BLOCK[1] + R.rest, BLOCK[2] + R.reach + 0.12, 0.35); this.gavel?.lift(0); }
   private get reach() { const g = this.gavel?.room.head as unknown as { reach?: number; rest?: number } | undefined, b = this.base?.room.head as unknown as { height?: number } | undefined; return { reach: g?.reach ?? 0.205, rest: g?.rest ?? 0.0525, height: b?.height ?? 0.035 }; }
+  private standing = false;
   /** Everybody with a name gets up, or sits down again, a heartbeat apart. */
-  private up(on: boolean) { const s = this.s; let i = 0; for (const id of this.seats.keys()) { const p = s.cast.everyone.get(id); if (!p || id === MOREAU) continue; void s.reel.wait(((i++ * 7) % 11) * 0.055).then(() => { if (on) { p.table(null); return p.rise(s.reel); } return p.settle(s.reel).then(() => { if (/^(state|defence)/.test(this.nameOf(this.seats.get(id)!))) p.table(0.76); }); }); } }
+  private up(on: boolean) { const s = this.s; this.standing = on; let i = 0; for (const id of this.seats.keys()) { const p = s.cast.everyone.get(id); if (!p || id === MOREAU) continue; void s.reel.wait(((i++ * 7) % 11) * 0.055).then(() => { if (on) { p.table(null); return p.rise(s.reel); } return p.settle(s.reel).then(() => { if (/^(state|defence)/.test(this.nameOf(this.seats.get(id)!))) p.table(0.76); }); }); } }
   private look(p: THREE.Vector3 | null) { this.room?.look(p); for (const id of this.seats.keys()) this.s.cast.everyone.get(id)?.look(p); }
   private flash() { if (this.s.reel.rushing) return; if (!this.s.calm) this.flashes = 1; this.s.sound.play('flash', 0.7); }
 
@@ -103,9 +104,13 @@ export class Court {
   async rest(b: Beat) {
     const s = this.s, p = s.cast.everyone.get(b.who); if (!p || s.where !== 'court') return; p.look(null); p.hold(null); const d = this.everyone('defendant')[0], away = d && d !== b.who ? s.cast.everyone.get(d) : null; if (away) s.see().look(() => s.face(away, -0.05), 0.6).lean(28); else s.see().look(spot([0, 1.4, -13]), 0.6).lean(44); if (s.eye.at.distanceTo(spot(BENCH)) > 0.05) void s.eye.shift(BENCH, 0.9); this.look(null); this.room?.mood(Math.random() < 0.5 ? 'state' : 'defence', 'murmur', 0.4); s.sound.people(0.9); await s.reel.wait(1.35); this.seat(b.who); this.room?.mood('state', 'hush'); this.room?.mood('defence', 'hush'); s.sound.people(0.35);
   }
+  /** And sits again as soon as they've finished: not while they're talking, and not if they've been called away or the room is standing. */
+  private async sitAgain(p: Walker, chair: THREE.Vector3) {
+    const s = this.s; await s.reel.wait(4); for (let i = 0; i < 90; i++) { if (s.where !== 'court' || p.pose.gait !== 'stand' || p.at.distanceTo(chair) > 0.4 || this.standing) return; if (!p.pose.talk) { await p.settle(s.reel); return; } await s.reel.wait(1); }
+  }
   /** Whoever speaks from their chair stands up to do it, and you turn to them. */
   speaks(b: Breath | null) {
-    const s = this.s; if (s.where !== 'court') return; const p = s.speak(b); if (!p || !b) return; const m = this.seats.get(b.who); if (m && p.at.distanceTo(spot(at(m))) < 0.4 && p.pose.gait === 'sit' && /^(state|defence)[23]?/.test(this.nameOf(m))) { void p.rise(s.reel); p.table(null); s.sound.play('chair', 0.35); void s.reel.wait(6).then(() => { if (p.pose.gait === 'stand' && p.at.distanceTo(spot(at(m))) < 0.4 && !p.pose.talk) void p.settle(s.reel); }); }
+    const s = this.s; if (s.where !== 'court') return; const p = s.speak(b); if (!p || !b) return; const m = this.seats.get(b.who); if (m && p.at.distanceTo(spot(at(m))) < 0.4 && p.pose.gait === 'sit' && /^(state|defence)[23]?/.test(this.nameOf(m))) { void p.rise(s.reel); p.table(null); s.sound.play('chair', 0.35); void this.sitAgain(p, spot(at(m))); }
     const far = p.at.distanceTo(spot(BENCH)); s.see().look(() => s.face(p, -0.1), 0.7).lean(far > 7.5 ? 14.5 : far > 5 ? 17 : 19); s.meetEyes(p);
   }
 
