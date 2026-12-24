@@ -170,6 +170,10 @@ The plan: [gavel-plan.md](gavel-plan.md). All from the owner, 2026-12-23.
 | `tests/games.test.ts` | Game files (encoding, extension, saves), seeding, and each game's logic: Sorts' folder, Chesser's undo and lock-in, Autocomplete's clock and away rule. |
 | `npm run voxel` | Opens every place built with the Fine Voxel Engine, stands at every camera by day, on a wet night and in low sun, and reports shader errors, heavy views and black or burnt pictures. Runs its own server. |
 | `tests/crawford.test.ts` | Seats and wishes, whether a night is fair, the steps of the night, running out of time, the photo in the file. |
+| `npm run play` | Plays Gavel by itself, start to finish, with a picture every few seconds. Fails on any error ([how](testing-graphical-games.md#gavel-plays-itself)). |
+| `npm run case check` | Every written case of Gavel: what's broken, what's weak, how it adds up ([guide](writing-a-case.md)). |
+| `tests/gavel*.test.ts` | How a case goes, its clocks, saving and scoring; the case format and its checker; every case in `cases/`. |
+| `tests/acting.test.ts`, `crowd`, `arm`, `wardrobe`, `traffic` | People acting, holding things and handing them over; the crowd; the judge's arm; the court clothes; cars and crossing the road. |
 | `tests/people.test.ts` | Every word the Character Engine knows, the same people every time, no look-alikes within a party or between days, sizes. |
 | `tests/faces.test.ts` | The chin turns with the head, proportions, resting expressions. |
 | By eye, and by script | What none of these can see, and how to look at it: [testing-graphical-games.md](testing-graphical-games.md). |
