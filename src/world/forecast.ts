@@ -65,12 +65,16 @@ export function seasonalWeather(day: string): WeatherId {
 
 /** Everything there is to know about the weather at one moment. */
 export function weatherAt(line: unknown, now: Date): { id: WeatherId; conditions: Conditions } {
-  const spells = parseWeather(line) ?? parseWeather(seasonalWeather(dayKey(now)))!;
-  const min = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60 + now.getMilliseconds() / 60000;
+  return weatherOn(parseWeather(line) ?? parseWeather(seasonalWeather(dayKey(now)))!, now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60 + now.getMilliseconds() / 60000);
+}
+/** The same, for spells already read and minutes after midnight. again: the day before had these spells too, so just after midnight its last one is still giving way to the first. */
+export function weatherOn(spells: Spell[], min: number, again = false): { id: WeatherId; conditions: Conditions } {
   let i = 0;
   while (i + 1 < spells.length && min >= spells[i + 1].from) i++;
-  const cur = spells[i], prev = spells[i - 1];
-  if (!prev) return { id: cur.id, conditions: { ...cur.conditions } };
-  const t = Math.min(1, (min - cur.from) / CHANGEOVER);
-  return { id: cur.id, conditions: mixConditions(prev.conditions, cur.conditions, t * t * (3 - 2 * t)) };
+  const cur = spells[i], n = spells.length;
+  const at = (k: number): Conditions => {
+    const from = k ? spells[k].from : 0, prev = k ? () => at(k - 1) : again && n > 1 ? () => spells[n - 1].conditions : null, t = Math.min(1, (min - from) / CHANGEOVER);
+    return !prev || t >= 1 ? { ...spells[k].conditions } : mixConditions(prev(), spells[k].conditions, t * t * (3 - 2 * t));
+  };
+  return { id: cur.id, conditions: at(i) };
 }

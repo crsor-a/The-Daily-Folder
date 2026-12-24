@@ -76,6 +76,7 @@ const WORLDPOS = /* glsl */`
 const FRAG_HEAD = NOISE + SKY_READ + AMBIENT + AIR + /* glsl */`
 varying vec3 vWxP;
 uniform sampler2D uShelter, uCloudShadow, uAO;
+uniform vec3 uEnvTint;           // how the sky's colour has moved on since its reflection was drawn: only while time runs fast
 uniform vec4 uShelterAt;      // centre x, centre z, half-width, top
 uniform float uShelterDeep, uTime, uWet, uPuddles, uSettled, uFrost, uRain, uAOon, uCloudy, uIce, uGate, uSunIn;
 uniform vec3 uCloudShadowAt;
@@ -271,7 +272,7 @@ export function weatherize(mat: THREE.Material, mesh: THREE.Mesh, U: Uniforms, s
     Object.assign(s.uniforms, U);
     s.vertexShader = vertex(s.vertexShader, d);
     s.fragmentShader = d + s.fragmentShader
-      .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/vec4 envMapColor = textureLod\( envMap, envMapRotation \* worldNormal, ENVMAP_MAX_LOD \);\s*return PI \* envMapColor\.rgb \* envMapIntensity;/, 'return shIrradiance(worldNormal);'))
+      .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/vec4 envMapColor = textureLod\( envMap, envMapRotation \* worldNormal, ENVMAP_MAX_LOD \);\s*return PI \* envMapColor\.rgb \* envMapIntensity;/, 'return shIrradiance(worldNormal);').replaceAll('return envMapColor.rgb * envMapIntensity;', 'return envMapColor.rgb * envMapIntensity * uEnvTint;'))
       .replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n')
       .replace('#include <envmap_common_pars_fragment>', `${FRAG_HEAD}\n#include <envmap_common_pars_fragment>`)
       .replace('#include <clearcoat_normal_fragment_begin>', `${SURFACE}\n#include <clearcoat_normal_fragment_begin>`)

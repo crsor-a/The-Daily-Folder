@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 export class Mirror {
   readonly target: THREE.WebGLRenderTarget; readonly matrix = new THREE.Matrix4(); private cam = new THREE.PerspectiveCamera(); private plane = new THREE.Plane(); private size = new THREE.Vector2();
-  constructor(private gl: THREE.WebGLRenderer, private normal: THREE.Vector3, private at: THREE.Vector3, private scale = 0.5, private hide: string[] = ['sky', 'stars', 'weather']) { this.target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); }
+  constructor(private gl: THREE.WebGLRenderer, private normal: THREE.Vector3, private at: THREE.Vector3, private scale = 0.5, private hide: string[] = ['sky', 'stars', 'star-trails', 'weather']) { this.target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); }
   /** into: where the finished picture goes. It is taken away while drawing, since nothing may look at a picture that is still being made. */
   draw(scene: THREE.Scene, from: THREE.PerspectiveCamera, into: { value: THREE.Texture | null }, clear = 0x000000) {
     const gl = this.gl, c = this.cam, n = this.normal; from.updateMatrixWorld(); gl.getDrawingBufferSize(this.size).multiplyScalar(this.scale); this.target.setSize(Math.max(8, this.size.x | 0), Math.max(8, this.size.y | 0));

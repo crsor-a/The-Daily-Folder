@@ -118,7 +118,7 @@ Seats are 0.46 m high. Clutches and canes disappear while someone sits, and bigg
 
 ## Directing people
 
-Everything here is on `Person` ([walkers.ts](../src/voxel/walkers.ts)). The words live in `src/people/acting.ts`, and day files may use them, so never remove one.
+Everything here is on `Person` ([walkers.ts](../src/voxel/walkers.ts)). The words live in `src/people/directions.ts`, and day files may use them, so never remove one.
 
 ```ts
 cast.lively = true;                                  // everybody acts: weight shifts, hands talk, feet stay planted. Once per scene

@@ -5,6 +5,8 @@
 //   when needed the sky table (the sun moves a quarter of a degree a minute, so rarely)
 //   in turns    one face of a small sky cube per frame; after six, the scene's ambient light and reflections refresh
 //   every frame one sixteenth of the cloud picture; the other fifteen are carried over from the frames before
+// When a game runs time quickly (`flow`), the sky table is new every frame, the cube turns over twenty times a second, and each frame's coarse
+// cloud picture is blended over the whole sky, with what's carried over moved along with the clouds. Softer, never behind, and little dearer.
 import * as THREE from 'three';
 import { Pass, picture, type Uniforms } from './pass';
 import { AIR, AMBIENT, ATMOSPHERE, CLOUDS, NOISE, SKY_READ } from './glsl';
@@ -124,9 +126,14 @@ vec3 aurora(vec3 d) {
 }
 `;
 
+/** What the sky was last measured to give: soft light in nine numbers, the sun's way through the clouds, and the clear sky above and low down. */
+interface Measured { sh: THREE.Vector3[]; over: number; top: THREE.Vector3; low: THREE.Vector3 }
+
 export class Sky {
   readonly dome: THREE.Mesh;
   readonly stars: THREE.Points;
+  /** The same stars drawn out along their paths, as a long exposure sees them, for when the night runs fast. */
+  readonly trails: THREE.Mesh;
   readonly environment: THREE.WebGLRenderTarget | null = null;
   /** Ambient light as measured (nine colours, spherical harmonics), and the sun's way through the clouds overhead. */
   readonly sh = Array.from({ length: 9 }, () => new THREE.Vector3());
@@ -159,12 +166,12 @@ export class Sky {
       uTrans: { value: this.trans.texture }, uMulti: { value: this.multi.texture }, uSkyLut: { value: this.lut.texture }, uLutScale: { value: 1 },
       uNoise: { value: this.noise.texture }, uMap: { value: this.map.texture }, uCloudShadow: { value: this.shadow.texture }, uCloudShadowAt: { value: new THREE.Vector3(0, 0, 7) },
       uAmbTop: { value: new THREE.Vector3() }, uAmbLow: { value: new THREE.Vector3() }, uGroundUp: { value: new THREE.Vector3() },
-      uStars: { value: new THREE.Matrix3() }, uRay: { value: new THREE.Matrix4() }, uSkyPic: { value: this.hist[0].texture }, uRes: { value: new THREE.Vector2(1, 1) },
+      uStars: { value: new THREE.Matrix3() }, uStarsWas: { value: new THREE.Matrix3() }, uRay: { value: new THREE.Matrix4() }, uSkyPic: { value: this.hist[0].texture }, uRes: { value: new THREE.Vector2(1, 1) },
     });
-    this.local = { uLayer: { value: 0 }, uFace: { value: 0 }, uSub: { value: new THREE.Vector2() }, uLow: { value: this.low.texture }, uHist: { value: null }, uPrevRay: { value: new THREE.Matrix4() }, uHistScale: { value: 1 }, uFresh: { value: 1 }, uJit: { value: 0 }, uCube: { value: this.cube.texture }, uFull: { value: new THREE.Vector2() }, uLutMake: { value: 1 } };
+    this.local = { uLayer: { value: 0 }, uFace: { value: 0 }, uSub: { value: new THREE.Vector2() }, uLow: { value: this.low.texture }, uHist: { value: null }, uPrevRay: { value: new THREE.Matrix4() }, uHistScale: { value: 1 }, uFresh: { value: 1 }, uJit: { value: 0 }, uCube: { value: this.cube.texture }, uFull: { value: new THREE.Vector2() }, uMoved: { value: new THREE.Vector2() }, uFlow: { value: 0 }, uEase: { value: 1 }, uLutMake: { value: 1 } };
     U.uSteps ??= { value: 30 };
     this.passes();
-    this.dome = this.makeDome(); this.stars = this.makeStars();
+    this.dome = this.makeDome(); this.stars = this.makeStars(); this.trails = this.makeTrails();
   }
 
   private passes() {
@@ -238,14 +245,21 @@ export class Sky {
       void main() { vec2 px = floor(gl_FragCoord.xy) * 4. + uSub + .5; vec4 q = uRay * vec4(px / uFull * 2. - 1., 1., 1.); vec3 d = normalize(q.xyz / q.w); float j = fract(ign(gl_FragCoord.xy) + uJit);
         vec4 c = cloudySky(d, j); c.rgb += aurora(d) * c.a * uNightAmt; outColor = c; }`, u, { name: 'clouds' });
     P.blend = new Pass(gl, /* glsl */`
-      uniform sampler2D uLow, uHist; uniform mat4 uRay, uPrevRay; uniform vec2 uSub, uFull; uniform float uFresh, uHistScale;
+      uniform sampler2D uLow, uHist; uniform mat4 uRay, uPrevRay; uniform vec2 uSub, uFull, uMoved; uniform float uFresh, uHistScale, uFlow; uniform vec4 uCloud;
+      vec4 smoothLow(vec2 at) {   // a soft curve through the coarse picture's sixteen nearest points
+        vec2 n = vec2(textureSize(uLow, 0)), p = at * n - .5, i = floor(p), f = p - i, g = 1. - f; vec2 a = g * g * g / 6., b = (4. - 3. * f * f * (2. - f)) / 6., c = (4. - 3. * g * g * (2. - g)) / 6., d = f * f * f / 6., s0 = a + b, s1 = c + d, p0 = (i - .5 + b / s0) / n, p1 = (i + 1.5 + d / s1) / n;
+        return (texture(uLow, p0) * s0.x + texture(uLow, vec2(p1.x, p0.y)) * s1.x) * s0.y + (texture(uLow, vec2(p0.x, p1.y)) * s0.x + texture(uLow, p1) * s1.x) * s1.y;
+      }
       void main() {
         vec2 px = floor(gl_FragCoord.xy), sub = mod(px, 4.); vec4 now = texture(uLow, (px + .5 - uSub + 1.5) / 4. / vec2(textureSize(uLow, 0)));
-        vec4 q = uRay * vec4(vUv * 2. - 1., 1., 1.), c = uPrevRay * vec4(q.xyz / q.w, 1.); vec2 was = c.xy / c.w * .5 + .5;
+        vec4 q = uRay * vec4(vUv * 2. - 1., 1., 1.); vec3 way = q.xyz / q.w;
+        if (dot(uMoved, uMoved) > 0.) { vec3 d = normalize(way); float s = max(d.y, .02) * 6360., b = uCloud.x + uCloud.y * .35; d *= sqrt(s * s + 12720. * b) - s; d.xz += uMoved; way = d; }   // where this bit of cloud was a frame ago
+        vec4 c = uPrevRay * vec4(way, 1.); vec2 was = c.xy / c.w * .5 + .5;
         bool lost = uFresh > .5 || c.w <= 0. || any(lessThan(was, vec2(0.))) || any(greaterThan(was, vec2(1.)));
         if (lost) { outColor = now; return; }
         vec4 h = texture(uHist, was); h.rgb *= uHistScale;
         outColor = sub == uSub ? mix(h, texelFetch(uLow, ivec2(px / 4.), 0), .5) : h;
+        if (uFlow > 0.) outColor = mix(outColor, smoothLow((px + .5 - uSub + 1.5) / 4. / vec2(textureSize(uLow, 0))), uFlow);
       }`, u, { name: 'cloud-history' });
     P.cube = new Pass(gl, `#define LIGHT 3\n#define FINE false\n${NOISE}${ATMOSPHERE}${SKY_READ}${CLOUDS}${MARCH}${NIGHT}` + /* glsl */`
       uniform float uFace, uJit; uniform sampler2D uSkyline; uniform vec3 uOpen;
@@ -270,13 +284,13 @@ export class Sky {
         outColor = vec4(s * 4. * WPI / 256., 1.);
       }`, u, { name: 'ambient-measure' });
     P.shadow = new Pass(gl, NOISE + ATMOSPHERE + CLOUDS + /* glsl */`
-      uniform vec3 uCloudDir, uCloudShadowAt;
+      uniform vec3 uCloudDir, uCloudShadowAt; uniform float uEase;
       void main() {
         vec3 d = normalize(vec3(uCloudDir.x, max(uCloudDir.y, .12), uCloudDir.z)), o = vec3((vUv.x * 2. - 1.) * uCloudShadowAt.z, 0., (vUv.y * 2. - 1.) * uCloudShadowAt.z);
         float tau = 0., t0 = uCloud.x / d.y, dt = min(uCloud.y / d.y, 12.) / 10.;
         for (int i = 0; i < 10; i++) tau += cloudAt(o + d * (t0 + (float(i) + .5) * dt), false) * dt * 64.;
-        outColor = vec4(exp(-tau * .55), 0., 0., 1.);
-      }`, u, { name: 'cloud-shadow' });
+        outColor = vec4(exp(-tau * .55), 0., 0., uEase);
+      }`, u, { name: 'cloud-shadow', blending: THREE.NormalBlending }); P.shadow.material.transparent = true;
   }
 
   private makeDome() {
@@ -348,6 +362,27 @@ ${AIR}
     return s;
   }
 
+  private makeTrails() {
+    const from = this.stars.geometry, g = new THREE.InstancedBufferGeometry(); g.setAttribute('corner', new THREE.BufferAttribute(new Float32Array([-1, 0, 1, 0, 1, 1, -1, 1]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = from.attributes.position.count;
+    g.setAttribute('star', new THREE.InstancedBufferAttribute(from.attributes.position.array as Float32Array, 3)); g.setAttribute('info', new THREE.InstancedBufferAttribute(from.attributes.info.array as Float32Array, 2));
+    const m = new THREE.RawShaderMaterial({
+      name: 'star-trails', glslVersion: THREE.GLSL3, uniforms: this.U, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+      vertexShader: NOISE.replace(/^/, 'precision highp float;\n') + /* glsl */`
+        in vec2 corner; in vec3 star; in vec2 info; out vec3 vC; out vec2 vP; flat out float vLen; uniform mat3 uStars, uStarsWas; uniform mat4 uSkyView; uniform vec2 uRes; uniform float uNightAmt, uDpr, uStarFog;
+        void main() {
+          vec3 d = uStars * star, w = uStarsWas * star; vec4 a = uSkyView * vec4(d, 1.), b = uSkyView * vec4(w, 1.); gl_Position = vec4(2., 2., 2., 1.); if (a.w < .02 || b.w < .02 || uNightAmt < .01) return;
+          float t = info.y, flux = pow(2.512, 1.6 - info.x); vec3 k = t < 6600. ? vec3(1., pow(t / 6600., .55), pow(t / 6600., 1.5)) : vec3(pow(6600. / t, .5), pow(6600. / t, .25), 1.);
+          float ext = exp(-.28 / max(d.y + .03, .03)) * smoothstep(0., .06, d.y), size = (1.35 + .75 * min(1.8, sqrt(flux) * .42)) * uDpr * .8;
+          vec2 p = a.xy / a.w * uRes * .5, q = b.xy / b.w * uRes * .5, v = p - q; float l = length(v); v = l > .01 ? v / l : vec2(1., 0.); l = min(l, 400.); q = p - v * l;
+          vC = mix(vec3(1.), k, .8) * min(pow(flux, .78), 9.) * .95 * ext * uNightAmt * uStarFog / (1. + l / (size * 9.)); if (lum(vC) < .002) return;
+          vP = vec2(corner.x, mix(-1., l / size + 1., corner.y)); vLen = l / size; gl_Position = vec4((q + v * vP.y * size + vec2(-v.y, v.x) * vP.x * size) / uRes * 2., 1., 1.);
+        }`,
+      fragmentShader: `precision highp float; in vec3 vC; in vec2 vP; flat in float vLen; out vec4 outColor; uniform sampler2D uSkyPic; uniform vec2 uRes;
+        void main() { vec2 q = vec2(vP.x, vP.y - clamp(vP.y, 0., vLen)); float a = exp(-dot(q, q) * 4.2) * mix(1., .25 + .75 * vP.y / max(vLen, .01), min(vLen * .2, 1.)); outColor = vec4(vC * a * texture(uSkyPic, gl_FragCoord.xy / uRes).a, 1.); }`,
+    });
+    const s = new THREE.Mesh(g, m); s.frustumCulled = false; s.renderOrder = 901; s.name = 'star-trails'; s.visible = false; s.userData.weather = { shelter: false }; return s;
+  }
+
   /** The one-off work. Yields between batches so the page stays responsive while it loads. */
   async build(progress?: (n: number) => void) {
     const u = this.local; const n = this.opts.noise;
@@ -367,30 +402,51 @@ ${AIR}
 
   /** Tables, sky cube and measurements. `now` in seconds; `rush` finishes everything this frame. */
   prepare(now: number, rush = false) {
+    const run = this.flow, digits = run ? 5 : 3;
     const U = this.U, P = this.p, L = this.local, f = (x: number, n = 4) => x.toPrecision(n);
-    const air = `${f(U.uHaze.value, 2)}|${f(U.uDust.value, 2)}`;
+    const air = `${f(U.uHaze.value, run ? 3 : 2)}|${f(U.uDust.value, run ? 3 : 2)}`;
     if (air !== this.airKey) { this.airKey = air; P.trans.run(this.trans); P.multi.run(this.multi); this.lutKey = ''; }
-    const sun = U.uSunDir.value, moon = U.uMoonDir.value, key = `${f(sun.x, 3)}${f(sun.y, 3)}${f(sun.z, 3)}${f(moon.y, 2)}${f(U.uMoonE.value.x, 2)}`;
+    const sun = U.uSunDir.value, moon = U.uMoonDir.value, key = `${f(sun.x, digits)}${f(sun.y, digits)}${f(sun.z, digits)}${f(moon.y, digits - 1)}${f(U.uMoonE.value.x, digits - 1)}`;
     const pre = U.uPre.value;
     if (key !== this.lutKey || Math.abs(Math.log(pre / this.cubeScale)) > 0.3) { this.lutKey = key; this.cubeScale = pre; L.uLutMake.value = 1; P.lut.run(this.lut); }
     U.uLutScale.value = pre / this.cubeScale;
-    const every = rush ? 6 : 1;
-    if (this.face > 0 || this.envDirty || now - this.lastEnv > 2.5) for (let i = 0; i < every; i++) {
+    const every = rush ? 6 : run ? run.faces : 1;
+    if (this.face > 0 || this.envDirty || now - this.lastEnv > (run ? run.gap : 2.5)) for (let i = 0; i < every; i++) {
       L.uFace.value = this.face; this.cube.texture.generateMipmaps = this.face === 5; P.cube.run(this.cube, this.face);
-      if (++this.face === 6) { this.face = 0; this.envDirty = false; this.lastEnv = now; this.finishEnv(pre, rush); }
+      if (++this.face === 6) { this.face = 0; this.envDirty = false; this.lastEnv = now; this.finishEnv(pre, rush); if (run && !rush) break; }
     }
-    if (rush || this.frame % 24 === 0) P.shadow.run(this.shadow);
+    L.uEase.value = run && !rush ? run.ease : 1; if (rush || this.frame % (run ? 2 : 24) === 0) P.shadow.run(this.shadow);
   }
   /** Exposure the reflections were made at, so they can be corrected if it drifts. */
   envPre = 1; measuredPre = 1; onMeasure?: () => void;
   private finishEnv(pre: number, sync: boolean) {
-    (this as any).environment = this.pmrem.fromCubemap(this.cube.texture, this.environment as any); this.envPre = pre;
-    this.p.measure.run(this.measure);
+    (this as any).environment = this.pmrem.fromCubemap(this.cube.texture, this.environment as any); this.envPre = pre; this.envGlow = this.glow.all;
+    this.p.measure.run(this.measure); const g = { ...this.glow };
     const buf = new Float32Array(48);
-    const take = () => { for (let i = 0; i < 9; i++) this.sh[i].fromArray(buf, i * 4).divideScalar(pre); this.overhead = buf[36]; this.clearTop.fromArray(buf, 40).divideScalar(pre); this.clearLow.fromArray(buf, 44).divideScalar(pre); this.measuredPre = pre; this.onMeasure?.(); };
+    const take = () => { const F = this.flow; if (F && !sync) { const T = F.true; for (let i = 0; i < 9; i++) T.sh[i].fromArray(buf, i * 4).divideScalar(pre * g.all); T.over = buf[36]; T.top.fromArray(buf, 40).divideScalar(pre * g.clear); T.low.fromArray(buf, 44).divideScalar(pre * g.clear); return; }
+      for (let i = 0; i < 9; i++) this.sh[i].fromArray(buf, i * 4).divideScalar(pre); this.overhead = buf[36]; this.clearTop.fromArray(buf, 40).divideScalar(pre); this.clearLow.fromArray(buf, 44).divideScalar(pre); this.measuredPre = pre; this.onMeasure?.(); };
     if (sync) { this.gl.readRenderTargetPixels(this.measure, 0, 0, 12, 1, buf); take(); return; }
     if (this.reading) return; this.reading = true;
     this.gl.readRenderTargetPixelsAsync(this.measure, 0, 0, 12, 1, buf).then(take, () => {}).finally(() => { this.reading = false; });
+  }
+
+  /** Time is running fast. faces: how many of the cube's six to draw a frame; gap: seconds between fresh ones. true: the last measurements, as a share of how bright the sky ought to be. */
+  flow: { faces: number; gap: number; ease: number; true: Measured; now: Measured } | null = null;
+  /** How bright the sky ought to be this moment, with these clouds and with none: see `skyGlow`. The world sets it every frame while time runs. */
+  glow = { all: 1, clear: 1 }; private envGlow = 1;
+  /** How much brighter the sky has become since its reflections were drawn. */
+  get sinceEnv() { return this.flow ? Math.min(8, Math.max(0.125, this.glow.all / this.envGlow)) : 1; }
+  /** And how its colour has changed since. */
+  tint(out: THREE.Vector3) { const F = this.flow; if (!F) return out.set(1, 1, 1); const a = F.now.sh[0], b = F.true.sh[0], l = (v: THREE.Vector3) => Math.max(1e-9, v.x * 0.2126 + v.y * 0.7152 + v.z * 0.0722), k = l(b) / l(a), c = (x: number, y: number) => Math.min(2, Math.max(0.5, (x / Math.max(y, 1e-9)) * k)); return out.set(c(a.x, b.x), c(a.y, b.y), c(a.z, b.z)); }
+  /** Starts, or stops, keeping up with a fast clock. What's on screen carries straight on. */
+  run(on: boolean) {
+    if (!on) { this.flow = null; return; } if (this.flow) return; const g = this.glow, of = (): Measured => ({ sh: this.sh.map((v) => v.clone().divideScalar(g.all)), over: this.overhead, top: this.clearTop.clone().divideScalar(g.clear), low: this.clearLow.clone().divideScalar(g.clear) });
+    this.envGlow = g.all; this.flow = { faces: 1, gap: 2.5, ease: 1, true: of(), now: of() };
+  }
+  /** Moves the light towards the latest measurement, at this moment's brightness. k: how far. */
+  follow(k: number, over: number) {
+    const F = this.flow; if (!F) return; const { true: T, now: N } = F, g = this.glow; N.sh.forEach((v, i) => this.sh[i].copy(v.lerp(T.sh[i], k)).multiplyScalar(g.all)); N.over += (T.over - N.over) * over; this.overhead = N.over;
+    this.clearTop.copy(N.top.lerp(T.top, k)).multiplyScalar(g.clear); this.clearLow.copy(N.low.lerp(T.low, k)).multiplyScalar(g.clear);
   }
 
   /** This frame's share of the cloud picture. */
@@ -405,6 +461,6 @@ ${AIR}
     for (const p of Object.values(this.p)) p.dispose();
     for (const t of [this.trans, this.multi, this.lut, this.map, this.noise, this.cube, this.low, ...this.hist, this.measure, this.shadow]) t.dispose();
     this.environment?.dispose(); this.pmrem.dispose();
-    for (const o of [this.dome, this.stars]) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
+    for (const o of [this.dome, this.stars, this.trails]) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
   }
 }
