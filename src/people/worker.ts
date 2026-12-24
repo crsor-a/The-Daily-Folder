@@ -2,5 +2,5 @@
 import { sculpt, type Person } from './sculpt';
 const post = (m: unknown, t: Transferable[] = []) => (self as unknown as { postMessage(m: unknown, t: Transferable[]): void }).postMessage(m, t);
 self.onmessage = (e: MessageEvent<{ n: number; person: Person; only?: 'head' | 'crowd' }>) => {
-  const { n, person, only } = e.data; try { const t = performance.now(), s = sculpt(person, only), b = s.built; post({ n, s, ms: performance.now() - t }, [b.blocks.buffer, b.bricks.buffer, b.index.buffer, ...b.hulls.flatMap((h) => [h.at.buffer, h.bone.buffer, h.hold.buffer, h.region.buffer, h.loose.buffer, h.patch.buffer, h.index.buffer])] as Transferable[]); } catch (err) { post({ n, error: String((err as Error)?.stack ?? err) }); }
+  const { n, person, only } = e.data; try { const t = performance.now(), s = sculpt(person, only), b = s.built; post({ n, s, ms: performance.now() - t }, [b.blocks.buffer, b.bricks.buffer, b.index.buffer, ...b.hulls.flatMap((h) => [h.at.buffer, h.bone.buffer, h.hold.buffer, h.region.buffer, h.loose.buffer, h.patch.buffer, h.hems.buffer, h.index.buffer])] as Transferable[]); } catch (err) { post({ n, error: String((err as Error)?.stack ?? err) }); }
 };

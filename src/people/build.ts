@@ -6,7 +6,7 @@ import { weigh, type Bones } from './bones';
 
 /** One region at one block size: the head is finer than a coat. hull: how many blocks across one patch of skin is, close to and far away. */
 export interface Region { layers: Layer[]; lo: P3; hi: P3; size: number; hull: [near: number, far: number]; /** Has things in it thinner than a patch, like a hat's brim. */ thin?: boolean; /** Light is blocked from above by things outside this region too: a hat, a hood. */ over?: Layer[]; /** Which feature of the face a block belongs to, if any. */ feature?: (x: number, y: number, z: number) => number; /** The layer whose light should fall softly, as on a face: which way a block faces is read over a wider patch. */ gentle?: number }
-export interface Hull { at: Float32Array; bone: Uint8Array; hold: Uint8Array; region: Uint8Array; near: Uint32Array; index: Uint32Array; /** How loosely each corner hangs, 0 to 15: the hem of a coat flies, a sleeve doesn't. */ loose: Uint8Array; /** Where each region's triangles begin. */ starts: number[]; /** Cloth across the gaps that open under an arm. Only somebody who acts lifts one that far. */ patch: Uint32Array }
+export interface Hull { at: Float32Array; bone: Uint8Array; hold: Uint8Array; region: Uint8Array; near: Uint32Array; index: Uint32Array; /** How loosely each corner hangs, 0 to 15: the hem of a coat flies, a sleeve doesn't. */ loose: Uint8Array; /** Where each region's triangles begin. */ starts: number[]; /** Cloth across the gaps that open under an arm. Only somebody who acts lifts one that far. */ patch: Uint32Array; /** The same between a hem and the legs under it. Only a crowd needs it: its blocks are big enough for those gaps to show. */ hems: Uint32Array }
 export interface Built { index: Uint16Array; bricks: Uint32Array; blocks: Uint16Array; regions: { lo: P3; size: number; n: P3; at: number }[]; hulls: [Hull, Hull]; count: number; box: [P3, P3] }
 
 const { abs, ceil, floor, max, min, round, sqrt } = Math, hypot = (a: number, b: number, c: number) => Math.sqrt(a * a + b * b + c * c);
@@ -60,14 +60,14 @@ export function build(regions: Region[], bones: Bones): Built {
 }
 
 // ————— the skin —————
-interface Part { /** Corners that only the cloth under an arm uses. */ sewn: Set<number>; patch: number[]; loose: number[]; limb: string[]; at: number[]; bone: number[]; hold: number[]; region: number; near: number[]; index: number[] }
-function join(ps: Part[]): Hull { let o = 0; const index: number[] = [], starts: number[] = [], patch: number[] = []; for (const p of ps) { starts.push(index.length); for (const i of p.index) index.push(i + o); for (const i of p.patch) patch.push(i + o); o += p.near.length; } return { at: Float32Array.from(ps.flatMap((p) => p.at)), bone: Uint8Array.from(ps.flatMap((p) => p.bone)), hold: Uint8Array.from(ps.flatMap((p) => p.hold)), region: Uint8Array.from(ps.flatMap((p) => p.near.map((_, i) => p.region + (p.sewn.has(i) ? 8 : 0)))), near: Uint32Array.from(ps.flatMap((p) => p.near)), loose: Uint8Array.from(ps.flatMap((p) => p.loose)), index: Uint32Array.from(index), patch: Uint32Array.from(patch), starts }; }
+interface Part { /** Corners that only the cloth under an arm uses. */ sewn: Set<number>; patch: number[]; hems: number[]; loose: number[]; limb: string[]; at: number[]; bone: number[]; hold: number[]; region: number; near: number[]; index: number[] }
+function join(ps: Part[]): Hull { let o = 0; const index: number[] = [], starts: number[] = [], patch: number[] = [], hems: number[] = []; for (const p of ps) { starts.push(index.length); for (const i of p.index) index.push(i + o); for (const i of p.patch) patch.push(i + o); for (const i of p.hems) hems.push(i + o); o += p.near.length; } return { at: Float32Array.from(ps.flatMap((p) => p.at)), bone: Uint8Array.from(ps.flatMap((p) => p.bone)), hold: Uint8Array.from(ps.flatMap((p) => p.hold)), region: Uint8Array.from(ps.flatMap((p) => p.near.map((_, i) => p.region + (p.sewn.has(i) ? 8 : 0)))), near: Uint32Array.from(ps.flatMap((p) => p.near)), loose: Uint8Array.from(ps.flatMap((p) => p.loose)), index: Uint32Array.from(index), patch: Uint32Array.from(patch), hems: Uint32Array.from(hems), starts }; }
 interface Grid { lo: P3; V: number[]; s: number; get: (x: number, y: number, z: number) => number; fine: F; ops: (p: P3) => Near[] }
 /** A smooth surface through the blocks, in patches h blocks wide ("surface nets"), pulled exactly onto them, with each corner tied to the bones it follows. */
 function wrap(G: Grid, region: number, h: number, bones: Bones, nearest: (p: P3, g: P3) => number): Part {
-  const { s, fine } = G, c = h * s, lo = G.lo.map((v) => v - 2 * c + s / 2) as P3, n = G.V.map((v) => ceil(v / h) + 4) as P3, val = new Float32Array(n[0] * n[1] * n[2]), at = (i: number, j: number, k: number) => i + n[0] * (j + n[1] * k), out: Part = { sewn: new Set(), patch: [], loose: [], limb: [], at: [], bone: [], hold: [], region, near: [], index: [] };
+  const { s, fine } = G, c = h * s, lo = G.lo.map((v) => v - 2 * c + s / 2) as P3, n = G.V.map((v) => ceil(v / h) + 4) as P3, val = new Float32Array(n[0] * n[1] * n[2]), at = (i: number, j: number, k: number) => i + n[0] * (j + n[1] * k), out: Part = { sewn: new Set(), patch: [], hems: [], loose: [], limb: [], at: [], bone: [], hold: [], region, near: [], index: [] };
   for (let k = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++) val[at(i, j, k)] = G.get((i - 2) * h, (j - 2) * h, (k - 2) * h);
-  const vid = new Map<number, number>(), bare: Rim[] = [];
+  const vid = new Map<number, number>(), bare: Rim[] = [], legs: Tear[] = [];
   const vertex = (i: number, j: number, k: number): number => {
     const key = at(i, j, k), old = vid.get(key); if (old !== undefined) return old; let x = 0, y = 0, z = 0, m = 0;
     for (let a = 0; a < 8; a++) for (const b of [1, 2, 4]) { if (a & b) continue; const e = a | b, da = val[at(i + (a & 1), j + ((a >> 1) & 1), k + (a >> 2))], db = val[at(i + (e & 1), j + ((e >> 1) & 1), k + (e >> 2))]; if (da < 0 === db < 0) continue; const t = clamp(da / (da - db)); x += i + (a & 1) + (b === 1 ? t : 0); y += j + ((a >> 1) & 1) + (b === 2 ? t : 0); z += k + (a >> 2) + (b === 4 ? t : 0); m++; }
@@ -76,9 +76,9 @@ function wrap(G: Grid, region: number, h: number, bones: Bones, nearest: (p: P3,
     const nr = G.ops(p); let w = { bone: [0, 0, 0, 0], hold: [255, 0, 0, 0] }, limb: Chain = 'torso'; if (nr.length) { field(nr, p[0] - g[0] * s, p[1] - g[1] * s, p[2] - g[2] * s); limb = chain(nr[max(0, top)], p); w = weigh(bones, p, limb); } const v = out.near.length; out.at.push(...p); out.bone.push(...w.bone); out.hold.push(...w.hold); out.near.push(nearest(p, g)); out.limb.push(limb); out.loose.push(limb === 'skirt' || limb === 'cape' ? Math.round(15 * smooth(bones.at.hips[1] - 0.02, bones.at.hips[1] - 0.42 * bones.height * 0.8, p[1])) : 0); vid.set(key, v); return v;
   };
   for (let k = 1; k < n[2] - 1; k++) for (let j = 1; j < n[1] - 1; j++) for (let i = 1; i < n[0] - 1; i++) {
-    const d = val[at(i, j, k)] < 0; for (let a = 0; a < 3; a++) { const e = val[at(i + (a === 0 ? 1 : 0), j + (a === 1 ? 1 : 0), k + (a === 2 ? 1 : 0))] < 0; if (d === e) continue; const q = a === 0 ? [[0, 0, 0], [0, -1, 0], [0, -1, -1], [0, 0, -1]] : a === 1 ? [[0, 0, 0], [0, 0, -1], [-1, 0, -1], [-1, 0, 0]] : [[0, 0, 0], [-1, 0, 0], [-1, -1, 0], [0, -1, 0]], v = q.map(([x, y, z]) => vertex(i + x, j + y, k + z)); if (torn(out, v, bones)) { rims(out, v, bare); continue; } if (d) out.index.push(v[0], v[1], v[2], v[0], v[2], v[3]); else out.index.push(v[0], v[2], v[1], v[0], v[3], v[2]); }
+    const d = val[at(i, j, k)] < 0; for (let a = 0; a < 3; a++) { const e = val[at(i + (a === 0 ? 1 : 0), j + (a === 1 ? 1 : 0), k + (a === 2 ? 1 : 0))] < 0; if (d === e) continue; const q = a === 0 ? [[0, 0, 0], [0, -1, 0], [0, -1, -1], [0, 0, -1]] : a === 1 ? [[0, 0, 0], [0, 0, -1], [-1, 0, -1], [-1, 0, 0]] : [[0, 0, 0], [-1, 0, 0], [-1, -1, 0], [0, -1, 0]], v = q.map(([x, y, z]) => vertex(i + x, j + y, k + z)); if (torn(out, v, bones)) { rims(out, v, bare); tears(out, v, legs); continue; } if (d) out.index.push(v[0], v[1], v[2], v[0], v[2], v[3]); else out.index.push(v[0], v[2], v[1], v[0], v[3], v[2]); }
   }
-  underarms(out, bare, bones);
+  underarms(out, bare, bones); mend(out, legs, bones);
   return out;
 }
 /** Where two limbs merely touch as they are sculpted, the skin is left open, so they can part. */
@@ -98,6 +98,18 @@ function underarms(o: Part, list: Rim[], b: Bones) {
     const spine = (k: number, like: number) => { const had = mid.get(k); if (had !== undefined) return had; const t = sum.get(k)!, p = [t[0] / t[3], t[1] / t[3], t[2] / t[3]] as P3, w = weigh(b, p, sleeve ? side : 'torso'), n = o.near.length; o.at.push(...p); o.bone.push(...w.bone); o.hold.push(...w.hold); o.near.push(o.near[like]); o.loose.push(0); o.limb.push(o.limb[like]); o.sewn.add(n); mid.set(k, n); return n; };
     const tri = (x: number, y: number, z: number) => { if (x === y || y === z || x === z) return; const P = [x, y, z].map((i) => o.at.slice(i * 3, i * 3 + 3)), nx = (P[1][1] - P[0][1]) * (P[2][2] - P[0][2]) - (P[1][2] - P[0][2]) * (P[2][1] - P[0][1]); if (nx * out > 0) o.patch.push(x, y, z); else o.patch.push(y, x, z); };   // the sewn corner goes last: that's the one the shader asks
     for (const e of edges) { const p = spine(bin(e.a), e.a), q = spine(bin(e.b), e.b); tri(e.a, e.b, q); tri(e.a, q, p); }
+  }
+}
+/** The same for legs, against whatever hangs round them. own: whose edge it is. */
+interface Tear { hole: string; own: Chain; a: number; b: number }
+const lower = (c: string) => (c === 'legL' || c === 'footL' ? 'L' : c === 'legR' || c === 'footR' ? 'R' : c === 'skirt' || c === 'torso' ? 'cloth' : '');
+function tears(o: Part, v: number[], list: Tear[]) { const k = v.map((i) => lower(o.limb[i])), leg = k.find((c) => c === 'L' || c === 'R'); if (!leg || k.includes('') || !k.includes('cloth')) return; for (let i = 0; i < 4; i++) { const a = v[i], b = v[(i + 1) % 4]; if (a !== b && k[i] === k[(i + 1) % 4]) list.push({ hole: k[i] === 'cloth' ? `cloth${leg}` : k[i], own: o.limb[a] as Chain, a, b }); } }
+function mend(o: Part, list: Tear[], b: Bones) {
+  for (const hole of new Set(list.map((t) => t.hole))) {
+    const edges = list.filter((t) => t.hole === hole), H = 0.05, bin = (i: number) => floor(o.at[i * 3 + 1] / H), sum = new Map<number, number[]>(), mid = new Map<number, number>(); if (edges.length < 4) continue;
+    for (const e of edges) for (const i of [e.a, e.b]) { const k = bin(i), t = sum.get(k) ?? [0, 0, 0, 0]; for (let j = 0; j < 3; j++) t[j] += o.at[i * 3 + j]; t[3]++; sum.set(k, t); }
+    const middle = (i: number, own: Chain) => { const k = bin(i), had = mid.get(k); if (had !== undefined) return had; const t = sum.get(k)!, p = [t[0] / t[3], t[1] / t[3], t[2] / t[3]] as P3, w = weigh(b, p, own), n = o.near.length; o.at.push(...p); o.bone.push(...w.bone); o.hold.push(...w.hold); o.near.push(o.near[i]); o.loose.push(0); o.limb.push(own); o.sewn.add(n); mid.set(k, n); return n; };
+    for (const e of edges) { const p = middle(e.a, e.own), q = middle(e.b, e.own); o.hems.push(e.a, e.b, q); if (p !== q) o.hems.push(e.a, q, p); }
   }
 }
 /** Which limb this spot of a layer belongs to: the nearest thing it was made from. */
