@@ -41,26 +41,28 @@ const GROUND: Record<string, string[]> = {
 };
 const lin = (hex: string) => { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
 const PICKS = Object.entries(GROUND).map(([n, c]) => `vec3 g_${n}(float h) { return h < .25 ? ${lin(c[0])} : h < .5 ? ${lin(c[1])} : h < .75 ? ${lin(c[2])} : ${lin(c[3])}; }`).join('\n');
+/** The land's two pictures, with its three levels side by side in each: everything else that wants to know the ground reads them through this. The woods' height is the green of `uLandB`'s level 1, in sixths of a metre. */
+export const LAND_SHEET = /* glsl */`uniform sampler2D uLandA, uLandB; uniform vec3 uLandAt0, uLandAt1, uLandAt2; uniform vec4 uLandOn[3];
+vec2 landUv(vec2 p, int i) { vec3 at = i == 0 ? uLandAt0 : i == 1 ? uLandAt1 : uLandAt2; vec4 o = uLandOn[i]; return o.xy + clamp((p - at.xy) / at.z * .5 + .5, 0., 1.) * o.zw; }`;
 const PARS = /* glsl */`
-uniform sampler2D uLandA0, uLandB0, uLandA1, uLandB1, uLandA2, uLandB2, uLandTops; uniform vec3 uLandAt0, uLandAt1, uLandAt2; uniform float uLandPx, uLandFine, uLandLine, uLandAutumn, uLandBare;
+${LAND_SHEET} uniform float uLandPx, uLandFine, uLandLine, uLandAutumn, uLandBare;
 vec3 wxCell; float wxHigh, landSee, landTreeLit; vec3 landN; float landRough, landMetal;
 ${PICKS}
 float landIn(vec2 p, vec3 at) { vec2 q = abs(p - at.xy) / at.z; return smoothstep(.985, .88, max(q.x, q.y)); }
-vec2 landUv(vec2 p, vec3 at, float n) { return ((p - at.xy) / at.z * .5 + .5) * (n - 1.) / n + .5 / n; }
 void landRead(vec2 p, out vec4 a, out vec4 b) {   // a: slope east, slope south, height, sky seen. b: trees, streams, trail, road and lot
   float k2 = landIn(p, uLandAt2), k1 = landIn(p, uLandAt1); a = b = vec4(0.);
-  if (k2 < 1.) { if (k1 < 1.) { vec2 u = landUv(p, uLandAt0, 1024.); a = textureLod(uLandA0, u, 0.); b = textureLod(uLandB0, u, 0.); } if (k1 > 0.) { vec2 u = landUv(p, uLandAt1, 513.); a = mix(a, textureLod(uLandA1, u, 0.), k1); b = mix(b, textureLod(uLandB1, u, 0.), k1); } }
-  if (k2 > 0.) { vec2 u = landUv(p, uLandAt2, 513.); a = mix(a, textureLod(uLandA2, u, 0.), k2); b = mix(b, textureLod(uLandB2, u, 0.), k2); }
+  if (k2 < 1.) { if (k1 < 1.) { vec2 u = landUv(p, 0); a = textureLod(uLandA, u, 0.); b = textureLod(uLandB, u, 0.); } if (k1 > 0.) { vec2 u = landUv(p, 1); a = mix(a, textureLod(uLandA, u, 0.), k1); vec4 m = textureLod(uLandB, u, 0.); b = mix(b, vec4(m.r, 0., m.ba), k1); } }
+  if (k2 > 0.) { vec2 u = landUv(p, 2); a = mix(a, textureLod(uLandA, u, 0.), k2); b = mix(b, textureLod(uLandB, u, 0.), k2); }
 }
 /** Whether trees stand between here and the sun: walks up the ray through a picture of how high the woods are. */
 float landWoods(vec3 p) {
   if (landIn(p.xz, uLandAt1) < .5 || uKeyDir.y < .015) return 1.; float lit = 1., step_ = 2.2 / max(.35, length(uKeyDir.xz)), t = step_ * (.6 + .5 * ign(gl_FragCoord.xy));
-  for (int i = 0; i < 9; i++) { vec3 q = p + uKeyDir * t; vec2 u = landUv(q.xz, uLandAt1, 513.); float top = textureLod(uLandTops, u, 0.).r, g = textureLod(uLandA1, u, 0.).b; lit *= 1. - .62 * smoothstep(-1.5, 2.5, g + top - q.y) * smoothstep(.5, 3., top); t *= 1.42; } return lit;
+  for (int i = 0; i < 9; i++) { vec3 q = p + uKeyDir * t; vec2 u = landUv(q.xz, 1); float top = textureLod(uLandB, u, 0.).g * 42.5, g = textureLod(uLandA, u, 0.).b; lit *= 1. - .62 * smoothstep(-1.5, 2.5, g + top - q.y) * smoothstep(.5, 3., top); t *= 1.42; } return lit;
 }
 `;
 const LOOK = /* glsl */`
 {
-  vec3 P = vWxP, V_ = cameraPosition - P; float far_ = length(V_); vec4 A, B; landRead(P.xz, A, B); vec3 N0 = normalize(vec3(-A.x, 1., -A.y));
+  vec3 P = wxBent(vWxP), V_ = cameraPosition - vWxP; float far_ = length(V_); vec4 A, B; landRead(P.xz, A, B); vec3 N0 = normalize(vec3(-A.x, 1., -A.y));
   // Blocks double in size as they get further off, so one is always two to four pixels
   float want = far_ * uLandPx * 1.7 / sqrt(clamp(dot(N0, V_) / far_, .07, 1.)), lv = max(0., log2(want / uLandFine)), L = floor(lv), F = lv - L, S = uLandFine * exp2(L);
   float steepy = step(N0.y, .82); vec3 id = floor(P / S), id2 = floor(P / (S * 2.)); id.y *= steepy; id2.y *= steepy; wxCell = vec3((id.xz + .5) * S, P.y).xzy;
@@ -102,10 +104,13 @@ export class Land {
   readonly tall: THREE.DataTexture; readonly far: Level; private made: { dispose(): void }[] = [];
   static async load(world: World, o: LandOptions) { const d = await read(o.url); return new Land(world, o, d.levels, d.see, d.flow); }
   private constructor(readonly world: World, readonly o: LandOptions, readonly levels: Level[], private see: Float32Array, private flow: Float32Array) {
-    this.far = levels[0]; const U: Record<string, { value: any }> = this.U = { uLandPx: { value: 0.001 }, uLandFine: { value: o.block ?? 0.03 }, uLandLine: { value: 1500 }, uLandAutumn: { value: 0 }, uLandBare: { value: 0 }, uLandTops: { value: null } };
-    levels.forEach((l, i) => { const [a, b] = timed(`pictures ${i}`, () => this.pictures(l, i)); U[`uLandA${i}`] = { value: a }; U[`uLandB${i}`] = { value: b }; U[`uLandAt${i}`] = { value: new THREE.Vector3(l.x, l.z, l.half) }; this.made.push(a, b); });
+    this.far = levels[0]; const U: Record<string, { value: any }> = this.U = { uLandPx: { value: 0.001 }, uLandFine: { value: o.block ?? 0.03 }, uLandLine: { value: 1500 }, uLandAutumn: { value: 0 }, uLandBare: { value: 0 } };
+    // One sheet for all three: the far level on top, the other two side by side under it
+    const W = Math.max(levels[0].n, levels[1].n + levels[2].n), H = levels[0].n + Math.max(levels[1].n, levels[2].n), a = new Uint16Array(W * H * 4), b = new Uint8Array(W * H * 4), on: THREE.Vector4[] = [];
+    levels.forEach((l, i) => { const [p, q] = timed(`pictures ${i}`, () => this.pictures(l, i)), x = i === 2 ? levels[1].n : 0, y = i ? levels[0].n : 0; for (let j = 0; j < l.n; j++) { a.set(p.subarray(j * l.n * 4, (j + 1) * l.n * 4), ((y + j) * W + x) * 4); b.set(q.subarray(j * l.n * 4, (j + 1) * l.n * 4), ((y + j) * W + x) * 4); } on.push(new THREE.Vector4((x + 0.5) / W, (y + 0.5) / H, (l.n - 1) / W, (l.n - 1) / H)); U[`uLandAt${i}`] = { value: new THREE.Vector3(l.x, l.z, l.half) }; });
+    this.sheet = { b, W, y: levels[0].n }; const A = new THREE.DataTexture(a, W, H, THREE.RGBAFormat, THREE.HalfFloatType), B = new THREE.DataTexture(b, W, H, THREE.RGBAFormat, THREE.UnsignedByteType); for (const t of [A, B]) { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; this.made.push(t); } U.uLandA = { value: A }; U.uLandB = { value: B }; U.uLandOn = { value: on };
     const t = this.tall = new THREE.DataTexture(Uint16Array.from(this.far.h, (v) => THREE.DataUtils.toHalfFloat(v)), this.far.n, this.far.n, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; this.made.push(t);
-    const tops = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RedFormat); tops.needsUpdate = true; U.uLandTops.value = tops; this.made.push(tops); this.triangles = timed('mesh', () => this.mesh()); this.group.name = 'land';
+    this.triangles = timed('mesh', () => this.mesh()); this.group.name = 'land';
   }
   /** Metres above the lake, at the finest the land is known. */
   height(x: number, z: number): number { const [f, m, n] = this.levels, k = (l: Level) => smooth(0.985, 0.88, Math.max(Math.abs(x - l.x), Math.abs(z - l.z)) / l.half), a = k(n), b = a < 1 ? k(m) : 0; let y = 0; if (a < 1) { if (b < 1) y = sample(f, f.h, x, z); if (b > 0) y += (sample(m, m.h, x, z) - y) * b; } if (a > 0) y += (sample(n, n.h, x, z) - y) * a; return y; }
@@ -113,17 +118,20 @@ export class Land {
   up(x: number, z: number, e = 1.5, out = new THREE.Vector3()) { return out.set(this.height(x - e, z) - this.height(x + e, z), 2 * e, this.height(x, z - e) - this.height(x, z + e)).normalize(); }
   /** How thickly trees stand, 0 to 1. */
   woods(x: number, z: number, y = this.height(x, z), up = this.up(x, z, 6).y) { return this.o.woods ? this.o.woods(x, z, y, up) : 0; }
-  private pictures(l: Level, which: number): [THREE.DataTexture, THREE.DataTexture] {
+  private sheet!: { b: Uint8Array; W: number; y: number };
+  private pictures(l: Level, which: number): [Uint16Array, Uint8Array] {
     const { n, h, cell } = l, a = new Uint16Array(n * n * 4), b = new Uint8Array(n * n * 4), H = THREE.DataUtils.toHalfFloat, P = this.o.paths, f = this.levels[0], near = which > 0, byte = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
     for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i++) {
       const x = l.x - l.half + k * cell, z = l.z - l.half + j * cell, y = h[i], gx = (h[j * n + Math.min(n - 1, k + 1)] - h[j * n + Math.max(0, k - 1)]) / (2 * cell), gz = (h[Math.min(n - 1, j + 1) * n + k] - h[Math.max(0, j - 1) * n + k]) / (2 * cell);
       a[i * 4] = H(gx); a[i * 4 + 1] = H(gz); a[i * 4 + 2] = H(y); a[i * 4 + 3] = H(near ? sample(f, this.see, x, z) : this.see[i]);
       b[i * 4] = y > 0.5 ? byte(this.o.woods?.(x, z, y, 1 / Math.sqrt(1 + gx * gx + gz * gz)) ?? 0) : 0; b[i * 4 + 1] = byte(near ? 0 : this.flow[i]); b[i * 4 + 2] = near ? byte(P.trail(x, z) / 4 + 0.0) : 255; b[i * 4 + 3] = near ? byte((Math.min(P.road(x, z), P.lot(x, z)) + 4) / 16) : 255;
     }
-    const A = new THREE.DataTexture(a, n, n, THREE.RGBAFormat, THREE.HalfFloatType), B = new THREE.DataTexture(b, n, n, THREE.RGBAFormat, THREE.UnsignedByteType); for (const t of [A, B]) { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; } return [A, B];
+    return [a, b];
   }
   /** Where the woods stand and how high, so they throw their shade a long way at a low sun. */
-  shade(tops: Uint8Array, scale = 1) { const n = this.levels[1].n, t = new THREE.DataTexture(Uint16Array.from(tops, (v) => THREE.DataUtils.toHalfFloat(v * scale)), n, n, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; this.U.uLandTops.value = t; this.made.push(t); }
+shade(sixths: Uint8Array) { const { b, W, y } = this.sheet, n = this.levels[1].n; for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) b[((y + j) * W + k) * 4 + 1] = sixths[j * n + k]; (this.U.uLandB.value as THREE.DataTexture).needsUpdate = true; }
+  /** How deep the water is, as a picture for the Environment Engine's Lake: metres, less than nothing on dry land. */
+  depths(at: [number, number, number], n = 2048) { const d = new Uint16Array(n * n), c = (2 * at[2]) / (n - 1), H = THREE.DataUtils.toHalfFloat; for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i++) d[i] = H(-this.height(at[0] - at[2] + k * c, at[1] - at[2] + j * c)); const t = new THREE.DataTexture(d, n, n, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; this.made.push(t); return t; }
 
   /** The ground's own look, for anything lying on it: a road (its geometry carries `road`: metres across and along) or a car park. */
   material(kind: '' | 'road' | 'lot' = '', extra: Record<string, { value: unknown }> = {}): THREE.MeshStandardMaterial {
