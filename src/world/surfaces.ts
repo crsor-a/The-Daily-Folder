@@ -184,6 +184,9 @@ wxSee = mix(1., wxSee, .3);
   float open = 1.;
   #else
   float open = wxOpen(vWxP, wxG);
+  #if defined( WX_LAKE ) && defined( WX_LEAF )
+  { float give = max(uShelterAt.z / 70., .3); open = max(open, .35 + .65 * smoothstep(give * 3., give * .5, wxTop(vWxP.xz) - vWxP.y)); }   // a tree's own top doesn't keep the snow off its branches
+  #endif
   #endif
   #ifdef WX_LAND
   vec3 wxQ = wxCell;
@@ -234,6 +237,12 @@ wxSee = mix(1., wxSee, .3);
     float k = mix(textureLod(uMap, vWxP.xz * .0016, 0.).a, textureLod(uMap, vWxP.xz * .0071, 0.).r, .35) + .35 - min(vWxP.y, 260.) * .0022;   // thin snow lies high up first, in broad patches
     #else
     float k = textureLod(uMap, vWxP.xz * .043 + vWxP.y * .02, 0.).a * .55 + grain * .45;
+    #ifdef WX_LAKE
+    k = .3 + .5 * vn(vWxP.xz * 1.9 + vWxP.y * 1.3) + (k - .5) * .5;
+    #endif
+    #endif
+    #if defined( WX_LAKE ) && defined( WX_LEAF )
+    k = .22 + .62 * vn(wxQ.xz * .9 + wxQ.y * .8) + (k - .5) * .3;   // in the wild every tree catches some, rather than all of one and none of the next
     #endif
     float cover = smoothstep(0., .2, uSettled * 1.3 - k) * smoothstep(.22, .62, up + (grain - .5) * .35) * open * WX_SNOW * (1. - wxPool);
     #ifdef WX_LAND

@@ -11,9 +11,11 @@ import { heavens, type Heavens } from './almanac';
 import { mixConditions, type Conditions, type WeatherId } from './conditions';
 import { Falling } from './falling';
 import { Finish, type AirLight } from './finish';
-import { parseWeather, weatherAt, weatherOn } from './forecast';
+import { parseWeather, seasonalWeather, weatherAt, weatherOn } from './forecast';
+import { dayKey } from '../core/time';
 import { AIR, AMBIENT, NOISE, SKY_READ } from './glsl';
 import { Lightning } from './lightning';
+import { Memory, type Ground } from './memory';
 import { CUT, OwnClock, pace, rushAt, skyGlow, type Moment } from './passage';
 import type { Uniforms } from './pass';
 import { Governor, LEVELS, guessLevel, type Level } from './quality';
@@ -36,6 +38,8 @@ export interface WorldOptions {
   hour?: string;
   /** For a game with a clock of its own (`at`): the moment it opens at, so the first picture is already right. */
   starts?: Moment;
+  /** Snow, ice, puddles and frost come and go with what the day has really done, instead of belonging to the kind of weather it is now. */
+  remembers?: boolean;
   /** Fixed picture quality, for tests. Left out, it adapts to the computer. */
   quality?: Level;
   /** Softer lightning, no flicker, calmer swaying. */
@@ -64,7 +68,7 @@ export interface Room {
 export interface Lamp { light: THREE.PointLight; candela: number; auto: boolean; on: number; /** As it looks to someone standing there; the light itself is tinted against the camera's white balance. */ colour: THREE.Color }
 /** The light on a place right now, in lux. */
 export interface Daylight { sky: THREE.Vector3; sun: THREE.Vector3 }
-export interface Reading { weather: WeatherId; conditions: Conditions; time: Date; heavens: Heavens; lux: number; dark: number; level: Level; fps: number; gpuMs: number | null; pixels: [number, number] }
+export interface Reading { weather: WeatherId; conditions: Conditions; time: Date; heavens: Heavens; lux: number; dark: number; level: Level; fps: number; gpuMs: number | null; pixels: [number, number]; /** What the day has done to the ground, when the world `remembers`. */ ground?: Ground }
 
 /** How much of a lamp's glow in fog the camera's own brightness allows for. */
 const FOG_GLOW = 6;
@@ -122,7 +126,7 @@ export class World {
     ctx.getExtension('OES_texture_float_linear');
     const gl = this.gl = new THREE.WebGLRenderer({ canvas, context: ctx }); gl.autoClear = false; gl.toneMapping = THREE.NoToneMapping; gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.info.autoReset = false;
     host.append(canvas); this.ridgePic.wrapS = THREE.RepeatWrapping; this.ridgePic.needsUpdate = true;
-    this.camera = new THREE.PerspectiveCamera(50, 1.5, 0.15, 9000); this.clock = opts.clock ?? fixed(opts.hour) ?? (() => new Date()); this.line = opts.weather; if (opts.starts) this.at(opts.starts.day, opts.starts.hour); this.facing = ((opts.facing ?? 0) * Math.PI) / 180;
+    this.camera = new THREE.PerspectiveCamera(50, 1.5, 0.15, 9000); this.clock = opts.clock ?? fixed(opts.hour) ?? (() => new Date()); this.line = opts.weather; this.minds = !!opts.remembers; if (opts.starts) this.at(opts.starts.day, opts.starts.hour); this.facing = ((opts.facing ?? 0) * Math.PI) / 180;
     const rand = this.rand = seeded(`world:${opts.seed ?? 'any'}`); this.windAim = rand() * Math.PI * 2; const drift = [rand() * 46, rand() * 46];
     const level = opts.quality ?? guessLevel(ctx), v2 = () => ({ value: new THREE.Vector2() }), v3 = () => ({ value: V() }), v4 = () => ({ value: new THREE.Vector4() }), n = (value = 0) => ({ value }), m4 = () => ({ value: new THREE.Matrix4() });
     this.U = {
@@ -204,9 +208,19 @@ export class World {
   }
   private worn = new Set<string>(); private shaders = new Set<THREE.ShaderMaterial>(); private earlies = new Set<(dt: number) => void>();
   /** Changes the weather. The day file does this normally; a cutscene might too. `seconds` lets it roll in instead of cutting to it. */
-  setWeather(line: unknown, seconds = 0) { this.line = line; this.spells = null; this.override = null; if (seconds > 0) this.slide = seconds / 3; else this.jump(); }
+  setWeather(line: unknown, seconds = 0) { this.line = line; this.spells = this.memory = null; this.override = null; if (seconds > 0) this.slide = seconds / 3; else this.jump(); }
   /** Exact conditions, for previews. */
   setConditions(c: Conditions | null) { this.override = c; }
+  /** Whether the ground remembers the day: see `WorldOptions`. */
+  get remembers() { return this.minds; }
+  set remembers(on: boolean) { if (on === this.minds) return; this.minds = on; this.memory = null; this.jump(); }
+  private minds = false; private memory: Memory | null = null; private iced = 0;
+  /** What the day has done to the ground by now. The same whether you ask once or have been here since morning. */
+  private recall(time: Date): Ground | null {
+    if (!this.minds || this.override) return null; const own = this.own && this.shown, day = own ? this.own!.day : dayKey(time); if (this.memory?.day !== day) this.memory = null;
+    this.memory ??= new Memory(parseWeather(this.line) ?? parseWeather(own ? this.own!.weather : seasonalWeather(day))!, day);
+    return this.memory.at(own ? this.shown!.day * 24 + this.shown!.hour : time.getHours() + time.getMinutes() / 60 + time.getSeconds() / 3600);
+  }
   setClock(clock: () => Date) { this.clock = clock; this.own = this.aim = this.shown = null; this.aimWas = 0; this.jump(); }
   /** For a game with a clock of its own. day: 0 is the day being played, 1 the day after. hour: 0 to 24, with fractions. Call it every frame to run time forwards, at any speed: the sky, light, shadows, clouds and
    *  lamps all follow. A step of more than 25 minutes in one frame, or backwards, is a cut. The weather follows the clock, and day 1 has the same weather line as day 0. For a whole night, see `overnight` in passage.ts.
@@ -272,7 +286,8 @@ export class World {
     this.show(this.aim); this.speed = Math.max(1, this.jumped ? raw : this.speed + (raw - this.speed) * (1 - Math.exp(-dt * 14))); if (raw <= 1.01 && this.speed < 1.5) this.speed = 1; this.rush = rushAt(this.speed);
   }
   /** Weather never snaps: even at midnight, when one day's line gives way to the next, it slides over about half a minute. */
-  private settleTo(goal: Conditions, dt: number) { return this.felt = this.jumped || !this.felt ? goal : mixConditions(this.felt, goal, 1 - Math.exp(-dt / Math.max(Math.min(this.slide, 0.4), this.slide / this.speed))); }
+  private settleTo(goal: Conditions, dt: number) { this.eased = 1 - Math.exp(-dt / Math.max(Math.min(this.slide, 0.4), this.slide / this.speed)); return this.felt = this.jumped || !this.felt ? goal : mixConditions(this.felt, goal, this.eased); }
+  private eased = 1;
   private requality(first = false) {
     const level = this.governor.level, q = LEVELS[level]; this.U.uSteps.value = q.steps; this.state.ssr = q.mirror; this.state.taps = q.taps;
     if (this.key.shadow.mapSize.x !== q.shadow) { this.key.shadow.mapSize.set(q.shadow, q.shadow); this.key.shadow.map?.dispose(); this.key.shadow.map = null; }
@@ -291,7 +306,7 @@ export class World {
 
   /** Weather, sun, moon and light for this moment, on the processor: a few dozen sums. */
   private read(dt: number) {
-    const U = this.U, time = this.clock(), at = this.own && this.shown ? weatherOn(this.spells ??= parseWeather(this.line) ?? parseWeather(this.own.weather)!, this.shown.hour * 60, this.shown.day > 0) : weatherAt(this.line, time), c = this.settleTo(this.override ?? at.conditions, dt), h = heavens(time), f = this.facing; const sun = this.turn(h.sun, U.uSunDir.value), moon = this.turn(h.moon, U.uMoonDir.value);
+    const U = this.U, time = this.clock(), at = this.own && this.shown ? weatherOn(this.spells ??= parseWeather(this.line) ?? parseWeather(this.own.weather)!, this.shown.hour * 60, this.shown.day > 0) : weatherAt(this.line, time), land = this.recall(time), c = this.settleTo(this.override ?? (land ? { ...at.conditions, settled: land.settled, wet: land.wet, puddles: land.puddles, frost: land.frost } : at.conditions), dt), h = heavens(time), f = this.facing; const sun = this.turn(h.sun, U.uSunDir.value), moon = this.turn(h.moon, U.uMoonDir.value);
     const st = h.stars, cf = Math.cos(f), sf = Math.sin(f), R = U.uStars.value as THREE.Matrix3; R.fromArray([0, 3, 6].flatMap((i) => [st[i] * cf + st[i + 2] * sf, st[i + 1], -st[i] * sf + st[i + 2] * cf]));
     const night = smooth(-5, -11, h.sunAlt), k = `${sun.y.toFixed(5)}|${c.haze.toFixed(2)}|${c.dust.toFixed(2)}`; if (k !== this.sunKey) { this.sunKey = k; this.sunG = sunThroughAir(sun.y, c.haze, c.dust); }
     const moonE = MOON * (0.06 + 0.94 * h.moonLit ** 1.4) * smooth(-4, -9, h.sunAlt) * smooth(-1, 6, h.moonAlt), sky = this.sky, rush = this.rush;
@@ -326,7 +341,7 @@ export class World {
     sky.local.uMoved.value.set(this.speed > 1 ? -wx * drift : 0, this.speed > 1 ? -wz * drift : 0); sky.local.uFlow.value = smooth(4, 300, this.speed) * (1 - Math.exp(-dt * 34));
     U.uCloud.value.set(c.base, c.deep, c.cover, c.build); U.uCloudMore.value.set(c.thick, c.wisps, 0); U.uHaze.value = c.haze; U.uDust.value = U.uDustV.value = c.dust; U.uGrey.value = smooth(0.6, 0.98, c.cover);
     U.uFog.value.set(c.fog / 1000, c.fogTop, this.spot.y - (this.room?.above ?? 0), smooth(60, 12, c.fogTop) * 0.9 + c.dust * 0.5); U.uHazeB.value.set(5.8, 13.5, 33.1).multiplyScalar(1.5e-6).addScalar(4.4e-6 * 1.5 * c.haze); U.uDustTint.value.set(1, 1 - 0.3 * c.dust, 1 - 0.6 * c.dust);
-    const dawn = 1 - smooth(0, 14, Math.abs(h.sunAlt)); U.uWet.value = Math.max(c.wet, c.frost < 0.1 && c.settled < 0.1 ? dawn * 0.08 : 0); U.uPuddles.value = c.puddles; U.uSettled.value = c.settled; U.uFrost.value = c.frost; U.uIce.value = Math.max(c.frost * 0.9, c.settled > 0.6 && c.rain < 0.05 ? (c.settled - 0.6) * 2.4 : 0); U.uRain.value = c.rain;
+    const dawn = 1 - smooth(0, 14, Math.abs(h.sunAlt)); U.uWet.value = Math.max(c.wet, c.frost < 0.1 && c.settled < 0.1 ? dawn * 0.08 : 0); U.uPuddles.value = c.puddles; U.uSettled.value = c.settled; U.uFrost.value = c.frost; U.uIce.value = land ? (this.iced = this.jumped ? land.ice : this.iced + (land.ice - this.iced) * this.eased) : Math.max(c.frost * 0.9, c.settled > 0.6 && c.rain < 0.05 ? (c.settled - 0.6) * 2.4 : 0); U.uRain.value = c.rain;
     U.uNightAmt.value = night; U.uDusk.value = this.room ? 0 : smooth(3e-3, 3e-5, total); U.uAurora.value = c.aurora * pre * 5e-5 * night; U.uHeat.value = c.heat * smooth(-2, 25, h.sunAlt); U.uStarFog.value = Math.exp(-c.fog * 0.35 * Math.min(1, c.fogTop / 60)) * (1 - 0.8 * c.dust);
     U.uRainbow.value = c.rainbow * smooth(1, 6, h.sunAlt) * smooth(46, 34, h.sunAlt) * Math.max(over, 0.55); U.uSwayFree.value = this.opts.gentle ? 0.35 : 1;
     // Lightning borrows the main light for an instant, so it throws true shadows at no extra cost
@@ -352,7 +367,7 @@ export class World {
     const out = this.room ? 0 : 1; // through a window: only what falls past it
     this.falling.set({ rain: c.rain, splash: c.rain * out, snow: c.snow, hail: c.hail * out, leaves: c.leaves * out, grit: c.dust * out, motes: warm ? out : 0 }, LEVELS[this.governor.level].share);
     this.ambience.tick(c, gust, time.getMonth() >= 4 && time.getMonth() <= 8 ? night : 0, dt);
-    this.now = { weather: at.id, conditions: c, time, heavens: h, lux: total * LUX, dark: night, level: this.governor.level, fps: this.governor.fps, gpuMs: this.governor.gpuMs, pixels: this.size };
+    this.now = { weather: at.id, conditions: c, time, heavens: h, lux: total * LUX, dark: night, level: this.governor.level, fps: this.governor.fps, gpuMs: this.governor.gpuMs, pixels: this.size, ...(land && { ground: land }) };
   }
   private aimLight() {
     this.key.shadow.radius = 1.6 + 2.4 * this.rush;   // shadows on the move are seen as a blur

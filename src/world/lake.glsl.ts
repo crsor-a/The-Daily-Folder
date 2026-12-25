@@ -82,7 +82,10 @@ vec3 flatLit(vec3 albedo, vec3 n, vec3 p, float sun) { return albedo / WPI * (sh
 float rim(vec2 p, out float id) {  // how close to the crack between two plates of ice
   vec2 i = floor(p), f = fract(p); float a = 9., b = 9.; id = 0.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), h = h22(i + g), q = g + .15 + h * .7 - f; float d = dot(q, q); if (d < a) { b = a; a = d; id = h.x; } else b = min(b, d); } return sqrt(b) - sqrt(a);
 }
-float line(float v, float at, float w) { return smoothstep(w, w * .25, abs(v - at)); }
+/** Single crystals in the snow, each facing its own way. */
+float sparkle(vec2 p, vec3 V, float far) {
+  if (uKeyDir.y < .01) return 0.; float s = 150. / exp2(floor(log2(max(far, 1.)))); vec2 i = floor(p * s); vec3 m = normalize(h33(vec3(i, 7.)) * 2. - 1. + vec3(0., 1.4, 0.)); return smoothstep(.9972, 1., dot(m, normalize(V + uKeyDir))) * smoothstep(.45, .1, length(fract(p * s) - .5)) * 3. * exp(-far * .02);
+}
 /** The long cracks in a sheet of ice, seen from above at one depth. */
 float cracks(vec2 p, float px) {
   float bend = vn(p * .21) * 1.6 + vn(p * .67) * .5, id; vec2 q = p + vec2(bend, -bend * .7);
@@ -90,7 +93,10 @@ float cracks(vec2 p, float px) {
   return c;
 }
 float bubbles(vec2 p, vec2 slant, float amount) {  // gas on its way up, caught at different depths as the ice came down to meet it
-  float b = 0.; for (int k = 0; k < 4; k++) { float deep_ = .035 + .06 * float(k); vec2 q = (p + slant * deep_) / .42, i = floor(q), f = fract(q) - .5; vec2 h = h22(i + 4.7); if (h12(i * 1.3 + 2.) > amount) continue; float r = (.05 + .19 * h12(i + float(k) * 3.7)) , d = length(f - (h - .5) * .5) ; b = max(b, smoothstep(r, r * .7, d) * (.62 - .3 * smoothstep(r * .9, 0., d)) * (1. - .17 * float(k))); } return b;
+  float b = 0.; for (int s = 0; s < 2; s++) { float size = s == 0 ? .31 : .125; for (int k = 0; k < 3; k++) {
+    vec2 q = (p + slant * (.012 + .021 * float(k)) + float(s) * 5.3) / size, i = floor(q), f = fract(q) - .5, h = h22(i + 4.7); if (h12(i * 1.3 + 2. + float(s)) > amount * (s == 0 ? .7 : 1.6)) continue;
+    vec2 c = f - (h - .5) * .55; float r = (.06 + .15 * h12(i + float(k) * 3.7)) * (1. + .22 * sin(atan(c.y, c.x) * 3. + h.x * 40.)), d = length(c); b = max(b, smoothstep(r, r * .8, d) * (.3 + .32 * smoothstep(r * .45, r * .95, d)) * (1. - .27 * float(k)));
+  } } return b;
 }
 
 void main() {
@@ -108,7 +114,7 @@ void main() {
   if (uIceOn > .001) {
     thick = frozen(p, d, uIceOn); if (abs(thick) < .16) { float id, e = rim(p / 1.7 + vn(p * .5) * .8, id); thick += ((id - .5) * .1 - .02 * smoothstep(.1, 0., e)) * min(1., uIceOn * 5.) * smoothstep(.16, .05, abs(thick)); }
     ice = smoothstep(0., .02 + px * .02, thick);
-    if (uHole.z > 0.) { vec2 h = p - uHole.xy; float r = length(h); if (r < uHole.z) { ice = 0.; inHole = 1.; vec2 down = h - V.xz / mu * .09; wall = smoothstep(uHole.z - .004, uHole.z + .004, length(down)); S *= .15; p = uHole.xy + down; at = vec3(p.x, vP.y - .09, p.y); } }
+    if (uHole.z > 0.) { vec2 h = p - uHole.xy; float r = length(h); if (r < uHole.z) { ice = 0.; inHole = 1.; vec2 down = h - V.xz / mu * .07; wall = smoothstep(uHole.z - .004, uHole.z + .004, length(down)); S *= .15; p = uHole.xy + down; at = vec3(p.x, vP.y - .07, p.y); } }
   }
   if (uRingN > 0) S += ringSlope(p) * (1. - ice);
 
@@ -143,22 +149,23 @@ void main() {
   // A thin line of bubbles where it meets the land
   if (d < .16 && far < 90.) { float l = lapping(p, d, uTime, uLap) / uLap, edge = smoothstep(.055, .0, d - l * .012) * smoothstep(.45, .75, vn(p * 9. + l * .2)) * (.12 + min(.5, uWindV.z * .045)) * (1. - ice); col = mix(col, flatLit(vec3(.7), up, vP, sun), edge); through *= 1. - edge; }
 
-  if (wall > 0.) { vec3 side = flatLit(vec3(.42, .56, .62), up, vP, sun) * .75; col = mix(col, side, wall); through *= 1. - wall; }
+  if (inHole > 0. && wall < 1.) { float r = distance(p, uHole.xy) / uHole.z, slush = smoothstep(.62, 1., r + (vn(p * 55.) - .5) * .5) * smoothstep(.35, .6, vn(p * 90.)); col = mix(col * .62, flatLit(vec3(.55, .63, .67), up, vP, sun) * .55, slush); through *= .55 * (1. - slush); }
+  if (wall > 0.) { float drill = .95 + .05 * sin((length(vP.xz - uHole.xy) / uHole.z) * 26. + atan(vP.z - uHole.y, vP.x - uHole.x) * 2.); vec3 side = flatLit(vec3(.30, .47, .55) * drill, up, vP, sun) * .6; col = mix(col, side, wall); through *= 1. - wall; }
   if (ice > 0.) {
     vec2 slantIn = -V.xz * (1. / sqrt(1.72 - 1. + mu * mu)); float close = exp(-far * .06), grain = textureLod(uMap, p * .021, 0.).a * .55 + textureLod(uMap, p * .13, 0.).r * .45;
     float cr = cracks(p, px), veil = 0.; if (far < 30.) { veil = (cracks(p + slantIn * .06, px + .012) * .5 + cracks(p + slantIn * .13, px + .025) * .32) * close; }
     float air = far < 22. ? bubbles(p, slantIn, .16 + .3 * smoothstep(.4, .75, vn(p * .4))) * smoothstep(22., 9., far) * smoothstep(.02, .12, thick) : 0.;
     float rime = smoothstep(.5, .78, grain + (vn(p * 4.) - .5) * .13) * (.35 + .5 * min(1., uFrost + .3)), aged = smoothstep(.05, .75, thick), edge = smoothstep(.05, .0, thick);
     // Snow, blown into long low drifts, with bare ice between
-    vec2 b = uBlock > 0. ? (floor(p / uBlock) + .5) * uBlock : p, dr = vec2(dot(b, uPawWay), dot(b, vec2(-uPawWay.y, uPawWay.x))); float drift = textureLod(uMap, dr / vec2(88., 31.), 0.).a * .5 + textureLod(uMap, dr / vec2(19., 6.5) + .3, 0.).a * .32 + textureLod(uMap, b / 270., 0.).a * .3; float snow = smoothstep(0., .1, uSettled * 1.35 - drift - .12) * smoothstep(.03, .14, thick);
+    vec2 b = uBlock > 0. ? (floor(p / uBlock) + .5) * uBlock : p, dr = vec2(dot(b, uPawWay), dot(b, vec2(-uPawWay.y, uPawWay.x))); float drift = textureLod(uMap, dr / vec2(88., 31.), 0.).a * .5 + mix(textureLod(uMap, dr / vec2(410., 170.) + .6, 0.).a, textureLod(uMap, dr / vec2(19., 6.5) + .3, 0.).a, exp(-far / 160.)) * .32 + textureLod(uMap, b / 270., 0.).a * .3; float heap = 0., snow = smoothstep(0., .1, uSettled * 1.35 - drift - .12) * smoothstep(.03, .14, thick);
     // A drilled hole has its shavings heaped round it
-    if (uHole.z > 0.) { float r = distance(p, uHole.xy) / uHole.z, lump = vn(p * 60.) * .5 + vn(p * 23.) * .5; snow = max(snow, smoothstep(2.3 + lump, 1.2 + lump * .4, r) * smoothstep(.3, .5, lump + .25)); }
+    if (uHole.z > 0.) { float r = distance(p, uHole.xy) / uHole.z; heap = smoothstep(3.1, 1.05, r + (vn(p * 9.) - .5) * 1.6) * smoothstep(.3, .5, vn(p * 17.) * .7 + vn(p * 41.) * .3 + smoothstep(2.6, 1., r) * .5) * (1. - inHole); snow = max(snow, heap); }
     float white = sat(max(max(cr * .8, veil), max(air, rime * .5)) + edge * .22); vec3 own = mix(vec3(.012, .036, .043), vec3(.1, .17, .2), aged * .45); own = mix(own, vec3(.62, .72, .77), white);
     vec2 wob = (vec2(vn(p * 1.3), vn(p.yx * 1.3 + 9.)) - .5) * .02 + (vec2(vn(p * 7.), vn(p.yx * 7. + 5.)) - .5) * .02 * close; float rI = .004 + .11 * rime + .1 * cr + .03 * grain; vec3 nI = normalize(vec3(-wob.x, 1., -wob.y)); float cI = max(dot(nI, V), .015), fI = (.018 + .982 * pow(1. - cI, 5.)) / (1. + rI * 9.);
     vec3 sheet = mirrored(vP, V, wob, to, rI, mu) * fI + flatLit(own, up, vP, sun) * (1. - fI); vec2 need = -H.xz / H.y - wob; float v2 = 2. * (rI * rI + 2e-5); sheet += uKeyE * sun * min(exp(-dot(need, need) / v2) / (WPI * v2) / (4. * max(mu, rI + .02)), 4e3) * (.018 + .982 * pow(1. - sat(dot(V, H)), 5.)) * step(0., uKeyDir.y);
     float clear = (1. - fI) * (1. - max(white, aged * .55)) * .8;
-    if (snow > 0.) { float e = .07; vec2 s = b * vec2(1.7, 1.7); float h0 = vn(s) + .4 * vn(s * 3.1), hx = vn(s + vec2(e * 1.7, 0.)) + .4 * vn((s + vec2(e * 1.7, 0.)) * 3.1), hz = vn(s + vec2(0., e * 1.7)) + .4 * vn((s + vec2(0., e * 1.7)) * 3.1); vec3 nS = normalize(vec3((h0 - hx) * 1.1, 1., (h0 - hz) * 1.1)); nS = normalize(mix(up, nS, exp(-far * .02)));
-      sheet = mix(sheet, flatLit(vec3(.84, .87, .91) * (.94 + .07 * h12(b * 3.17)), nS, vP, sun), snow); clear *= 1. - snow; }
+    if (snow > 0.) { float e = .07; vec2 s = b * vec2(1.7, 1.7); float h0 = vn(s) + .4 * vn(s * 3.1), hx = vn(s + vec2(e * 1.7, 0.)) + .4 * vn((s + vec2(e * 1.7, 0.)) * 3.1), hz = vn(s + vec2(0., e * 1.7)) + .4 * vn((s + vec2(0., e * 1.7)) * 3.1); vec3 nS = normalize(vec3((h0 - hx) * 1.1, 1., (h0 - hz) * 1.1)); nS = normalize(mix(up, nS, exp(-far * .02))); if (heap > 0.) { vec2 u = p * 21.; float a = vn(u); nS = normalize(nS + vec3(a - vn(u + vec2(.4, 0.)), 0., a - vn(u + vec2(0., .4))) * heap * 1.6); }
+      sheet = mix(sheet, flatLit(mix(vec3(.84, .87, .91), vec3(.62, .73, .79), heap * (.35 + .5 * vn(p * 27. + 3.))) * (.94 + .07 * h12(b * 3.17)), nS, vP, sun) + uKeyE * sun * sparkle(p, V, far), snow); clear *= 1. - snow; }
     col = mix(col, sheet, ice); through = mix(through, clear, ice);
   }
   vec3 air = throughAir(vec3(0.), cameraPosition, vP); outColor = vec4(min(col * airLeft + air * (1. - through), vec3(30000.)), through);
