@@ -23,6 +23,8 @@ export interface WorldViewProps {
   hour?: string;
   /** For a game that keeps its own clock with `world.at`: the moment it opens at, `{ day: 0, hour: 8.67 }`, so the first picture is right. Read once. */
   starts?: Moment;
+  /** Snow builds up and melts, ice grows, puddles fill and dry, by what the day has really done. Read once. */
+  remembers?: boolean;
   /** Whether sounds are on: pass the game host's `sounds`. */
   sounds?: () => boolean;
   /** Holds the picture still, for a pause menu. */
@@ -46,9 +48,9 @@ const SAYS = {
   broken: ['The graphics stopped working.', 'Close this window and open the file again. If it keeps happening, restart your browser.'],
 } as const;
 
-export function WorldView({ build, label, facing, hour, starts, sounds, paused = false, className, children }: WorldViewProps) {
+export function WorldView({ build, label, facing, hour, starts, remembers, sounds, paused = false, className, children }: WorldViewProps) {
   const host = useRef<HTMLDivElement>(null), world = useRef<World | null>(null), seen = useRef(true), held = useRef(paused);
-  const latest = useRef({ build, sounds, starts }); latest.current = { build, sounds, starts };
+  const latest = useRef({ build, sounds, starts, remembers }); latest.current = { build, sounds, starts, remembers };
   const [phase, setPhase] = useState<Phase>('loading'), [done, setDone] = useState(0), [attempt, setAttempt] = useState(0);
   const loaded = useDay((s) => s.loaded);
   held.current = paused;
@@ -62,7 +64,7 @@ export function WorldView({ build, label, facing, hour, starts, sounds, paused =
       const kit = await import('./world'); if (gone) return;
       const t = trial();
       w = new kit.World(el, {
-        weather: t.weather ?? day.content?.weather, seed: day.today, facing, hour, starts: latest.current.starts, clock: t.clock, quality: t.quality,
+        weather: t.weather ?? day.content?.weather, seed: day.today, facing, hour, starts: latest.current.starts, remembers: latest.current.remembers, clock: t.clock, quality: t.quality,
         gentle: matchMedia('(prefers-reduced-motion: reduce)').matches, sound: () => latest.current.sounds?.() ?? false,
         onProgress: (n) => { if (!gone) setDone(n); },
         onLost: () => { if (gone) return; if (attempt < 2) setAttempt(attempt + 1); else setPhase('broken'); },

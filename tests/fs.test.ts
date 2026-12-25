@@ -10,13 +10,13 @@ describe('virtual file system', () => {
     setViewingOs('fruitx');
     expect(childrenOf(N(), 'root').map((n) => n.name).sort()).toEqual(['Applications', 'Finished', 'System', 'Tasks', 'Users']);
     expect(pathOf(N(), 'documents')).toBe('/Users/tabby/Documents');
-    expect(childrenOf(N(), 'applications').map((n) => n.name).sort()).toEqual(['Autocomplete', 'Chesser', 'Crawford', 'Gavel', 'InText', 'Pretenses', 'Sahara', 'Sorts', 'System Configuration']);
+    expect(childrenOf(N(), 'applications').map((n) => n.name).sort()).toEqual(['Autocomplete', 'Chesser', 'Crawford', 'Flyby', 'Gavel', 'InText', 'Pretenses', 'Sahara', 'Sorts', 'System Configuration']);
     setViewingOs(null);
   });
   it('each computer sees only its own copy of a game program', () => {
     setViewingOs('glasspanes');
     expect(childrenOf(N(), 'root').map((n) => n.name)).toContain('Games');
-    expect(childrenOf(N(), 'games').map((n) => n.name).sort()).toEqual(['Autocomplete.exe', 'Chesser.exe', 'Crawford.exe', 'Gavel.exe', 'Pretenses.exe', 'Sorts.exe']);
+    expect(childrenOf(N(), 'games').map((n) => n.name).sort()).toEqual(['Autocomplete.exe', 'Chesser.exe', 'Crawford.exe', 'Flyby.exe', 'Gavel.exe', 'Pretenses.exe', 'Sorts.exe']);
     expect(childrenOf(N(), 'applications').map((n) => n.name)).not.toContain('Sorts');
     expect(findChild(N(), 'root', 'Games')).toBeTruthy();
     setViewingOs('fruitx');

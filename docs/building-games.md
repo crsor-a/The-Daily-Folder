@@ -72,7 +72,7 @@ That writes the room, its cameras, its scenes and the React part that shows them
 
 **Looking at it and playing it by script:** [testing-graphical-games.md](testing-graphical-games.md).
 
-**A game on its own page:** `/crawford.html` runs Crawford without either computer, with its own saved state. `?again` starts over. While developing, `?at=seat&guest=4` jumps into the night. `/gavel.html` does the same for Gavel ([its options](gavel-plan.md#the-code)).
+**A game on its own page:** `/crawford.html` runs Crawford without either computer, with its own saved state. `?again` starts over. While developing, `?at=seat&guest=4` jumps into the night. `/gavel.html` does the same for Gavel ([its options](gavel-plan.md#the-code)), and `/flyby.html` for Flyby ([its options](flyby-plan.md#looking-at-it-npm-run-dev-first)).
 
 ## Using the shared world
 

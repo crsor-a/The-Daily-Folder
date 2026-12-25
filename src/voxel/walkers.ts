@@ -6,12 +6,20 @@ import type { Reel } from './film';
 import { Shades } from './fx';
 import type { Place } from './place';
 import { momentOf, naturally, type Doing, type Feeling, type Gesture, type Partner, type Thing } from '../people/acting';
+import type { Kit } from '../people/held';
+import { SPAN } from '../people/ledge';
+import type { Riding } from '../people/car';
 
-export interface Pose { gait: 'stand' | 'walk' | 'sit'; stride: number; speed: number; gaze: THREE.Vector3 | null; talk: number; smile: number; /** Posing for a picture: nobody blinks. */ still?: boolean;
+export interface Pose { gait: 'stand' | 'walk' | 'sit' | /** On an edge, with their legs over it: `at` is the point they sit on. */ 'ledge' | /** In a car, or getting in or out of one (people/car.ts). */ 'car'; stride: number; speed: number; gaze: THREE.Vector3 | null; talk: number; smile: number; /** Posing for a picture: nobody blinks. */ still?: boolean;
   /** What they feel right now, and how strongly, 0 to 1. */ feel?: { what: Feeling; much: number };
   /** Something being done once: how far through it is, 0 to 1. */ act?: { what: Gesture; k: number; hand?: 'left' | 'right' } | null;
   /** Something being done until told to stop. */ doing?: Doing | null;
   /** In their right hand. */ holds?: Thing | null;
+  /** In their left hand as well: something that hangs from it. */ also?: Thing | null;
+  /** What their fishing things look like. */ kit?: Kit;
+  /** A rod in both hands (people/angler.ts): how hard it pulls, whether they're winding, where the crank's knob is in the rod's own space, and where the end of the line is in the scene. */ rod?: { pull: number; winding: boolean; knob(out: THREE.Vector3): THREE.Vector3; line(out: THREE.Vector3): THREE.Vector3 } | null;
+  /** The car they're in. */ car?: Riding | null;
+  /** This gait has been going on all along: nobody sees them get into it. */ cut?: boolean;
   /** In handcuffs: the wrists stay together in front. */ bound?: boolean;
   /** Hurrying: leaning into it, with longer steps. 0 to 1. */ haste?: number;
   /** Shifts their weight, talks with their hands and plants their feet, even before they have been asked to feel or do anything. Any of the words above does the same. */ lively?: boolean;
@@ -29,7 +37,7 @@ export interface Body {
   /** Metres to a pair of their steps, and how fast they walk (1 is ordinary). Paths are walked at their own pace, so feet never slide. */
   step?: number; pace?: number;
   /** Where one of their joints is, where the thing in their hand is, and how big they are. */
-  where?(bone: 'head' | 'chest' | 'hips' | 'armL' | 'armR' | 'handL' | 'handR'): THREE.Vector3; heldAt?(): THREE.Matrix4; size?: { tall: number; front: number; back: number };
+  where?(bone: 'head' | 'chest' | 'hips' | 'armL' | 'armR' | 'handL' | 'handR'): THREE.Vector3; heldAt?(): THREE.Matrix4; /** Where the rod they hold is, and the flame of the lantern they carry. */ rodAt?(out: THREE.Matrix4): THREE.Matrix4 | null; flameAt?(out: THREE.Vector3): THREE.Vector3 | null; size?: { tall: number; front: number; back: number };
   dispose(): void;
 }
 /** Makes someone's body. `who` is whatever the game says about them, and `place` is where they are first seen. */
@@ -81,17 +89,19 @@ export class Person<W extends { id: string }> {
   }
   async face(reel: Reel, yaw: number, seconds = 0.5) { const a = this.yaw, d = Math.atan2(Math.sin(yaw - a), Math.cos(yaw - a)); await reel.move(seconds, (k) => { this.yaw = a + d * k; }); }
   look(p: THREE.Vector3 | null) { this.pose.gaze = p; }
+  /** On the edge they're at, facing out, legs over the side: at once, as when a scene opens on them. `settle(reel, 'ledge')` shows them sitting down. */
+  ledge() { this.pose.gait = 'ledge'; this.pose.cut = true; }
   sit() { this.pose.gait = 'sit'; } stand() { this.pose.gait = 'stand'; }
   /** Gets up from a seat or sits back down, moving over their own feet, so nobody passes through the chair. */
-  async rise(reel: Reel) { if (this.pose.gait === 'sit') { this.stand(); await this.over(reel, 0.3); } }
-  async settle(reel: Reel) { if (this.pose.gait !== 'sit') { this.sit(); await this.over(reel, -0.3); } }
+  async rise(reel: Reel) { if (this.pose.gait === 'ledge') { this.stand(); await reel.move(SPAN); } else if (this.pose.gait === 'sit') { this.stand(); await this.over(reel, 0.3); } }
+  async settle(reel: Reel, on: 'seat' | 'ledge' = 'seat') { if (on === 'ledge') { if (this.pose.gait !== 'ledge') { this.pose.gait = 'ledge'; await reel.move(SPAN); } } else if (this.pose.gait !== 'sit') { this.sit(); await this.over(reel, -0.3); } }
   private async over(reel: Reel, by: number) { const a = this.at.clone(), mine = ++this.going, x = Math.sin(this.yaw) * by, z = Math.cos(this.yaw) * by; await reel.move(0.95, (k) => { if (mine === this.going) this.at.set(a.x + x * k, a.y, a.z + z * k); }); }
   /** Shows a feeling until told otherwise. The face and shoulders take a moment to get there. */
   feel(what: Feeling, much = 1) { this.pose.feel = { what, much }; }
   /** Does something once, and settles when it's over. Skipping the scene ends it. seconds: instead of its own natural length. moment: called once, exactly when it happens (the palm lands, the paper is let go), with where whatever they hold is then. Handing something over empties the hand, unless a later hand-over has taken its place. */
-  async do(reel: Reel, what: Gesture, o: { seconds?: number; hand?: 'left' | 'right'; moment?: (held: THREE.Matrix4 | null) => void } = {}) {
-    const mine: NonNullable<Pose['act']> = { what, k: 0, hand: o.hand }; let told = false; this.pose.act = mine; const at = momentOf(what);
-    await reel.move(o.seconds ?? naturally(what), (k) => { mine.k = k; if (!told && k >= at) { told = true; const m = this.pose.holds ? this.body?.heldAt?.() ?? null : null; const newer = this.pose.act; if (what === 'hand-over' && (newer === mine || newer?.what !== 'hand-over')) this.pose.holds = null; o.moment?.(m); } }, (x) => x); if (this.pose.act === mine) this.pose.act = null;
+  async do(reel: Reel, what: Gesture, o: { seconds?: number; hand?: 'left' | 'right'; /** Who a glance is for. Left out, whoever is nearest. */ at?: Somebody; moment?: (held: THREE.Matrix4 | null) => void } = {}) {
+    const mine: NonNullable<Pose['act']> = { what, k: 0, hand: o.hand }; let told = false; this.pose.act = mine; const at = momentOf(what), near = what === 'glance' && !this.with ? o.at ?? this.cast.nearest(this) : null; if (near) this.with = near;
+    await reel.move(o.seconds ?? naturally(what), (k) => { mine.k = k; if (!told && k >= at) { told = true; const m = this.pose.holds ? this.body?.heldAt?.() ?? null : null; const newer = this.pose.act; if (what === 'hand-over' && (newer === mine || newer?.what !== 'hand-over')) this.pose.holds = null; if (what === 'stow') { if (this.pose.also && o.hand !== 'right') this.pose.also = null; else this.pose.holds = null; } o.moment?.(m); } }, (x) => x); if (this.pose.act === mine) this.pose.act = null; if (near && this.with === near) this.with = null;
   }
   /** Starts something that goes on, or stops it with null. mate: whoever is being comforted, embraced or whispered to. */
   keep(what: Doing | null, mate?: Somebody | null) { this.pose.doing = what; if (mate !== undefined || !what) this.with = what ? mate ?? null : this.with; }
@@ -102,6 +112,11 @@ export class Person<W extends { id: string }> {
     this.pose.lively = other.pose.lively = true; await reel.move(0.5 + far * 0.55, (k) => { if (k > 0.35 && this.pose.doing !== 'embrace') { this.keep('embrace', other); other.keep('embrace', this); } this.at.lerpVectors(a, ta, k); other.at.lerpVectors(b, tb, k); this.yaw = ya + turn(ya, yaw) * Math.min(1, k * 1.6); other.yaw = yb + turn(yb, yaw + Math.PI) * Math.min(1, k * 1.6); });
   }
   hold(what: Thing | null) { this.pose.holds = what; }
+  /** Puts something that hangs in their left hand as well, or takes it away. */
+  also(what: Thing | null) { this.pose.also = what; }
+  /** What their rods, boxes, bucket and lantern look like. */
+  kit(k: Kit) { this.pose.kit = k; }
+  /** A light, made with `world.lamp`, that goes wherever they carry a lantern. */ lamp: THREE.Object3D | null = null;
   bind(on = true) { this.pose.bound = on; }
   /** There's a table, desk or rail in front of them, this high, its near edge this far from where they stand or sit: they lean in to reach a far one. Slamming, writing, leaning and handcuffed hands all use it. */
   table(high: number | null, edge?: number) { this.pose.table = high ?? undefined; this.pose.edge = high === null ? undefined : edge; }
@@ -110,13 +125,15 @@ export class Person<W extends { id: string }> {
     const p = this.place, jump = !this.n || this.lit.distanceToSquared(this.at) > 0.25; for (let i = 0; i < 3; i++) if (jump || i === this.n % 3) { const a = this.at.clone().setY(this.at.y + HEIGHTS[i]), out = this.light.slice(i * 6, i * 6 + 6); if (p.kind === 'open') p.room.lightAt(a, out, 'lamps', p.room.U.uLampK.value); else p.room.lightAt(a, out); }
     if (p.kind === 'open' && (jump || this.n % 3 === 1)) { this.sky.set(1, 1, 1); if (p.room.head.probes) { p.room.lightAt(this.at.clone().setY(this.at.y + 1.2), this.six, 'base', 1); this.sky.set(0, 0, 0); this.six.forEach((v, i) => this.sky.addScaledVector(v, UP[i])); } } this.n++; this.lit.copy(this.at);
   }
-  tick(dt: number) { const b = this.body; if (!b || this.out) return; b.object.position.copy(this.at); b.object.rotation.y = this.yaw; this.sense(); if (this.cast.lively) this.pose.lively = true; const m = this.with; if (m) { Object.assign(this.mate, m.body?.size, { at: m.at, yaw: m.yaw, sits: m.pose.gait === 'sit' }); this.pose.mate = this.mate; } else if (this.pose.mate === this.mate) this.pose.mate = null; b.update(this.pose, this.light, dt, this.sky); if (this.shade) this.shade.position.set(this.at.x, this.at.y + 0.024, this.at.z); this.place.stale = true; }
+  tick(dt: number) { const b = this.body; if (!b || this.out) return; b.object.position.copy(this.at); b.object.rotation.y = this.yaw; this.sense(); if (this.cast.lively) this.pose.lively = true; const m = this.with; if (m) { Object.assign(this.mate, m.body?.size, { at: m.at, yaw: m.yaw, sits: m.pose.gait === 'sit' }); this.pose.mate = this.mate; } else if (this.pose.mate === this.mate) this.pose.mate = null; b.update(this.pose, this.light, dt, this.sky); this.pose.cut = false; if (this.lamp && b.flameAt) b.flameAt(this.lamp.position); const back = this.pose.gait === 'ledge' ? 0.29 : 0; if (this.shade) this.shade.position.set(this.at.x - Math.sin(this.yaw) * back, this.at.y + 0.024, this.at.z - Math.cos(this.yaw) * back); this.place.stale = true; }
   dispose() { this.gone = true; this.into(null); this.body?.dispose(); this.body = null; }
 }
 export class Cast<W extends { id: string }> {
   readonly everyone = new Map<string, Person<W>>(); readonly shades = new Shades(); onStep: (at: THREE.Vector3) => void = () => {}; /** Everybody here acts: they shift their weight, talk with their hands and plant their feet. Crawford leaves it off. */ lively = false;
   constructor(readonly world: World, readonly makeBody: Promise<MakeBody<W>> | MakeBody<W> | null = null) {}
   person(who: W, place: Place): Person<W> { let p = this.everyone.get(who.id); if (!p) { p = new Person(who, this, place); this.everyone.set(who.id, p); void p.dress(); } return p; }
+  /** Whoever is closest to somebody, within a few steps. */
+  nearest(to: Person<W>): Person<W> | null { let best: Person<W> | null = null, d = 3; for (const p of this.everyone.values()) if (p !== to && p.shown && p.place === to.place && p.at.distanceTo(to.at) < d) { d = p.at.distanceTo(to.at); best = p; } return best; }
   tick(dt: number) { for (const p of this.everyone.values()) p.tick(dt); }
   dispose() { for (const p of this.everyone.values()) p.dispose(); this.everyone.clear(); this.shades.dispose(); }
 }

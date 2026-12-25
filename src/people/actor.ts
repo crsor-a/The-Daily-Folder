@@ -25,9 +25,14 @@ export class Actor implements Body {
   where(bone: Bone, out = new THREE.Vector3()) { return this.object.localToWorld(this.puppet.joint(bone, out)); }
   /** Where whatever they are holding is in the scene, and which way it's turned. */
   heldAt(out = new THREE.Matrix4()) { return out.multiplyMatrices(this.object.matrixWorld, this.puppet.held); }
+  /** The rod in their hands: grip at the middle, running to −z, reel to −y. Null while they have none. */
+  rodAt(out: THREE.Matrix4) { return this.puppet.rodSeen ? out.multiplyMatrices(this.object.matrixWorld, this.puppet.rod) : null; }
+  /** Where the flame of the lantern they carry is. Null without one. */
+  flameAt(out: THREE.Vector3) { return this.lit ? out.set(0, -0.215, 0).applyMatrix4(this.lit).applyMatrix4(this.object.matrixWorld) : null; }
+  private lit: THREE.Matrix4 | null = null;
   /** How big they are, for anybody who holds them. */
   get size() { const b = this.s.build; return { tall: this.s.height, front: b.front, back: b.back }; }
-  update(pose: Pose, light: THREE.Vector3[], dt: number, sky: THREE.Vector3) { const U = this.figure.U; U.uAir.value.forEach((v, i) => { const l = light[i], b = l.x * 0.3 + l.y * 0.6 + l.z * 0.1; v.copy(l).multiplyScalar(b > BRIGHT ? (BRIGHT + (b - BRIGHT) * 0.28) / b : 1); }); U.uHere.value.copy(sky); this.object.updateMatrixWorld(); if (this.sky.lean && this.sky.sunny) this.figure.sunlit(this.room.sunlit(chest.setFromMatrixPosition(this.object.matrixWorld).setY(chest.y + 0.9), 1.15)); this.puppet.update(pose, this.object, dt, U); if (this.puppet.lively) { this.figure.acting(true); const thing = this.puppet.has(pose), has = `${thing ?? ''}${pose.bound ? '+' : ''}`; if (has !== this.had) { this.had = has; this.figure.carry(this.room.room.U, thing, !!pose.bound); } } }
+  update(pose: Pose, light: THREE.Vector3[], dt: number, sky: THREE.Vector3) { const U = this.figure.U; U.uAir.value.forEach((v, i) => { const l = light[i], b = l.x * 0.3 + l.y * 0.6 + l.z * 0.1; v.copy(l).multiplyScalar(b > BRIGHT ? (BRIGHT + (b - BRIGHT) * 0.28) / b : 1); }); U.uHere.value.copy(sky); this.object.updateMatrixWorld(); if (this.sky.lean && this.sky.sunny) this.figure.sunlit(this.room.sunlit(chest.setFromMatrixPosition(this.object.matrixWorld).setY(chest.y + 0.9), 1.15)); this.puppet.update(pose, this.object, dt, U); if (this.puppet.lively) { this.figure.acting(true); const thing = this.puppet.has(pose), has = `${thing ?? ''}${pose.bound ? '+' : ''}${pose.also ? `|${pose.also}` : ''}`; if (has !== this.had) { this.had = has; this.figure.carry(this.room.room.U, thing, !!pose.bound, pose.also ?? null); } if (pose.kit) this.figure.things?.dress(pose.kit); this.lit = thing === 'lantern' ? this.puppet.held : pose.also === 'lantern' ? this.puppet.held2 : null; this.figure.things?.shine(this.lit, this.room.room.U.uGlowK.value, dt); } }
   dispose() { this.object.removeFromParent(); this.figure.dispose(); }
 }
 /** Someone ready to walk into a place. */

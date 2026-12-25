@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Flyby: every flag and outline</title>
+<!-- Development only. npm run dev, then /tools/flyby/banners/sheet.html. Add ?as=flag or ?as=outline, ?level=easy, ?only=ca,jp or ?size=300 -->
+<style>
+  body { margin: 24px; font: 13px system-ui; background: #ece6d8; color: #1c2a26; }
+  main { display: flex; flex-wrap: wrap; gap: 22px 26px; align-items: flex-end; }
+  figure { margin: 0; } figcaption { margin-top: 6px; } small { opacity: .65; } canvas, img { display: inline-block; vertical-align: bottom; margin-right: 6px; }
+</style>
+<main></main>
+<script type="module">
+  import { PLACES } from '/src/games/flyby/places/list.ts';
+  import { drawPlace } from '/src/games/flyby/places/draw.ts';
+  const q = new URLSearchParams(location.search), size = Number(q.get('size') ?? 110), main = document.querySelector('main'), only = q.get('only')?.split(',');
+  for (const as of ['flag', 'outline']) for (const p of PLACES) {
+    if (!p[as] || (q.has('as') && q.get('as') !== as) || (q.has('level') && q.get('level') !== p[as]) || (only && !only.includes(p.code))) continue;
+    const { shape, draw } = drawPlace({ code: p.code, as }), c = document.createElement('canvas'), dpr = devicePixelRatio; c.width = Math.round(size * shape * dpr); c.height = size * dpr; c.style.cssText = `width:${size * shape}px;height:${size}px`; const x = c.getContext('2d'); x.fillStyle = '#17443a'; draw(x, c.width, c.height);
+    const f = document.createElement('figure'), t = document.createElement('figcaption'); t.append(`${p.name} `, Object.assign(document.createElement('small'), { textContent: `${p.code} · ${p[as]}` })); f.append(c); if (q.has('from') && as === 'flag') f.append(Object.assign(new Image(), { src: `${q.get('from')}/${p.code}.svg`, style: `height:${size}px` })); f.append(t); main.append(f);
+  }
+  document.body.dataset.ready = '1';
+</script>

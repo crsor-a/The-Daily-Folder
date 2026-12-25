@@ -25,6 +25,8 @@ export interface SurfaceHints {
   sunny?: boolean;
   /** It already knows how much sky it can see (worked out beforehand), so the world doesn't guess. */
   known?: boolean;
+  /** The land itself, near and far, drawn in blocks (src/voxel/land.ts). Its shader says which block a pixel is in (`wxCell`) and how much snow always lies there (`wxHigh`); rain, frost and snow then change whole blocks at a time, and lie deeper the higher you go. */
+  land?: boolean;
   /** On an object, not a material: false means rain and snow pass straight through it. */
   shelter?: boolean;
   /** On an InstancedMesh, not a material: slower computers may draw fewer of them (grass, pebbles). Never on anything that matters to play. */
@@ -83,6 +85,9 @@ uniform vec3 uCloudShadowAt;
 uniform vec4 uWindV;
 uniform vec2 uRes;
 uniform mat4 uPrevVP;
+#if defined( WX_SSR ) && defined( WX_PEAKS )
+#undef WX_SSR   // a material can read 16 pictures, and the cloud needs one: puddles mirror the sky instead of the last frame
+#endif
 #ifdef WX_SSR
 uniform sampler2D uPrevColor, uPrevDepth; uniform vec2 uNearFar;
 #endif
@@ -107,12 +112,17 @@ float wxBehind(vec3 p, vec3 r) {  // whether a wet street mirrors a building or 
 #endif
 float wxSun(vec3 p) {
   vec2 q = (p.xz * .001 - uCloudShadowAt.xy) / uCloudShadowAt.z; float e = smoothstep(1., .8, max(abs(q.x), abs(q.y)));
-  #ifdef WX_FAR
+  #ifdef WX_TERRAIN
+  float gate = ridgeLit(p, 0.), over = uKeyOver;
+  #else
+  float over = uKeyVis;
+  #if defined( WX_FAR ) || defined( WX_LAND )
   float gate = mix(uGate, 1., smoothstep(15., 260., p.y));   // peaks keep the sun after the valley has lost it
   #else
   float gate = uGate;
   #endif
-  return gate * mix(1., mix(uKeyVis, textureLod(uCloudShadow, q * .5 + .5, 0.).r, e), uCloudy);
+  #endif
+  return gate * mix(1., mix(over, textureLod(uCloudShadow, q * .5 + .5, 0.).r, e), uCloudy);
 }
 vec2 wxRing(vec2 p, float t) {  // one layer of raindrop rings, as a slope
   vec2 i = floor(p), f = fract(p) - .5, g = vec2(0.);
@@ -142,6 +152,20 @@ vec4 wxMirror(vec3 p, vec3 r) {
   return vec4(0.);
 }
 #endif
+#ifdef WX_LAKE
+uniform sampler2D uCaustic; uniform vec4 uWaterLine;   // the lake's height, how high it laps, how far it's frozen, how sharply its waves gather light
+const vec3 WX_DRINK = vec3(.40, .092, .082);           // how much of each colour a metre of water takes
+/** Where on the bottom you're really looking, once the water has bent your view. For patterns worked out from a position. */
+vec3 wxBent(vec3 p) {
+  float d = uWaterLine.x - p.y; if (d <= 0.) return p; vec3 v = cameraPosition - p; float l = length(v); v /= l; float mu = max(v.y, .06); vec2 at = p.xz + v.xz * min(d / mu, 12.), s = textureLod(uCaustic, at / 6.7, log2(max(l * .03, 1.))).yz * uWaterLine.w * (1. - uWaterLine.z);
+  vec2 r = -v.xz / (1.33 * sqrt(1. - (1. - mu * mu) / 1.77)); return vec3(at + (r - s * .32) * d, p.y).xzy;
+}
+float wxCaustic(vec2 xz, float d, float l) {
+  vec2 q = (xz + uKeyDir.xz / max(uKeyDir.y + .9, .9) * d) / 6.7; float o = log2(max(l * .07, 1.)) + d * .25; return sqrt(textureLod(uCaustic, q * 1.31, o).r * textureLod(uCaustic, mat2(.6, .8, -.8, .6) * q * .83 + .4, o).r);
+}
+#else
+vec3 wxBent(vec3 p) { return p; }
+#endif
 float wxGlint(vec3 p, vec3 n, vec3 v, float scale) {
   float d = distance(p, cameraPosition), s = scale / exp2(floor(log2(max(d, 1.)))); vec3 i = floor(p * s), h = h33(i); vec3 m = normalize(h * 2. - 1. + n * 1.6);
   return smoothstep(.9965, 1., dot(m, normalize(v + uKeyDir))) * smoothstep(.45, .1, length(fract(p * s) - .3 - h.zxy * .4));
@@ -151,7 +175,7 @@ float wxGlint(vec3 p, vec3 n, vec3 v, float scale) {
 const SURFACE = /* glsl */`
 vec3 wxV = normalize(cameraPosition - vWxP), wxN = normalize((vec4(normal, 0.) * viewMatrix).xyz), wxG = normalize((vec4(nonPerturbedNormal, 0.) * viewMatrix).xyz);
 float wxSee = 1., wxPool = 0., wxGlitter = 0., wxSnowed = 0.;
-#if !defined( WX_FAR ) && !defined( WX_BAKED ) && !defined( WX_KNOWN )
+#if !defined( WX_FAR ) && !defined( WX_BAKED ) && !defined( WX_KNOWN ) && !defined( WX_LAND )
 wxSee = wxSkySeen(vWxP, wxG);
 #ifdef WX_LEAF
 wxSee = mix(1., wxSee, .3);
@@ -163,8 +187,22 @@ wxSee = mix(1., wxSee, .3);
   float open = 1.;
   #else
   float open = wxOpen(vWxP, wxG);
+  #if defined( WX_LAKE ) && defined( WX_LEAF )
+  { float give = max(uShelterAt.z / 70., .3); open = max(open, .35 + .65 * smoothstep(give * 3., give * .5, wxTop(vWxP.xz) - vWxP.y)); }   // a tree's own top doesn't keep the snow off its branches
   #endif
-  float up = wxG.y, grain = textureLod(uMap, vWxP.xz * .13, 0.).r * .5 + textureLod(uMap, vWxP.xz * .021, 0.).a * .5;
+  #endif
+  #ifdef WX_LAND
+  vec3 wxQ = wxCell;
+  #else
+  vec3 wxQ = vWxP;
+  #endif
+  #ifdef WX_LAKE
+  float wxDryLand = smoothstep(-.02, .01, wxQ.y - uWaterLine.x - uWaterLine.y); open *= wxDryLand;
+  #endif
+  float up = wxG.y, grain = textureLod(uMap, wxQ.xz * .13, 0.).r * .5 + textureLod(uMap, wxQ.xz * .021, 0.).a * .5;
+  #if defined( WX_LAKE ) && defined( WX_LEAF ) && !defined( WX_LAND ) && defined( DOUBLE_SIDED )
+  if (!gl_FrontFacing) up = mix(up, -up, smoothstep(-.35, -.05, wxV.y));   // a bough is one leaf thick, and its snow shows from whichever side you see it, unless that's from underneath
+  #endif
   #ifdef WX_WATER
     vec3 wave = wxWave(vWxP.xz, uTime); float ice = smoothstep(.5, 1., uIce + (grain - .5) * .4);
     vec2 sl = wave.xy + wxRings(vWxP.xz) * .3; sl *= 1. - ice;
@@ -178,13 +216,16 @@ wxSee = mix(1., wxSee, .3);
   #else
     float por = WX_SOAK * (1. - metalnessFactor); if (WX_SOAK < 0.) por = sat((roughnessFactor - .3) * 1.8) * (1. - metalnessFactor);
     float wet = uWet * mix(.12, 1., open) * mix(.75, 1., sat(up + .5));
-    float level = textureLod(uMap, vWxP.xz * .031, 0.).a * .74 + textureLod(uMap, vWxP.xz * .11 + .4, 0.).r * .26;
+    float level = textureLod(uMap, wxQ.xz * .031, 0.).a * .74 + textureLod(uMap, wxQ.xz * .11 + .4, 0.).r * .26;
     float flatness = smoothstep(.965, .995, up) * open * WX_PUDDLES;
     #ifdef WX_KNOWN
     flatness *= smoothstep(.95, .925, roughnessFactor);   // grass and earth drink it
     #endif
     float edge = 1. - uPuddles * .92; float damp = smoothstep(edge - .22, edge, level) * flatness; wxPool = smoothstep(edge, edge + .045, level) * flatness * step(.01, uPuddles);
     float soak = max(wet, damp * step(.01, uPuddles)) * por;
+    #ifdef WX_LAKE
+    soak = max(soak, por * smoothstep(.05 + uWaterLine.y * 9., uWaterLine.y * 2., wxQ.y - uWaterLine.x + (grain - .5) * .05));   // where the last wave got to
+    #endif
     diffuseColor.rgb *= mix(vec3(1.), vec3(.5) + .32 * diffuseColor.rgb, soak);
     #ifdef WX_LEAF
     roughnessFactor = mix(roughnessFactor, .5, wet * .6);
@@ -196,22 +237,44 @@ wxSee = mix(1., wxSee, .3);
       vec2 sl = wxRings(vWxP.xz) * .34 + (vec2(vn(vWxP.xz * 9. + uTime * uWindV.xy * 2.2), vn(vWxP.zx * 9. - uTime * uWindV.yx * 2.)) - .5) * .0028 * uWindV.z;
       wxN = normalize(mix(wxN, normalize(vec3(-sl.x, 1., -sl.y)), wxPool)); diffuseColor.rgb *= mix(1., .52, wxPool); roughnessFactor = mix(roughnessFactor, .035, wxPool); metalnessFactor *= 1. - wxPool;
     }
-    #ifdef WX_FAR
+    #ifdef WX_LAND
+    float k = mix(textureLod(uMap, wxQ.xz * .0016, 0.).a, textureLod(uMap, wxQ.xz * .043, 0.).r, .45) * .8 + .16 - min(wxQ.y, 1400.) * .0007;   // it comes down the mountain to meet you
+    #elif defined( WX_FAR )
     float k = mix(textureLod(uMap, vWxP.xz * .0016, 0.).a, textureLod(uMap, vWxP.xz * .0071, 0.).r, .35) + .35 - min(vWxP.y, 260.) * .0022;   // thin snow lies high up first, in broad patches
     #else
     float k = textureLod(uMap, vWxP.xz * .043 + vWxP.y * .02, 0.).a * .55 + grain * .45;
+    #ifdef WX_LAKE
+    k = .3 + .5 * vn3(vWxP * vec3(1.9, 1.3, 1.9)) + (k - .5) * .5;
+    #endif
+    #endif
+    #if defined( WX_LAKE ) && defined( WX_LEAF )
+    k = .22 + .62 * (vn3(wxQ * vec3(.9, .8, .9)) * .55 + vn3(wxQ * vec3(2.9, 2.3, 2.9) + 31.) * .45) + (k - .5) * .3;   // in the wild every tree catches some, rather than all of one and none of the next
     #endif
     float cover = smoothstep(0., .2, uSettled * 1.3 - k) * smoothstep(.22, .62, up + (grain - .5) * .35) * open * WX_SNOW * (1. - wxPool);
+    #ifdef WX_LAND
+    cover = max(cover, wxHigh);
+    #endif
     float fr = uFrost * WX_SNOW * mix(.35, 1., open) * smoothstep(.2, .75, grain * .7 + .3 * sat(up + .3) + .22 * pow(1. - abs(dot(wxN, wxV)), 2.));
+    #ifdef WX_LAKE
+    fr *= wxDryLand;
+    #endif
+    #ifdef WX_LAND
+    float nip = h12(wxQ.xz * 7.31 + wxQ.y);
+    #else
     float nip = vn(vWxP.xz * 140.) * .5 + vn(vWxP.xy * 170. + vWxP.z * 90.) * .5;
+    #endif
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78, .85, .92), fr * (.3 + .5 * nip)); roughnessFactor = mix(roughnessFactor, .55, fr * .7); wxGlitter = fr * .5;
   #endif
   wxSnowed = cover;
+  #ifdef WX_LAND
+  if (cover > .001) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .885, .92) * (.93 + .1 * h12(wxQ.xz * 3.17 + wxQ.y)), cover); roughnessFactor = mix(roughnessFactor, .82, cover); wxGlitter = max(wxGlitter, cover * .8); }
+  #else
   if (cover > .001) {
     vec2 s = vWxP.xz; float a = vn(s * 2.3) + .4 * vn(s * 7.1), ax = vn((s + vec2(.06, 0.)) * 2.3) + .4 * vn((s + vec2(.06, 0.)) * 7.1), ay = vn((s + vec2(0., .06)) * 2.3) + .4 * vn((s + vec2(0., .06)) * 7.1);
     float near = exp(-distance(vWxP, cameraPosition) * .03); vec3 sn = normalize(vec3((a - ax) * 1.3 + (vn(s * 90.) - .5) * .16 * near, 1., (a - ay) * 1.3 + (vn(s.yx * 90.) - .5) * .16 * near));
     wxN = normalize(mix(wxN, normalize(mix(wxG, sn, .72)), cover)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .885, .92), cover); roughnessFactor = mix(roughnessFactor, .82, cover); metalnessFactor *= 1. - cover; wxGlitter = max(wxGlitter, cover);
   }
+  #endif
 }
 #endif
 normal = normalize((viewMatrix * vec4(wxN, 0.)).xyz);
@@ -221,6 +284,20 @@ float wxLit = wxSun(vWxP) * uSunIn;
 float wxLit = 0.;
 #else
 float wxLit = wxSun(vWxP);
+#endif
+#ifdef WX_LAKE
+float wxSank = uWaterLine.x - vWxP.y; vec3 wxDance = vec3(0.);
+if (wxSank > 0.) {
+  // Under water: every metre down and back up takes its share of each colour, and the waves gather the sun into moving lines
+  float l = distance(vWxP, cameraPosition), mu = max(wxV.y, .0); diffuseColor.rgb *= exp(-WX_DRINK * wxSank * (1. / sqrt(1. - (1. - mu * mu) / 1.77) + 1.15)); roughnessFactor = 1.; metalnessFactor = 0.; wxGlitter = 0.; wxPool = 0.;
+  wxLit *= mix(1., wxCaustic(vWxP.xz, wxSank, l), smoothstep(0., .45, wxSank) * exp(-wxSank * .12) * sat(.2 + uWaterLine.w * 16.) * (1. - uWaterLine.z)) * (1. - .5 * uWaterLine.z);
+}
+#ifndef WX_LAND
+else if (wxSank > -5. && uKeyDir.y > .0) {
+  // Just above it: sunlight thrown back up off the water, dancing on posts, hulls and the undersides of things
+  vec3 r = vec3(uKeyDir.x, -uKeyDir.y, uKeyDir.z); float face = dot(wxN, r); if (face > 0.) { vec2 at = vWxP.xz + uKeyDir.xz / max(uKeyDir.y, .12) * -wxSank; float lit = step(wxTop(at), uWaterLine.x + .25); wxDance = uKeyE * wxLit * face * lit * (.02 + .98 * pow(1. - uKeyDir.y, 5.)) * mix(1., pow(wxCaustic(at, .0, distance(vWxP, cameraPosition)), 1.6), sat(-wxSank * 1.6)) * (1. - uWaterLine.z); }
+}
+#endif
 #endif
 `;
 
@@ -246,6 +323,9 @@ const AFTER_LIGHT = /* glsl */`
   #ifdef WX_SSR
   if (wxPool > .02) { vec3 r = reflect(-wxV, wxN); r.y = abs(r.y) + .001; vec4 m = wxMirror(vWxP + wxG * .02, normalize(r)); vec3 F = vec3(.02 + .98 * pow(1. - saturate(dot(wxN, wxV)), 5.)); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, m.rgb * F, m.a * wxPool); }
   #endif
+  #ifdef WX_LAKE
+  if (wxSank > 0.) { reflectedLight.directSpecular = vec3(0.); reflectedLight.indirectSpecular = vec3(0.); } reflectedLight.directDiffuse += wxDance * material.diffuseColor / WPI;
+  #endif
   if (wxGlitter > .01 && uKeyDir.y > 0.) reflectedLight.directSpecular += uKeyE * wxLit * wxGlint(vWxP, wxN, wxV, 160.) * wxGlitter * 2.2 * saturate(dot(wxN, uKeyDir));
 }
 `;
@@ -260,7 +340,7 @@ const lightsBegin = THREE.ShaderChunk.lights_fragment_begin
 if (!lightsBegin.includes('wxLit') || !lightsBegin.includes('WX_LEAF')) console.warn('weather: three.js changed its light loop; cloud shadows are off');
 
 const done = new WeakSet<THREE.Material>();
-export type PatchState = { ssr: boolean; taps: number };
+export type PatchState = { ssr: boolean; taps: number; /** Pieces switched on since (`World.wear`), as lines of `#define`. Empty for a game that asked for nothing. */ extra: string };
 
 function vertex(src: string, defs: string) {
   return defs + VERT_HEAD + src.replace('#include <project_vertex>', PROJECT).replace('#include <worldpos_vertex>', WORLDPOS);
@@ -275,8 +355,8 @@ export function weatherize(mat: THREE.Material, mesh: THREE.Mesh, U: Uniforms, s
   let tall = 1;
   if (h.sway) { mesh.geometry.computeBoundingBox(); tall = Math.max(0.01, mesh.geometry.boundingBox!.max.y); }
   const f = (n: number) => n.toFixed(3);
-  const defs = () => swayDefs(h, tall) + `#define WX_TAPS ${state.taps}\n#define WX_SOAK ${f(h.soak ?? -1)}\n#define WX_PUDDLES ${f(h.puddles ?? 1)}\n#define WX_SNOW ${f(h.snow ?? 1)}\n`
-    + (h.leaf ? '#define WX_LEAF\n' : '') + (h.water ? '#define WX_WATER\n' : '') + (h.dry || h.baked ? '#define WX_DRY\n' : '') + (h.baked ? '#define WX_BAKED\n' : '') + (h.sunny ? '#define WX_SUNNY\n' : '') + (h.known ? '#define WX_KNOWN\n' : '') + (mat.userData.far ? '#define WX_FAR\n' : '') + (state.ssr && !mat.userData.far && !h.baked ? '#define WX_SSR\n' : '');
+  const defs = () => state.extra + swayDefs(h, tall) + `#define WX_TAPS ${state.taps}\n#define WX_SOAK ${f(h.soak ?? -1)}\n#define WX_PUDDLES ${f(h.puddles ?? 1)}\n#define WX_SNOW ${f(h.snow ?? 1)}\n`
+    + (h.leaf ? '#define WX_LEAF\n' : '') + (h.water ? '#define WX_WATER\n' : '') + (h.dry || h.baked ? '#define WX_DRY\n' : '') + (h.baked ? '#define WX_BAKED\n' : '') + (h.sunny ? '#define WX_SUNNY\n' : '') + (h.known ? '#define WX_KNOWN\n' : '') + (h.land ? '#define WX_LAND\n' : '') + (mat.userData.far ? '#define WX_FAR\n' : '') + (state.ssr && !mat.userData.far && !h.baked && !h.land ? '#define WX_SSR\n' : '');
   const own = mat.onBeforeCompile;
   mat.onBeforeCompile = (s, r) => {
     own.call(mat, s, r); const d = defs();

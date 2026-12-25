@@ -15,7 +15,9 @@
     "voxel": "node scripts/voxel.mjs",
     "loud": "node scripts/loud.mjs",
     "case": "node scripts/case.mjs",
+    "flyby": "node scripts/flyby.mjs",
     "play": "node scripts/play.mjs",
+    "play:flyby": "node scripts/play-flyby.mjs",
     "assets": "node scripts/make-sounds.mjs && node scripts/make-gp-sounds.mjs && python3 scripts/make-fonts.py"
   },
   "dependencies": {
@@ -24,6 +26,7 @@
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/barlow-semi-condensed": "^5.3.1",
     "@fontsource/courier-prime": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@fontsource/libre-caslon-condensed": "^5.3.2",

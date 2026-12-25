@@ -4,3 +4,7 @@ export type { SurfaceHints } from './surfaces';
 export type { Level } from './quality';
 export { pane, type PaneOptions } from './glass';
 export { overnight, type Moment } from './passage';
+export type { Ground } from './memory';
+export type { TerrainOptions } from './terrain';
+export { Lake, type LakeOptions } from './lake';
+export { Slide, downhill, type SlideOptions } from './slide';

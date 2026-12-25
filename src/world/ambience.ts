@@ -41,5 +41,11 @@ export class Ambience {
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(140 + near * (this.inside && this.storm < 1 ? 500 : 2600), t); f.frequency.exponentialRampToValueAtTime(75, t + len * 0.55); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 + near * 1.1, t + 0.03 + (1 - near) * 0.6);
     for (let x = 0.4; x < len * 0.8; x += 0.22 + Math.random() * 0.4) g.gain.linearRampToValueAtTime((0.35 + Math.random() * 0.9) * Math.exp(-x * 0.55) * (0.5 + near * 0.5), t + 0.7 + x); g.gain.linearRampToValueAtTime(0.0001, t + len); const k = c.createGain(); k.gain.value = this.storm; s.connect(f).connect(g).connect(k).connect(this.out); s.start(t); s.stop(t + len);
   }
+  /** Snow coming down a mountain a long way off: it swells, rolls and dies away, all of it low, because only the low notes carry. */
+  rumble(km: number, seconds: number, side = 0) {
+    if (!this.c || !this.allowed()) return; const c = this.c, t = c.currentTime, len = Math.max(4, seconds), loud = Math.min(1, 1.5 / (0.6 + km)) * (this.inside ? 0.35 : 1), pan = c.createStereoPanner(), g = c.createGain(); pan.pan.value = Math.max(-0.7, Math.min(0.7, side * 0.8)); g.gain.setValueAtTime(0.0001, t); g.connect(pan).connect(this.out);
+    for (let x = 0.5; x < len; x += 0.35 + Math.random() * 0.5) { const u = x / len, swell = Math.sin(Math.PI * Math.min(1, u ** 0.75)) ** 1.3; g.gain.linearRampToValueAtTime(Math.max(0.0001, loud * swell * (0.65 + Math.random() * 0.5)), t + x); } g.gain.linearRampToValueAtTime(0.0001, t + len + 0.6);
+    for (const [f, k, rate] of [[70, 1.8, 0.45], [Math.max(150, 460 - km * 60), 1.1, 0.8]]) { const s = c.createBufferSource(), l = c.createBiquadFilter(), v = c.createGain(); s.buffer = noiseBuffer(c, 5); s.loop = true; s.playbackRate.value = rate; l.type = 'lowpass'; l.frequency.value = f; v.gain.value = k; s.connect(l).connect(v).connect(g); s.start(t); s.stop(t + len + 0.7); if (k > 1) s.onended = () => pan.disconnect(); }
+  }
   dispose() { for (const s of this.stop) try { s.stop(); } catch { /* already stopped */ } if (this.c) this.out.disconnect(); }
 }

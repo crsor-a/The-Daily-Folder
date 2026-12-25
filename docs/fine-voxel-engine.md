@@ -189,6 +189,7 @@ studio.lay(element, 'laptop');                // live HTML on a screen from the 
 | `fx.ts` | Fire, candle flames, soft shadows under loose things |
 | `beams.ts` | [Sunbeams](#sunbeams) through a room's windows |
 | `traffic.ts` | [Cars on a road](#traffic), and the streaks they become when time runs fast. `drive.ts` is how they move, with nothing drawn |
+| `auto.ts` | [One car close to](#a-car-somebody-arrives-in): it can be got out of |
 | `outlook.ts` | `rooftops()`: a plain town for the window, or the distance on a street |
 | `place.ts` | `Place`: one finished place. `level({ fire: 0 })` turns lamps, `parts.door` is a moving piece, `stir` leans the candles |
 
@@ -235,6 +236,57 @@ A saloon, an estate, a van, a taxi and a long black official car, in ordinary pa
 - **Sounds** come through the engine's own, panned to where the cars are. A game with `sounds` gets them by itself.
 
 The cars are `tools/gavel/cars.py`, packed as `public/gavel/cars.*`, from shared materials only, so another game can use them: pass `base` if they live elsewhere.
+
+### A car somebody arrives in
+
+`traffic.ts` is a street full of cars to look at from the pavement. `auto.ts` is one car to get out of: hollow, with clear glass, seats, a dashboard and a steering wheel.
+
+```ts
+const car = new Auto(world, place, { base: `${import.meta.env.BASE_URL}flyby/`,       // where autos.bin is
+  look: autoLook(`flyby:${day}:car`), ground: (x, z) => heightThere });                // the same seed, the same car
+await car.ready;                                                                       // make it while the game loads
+await car.drive(reel, [[96, 170], [70, 108], [32, 101], [28, 92]], { speed: 12 });     // stops on the last point
+await car.door(reel, 'driver', true);                                                  // or 'passenger', or 'boot'
+person.put(...car.seat('driver')); /* then walk them to */ car.beside('driver');       // both [x, y, z, degrees]
+car.tick(t, dt);                                                                       // every frame
+```
+
+- **Five kinds:** `hatch`, `estate` (wooden sides), `boxy` (its spare wheel on the back door), `pickup` (the tailgate drops) and `camper` (a bed in it). Six to eight paints each. `extras` are `rack`, `tubes`, `canoe`, `box` and `bags`; everything but the rack needs the rack, except a pickup's tubes, which lie across its bed.
+- **It drives like a car.** The front wheels follow the line and the back ones follow them. It slows in good time for every bend, leans, dips its nose when it brakes, and stands on the ground wheel by wheel. The whole drive is worked out first (`Trip`), so skipping leaves it exactly on the last point.
+- **`drive` options:** `speed` is the most it does, in metres a second. `from` starts it that far along, already moving, which is what a cut to the middle of a journey wants. `stop: false` keeps it moving at the last point, for a cut away. If it's standing where the line begins, facing along it, it pulls away from rest.
+- **`seat` is the point on the cushion** somebody sits on, about 0.5 to 0.85 m up. `beside` is on the ground behind the open door, facing away from the car; for the boot, behind it, facing in.
+- **Lamps look after themselves,** like traffic's, or set `car.lamps` from 0 to 1. The headlight is a real `SpotLight`: it lights the road and the trees, but throws no shadows. After dark a small lamp in the roof comes on with any door.
+- **Make it during loading.** A new light means every material in the scene is made again, once.
+- **Cost:** 4 draws and about 17,000 triangles however much of it is open, plus 2 draws for each of the sun's shadow maps it falls in. 465 KB for all five.
+- **It makes no sound,** and it doesn't know anybody is there.
+
+The cars are `tools/flyby/autos.py`, packed as `public/flyby/autos.*`, from shared materials only. `/machines.html?show=car` stands all five side by side, and `?show=road` drives one home (development only).
+
+### Whole landscapes
+
+Mountains, forests and everything growing under them, for a game that happens outdoors. Lake Willow is the example: `src/games/flyby/scene/lake.ts` puts all of it together in about sixty lines.
+
+| Piece | What it is |
+|---|---|
+| `Land` (`land.ts`) | Ground for many kilometres, from one file of heights. Its blocks stay about the same size on screen however far off they are, and each has one flat colour, chosen from height, slope and what's nearby |
+| `Forest` (`forest.ts`) | Tens of thousands of trees. Real boughs up close, a picture of that same tree further off, and whole stands miles away |
+| `Undergrowth` (`undergrowth.ts`) | Grass, ferns, bushes, flowers, reeds, stones and logs within a few steps of the camera |
+
+```ts
+const land = await Land.load(world, { url: `${base}land.bin`, near, paths, woods });
+const forest = new Forest(world, land, { seed: day, autumn, bare, middle: [30, 260], reach: 820, far: 5200 });
+const floor = new Undergrowth(land, { autumn, bare, flowers, patchy, clear });
+// every frame
+land.tick(); forest.tick(); floor.tick(world.camera, world.now.conditions.settled);
+land.height(x, z);          // how high the ground is
+```
+
+- **`near` decides the detail:** metres from each spot to the closest place a camera ever goes. Keep it honest, or the ground is coarse underfoot or costs too much.
+- **`woods` decides where trees stand,** 0 to 1, from the place, its height and its slope.
+- **All three wear the weather by themselves.** Snow goes under, over and onto things in the right order, and small plants vanish beneath a deep fall.
+- **Water is the Environment Engine's** ([Lakes and mountains](environment-engine.md)).
+- **The shape is made by `tools/flyby/land.py`:** rock rises, rivers wear it down, and the few hundred metres where people walk are laid out by hand. Copy it for a new landscape. It takes about two minutes, and `quick` gives a rough look sooner.
+- **Snow noise has to change with height.** A flat pattern slid sideways as it climbs draws slanting stripes on every tree (`vn3` in `surfaces.ts`).
 
 ---
 

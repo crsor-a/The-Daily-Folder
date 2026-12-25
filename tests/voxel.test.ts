@@ -12,8 +12,8 @@ import { readShot } from '../src/voxel/screens';
 import { Person } from '../src/voxel/walkers';
 
 const ROOT = path.join(__dirname, '..');
-/** Every packed place in the repository: the games' and the showroom's. */
-const packed = [...fs.readdirSync(path.join(ROOT, 'public'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(ROOT, 'public', d.name)), path.join(ROOT, 'tools/voxel/showroom/baked')].filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.bin')).map((f) => path.join(d, f)));
+/** Every packed place in the repository: the games' and the showroom's. A land.bin is a map of heights, not blocks. */
+const packed = [...fs.readdirSync(path.join(ROOT, 'public'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(ROOT, 'public', d.name)), path.join(ROOT, 'tools/voxel/showroom/baked')].filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.bin') && f !== 'land.bin').map((f) => path.join(d, f)));
 function read(f: string): Packed & { arrays: Record<string, [string, number, number]> } { const b = zlib.gunzipSync(fs.readFileSync(f)); expect(b.toString('latin1', 0, 4)).toBe('VOX1'); return JSON.parse(b.toString('utf8', 8, 8 + b.readUInt32LE(4))); }
 const ownOf = (game: string): Blocks | undefined => { const f = path.join(ROOT, 'src/games', game, 'scene/materials.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : undefined; };
 
@@ -45,7 +45,7 @@ describe('games in the showroom', () => {
   const games = fs.readdirSync(path.join(ROOT, 'src/games'), { withFileTypes: true }).filter((d) => d.isDirectory() && fs.existsSync(path.join(ROOT, 'src/games', d.name, 'scene/show.ts'))).map((d) => d.name);
   it.each(games)('%s lists every place it has baked', (g) => {
     const text = ['show.ts', 'scene.ts'].map((f) => path.join(ROOT, 'src/games', g, 'scene', f)).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n'), said = [...(/(?:ROOMS|PLACES) = \[([^\]]*)\]/.exec(text)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
-const baked = fs.readdirSync(path.join(ROOT, 'public', g)).filter((f) => f.endsWith('.bin')), places = baked.filter((f) => read(path.join(ROOT, 'public', g, f)).kind !== 'prop').map((f) => f.slice(0, -4));
+const baked = fs.readdirSync(path.join(ROOT, 'public', g)).filter((f) => f.endsWith('.bin') && f !== 'land.bin'), places = baked.filter((f) => read(path.join(ROOT, 'public', g, f)).kind !== 'prop').map((f) => f.slice(0, -4));
     expect(baked.map((f) => f.slice(0, -4)), 'listed but never baked').toEqual(expect.arrayContaining(said)); expect(said, 'baked but not listed').toEqual(expect.arrayContaining(places));   // loose things may be listed too, or not: Gavel's cars are only ever seen on the road
   });
 });

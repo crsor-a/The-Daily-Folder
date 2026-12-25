@@ -2,34 +2,58 @@
 // Modelled round the middle of the grip: x through the palm, y towards the thumb, z along the fingers. Anything that has to stay upright or point somewhere says so.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { breath, FLAME } from '../voxel/fx';
 import type { RoomUniforms } from '../voxel/material';
 import type { Thing } from './acting';
 import type { Reel } from '../voxel/film';
 import type { Place } from '../voxel/place';
 import { B, COUNT, type Bones } from './bones';
-import { mix, type P3 } from './sdf';
+import { Dice } from './dice';
+import type { RGB } from './fabrics';
+import { clamp, mix, type P3 } from './sdf';
 import { paints, shadowMaterial, trimMaterial, type Paint, type SkinUniforms } from './skin';
 
 /** How something sits in a hand. at: out of the palm, towards the thumb (metres), and down the hand (1 is the fingertips). turn: radians. as: what it lines up with; left out, the hand itself. */
-export interface Grip { at: P3; turn: P3; as?: 'up' | 'eyes' }
+export interface Grip { at: P3; turn: P3; as?: 'up' | 'eyes' | /** Leaning back over the shoulder: y runs along it. */ 'shoulder' }
 /** For the hand that has it, then the other one. */
 export const GRIP: Record<Thing | 'pen', [Grip, Grip?]> = {
   pen: [{ at: [0.026, 0.026, 0.72], turn: [-0.95, -0.25, 0] }],
   folder: [{ at: [0.0225, -0.01, 1.0], turn: [0, 0, 0] }], papers: [{ at: [0.0195, -0.005, 1.16], turn: [0, 0, 0] }], notebook: [{ at: [0.026, 0.026, 0.72], turn: [-0.95, -0.25, 0] }, { at: [0.021, 0.0, 0.66], turn: [0, 0, 0] }],
   microphone: [{ at: [0.027, 0.0, 0.53], turn: [0, 0, 0] }], camera: [{ at: [0.0, 0.0, 0.5], turn: [0, 0, 0], as: 'eyes' }], phone: [{ at: [0.024, 0, 0.62], turn: [0, 0, 0] }], coffee: [{ at: [0.044, 0, 0.5], turn: [0, 0, 0], as: 'up' }],
   briefcase: [{ at: [0.024, 0, 0.54], turn: [0, 0, 0], as: 'up' }], recorder: [{ at: [0.026, 0.01, 0.53], turn: [0, 0, 0] }], tissue: [{ at: [0.03, 0.016, 0.82], turn: [0.3, 0.4, 0] }],
+  rods: [{ at: [0.024, 0, 0.53], turn: [0, 0, 0], as: 'shoulder' }], 'tackle box': [{ at: [0.024, 0, 0.54], turn: [0, 0, 0], as: 'up' }], 'cool box': [{ at: [0.024, 0, 0.54], turn: [0, 0, 0], as: 'up' }], lantern: [{ at: [0.022, 0, 0.56], turn: [0, 0, 0], as: 'up' }], bucket: [{ at: [0.022, 0, 0.56], turn: [0, 0, 0], as: 'up' }],
 };
-const WHITE = 0, MANILA = 1, MANILA2 = 2, INK = 3, BLACK = 4, STEEL = 5, GLASS = 6, LEATHER = 7, BRASS = 8, CARD = 9, SLEEVE = 10, MESH = 11, VIOLET = 12, SCREEN = 13, BLUE = 14;
+const WHITE = 0, MANILA = 1, MANILA2 = 2, INK = 3, BLACK = 4, STEEL = 5, GLASS = 6, LEATHER = 7, BRASS = 8, CARD = 9, SLEEVE = 10, MESH = 11, VIOLET = 12, SCREEN = 13, BLUE = 14, TACK = 15, TACK2 = 16, COOL = 17, COOL2 = 18, PAIL = 19, LAMP = 20, GLOBE = 21, ROD = 22, CORK = 23, WRAP = 24, REEL = 25;
 const p = (r: number, g: number, b: number, rough: number, metal = 0): Paint => ({ a: [r, g, b], r: rough, metal, grain: 0 });
-export const PAINT: Paint[] = [p(0.93, 0.92, 0.89, 0.85), p(0.83, 0.7, 0.47, 0.75), p(0.75, 0.61, 0.39, 0.78), p(0.36, 0.37, 0.4, 0.8), p(0.075, 0.078, 0.085, 0.42), p(0.74, 0.75, 0.77, 0.24, 1), p(0.03, 0.035, 0.055, 0.06, 0.3), p(0.24, 0.135, 0.085, 0.42), p(0.78, 0.62, 0.36, 0.26, 1), p(0.95, 0.94, 0.92, 0.55), p(0.56, 0.41, 0.28, 0.85), p(0.33, 0.34, 0.36, 0.5, 0.8), p(0.42, 0.33, 0.64, 0.5), p(0.05, 0.06, 0.09, 0.08), p(0.12, 0.2, 0.42, 0.5)];
+export const PAINT: Paint[] = [p(0.93, 0.92, 0.89, 0.85), p(0.83, 0.7, 0.47, 0.75), p(0.75, 0.61, 0.39, 0.78), p(0.36, 0.37, 0.4, 0.8), p(0.075, 0.078, 0.085, 0.42), p(0.74, 0.75, 0.77, 0.24, 1), p(0.03, 0.035, 0.055, 0.06, 0.3), p(0.24, 0.135, 0.085, 0.42), p(0.78, 0.62, 0.36, 0.26, 1), p(0.95, 0.94, 0.92, 0.55), p(0.56, 0.41, 0.28, 0.85), p(0.33, 0.34, 0.36, 0.5, 0.8), p(0.42, 0.33, 0.64, 0.5), p(0.05, 0.06, 0.09, 0.08), p(0.12, 0.2, 0.42, 0.5),
+  p(0.13, 0.3, 0.24, 0.5), p(0.82, 0.78, 0.66, 0.5), p(0.72, 0.17, 0.12, 0.42), p(0.93, 0.92, 0.88, 0.42), p(0.62, 0.65, 0.67, 0.34, 0.85), p(0.62, 0.13, 0.1, 0.35), p(0.7, 0.74, 0.7, 0.16), ...[0, 1].flatMap(() => [p(0.1, 0.2, 0.15, 0.25), p(0.79, 0.62, 0.43, 0.9), p(0.7, 0.2, 0.1, 0.4), p(0.3, 0.31, 0.33, 0.3, 0.8)])];
+/** What fishing things look like today: any words or numbers make a set of colours, and the same ones always make the same set. rods: the two rods over the shoulder (as `rodLook` makes them), so that they are the ones cast later. */
+export interface Kit { seed?: string | number; rods?: { blank: RGB; gripColour: RGB; wrap: RGB; reel: RGB }[] }
+const hex = (h: number): RGB => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
+/** The paints for one person's things. */
+export function kitted(k: Kit = {}): Paint[] {
+  const d = new Dice(`kit|${k.seed ?? ''}`), out = [...PAINT], put = (i: number, a: RGB, o: Partial<Paint> = {}) => { out[i] = { ...out[i], a, b: a, ...o }; }, [a, b] = d.pick([[0x214d3c, 0xd8cfb2], [0x2b4a6f, 0xe3e0d6], [0x9c2f22, 0xe6dcc4], [0x3a3d42, 0xd9731f], [0x5a6b3a, 0x2d3327], [0xc9992e, 0x3b3a36], [0x1f6d78, 0xf0ead8]]);
+  put(TACK, hex(a)); put(TACK2, hex(b)); put(COOL, hex(d.pick([0xb52a20, 0x2360a0, 0x1f7a5a, 0xe0862a, 0x2b8fa3, 0x7f8c3a, 0xd9b63a]))); put(COOL2, hex(d.pick([0xf1eee4, 0xf1eee4, 0xe2e6e6]))); if (d.chance(0.55)) put(PAIL, hex(d.pick([0xd9731f, 0x2a6fb0, 0xc23a2a, 0x3c7a4c, 0xe3c23c, 0xf0ede4])), { r: 0.42, metal: 0 }); if (d.chance(0.8)) put(LAMP, hex(d.pick([0x9b221a, 0x1f4d3a, 0x24466b, 0xb58a3e, 0x2c2d30, 0xc9a02f])));
+  [0, 1].forEach((i) => { const r = k.rods?.[i], n = i * 4; put(ROD + n, r?.blank ?? hex(d.pick([0x1c3a2c, 0x20304f, 0x4a1c1f, 0xa86f2c, 0xc8361f, 0x1f7fa8, 0x2b2c30]))); put(CORK + n, r?.gripColour ?? hex(d.pick([0xc99f6e, 0xc99f6e, 0x33363b]))); put(WRAP + n, r?.wrap ?? hex(d.pick([0xc79a2e, 0xa8281e, 0x1d6a45]))); put(REEL + n, r?.reel ?? hex(d.pick([0x4a4e55, 0xb9bec4, 0xb58a3e, 0x1b1c1f]))); }); return out;
+}
+/** Two rods across a shoulder, y towards their tips, at least this thick: from far off a real one is thinner than a dot of the picture. */
+const rods = (k: Pile, thick: number) => [0, 1].forEach((i) => {
+  const s = i ? -1 : 1, n = i * 4, long = i ? 1.62 : 1.78, r = (v: number, much = 1) => Math.max(v, thick * much), o = { r: [0.012 * s, 0, (0.034 + thick * 1.1) * s] as P3, n: thick > 0.01 ? 6 : 9 }, at: P3 = [0.011 * s, 0, 0.012 * s], turned = (rows: [number, number][], paint: number) => k.turned(rows, paint, at, o);
+  turned([[0, -0.36], [r(0.0135), -0.358], [r(0.0128), -0.2], [r(0.0135), -0.1], [r(0.0128), 0.03], [r(0.009), 0.1], [0, 0.101]], CORK + n); turned([[r(0.0066), 0.1], [r(0.0052), 0.6], [r(0.0034, 0.85), 1.15], [r(0.0016, 0.65), long], [0, long + 0.002]], ROD + n); if (thick < 0.006) for (const y of [0.3, 0.52, 0.76, 1.02, 1.27, 1.5]) { turned([[r(0.0072 - y * 0.003), y - 0.011], [r(0.0074 - y * 0.003), y], [r(0.0072 - y * 0.003), y + 0.011]], WRAP + n); k.add(new THREE.TorusGeometry(0.0095 - y * 0.0042, 0.0011, 5, 10), STEEL, { p: [at[0] - 0.034 * s * y, y, at[2] + 0.013 + 0.012 * s * y], r: [Math.PI / 2, 0, 0] }); }
+  const w = Math.max(1, thick / 0.012); k.add(new THREE.CylinderGeometry(0.026 * w, 0.026 * w, 0.044 * Math.min(w, 1.7), thick > 0.01 ? 8 : 18).rotateZ(Math.PI / 2 * (i ? 1 : 0)), REEL + n, { p: [at[0] + 0.004 * s, -0.13, at[2] + 0.058] }); k.box([0.012, 0.018, 0.05], REEL + n, [at[0] + 0.004 * s, -0.13, at[2] + 0.03], 0.004); if (thick < 0.006) { k.tube([[at[0], -0.13, at[2] + 0.058], [at[0] - 0.045, -0.13, at[2] + 0.058], [at[0] - 0.05, -0.17, at[2] + 0.07]], 0.0035, STEEL); k.add(new THREE.SphereGeometry(0.0085, 10, 8), BLACK, { p: [at[0] - 0.056, -0.172, at[2] + 0.071] }); }
+});
+/** How thick they are drawn, and how wide a dot of the picture has to be (in metres, where they are) before each takes over. */
+const THICK: [number, number][] = [[0, 0], [0.0065, 0.005], [0.017, 0.012], [0.033, 0.024], [0.055, 0.042]];
+/** A swinging wire handle: from one side of whatever it is, up through the hand, to the other. */
+const bail = (k: Pile, half: number, low: number, r: number, paint: number, along: 'x' | 'z' = 'z') => { const P = (a: number, y: number): P3 => (along === 'z' ? [0, y, a] : [a, y, 0]); k.tube([P(-half, low), P(-half * 0.97, low * 0.62), P(-half * 0.62, low * 0.2), P(-0.05, 0), P(0, 0), P(0.05, 0), P(half * 0.62, low * 0.2), P(half * 0.97, low * 0.62), P(half, low)], r, paint); };
 
 export class Pile {
   /** lite: for a crowd, with no soft corners and nothing too small to see from six metres. */
-  constructor(private lite = false) {}
+  constructor(private lite = false, private hand: number = B.held) {}
   at: number[] = []; normal: number[] = []; bone: number[] = []; paint: number[] = []; index: number[] = [];
   add(g: THREE.BufferGeometry, paint: number, o: { p?: P3; r?: P3; bone?: number; bend?: (v: THREE.Vector3) => void } = {}): this {
     if (this.lite && (paint === INK || g.type === 'TorusGeometry')) return this; const n = this.at.length / 3, m = new THREE.Matrix4().compose(new THREE.Vector3(...(o.p ?? [0, 0, 0])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(o.r ?? [0, 0, 0]))), new THREE.Vector3(1, 1, 1)); g.applyMatrix4(m); if (o.bend) { const a = g.getAttribute('position') as THREE.BufferAttribute, v = new THREE.Vector3(); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); o.bend(v); a.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); }
-    const a = g.getAttribute('position'), q = g.getAttribute('normal'); for (let i = 0; i < a.count; i++) { this.at.push(a.getX(i), a.getY(i), a.getZ(i)); this.normal.push(q.getX(i), q.getY(i), q.getZ(i)); this.bone.push(o.bone ?? B.held, 0, 0, 0); this.paint.push(paint); }
+    const a = g.getAttribute('position'), q = g.getAttribute('normal'); for (let i = 0; i < a.count; i++) { this.at.push(a.getX(i), a.getY(i), a.getZ(i)); this.normal.push(q.getX(i), q.getY(i), q.getZ(i)); this.bone.push(o.bone ?? this.hand, 0, 0, 0); this.paint.push(paint); }
     const ix = g.index; if (ix) for (let i = 0; i < ix.count; i++) this.index.push(ix.getX(i) + n); else for (let i = 0; i < a.count; i++) this.index.push(i + n); g.dispose(); return this;
   }
   box(w: P3, paint: number, at: P3 = [0, 0, 0], r = 0.002, o: { r?: P3; bone?: number } = {}) { return this.add(this.lite ? new THREE.BoxGeometry(...w) : new RoundedBoxGeometry(...w, 2, Math.min(r, ...w.map((v) => v * 0.49))), paint, { p: at, ...o }); }
@@ -56,30 +80,51 @@ export const MAKE: Record<Thing | 'pen', (k: Pile) => void> = {
   briefcase: (k) => { k.box([0.092, 0.285, 0.41], LEATHER, [0, -0.2, 0], 0.013); k.box([0.0955, 0.012, 0.413], BLACK, [0, -0.135, 0], 0.005); k.tube([[0, -0.058, -0.066], [0, -0.03, -0.064], [0, -0.004, -0.052], [0, 0, -0.03], [0, 0, 0.03], [0, -0.004, 0.052], [0, -0.03, 0.064], [0, -0.058, 0.066]], 0.0095, LEATHER); for (const s of [1, -1]) { k.box([0.016, 0.018, 0.016], BRASS, [0, -0.052, s * 0.066], 0.003); k.box([0.006, 0.03, 0.026], BRASS, [0.047, -0.13, s * 0.12], 0.002); k.box([0.006, 0.03, 0.026], BRASS, [-0.047, -0.13, s * 0.12], 0.002); } },
   recorder: (k) => { k.box([0.0165, 0.112, 0.043], BLACK, [0, 0.02, 0], 0.005); for (const s of [1, -1]) { k.box([0.0008, 0.032, 0.031], SCREEN, [s * 0.0083, 0.048, 0], 0.0003); k.box([0.001, 0.01, 0.01], STEEL, [s * 0.0083, 0.018, 0], 0.0004); } for (const s of [1, -1]) k.turned([[0.0058, 0], [0.0066, 0.006], [0.0062, 0.016], [0, 0.018]], MESH, [0, 0.074, s * 0.012], { n: 12, r: [s * 0.35, 0, 0] }); },
   tissue: (k) => { const g = new THREE.IcosahedronGeometry(0.03, 3), a = g.getAttribute('position') as THREE.BufferAttribute, v = new THREE.Vector3(); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); const n = Math.sin(v.x * 190 + v.y * 90) * Math.sin(v.y * 150 - v.z * 170) * Math.sin(v.z * 130 + 1), s = 1 + 0.42 * n; a.setXYZ(i, v.x * s * 0.62, v.y * s * 1.05, v.z * s * 1.25 + 0.012); } g.computeVertexNormals(); k.add(g, WHITE); },
+  rods: (k) => rods(k, 0),
+  // Two trays of a cantilever box, shut
+  'tackle box': (k) => { k.box([0.19, 0.13, 0.37], TACK, [0, -0.2, 0], 0.012); k.box([0.196, 0.062, 0.378], TACK2, [0, -0.103, 0], 0.014); k.box([0.2, 0.008, 0.382], BLACK, [0, -0.1365, 0], 0.003); k.box([0.12, 0.012, 0.2], TACK, [0, -0.07, 0], 0.005); k.tube([[0, -0.066, -0.075], [0, -0.03, -0.073], [0, -0.003, -0.056], [0, 0, -0.03], [0, 0, 0.03], [0, -0.003, 0.056], [0, -0.03, 0.073], [0, -0.066, 0.075]], 0.0095, BLACK); for (const s of [1, -1]) { for (const z of [-0.115, 0.115]) k.box([0.008, 0.05, 0.032], STEEL, [s * 0.098, -0.137, z], 0.003); k.box([0.004, 0.032, 0.12], TACK2, [s * 0.0955, -0.205, 0], 0.002); } },
+  'cool box': (k) => { k.box([0.245, 0.235, 0.36], COOL, [0, -0.273, 0], 0.024); k.box([0.262, 0.062, 0.378], COOL2, [0, -0.135, 0], 0.02); k.box([0.252, 0.012, 0.368], COOL2, [0, -0.172, 0], 0.005); k.box([0.16, 0.012, 0.25], COOL2, [0, -0.1, 0], 0.005); for (const s of [1, -1]) { k.box([0.022, 0.15, 0.012], COOL2, [0, -0.075, s * 0.196], 0.005); k.box([0.05, 0.05, 0.012], COOL2, [0, -0.15, s * 0.196], 0.005); k.box([0.004, 0.05, 0.15], COOL2, [s * 0.1235, -0.28, 0], 0.002); } k.box([0.026, 0.02, 0.404], COOL2, [0, 0, 0], 0.009); },
+  // A hurricane lamp: the oil in its foot, a globe between two tubes, and a chimney
+  lantern: (k) => { const y = -0.34, n = { n: 24 }; k.turned([[0, y], [0.062, y], [0.066, y + 0.006], [0.066, y + 0.034], [0.058, y + 0.046], [0.028, y + 0.052], [0.026, y + 0.064], [0.036, y + 0.068], [0.036, y + 0.074], [0, y + 0.075]], LAMP, [0, 0, 0], n); k.turned([[0.03, y + 0.074], [0.044, y + 0.1], [0.047, y + 0.122], [0.042, y + 0.15], [0.031, y + 0.176]], GLOBE, [0, 0, 0], n); k.turned([[0.036, y + 0.174], [0.038, y + 0.182], [0.028, y + 0.19], [0.03, y + 0.212], [0.044, y + 0.218], [0.03, y + 0.234], [0.012, y + 0.244], [0, y + 0.245]], LAMP, [0, 0, 0], n); for (const s of [1, -1]) k.tube([[0, y + 0.03, s * 0.062], [0, y + 0.07, s * 0.074], [0, y + 0.16, s * 0.072], [0, y + 0.196, s * 0.055], [0, y + 0.206, s * 0.028]], 0.0062, LAMP); for (const t of [0.095, 0.15]) k.add(new THREE.TorusGeometry(0.05, 0.0014, 5, 20), STEEL, { p: [0, y + t, 0], r: [Math.PI / 2, 0, 0] }); bail(k, 0.073, y + 0.16, 0.0024, STEEL); k.turned([[0.0045, -0.03], [0.0062, -0.028], [0.0062, 0.028], [0.0045, 0.03]], BLACK, [0, 0, 0], { r: [Math.PI / 2, 0, 0], n: 10 }); },
+  bucket: (k) => { const y = -0.42; k.turned([[0, y + 0.004], [0.098, y], [0.102, y + 0.004], [0.104, y + 0.02], [0.136, y + 0.236], [0.142, y + 0.243], [0.1405, y + 0.25], [0.134, y + 0.248], [0.101, y + 0.03], [0, y + 0.028]], PAIL, [0, 0, 0], { n: 30 }); k.turned([[0.1225, y + 0.13], [0.1262, y + 0.135], [0.1246, y + 0.14]], PAIL, [0, 0, 0], { n: 30 }); k.turned([[0, y + 0.17], [0.123, y + 0.17]], GLASS, [0, 0, 0], { n: 24 }); for (const s of [1, -1]) k.box([0.03, 0.036, 0.008], PAIL, [0, y + 0.225, s * 0.139], 0.003); bail(k, 0.143, y + 0.225, 0.0028, STEEL); k.turned([[0.004, -0.045], [0.0085, -0.043], [0.0095, 0], [0.0085, 0.043], [0.004, 0.045]], LEATHER, [0, 0, 0], { r: [Math.PI / 2, 0, 0], n: 12 }); },
 };
 
 /** What one person can be seen holding. Everything is made the first time it's needed. */
 export class Held {
-  readonly object = new THREE.Group(); readonly material: THREE.MeshStandardMaterial; private made = new Map<string, THREE.Mesh>(); private depth: THREE.Material | null = null;
-  constructor(R: RoomUniforms, U: SkinUniforms, private b: Bones, private wrist: number, o: { weather?: boolean; sunny?: boolean }) { this.material = trimMaterial(R, { ...U, uPaints: { value: paints(PAINT) } }, o); if (o.weather || o.sunny) this.depth = shadowMaterial(U); }
-  private get(name: string, make: (k: Pile) => void): THREE.Mesh { let m = this.made.get(name); if (!m) { const k = new Pile(); make(k); m = new THREE.Mesh(k.done(), this.material); m.frustumCulled = false; if (this.depth) { m.castShadow = m.receiveShadow = true; m.customDepthMaterial = this.depth; } this.made.set(name, m); this.object.add(m); } return m; }
-  show(thing: Thing | 'pen' | null, bound: boolean) { if (thing) this.get(thing, MAKE[thing]); if (bound) this.get('cuffs', (k) => this.cuffs(k)); for (const [n, m] of this.made) m.visible = n === thing || (n === 'cuffs' && bound); }
+  readonly object = new THREE.Group(); readonly material: THREE.MeshStandardMaterial; private made = new Map<string, THREE.Object3D>(); private depth: THREE.Material | null = null; private uPaints: { value: THREE.Vector4[] }; private flame: THREE.Mesh | null = null; private kit = ''; private time = 0;
+  constructor(R: RoomUniforms, U: SkinUniforms, private b: Bones, private wrist: number, private o: { weather?: boolean; sunny?: boolean }) { this.uPaints = { value: paints(PAINT) }; this.material = trimMaterial(R, { ...U, uPaints: this.uPaints }, o); if (o.weather || o.sunny) this.depth = shadowMaterial(U); }
+  private mesh(k: Pile) { const m = new THREE.Mesh(k.done(), this.material); m.frustumCulled = false; if (this.depth) { m.castShadow = m.receiveShadow = true; m.customDepthMaterial = this.depth; } return m; }
+  private get(name: string, make: (k: Pile) => void, hand: number = B.held): THREE.Object3D { let m = this.made.get(name); if (!m) { if (name === 'rods') m = this.fatter(); else { const k = new Pile(false, hand); make(k); m = this.mesh(k); } this.made.set(name, m); this.object.add(m); } return m; }
+  /** Rods, a little thicker each step further off, so that they're never thinner than a dot of the picture and never vanish. */
+  private fatter() {
+    const l = new THREE.LOD(), all = THICK.map(([t]) => { const k = new Pile(); rods(k, t); const m = this.mesh(k); l.addLevel(m, 0); return m; }), a = new THREE.Vector3(), b = new THREE.Vector3(); l.frustumCulled = false;
+    l.update = (cam) => { a.setFromMatrixPosition(l.matrixWorld); b.setFromMatrixPosition(cam.matrixWorld); const lens = (cam as THREE.PerspectiveCamera).fov ?? 45, dot = (a.distanceTo(b) * 2 * Math.tan((lens * Math.PI) / 360)) / 700; let on = 0; THICK.forEach(([, from], i) => { if (dot >= from) on = i; }); all.forEach((m, i) => { m.visible = i === on; }); }; return l;
+  }
+  /** Paints their things: see Kit. */
+  dress(k: Kit) { const key = JSON.stringify(k); if (key === this.kit) return; this.kit = key; const to = paints(kitted(k)); this.uPaints.value.forEach((v, i) => v.copy(to[i])); }
+  /** The light in a lantern: at the thing itself, as bright as lamps are at this hour. */
+  shine(at: THREE.Matrix4 | null, much: number, dt: number) {
+    if (!at || much < 0.03) { if (this.flame) this.flame.visible = false; return; } this.time += dt;
+    if (!this.flame) { const g = new THREE.LatheGeometry([[0.004, 0.08], [0.036, 0.092], [0.0485, 0.122], [0.0435, 0.15], [0.031, 0.17], [0.004, 0.176]].map(([r, y]) => new THREE.Vector2(r, y - 0.34)), 16); this.flame = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false })); this.flame.matrixAutoUpdate = false; this.flame.frustumCulled = false; this.flame.renderOrder = 4; this.flame.userData.weather = { shelter: false }; this.object.add(this.flame); }
+    this.flame.visible = true; this.flame.matrix.copy(at); this.flame.matrixWorldNeedsUpdate = true; const m = this.flame.material as THREE.MeshBasicMaterial; m.color.copy(FLAME).multiplyScalar(0.8 * much * breath(this.time, 1.7, 0.15)); m.opacity = 0.9 * clamp(much * 1.4);
+  }
+  show(thing: Thing | 'pen' | null, bound: boolean, also: Thing | null = null) { if (thing) this.get(thing, MAKE[thing]); if (also) this.get(`also ${also}`, MAKE[also], B.held2); if (bound) this.get('cuffs', (k) => this.cuffs(k)); for (const [n, m] of this.made) m.visible = n === thing || (n === 'cuffs' && bound) || (!!also && n === `also ${also}`); }
   /** A steel ring on each wrist, and three links between them. */
   private cuffs(k: Pile) {
     for (const s of ['L', 'R'] as const) { const a = new THREE.Vector3(...this.b.at[`hand${s}`]), d = a.clone().sub(new THREE.Vector3(...this.b.at[`fore${s}`])).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d), e = new THREE.Euler().setFromQuaternion(q), bone = B[`fore${s}`]; for (const t of [-0.004, 0.0045]) { const c = a.clone().addScaledVector(d, t); k.add(new THREE.TorusGeometry(this.wrist + 0.0035, 0.0036, 8, 28), STEEL, { p: c.toArray() as P3, r: [e.x, e.y, e.z], bone }); } }
     for (let i = 0; i < 5; i++) { const x = mix(-0.32, 0.32, i / 4), r = 0.0075; k.tube(Array.from({ length: 9 }, (_, j) => { const t = (j / 9) * Math.PI * 2, y = Math.sin(t) * r; return [x + Math.cos(t) * 0.12, (i % 2 ? y : 0) - 0.012 * (1 - (i - 2) ** 2 / 4), i % 2 ? 0 : y] as P3; }), 0.0021, STEEL, { bone: B.held2, closed: true }); }
   }
-  dispose() { this.object.removeFromParent(); this.made.forEach((m) => m.geometry.dispose()); this.material.dispose(); this.depth?.dispose(); }
+  dispose() { this.object.removeFromParent(); this.made.forEach((m) => m.traverse((x) => (x as THREE.Mesh).geometry?.dispose())); this.flame?.geometry.dispose(); (this.flame?.material as THREE.Material | undefined)?.dispose(); this.material.dispose(); this.depth?.dispose(); }
 }
 /** How something rests on a table: from its middle down to what it stands on, and whether it stands up or lies down. */
-const RESTS: Record<Thing, [under: number, stands?: boolean]> = { folder: [0.0055], papers: [0.003], notebook: [0.0052], microphone: [0.026], camera: [0.04, true], phone: [0.0044], coffee: [0.058, true], briefcase: [0.343, true], recorder: [0.0085], tissue: [0.018] };
+const RESTS: Record<Thing, [under: number, stands?: boolean]> = { folder: [0.0055], papers: [0.003], notebook: [0.0052], microphone: [0.026], camera: [0.04, true], phone: [0.0044], coffee: [0.058, true], briefcase: [0.343, true], recorder: [0.0085], tissue: [0.018], rods: [0.03], 'tackle box': [0.265, true], 'cool box': [0.391, true], lantern: [0.34, true], bucket: [0.42, true] };
 /** Something somebody has let go of. It belongs to the scene from then on: lit by the room, moved by whoever wants to. */
 export class Laid {
   readonly object = new THREE.Group(); private material: THREE.MeshStandardMaterial; private mesh: THREE.Mesh; private U: SkinUniforms;
   /** from: where it was in the hand, as `person.do(…, { moment })` hands it over. */
-  constructor(readonly what: Thing, private place: Place, from: THREE.Matrix4) {
+  constructor(readonly what: Thing, private place: Place, from: THREE.Matrix4, kit?: Kit) {
     const four = () => Array.from({ length: 8 }, () => new THREE.Vector4()), sky = { weather: place.kind === 'open', sunny: place.kind === 'room' && place.room.head.groups.includes('day') };
-    this.U = { uIndex: { value: new THREE.Texture() }, uBrick: { value: new THREE.Texture() }, uBlock: { value: new THREE.Texture() }, uAt: { value: four() }, uDim: { value: four() }, uPaints: { value: paints(PAINT) }, uBones: { value: Array.from({ length: COUNT * 3 }, (_, i) => new THREE.Vector4(i % 3 === 0 ? 1 : 0, i % 3 === 1 ? 1 : 0, i % 3 === 2 ? 1 : 0, 0)) }, uAir: { value: Array.from({ length: 18 }, () => new THREE.Vector3()) }, uAirY: { value: new THREE.Vector3(-1, 0, 1) }, uHere: { value: new THREE.Vector3(1, 1, 1) }, uFace: { value: Array.from({ length: 11 }, () => new THREE.Vector4()) }, uTints: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uSway: { value: new THREE.Vector4(0, 0, 0, 0) } };
+    this.U = { uIndex: { value: new THREE.Texture() }, uBrick: { value: new THREE.Texture() }, uBlock: { value: new THREE.Texture() }, uAt: { value: four() }, uDim: { value: four() }, uPaints: { value: paints(kit ? kitted(kit) : PAINT) }, uBones: { value: Array.from({ length: COUNT * 3 }, (_, i) => new THREE.Vector4(i % 3 === 0 ? 1 : 0, i % 3 === 1 ? 1 : 0, i % 3 === 2 ? 1 : 0, 0)) }, uAir: { value: Array.from({ length: 18 }, () => new THREE.Vector3()) }, uAirY: { value: new THREE.Vector3(-1, 0, 1) }, uHere: { value: new THREE.Vector3(1, 1, 1) }, uFace: { value: Array.from({ length: 11 }, () => new THREE.Vector4()) }, uTints: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uSway: { value: new THREE.Vector4(0, 0, 0, 0) } };
     this.material = trimMaterial(place.room.U, this.U, sky); const k = new Pile(); MAKE[what](k); this.mesh = new THREE.Mesh(k.done(), this.material); this.mesh.receiveShadow = true; this.object.add(this.mesh); from.decompose(this.object.position, this.object.quaternion, this.object.scale); this.object.scale.setScalar(1); place.group.add(this.object); this.light();
   }
   /** Reads the room's light where it is. Call it if it's carried somewhere else. */

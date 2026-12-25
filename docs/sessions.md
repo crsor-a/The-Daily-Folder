@@ -4,6 +4,29 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-25: Flyby built
+
+**Done:** the third Graphical game, from the owner's idea to the finish page: Lake Willow, the car, the walk, the dock, the swarm, fifteen banners from morning to midnight, the fish and the drive home. It has fourteen days of banners, a page of its own (`/flyby.html`), an icon and a window in both computers, Help, scoring, a language for writing days ([writing-a-flyby.md](writing-a-flyby.md)) and a script that plays it (`npm run play:flyby`). How it works is in [flyby-plan.md](flyby-plan.md#the-code).
+
+**The engines gained:** a lake that freezes, takes rain and reflects; mountains that shade the land; snow that slides off them; a night that can keep some light (`starlight`); whole landscapes with tens of thousands of trees; cars that drive; and people who fish, with your own two hands on the rod.
+
+**Unfinished:** see the Flyby lines in the [roadmap](roadmap.md#stage-1-games). The main three are a try on a real computer, a person answering the days cold, and more days.
+
+**Next:** the owner plays it. Then the fourth Graphical game, which isn't picked yet.
+
+**Watch out:**
+- Editing anything in `src/` while a play-through runs reloads its page and leaves dark green pictures.
+- Words drawn over the picture inherit its pale colour. Anything on cream has to set its own.
+- A window that hides what hangs over its edge can still be scrolled by the browser when somebody types. Use `overflow: clip`.
+- Four chats built it at once against [flyby-agreement.md](flyby-agreement.md). Agreeing sizes and names first is what made the parts fit.
+- A script that plays it without a graphics card needs patience: one picture a second, and minutes for the sky to reach midnight.
+
+**Checked:** types, all 640 unit tests, the build, every reference screenshot of both computers, and how loud each sound is. It was played by script on its own page from the title to "Saved" without an error, in summer, rain and snow, by moonlight and under cloud, with and without skipping, and in the smallest window. Inside both computers: typing, Enter, letting go, looking away, closing with a banner up, coming back, midnight, the ending, saving, moving to Finished and submitting; and closing the window at six moments while it loads. Every place in all three games was looked at with `npm run voxel` and nothing is broken. Crawford, Gavel's street, office and courtroom were compared with the code from before Flyby: 76 of 84 views are identical, and the other eight differ in under 0.03% of the picture.
+
+**Not checked:** a real graphics card, how smoothly it runs, Safari, Firefox, the sounds by ear, the whole film unskipped inside either computer (it was played whole on its own page), and the banners on a person who hasn't seen them.
+
+---
+
 ## 2026-12-24: Gavel built
 
 **Done:** the second Graphical game, start to finish: the street, the dash, the office, the case file, interruptions, the Glass Room, the holding wing and cell, evidence, the night, the Great Hall, Courtroom One, the ruling, the gavel, and home. It has three cases, a page of its own (`/gavel.html`), an icon and a window in both computers, scoring, and a language for writing days ([writing-a-case.md](writing-a-case.md)). How it works is in [gavel-plan.md](gavel-plan.md#the-code).

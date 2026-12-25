@@ -49,6 +49,12 @@ HELP.gavel = {
   'Pausing': ['The clocks stop whenever you switch to another window, and the folder closes until you come back.'],
   'Saving the ruling': ['When court is adjourned, choose File ▸ Save (or click Save the ruling). It’s kept inside the Gavel file.', 'Put the file in Finished and submit your folder. Only then do you find out what really happened.'],
 };
+HELP.flyby = {
+  'Playing Flyby': ['Flyby arrives as a Flyby file in Tasks on days it’s in the lineup. Double-click it and go fishing.', 'Fifteen small planes tow banners over Lake Willow, one at a time, and every banner is a question. You have fifteen seconds from the moment you can see it. Type your answer and press Enter, and the plane clears off.', 'Easy Catch flies in the morning, Medium Catch in the afternoon and Hard Catch at midnight. Quicker answers are worth more.'],
+  'The five kinds of banner': ['The label over the answer box says which kind it is. Definition: give the word. Who Paid for This?: name whoever would send it. Torn: find the word that’s missing. In Common: one word links all three. Where’s This?: name the country from its flag or its outline.', 'Capitals, accents, plurals and one small slip in a longer word are forgiven.'],
+  'Looking away': ['If you switch to another window while a banner is up, that banner flies off without an answer. The next one waits until you’re back.', 'If time runs out, whatever is in the box is handed in.'],
+  'Saving your answers': ['After the last banner, choose File ▸ Save (or click Save). Your answers are kept inside the Flyby file.', 'Put the file in Finished and submit your folder. Nothing on the lake will tell you how you did.'],
+};
 HELP.crawford = {
   'Playing Crawford': ['Crawford arrives as a Crawford file in Tasks on days it’s in the lineup. Double-click it and start the evening.', 'You run the desk at a very expensive restaurant. Ten guests come up in the elevator, one at a time. Ask each one’s name, find it on the tablet, and listen to where they’d like to sit.', 'It is always night at the Crawford, but the weather is today’s.'],
   'Seating a guest': ['Once you’ve heard what a guest wants, you have a minute. Click Look at the table, then look around the room or see it from above. Pick a free chair, go back to the desk and click Submit.', 'The name on a chair is who already sits there. Everything guests care about is in the room: the window, the fire, the doors, the air vent, the painting and each other.', 'A chair can’t be changed once it’s submitted. Not everyone can be happy.'],

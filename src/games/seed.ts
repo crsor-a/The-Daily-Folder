@@ -8,8 +8,9 @@ import { validateAutocomplete } from './autocomplete/data';
 import { validatePretenses } from './pretenses/data';
 import { validateCrawford } from './crawford/data';
 import { validateGavel } from './gavel/check';
+import { validateFlyby } from './flyby/check';
 
-export const VALIDATE: Record<string, (p: unknown) => string[]> = { sorts: validateSorts, chesser: validateChesser, autocomplete: validateAutocomplete, pretenses: validatePretenses, crawford: validateCrawford, gavel: validateGavel };
+export const VALIDATE: Record<string, (p: unknown) => string[]> = { sorts: validateSorts, chesser: validateChesser, autocomplete: validateAutocomplete, pretenses: validatePretenses, crawford: validateCrawford, gavel: validateGavel, flyby: validateFlyby };
 
 export function seedGameFiles(content: DayContent, day: string) {
   const games = content.games ?? {};

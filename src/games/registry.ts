@@ -8,6 +8,7 @@ import { autocompleteBadge, canSave as acCanSave, saveAutocomplete } from './aut
 import { pretensesBadge, canSave as prCanSave, savePretenses } from './pretenses/logic';
 import { crawfordBadge, canSave as cfCanSave, saveCrawford } from './crawford/logic';
 import { gavelBadge, canSave as gvCanSave, saveGavel } from './gavel/logic';
+import { flybyBadge, canSave as fbCanSave, saveFlyby } from './flyby/logic';
 
 export const GAMES: Record<GameId, GameDef> = {
   sorts: {
@@ -44,6 +45,12 @@ export const GAMES: Record<GameId, GameDef> = {
     badge: gavelBadge,
     save: { can: gvCanSave, run: saveGavel },
     view: () => import('./gavel/GavelView'),
+  },
+  flyby: {
+    id: 'flyby', name: GAME_FILE_TYPES.flyby.name, cls: 'graphical', size: { w: 1060, h: 640 },
+    badge: flybyBadge,
+    save: { can: fbCanSave, run: saveFlyby },
+    view: () => import('./flyby/FlybyView'),
   },
 };
 export const gameDef = (id: GameId) => GAMES[id];

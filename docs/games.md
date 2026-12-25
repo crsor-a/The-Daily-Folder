@@ -8,7 +8,7 @@ This is the source of truth for the *game*: the daily loop, the rules every game
 - Writing a day's puzzles: [daily-content.md](daily-content.md)
 - The plan, and ideas for more games: [roadmap.md](roadmap.md)
 
-**Status (alpha):** the daily loop works end to end, and four games, **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**, are built and playable on both OSes. The first Graphical game, **Crawford**, is built too, people included. All five are in the lineup, but the website [isn't switched on yet](roadmap.md#stage-6-launch). Scoring, rotation and the daily feed are not built yet (see the roadmap).
+**Status (alpha):** the daily loop works end to end, and four games, **Sorts**, **Chesser**, **Autocomplete** and **Pretenses**, are built and playable on both OSes. So are three Graphical games, **Crawford**, **Gavel** and **Flyby**. All seven are in the lineup, but the website [isn't switched on yet](roadmap.md#stage-6-launch). Scoring, rotation and the daily feed are not built yet (see the roadmap).
 
 ## The idea in one breath
 
@@ -39,7 +39,7 @@ Every game is **Puzzle** (think), **Graphical** (feel) or **3D** (do). It's an i
 - **Original.** Mechanics can be familiar genres; names, art, colours and copy are our own.
 - **OS-independent.** A game uses only the shared file system, its saved state and the day's puzzle data. It never asks which OS is running. The shell hands it a `GameHost` (file browser name, Trash name, how to reveal or open a folder, whether sounds are on).
 - **Installed everywhere, playable only from today's file.** Every game is a program on both computers: `Sorts` in `/Applications` on Fruit X, `C:\Games\Sorts.exe` on GlassPanes (each computer sees only its own copy). **Opening the program never starts a game:** it shows an Open dialog filtered to the game's own files, starting in Tasks. Only today's file has anything to play. No practice rounds, no playing favourites.
-- **One file type per game.** Each game owns an extension (`.sort` for Sorts; `.chsr` Chesser, `.acmp` Autocomplete, `.prtn` Pretenses, `.crfd` Crawford). The file shows the game's document icon (each OS's own style: a page with the app's icon on it). **Double-click opens the game.** Open With offers it, and GlassPanes' Properties says what opens it.
+- **One file type per game.** Each game owns an extension (`.sort` for Sorts; `.chsr` Chesser, `.acmp` Autocomplete, `.prtn` Pretenses, `.crfd` Crawford, `.gvl` Gavel, `.flby` Flyby). The file shows the game's document icon (each OS's own style: a page with the app's icon on it). **Double-click opens the game.** Open With offers it, and GlassPanes' Properties says what opens it.
 - **Game files are binary to everything else.** The file names its game and day in an encoded mark; text editors see gibberish (Fruit X's InText refuses the type; GlassPanes' Scratchpad shows the noise, as a 2002 editor would).
 - **State lives in the game, not the file.** Each game's state is saved per game per day (`src/games/state.ts`). Every copy of a day's file opens the same game, and leaving never loses progress (a race resumes with 3-2-1; a finished game still says it's finished). Duplicating files to cheat is pointless.
 - **The file's badge tells the truth about progress:** no badge (untouched), a grey ring filled to how far you've got (never how well), a green check (done). Each OS draws its own badge.
@@ -172,6 +172,39 @@ After the third chat, the finish page lists the chats (each one rereadable) and 
 - **Regulars come back.** About fourteen people work in or around the building, always the same, and careful players learn who to trust.
 
 **Scoring** (`score.ts`; never shown in the game): 50 for the verdict. The other 50 is how close the sentence is to what the county would accept if it knew everything, or, for not guilty, who you sent them after.
+
+## Flyby
+
+**Class:** Graphical. **File:** `Flyby.flby`. **Icon:** a red-and-white float under a small plane. The full reference is [flyby-plan.md](flyby-plan.md); how to write a day of it is [writing-a-flyby.md](writing-a-flyby.md).
+
+**The rule:** a plane tows a question across the lake. Answer it before it's gone.
+
+**Signature:** the sky fills with planes fleeing over the mountains, and one comes back dragging a banner.
+
+**Where you are:** on the end of a dock at Lake Willow with a friend and two rods. The two of them, their clothes, the rods, the car and every plane are different each day.
+
+**How it plays.** The two of them drive in, walk down the trail and cast, and then the sky goes wrong. After that it's fifteen banners, five to a catch: Easy in the morning, Medium in the afternoon, Hard at midnight. The day runs on in seconds in between, weather included. Each banner is one of five kinds, always one of each in a catch, in an order that changes daily:
+
+| Kind | On the banner | You type |
+|---|---|---|
+| Definition | What a word means | The word |
+| Who Paid for This? | A message only one sender would pay for | Who sent it |
+| Torn | A saying with a hole ripped in it | The missing word |
+| In Common | Three words | The one word that links them |
+| Where's This? | A flag or an outline | The country |
+
+**Rules it lives by**
+- **The clock starts the moment any of the banner can be seen,** and runs for 15 seconds. A float riding along a fishing line is the clock.
+- **Enter locks it in, and the plane leaves.** Nobody sits out dead seconds.
+- **Out of time, whatever is typed is handed in.**
+- **Every answer gets the same reaction,** right or wrong.
+- **Looking away loses the banner that's up.** The next one waits for you.
+- **No logos and no brands** on a banner, ever.
+- **Spelling is forgiven, wrong answers aren't.** One slip in a word of five letters or more is fine unless it spells something else.
+- **Nobody ever explains the planes.**
+- **Every film can be skipped.**
+
+**Scoring** (`score.ts`; never shown in the game): 4 points for an easy banner, 6 for a medium one, 10 for a hard one, 100 in all. An answer in the first 3 seconds gets all of it, and from there it slides to 70% at the last second. A wrong answer gets nothing.
 
 ## Sharing
 

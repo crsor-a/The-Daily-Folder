@@ -1,6 +1,8 @@
 // Shader building blocks shared by every pass and every material in the kit.
 // Lengths are metres in the scene and kilometres in the sky. +y is up, −z is the way a new camera faces.
 
+import { RIDGE } from './terrain';
+
 export const NOISE = /* glsl */`
 #ifndef WX_NOISE
 #define WX_NOISE
@@ -13,6 +15,8 @@ vec3 h31(float p) { vec3 q = fract(vec3(p) * vec3(.1031, .1030, .0973)); q += do
 vec3 h33(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + 1.), f.x), f.y); }
+// Noise that changes with height too. Sliding a flat one sideways as it climbs draws slanting stripes on anything upright
+float vn3(vec3 p) { float i = floor(p.y), f = p.y - i; return mix(vn(p.xz + i * 17.31), vn(p.xz + (i + 1.) * 17.31), f * f * (3. - 2. * f)); }
 float fbm2(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; } return s / .9375; }
 float remap(float v, float a, float b, float c, float d) { return c + (v - a) * (d - c) / (b - a); }
 float sat(float x) { return clamp(x, 0., 1.); }
@@ -115,6 +119,9 @@ vec3 shRadiance(vec3 n) {
 export const AIR = /* glsl */`
 #ifndef WX_AIR
 #define WX_AIR
+#ifdef WX_TERRAIN
+${RIDGE}
+#endif
 #define WX_LAMPS 4
 uniform vec3 uLampTone;   // lamplight times this looks the same at dusk as it does at night, whatever the camera's white balance is doing
 uniform vec4 uFog;        // per metre at the ground, height scale m, ground level y, patchiness
@@ -131,10 +138,40 @@ uniform vec4 uCity;       // a city's glow on low cloud (colour), and how much o
 vec3 airGlow(vec3 d) { vec3 f = normalize(vec3(d.x, max(d.y, .025), d.z)); return mix(skyLight(f), shRadiance(f), uGrey); }
 float fogDepth(vec3 o, vec3 d, float t) {
   float k = d.y * t / uFog.y, b = uFog.x * exp(-max(o.y - uFog.z, -uFog.y) / uFog.y);
+  if (k < -60.) return uFog.x * exp(min(-(o.y + d.y * t - uFog.z) / uFog.y, 1.)) * t / -k;   // looking down from far above a shallow bank: the sum below would run out of numbers
   return b * t * (abs(k) < 1e-3 ? 1. : (1. - exp(-k)) / k);
 }
+#ifdef WX_LAKE
+uniform vec4 uMirrorAir;  // x: 1 while a lake's reflection is being drawn, y: how high the water is
+vec3 airLeft;             // how much of what's behind the air gets through it, from the last call
+#endif
+#if defined( WX_PEAKS ) && !defined( WX_DOME )
+uniform sampler2D uSkyPic; uniform vec2 uPeaks; uniform vec4 uCloud; uniform vec3 uDrift; uniform mat4 uSkyView;   // uPeaks: whether mountains go up into the cloud, and how much low cloud clings to them
+/** How much of what's at p is behind cloud: four steps through the part of the way there that's high enough, so the edge is soft, hangs in front of the rock and drifts across it. */
+float inCloud(vec3 o, vec3 d, float t, float gone) {
+  float base = uCloud.x * 1000., low = base - 330., from = d.y > 1e-4 ? clamp((low - o.y) / d.y, 0., t) : 0.; from = max(from, t - 2600.); float len = (t - from) * .25, s = 0.;
+  for (int i = 0; i < 4; i++) {
+    vec3 q = o + d * (from + len * (float(i) + .6)); vec2 w = q.xz * .001 + uDrift.xy; float a = textureLod(uMap, w / 3.3 + q.y * .0002, 0.).a - .5, b = textureLod(uMap, w / .83 - vec2(q.y * .0011, q.y * .0004), 0.).r - .5, c = textureLod(uMap, w / .29 + vec2(q.y * .0012, q.y * .0031), 0.).a - .5;
+    float up = q.y - base + (a * 460. + b * 240.) * (.4 + .6 * uCloud.w) + c * 130. + 60.; s += pow(smoothstep(-190., 330., up), 1.7);
+  }
+  return (1. - exp(-s * len / 260.)) * smoothstep(.06, .75, gone);
+}
+/** Scraps of cloud the rain has left on the slopes, in long drifting bands. */
+float clinging(vec3 o, vec3 d, float t) {
+  float s = 0.; for (int i = 0; i < 4; i++) {
+    vec3 q = o + d * max(t - 40. - 130. * float(i), t * .3); vec2 w = q.xz * .001 + uDrift.xy * .6; float a = textureLod(uMap, w / 4.7 + .31, 0.).a, b = textureLod(uMap, w / 1.15 + vec2(q.y * .0007, 0.), 0.).r, c = textureLod(uMap, w / .37 - vec2(q.y * .0009, q.y * .0025), 0.).a;
+    float mid = 130. + 560. * textureLod(uMap, w / 6.1 + .7, 0.).r, up = (q.y - mid) / (40. + 120. * b); up = up > 0. ? up * .7 : up * 1.5; s += exp(-up * up) * smoothstep(1.14 - .5 * uPeaks.y, 1.72 - .5 * uPeaks.y, a + b * .5 + (c - .5) * .34);
+  } return (1. - exp(-s * .9)) * .93;
+}
+#endif
 vec3 throughAir(vec3 col, vec3 o, vec3 p) {
+  #ifdef WX_LAKE
+  if (uMirrorAir.x > .5) o += (p - o) * sat((uMirrorAir.y - o.y) / max(p.y - o.y, 1e-3));   // a reflection sees through the air from the water on; the air before it belongs to the water
+  #endif
   vec3 v = p - o; float t = max(length(v), 1e-3); vec3 d = v / t;
+  #if defined( WX_PEAKS ) && !defined( WX_DOME )
+  if (uPeaks.x > .5 && p.y > uCloud.x * 1000. - 330.) { vec3 e = normalize(vec3(d.x, max(d.y, .035), d.z)); vec4 q = uSkyView * vec4(e, 0.), cl = textureLod(uSkyPic, clamp(q.xy / q.w * .5 + .5, .002, .998), 0.); float hid = inCloud(o, d, t, 1. - cl.a); col = mix(col, skyLight(e) * cl.a + cl.rgb, hid); t = mix(t, max(t, 9000.), hid); }
+  #endif
   vec3 hz = exp(-uHazeB * t);
   vec3 glow = airGlow(d);
   float fd = 0.;
@@ -143,8 +180,18 @@ vec3 throughAir(vec3 col, vec3 o, vec3 p) {
     if (uFog.w > 0.) { vec2 q = (o + d * min(t, 160.) * .7).xz; fd *= mix(1., .35 + 1.5 * textureLod(uMap, q * .0011 + uFogDrift, 0.).a * textureLod(uMap, q * .00037 - uFogDrift * .4, 0.).r * 1.6, uFog.w); }
   }
   float ft = exp(-fd), c = dot(d, uKeyDir);
+  #ifdef WX_TERRAIN
+  float sunny = ridgeAir(o, v, t); vec3 lit = uKeyE * uKeyOver * sunny; glow *= mix(.62, 1., sunny);
+  #else
   vec3 lit = uKeyE * uKeyVis;
+  #endif
   vec3 fogCol = (shRadiance(d) * .55 + uSH[0] * .13 + lit * (.6 * hg(c, .72) + .4 * .0796) * 1.2) * uDustTint + uCity.rgb * uCity.w;
+  #ifdef WX_LAKE
+  airLeft = hz * ft;
+  #endif
+  #if defined( WX_PEAKS ) && !defined( WX_DOME )
+  if (uPeaks.y > .02 && t > 350. && p.y > 20.) col = mix(col, shRadiance(vec3(0., 1., 0.)) * .5 + uSH[0] * .16 + lit * .1, clinging(o, d, t) * smoothstep(350., 900., t) * smoothstep(20., 90., p.y) * min(1., uPeaks.y * 2.));
+  #endif
   col = col * hz * ft + glow * (1. - hz) * ft + fogCol * (1. - ft);
   for (int i = 0; i < WX_LAMPS; i++) {
     if (uLampP[i].w <= 0.) continue;

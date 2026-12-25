@@ -6,7 +6,7 @@ export const FEELINGS = ['calm', 'angry', 'grief', 'fear', 'contempt', 'shock', 
 export type Feeling = (typeof FEELINGS)[number];
 
 /** Things done once, then over. Each has its own natural length. */
-export const GESTURES = ['nod', 'shake', 'shrug', 'point', 'open-hands', 'hand-to-chest', 'look-down', 'look-away', 'lean-in', 'cover-face', 'wipe-eyes', 'slam', 'fold-arms', 'adjust-tie', 'oath', 'check-watch', 'cough', 'sigh', 'hand-over', 'count-off', 'dismiss', 'raise-finger'] as const;
+export const GESTURES = ['nod', 'shake', 'shrug', 'point', 'open-hands', 'hand-to-chest', 'look-down', 'look-away', 'lean-in', 'cover-face', 'wipe-eyes', 'slam', 'fold-arms', 'adjust-tie', 'oath', 'check-watch', 'cough', 'sigh', 'hand-over', 'count-off', 'dismiss', 'raise-finger', 'cast', 'reel in', 'look up', 'glance', 'lift the catch', 'stow'] as const;
 export type Gesture = (typeof GESTURES)[number];
 
 /** Things that go on until told to stop. */
@@ -14,5 +14,5 @@ export const DOINGS = ['applaud', 'cheer', 'slump', 'head-in-hands', 'whisper', 
 export type Doing = (typeof DOINGS)[number];
 
 /** Things that can be held, and set down. */
-export const THINGS = ['folder', 'papers', 'notebook', 'microphone', 'camera', 'phone', 'coffee', 'briefcase', 'recorder', 'tissue'] as const;
+export const THINGS = ['folder', 'papers', 'notebook', 'microphone', 'camera', 'phone', 'coffee', 'briefcase', 'recorder', 'tissue', 'rods', 'tackle box', 'cool box', 'lantern', 'bucket'] as const;
 export type Thing = (typeof THINGS)[number];
