@@ -262,6 +262,32 @@ car.tick(t, dt);                                                                
 
 The cars are `tools/flyby/autos.py`, packed as `public/flyby/autos.*`, from shared materials only. `/machines.html?show=car` stands all five side by side, and `?show=road` drives one home (development only).
 
+### Whole landscapes
+
+Mountains, forests and everything growing under them, for a game that happens outdoors. Lake Willow is the example: `src/games/flyby/scene/lake.ts` puts all of it together in about sixty lines.
+
+| Piece | What it is |
+|---|---|
+| `Land` (`land.ts`) | Ground for many kilometres, from one file of heights. Its blocks stay about the same size on screen however far off they are, and each has one flat colour, chosen from height, slope and what's nearby |
+| `Forest` (`forest.ts`) | Tens of thousands of trees. Real boughs up close, a picture of that same tree further off, and whole stands miles away |
+| `Undergrowth` (`undergrowth.ts`) | Grass, ferns, bushes, flowers, reeds, stones and logs within a few steps of the camera |
+
+```ts
+const land = await Land.load(world, { url: `${base}land.bin`, near, paths, woods });
+const forest = new Forest(world, land, { seed: day, autumn, bare, middle: [30, 260], reach: 820, far: 5200 });
+const floor = new Undergrowth(land, { autumn, bare, flowers, patchy, clear });
+// every frame
+land.tick(); forest.tick(); floor.tick(world.camera, world.now.conditions.settled);
+land.height(x, z);          // how high the ground is
+```
+
+- **`near` decides the detail:** metres from each spot to the closest place a camera ever goes. Keep it honest, or the ground is coarse underfoot or costs too much.
+- **`woods` decides where trees stand,** 0 to 1, from the place, its height and its slope.
+- **All three wear the weather by themselves.** Snow goes under, over and onto things in the right order, and small plants vanish beneath a deep fall.
+- **Water is the Environment Engine's** ([Lakes and mountains](environment-engine.md)).
+- **The shape is made by `tools/flyby/land.py`:** rock rises, rivers wear it down, and the few hundred metres where people walk are laid out by hand. Copy it for a new landscape. It takes about two minutes, and `quick` gives a rough look sooner.
+- **Snow noise has to change with height.** A flat pattern slid sideways as it climbs draws slanting stripes on every tree (`vn3` in `surfaces.ts`).
+
 ---
 
 ## The checks

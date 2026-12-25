@@ -200,6 +200,9 @@ wxSee = mix(1., wxSee, .3);
   float wxDryLand = smoothstep(-.02, .01, wxQ.y - uWaterLine.x - uWaterLine.y); open *= wxDryLand;
   #endif
   float up = wxG.y, grain = textureLod(uMap, wxQ.xz * .13, 0.).r * .5 + textureLod(uMap, wxQ.xz * .021, 0.).a * .5;
+  #if defined( WX_LAKE ) && defined( WX_LEAF ) && !defined( WX_LAND ) && defined( DOUBLE_SIDED )
+  if (!gl_FrontFacing) up = mix(up, -up, smoothstep(-.35, -.05, wxV.y));   // a bough is one leaf thick, and its snow shows from whichever side you see it, unless that's from underneath
+  #endif
   #ifdef WX_WATER
     vec3 wave = wxWave(vWxP.xz, uTime); float ice = smoothstep(.5, 1., uIce + (grain - .5) * .4);
     vec2 sl = wave.xy + wxRings(vWxP.xz) * .3; sl *= 1. - ice;
@@ -241,11 +244,11 @@ wxSee = mix(1., wxSee, .3);
     #else
     float k = textureLod(uMap, vWxP.xz * .043 + vWxP.y * .02, 0.).a * .55 + grain * .45;
     #ifdef WX_LAKE
-    k = .3 + .5 * vn(vWxP.xz * 1.9 + vWxP.y * 1.3) + (k - .5) * .5;
+    k = .3 + .5 * vn3(vWxP * vec3(1.9, 1.3, 1.9)) + (k - .5) * .5;
     #endif
     #endif
     #if defined( WX_LAKE ) && defined( WX_LEAF )
-    k = .22 + .62 * vn(wxQ.xz * .9 + wxQ.y * .8) + (k - .5) * .3;   // in the wild every tree catches some, rather than all of one and none of the next
+    k = .22 + .62 * (vn3(wxQ * vec3(.9, .8, .9)) * .55 + vn3(wxQ * vec3(2.9, 2.3, 2.9) + 31.) * .45) + (k - .5) * .3;   // in the wild every tree catches some, rather than all of one and none of the next
     #endif
     float cover = smoothstep(0., .2, uSettled * 1.3 - k) * smoothstep(.22, .62, up + (grain - .5) * .35) * open * WX_SNOW * (1. - wxPool);
     #ifdef WX_LAND

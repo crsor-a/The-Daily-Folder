@@ -15,7 +15,7 @@
 .fb.fb .fb-press:disabled { cursor: default; } .fb.fb .fb-end .fb-press:disabled { background: rgb(245 235 211 / .16); color: var(--enamel); box-shadow: inset 0 0 0 1px rgb(245 235 211 / .4); }
 
 /* anything cream is enamel on steel: a hard shine along the top, a green line round it, and a screw in each corner */
-.fb-enamel, .fb-plate, .fb-bar { background: linear-gradient(180deg, #fffaf0 0, var(--enamel) 9%, var(--enamel) 78%, var(--enamel-low)); box-shadow: 0 0 0 1px rgb(12 33 28 / .55), inset 0 1px 0 #fff, 0 10px 30px rgb(4 14 12 / .36), 0 2px 5px rgb(4 14 12 / .3); }
+.fb-enamel, .fb-plate, .fb-bar { color: var(--spruce); background: linear-gradient(180deg, #fffaf0 0, var(--enamel) 9%, var(--enamel) 78%, var(--enamel-low)); box-shadow: 0 0 0 1px rgb(12 33 28 / .55), inset 0 1px 0 #fff, 0 10px 30px rgb(4 14 12 / .36), 0 2px 5px rgb(4 14 12 / .3); }
 .fb-enamel { position: relative; max-width: 500px; padding: 34px 40px 36px; border-radius: 14px; } .fb-enamel::before { content: ''; position: absolute; inset: 7px; border: 1.5px solid var(--spruce); border-radius: 8px; opacity: .85; pointer-events: none; }
 .fb.fb .fb-enamel h1 { font-size: 35px; font-weight: 700; line-height: 1.05; letter-spacing: -.012em; } .fb.fb .fb-enamel p { margin: 11px 0 22px; font-size: 18.5px; text-wrap: pretty; } .fb.fb .fb-enamel p:last-child { margin-bottom: 0; }
 .fb-closed { position: absolute; inset: 0; display: grid; place-items: center; padding: 30px; background: radial-gradient(90% 120% at 50% -10%, #2d6053, var(--deep) 72%); }

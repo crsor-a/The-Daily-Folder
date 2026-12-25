@@ -9,7 +9,7 @@ export type Ground = 'wood' | 'gravel' | 'snow' | 'earth';
 /** Something with an engine: where it is, how hard it's working (0 to 1), and a number of its own, so no two sound alike. */
 export interface Motor { at: THREE.Vector3; power: number; own: number; shown: boolean }
 /** How loud each sound is against the way it's written below. */
-const LEVEL: Partial<Record<Noise, number>> = { key: 0.55, lock: 0.9, tick: 0.8, cast: 1.1, splash: 1.3, door: 1.1, boot: 1.1 };
+const LEVEL: Partial<Record<Noise, number>> = { key: 2.6, lock: 1.5, tick: 1.6, press: 2.4, cast: 2.6, splash: 1.8, creak: 4, gasp: 4, door: 1.1, boot: 1.1 };
 const VOICES = 7, V = () => new THREE.Vector3(), clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 class Voice {
@@ -57,6 +57,8 @@ export class Sound {
   private wild(c: AudioContext, A: Air) {
     const out = c.createGain(), p = c.createStereoPanner(), t = c.currentTime + 0.05; p.pan.value = Math.random() * 1.5 - 0.75; out.gain.value = (0.4 + Math.random() * 0.6) * this.near; out.connect(p).connect(this.dry!); if (A.rough > 0.6) return;
     const sing = (at: number, notes: [f: number, len: number][], peak: number) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; g.gain.setValueAtTime(0.0001, at); let x = at; notes.forEach(([f, len], i) => { if (i) o.frequency.exponentialRampToValueAtTime(f, x); else o.frequency.setValueAtTime(f, x); g.gain.exponentialRampToValueAtTime(peak, x + Math.min(0.05, len / 3)); x += len; }); g.gain.exponentialRampToValueAtTime(0.0001, x + 0.12); o.connect(g).connect(out); o.start(at); o.stop(x + 0.2); };
+    // Ice sings as it tightens: one long falling note that runs from shore to shore, and sometimes another answers
+    if (A.ice > 0.6 && Math.random() < 0.6) { const f = 1500 + Math.random() * 900; for (let i = 0; i < (Math.random() < 0.4 ? 2 : 1); i++) { sing(t + i * 1.3, [[f, 0.02], [f * 0.42, 0.16], [f * 0.17, 0.5], [f * 0.11, 0.7]], 0.085 / (i + 1)); thump(c, out, t + i * 1.3 + 0.1, 92, 44, 0.7, 0.16 / (i + 1)); } return; }
     if (A.night > 0.5) {
       if (A.warm > 0.55 && Math.random() < 0.6) { const f = 3900 + Math.random() * 700; for (let i = 0; i < 9; i++) for (let k = 0; k < 3; k++) tone(c, out, t + i * 0.62 + k * 0.045, f, 0.035, 0.012); return; }   // a cricket
       if (A.warm > 0.3 && Math.random() < 0.5) { sing(t, [[620, 0.25], [900, 0.5], [880, 0.7], [640, 0.4]], 0.05); sing(t + 2.1, [[620, 0.2], [1180, 0.45], [900, 0.6], [640, 0.4]], 0.035); return; }   // a loon, somewhere out there
@@ -67,7 +69,7 @@ export class Sound {
   }
   /** Every frame. Which engines there are, how hard the air is shaking (0 to 1), and the car if there is one. */
   engines(all: Motor[], camera: THREE.Camera, dt: number, roar: number) {
-    if (!this.c || !this.on()) return; const c = this.c, ear = camera.position, up = all.filter((m) => m.shown).sort((a, b) => a.at.distanceToSquared(ear) - b.at.distanceToSquared(ear)).slice(0, VOICES); this.right.set(1, 0, 0).applyQuaternion(camera.quaternion); const level = up.length > 3 ? 0.72 : 1;
+    if (!this.c || !this.on()) return; const c = this.c, ear = camera.position, up = all.filter((m) => m.shown).sort((a, b) => a.at.distanceToSquared(ear) - b.at.distanceToSquared(ear)).slice(0, VOICES); this.right.set(1, 0, 0).applyQuaternion(camera.quaternion); const level = up.length > 3 ? 0.72 : 2.3;   // one on its own is what everybody is listening to
     const free = this.voices.filter((v) => !v.who || !up.includes(v.who)), fresh = up.filter((m) => !this.voices.some((v) => v.who === m)); for (const v of this.voices) if (v.who && up.includes(v.who)) v.hear(c, v.who, ear, this.right, dt, level); for (const v of free) v.hear(c, fresh.shift() ?? null, ear, this.right, dt, level); this.beds.roar.gain.setTargetAtTime(roar * 1.5, c.currentTime, 0.25);
   }
   /** The car: where it is, metres a second, and whether its engine is running. */

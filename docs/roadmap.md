@@ -23,7 +23,7 @@ Items marked *(suggested)* were added while writing this plan and haven't been c
 | Class | Built | Target |
 |---|---|---|
 | Puzzle | Sorts, Chesser, Autocomplete, Pretenses | **4. Done** |
-| Graphical | Crawford, Gavel | 4 |
+| Graphical | Crawford, Gavel, Flyby | 4 |
 | 3D | none | 3 or more *(suggested)* |
 
 A day uses 2 of each class, so 3 is the least that gives a real rotation.
@@ -37,7 +37,8 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
    3. ~~The [Character Engine](character-engine.md)~~: describe somebody in plain words and they walk in, dressed, never the same person twice (2026-12-23). Its faces were redesigned the same day ([Faces](character-engine.md#faces); pull request 6). *(Suggested, not confirmed: waiters as a permanent staff, and only Graphical games use it.)*
    4. ~~Crawford gets its people.~~
    5. ~~**Gavel**~~ ([reference](gavel-plan.md)): the owner's idea, and the engines' real test. Built 2026-12-24.
-   6. **Next:** two more, not picked yet.
+   6. ~~**Flyby**~~ ([reference](flyby-plan.md)): the owner's idea. Built 2026-12-25.
+   7. **Next:** one more, not picked yet.
 4. The first 3D game. It also sets up controls, cosmetic customization that carries over between days, and pausing with a 3-2-1.
 5. The rest of both classes.
 6. A polish pass over the older games, once the newest ones have raised the bar *(suggested)*.
@@ -49,6 +50,10 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 - Chesser's sample boards are all mate in one and nearly empty. Use richer ones.
 - Crawford's playthrough script isn't in the project. [The recipe](testing-graphical-games.md#playing-the-whole-night-by-script) is. Gavel has one, `npm run play`; teach it Crawford too *(suggested)*.
 - Crawford's graphics memory is over the target by our estimate, people included. Measure it on a real graphics card before trimming anything.
+- **Flyby on a real computer:** nobody has run it on a real graphics card, or listened to its sounds. Check first: the swarm, the forest from above, and the change from afternoon to midnight. Then Safari and Firefox.
+- **Flyby's banners, tried cold:** only their writer has answered them. Have somebody run `npm run flyby -- cold <name>` before launch, and look up the sayings and facts, which are from memory, hard ones first. Two to argue about: `horse` hard, Who Paid for This? (the Greeks, though people will type Trojans) and `watson` hard, Who Paid for This? (Bell, though people will type Sherlock Holmes, on purpose).
+- **Flyby needs days.** Fourteen exist in `banners/`, and a daily game eats one each time it's in the lineup. The automatic writing of them belongs to a later stage.
+- **Flyby, small things** *(suggested)*: two planes in the swarm can pass through each other, mountain shadows don't fall on banners or smoke, mittens become fingered gloves in first person, a blizzard hides the plane (never the banner), and a few tree stands on the far left cliff float a little.
 - **Gavel on a real computer:** nobody has run it on a real graphics card, or listened to its sounds. Check first: the night (traffic, city and lamps at once), the full courtroom, and that the gavel lands with the sound. Then Safari and Firefox.
 - **Gavel's speed:** the hall, hearing, order, verdict and night still pass 500,000 triangles at their worst moments (590,000 at most), and draw calls pass the engine's own limits because rooms come in pieces. Pictures take up to 518 MB on the first day. If a real laptop struggles, cut the first day's pictures first.
 - **Gavel's download is 15.8 MB** before compression, a little over the aim of 15. Ask before adding a place.

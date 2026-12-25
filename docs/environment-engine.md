@@ -12,7 +12,7 @@ The master reference for the sky, weather, light and time of day in every Graphi
 | Put it by a lake or among mountains | [Lakes and mountains](#lakes-and-mountains) |
 | Change the engine itself | [How it works](#how-it-works) onward |
 
-**Status (2026-12-23):** built, and used by its first game, [Crawford](crawford-plan.md), which looks out at it from indoors. See [Limits and what's untested](#limits-and-whats-untested).
+**Status (2026-12-23):** built, and used by all three Graphical games: [Crawford](crawford-plan.md) looks out at it from indoors, [Gavel](gavel-plan.md) runs a night of it in seconds, and [Flyby](flyby-plan.md) puts a lake and mountains under it. See [Limits and what's untested](#limits-and-whats-untested).
 
 **The sky and weather look the same in both classes.** Graphical games are made of blocks and 3D games are realistic, but both stand under this sky, and its rain, puddles and snow land on either.
 
@@ -21,7 +21,7 @@ The master reference for the sky, weather, light and time of day in every Graphi
 Don't break these when changing it.
 
 1. **One line in the day file sets the weather.** No line, and the date picks. Never the player's location.
-2. **Time of day is the player's own clock,** at real speed. Crawford is the one exception: always half past nine at night, by the owner's choice.
+2. **Time of day is the player's own clock,** at real speed. Three exceptions, all the owner's: Crawford is always half past nine at night, and Gavel and Flyby [run a clock of their own](#a-game-with-its-own-clock).
 3. **Same weather for everyone.** Quality settings change how finely things are drawn, never what is there.
 4. **Smooth on an ordinary laptop with built-in graphics.** Extras wait for measured spare time.
 5. **Games never add their own sun, sky, fog or ambient light.**
@@ -97,6 +97,7 @@ It reads the weather line and the seed once, when it opens. A game left open pas
 | `flash` | How strongly lightning is lighting things right now (0–1), and from where |
 | `shader({ … })` | A shader of your own that sits in the same air and can read the sky's light |
 | `exposure` | Nudges brightness, in stops |
+| `starlight` | How much of the night comes from everywhere at once, moon or no moon. 1 is a real one. Flyby uses 12, so a midnight under cloud can still be seen, and lamps don't bleach what's beside them |
 | `now` | Time, weather, sun and moon, brightness in lux, quality, frame rate |
 | `picture(w, h, use)` | One frame drawn big enough to keep, whatever quality the game is running at. Copy it from the canvas inside `use` |
 | `at(day, hour)`, `speed`, `rush`, `dissolve(seconds)` | [A game with its own clock](#a-game-with-its-own-clock) |
@@ -206,6 +207,7 @@ const slide = new Slide(world, downhill((x, z) => heightAt(x, z), 900, -3100)); 
 | `far` | How far out the water reaches: 7,000 m |
 | `block` | Metres. Snow on the ice comes and goes in whole blocks of this size, to match a block landscape |
 | `tint` | The deep water's own colour |
+| `lids` | Up to two flat things over the water, `[x0, x1, z0, z1, height]`: a dock, a bridge. They keep lamplight above them off the surface below |
 | `mirror(on)` | Called before (`true`) and after (`false`) the reflection is drawn, so small things can be left out of it |
 
 | Member | |

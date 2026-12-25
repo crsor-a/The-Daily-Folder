@@ -27,8 +27,10 @@ The ordinary checks (types, unit tests, build, screenshots) are in [CLAUDE.md](.
 | `/people.html` | People side by side | [All its options](character-engine.md#the-lineup-page) |
 | `/voxel.html` | Every material, prop and place | [The showroom](fine-voxel-engine.md#the-showroom) |
 | `/weather.html` | Sky and weather | [The test page](environment-engine.md#the-test-page) |
+| `/flyby.html` | The whole of Flyby, without either computer | [All its options](flyby-plan.md#looking-at-it-npm-run-dev-first) |
+| `/machines.html`, `/tackle.html` | Planes and cars; hands, rods and fish | |
 
-Only `/crawford.html` and `/gavel.html` are part of the released site.
+Only `/crawford.html`, `/gavel.html` and `/flyby.html` are part of the released site.
 
 ## Taking a picture inside the game
 
@@ -131,3 +133,14 @@ Remove it afterwards with `git worktree remove --force ../old-look`.
 - **Check that the picture is new.** A script that fails can leave yesterday's picture behind, and it looks like a pass.
 - **The weather is the day's own.** A foggy date has no skyline, and that isn't a fault. Add `&weather=clear` to be sure.
 - **A tilted head makes a level mouth look like a smirk.** Before changing a face, check that it isn't the pose.
+
+## Flyby plays itself
+
+```bash
+npm run play:flyby -- shots                      # from the title to Save
+npm run play:flyby -- shots "n=10&weather=snow"  # from the eleventh banner, in snow
+```
+
+It clicks and types what a player would, and leaves pictures of the films and the banners. The film runs in even steps, but a banner is up for fifteen real seconds, so it flies at its real speed and the clock waits while a picture is taken. `SKIP=2` skips every film after two seconds, `CALM=1` asks for reduced motion, and the rest is at the top of `scripts/play-flyby.mjs`.
+
+**Don't edit anything under `src/` while it plays.** The page reloads in the middle, and the pictures go blank.

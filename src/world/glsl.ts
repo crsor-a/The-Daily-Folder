@@ -15,6 +15,8 @@ vec3 h31(float p) { vec3 q = fract(vec3(p) * vec3(.1031, .1030, .0973)); q += do
 vec3 h33(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + 1.), f.x), f.y); }
+// Noise that changes with height too. Sliding a flat one sideways as it climbs draws slanting stripes on anything upright
+float vn3(vec3 p) { float i = floor(p.y), f = p.y - i; return mix(vn(p.xz + i * 17.31), vn(p.xz + (i + 1.) * 17.31), f * f * (3. - 2. * f)); }
 float fbm2(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; } return s / .9375; }
 float remap(float v, float a, float b, float c, float d) { return c + (v - a) * (d - c) / (b - a); }
 float sat(float x) { return clamp(x, 0., 1.); }

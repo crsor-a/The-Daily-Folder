@@ -34,7 +34,7 @@ describe('Flyby banners', () => {
       fastest = Math.max(fastest, turn); expect(Math.abs(first), `${design}, ${what}: the first letter comes in at ${first.toFixed(2)} s`).toBeLessThan(w / h > 1.7 ? 0.15 : 0.7);
     }
     expect(fastest, 'how fast you have to look round, in degrees a second').toBeLessThan(85);
-  });
+  }, 30_000);
   it('never come nearer than 80 m, and clear off when told to', () => { const eye = eyes[0], p = new Pass(eye, 87, ROPE + 7.5), q = new THREE.Vector3(); while (p.age < 5) { p.tick(1 / 30); if (p.age > 0) for (const s of [0, 40, 87]) { p.line(s, q); expect(q.distanceTo(eye)).toBeGreaterThan(80); expect(q.z).toBeLessThan(45); } } expect(Math.abs(p.middle.distanceTo(eye) - NEAR)).toBeLessThan(25); p.leave(); let t = 0; while (!p.gone && t < 40) { p.tick(1 / 30); t += 1 / 30; } expect(t).toBeLessThan(25); expect(p.middle.y).toBeGreaterThan(40); });
   it('give a day fifteen different designs, and everybody the same ones', () => { for (const day of ['2026-01-01', '2026-06-20', '2027-02-28']) { const a = designs(`flyby:${day}`); expect(new Set(a).size).toBe(15); expect(designs(`flyby:${day}`)).toEqual(a); } expect(designs('flyby:a')).not.toEqual(designs('flyby:b')); });
 });

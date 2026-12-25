@@ -109,6 +109,8 @@ export class World {
   readonly wind = { x: 1, z: 0, speed: 0 };
   /** Nudges the exposure, in stops. */
   exposure = 0;
+  /** How much of the night comes from everywhere at once, moon or no moon. 1 is a real one. More, and a night under cloud is still a place you can see, and lamps don't bleach what's beside them. */
+  starlight = 1;
   now!: Reading;
   private U: Uniforms; private sky: Sky; private falling: Falling; private lightning: Lightning; private finish: Finish; private ambience: Ambience; private governor: Governor;
   private key = new THREE.DirectionalLight(0xffffff, 1); private state: PatchState = { ssr: false, taps: 3, extra: '' };
@@ -323,9 +325,9 @@ export class World {
     sky.trails.visible = rush > 0; sky.stars.visible = !rush;
     // How bright is it, measured from the sky itself? Expose for that, but let night stay darker than day.
     const useMoon = luma(this.sunG) * Math.max(sun.y, 0) < 1e-7 && h.sunAlt < -3, dir = useMoon ? moon : sun, keyG = useMoon ? sunThroughAir(moon.y, c.haze, c.dust).multiplyScalar(moonE) : this.sunG.clone(), over = sky.overhead, sink = 1 - smooth(-0.5, 7, useMoon ? h.moonAlt : h.sunAlt), warm1 = luma(keyG); keyG.lerp(new THREE.Vector3(warm1, warm1, warm1), 0.3 * sink).multiplyScalar(1 - 0.72 * sink * sink); keyG.multiplyScalar(Math.exp(-0.32 * Math.min(12, ((c.fog / 1000) * c.fogTop) / Math.max(dir.y, 0.15)))); // fog swallows direct light
-    const skyE = Math.max(0, luma(sky.sh[0]) * 0.886 + luma(sky.sh[1]) * 1.023), total = Math.max(skyE, 1e-7) + luma(keyG) * Math.max(dir.y, 0.05) * over * (this.land ? 0.3 + 0.7 * this.shone : 1) + FLOOR * 0.8, seen = total + this.lampGlow, want = Math.PI * 1.45 * Math.pow(seen, -0.885) * Math.min(1, seen / 4e-5) ** 0.42 * 2 ** (this.exposure + (this.room?.view ?? 0)) * (1 - 0.5 * smooth(0.6, 1, c.cover) * smooth(0.8, 3, c.deep * c.thick)) * (1 - 0.3 * c.settled) * (1 + 0.28 * smooth(8, 30, h.sunAlt) * smooth(0.7, 0.3, c.cover) + 0.22 * c.heat) * (1 - 0.58 * smooth(9, 0, h.sunAlt) * smooth(-13, -5, h.sunAlt));
+    const skyE = Math.max(0, luma(sky.sh[0]) * 0.886 + luma(sky.sh[1]) * 1.023), total = Math.max(skyE, 1e-7) + luma(keyG) * Math.max(dir.y, 0.05) * over * (this.land ? 0.3 + 0.7 * this.shone : 1) + FLOOR * this.starlight * 0.8, seen = total + this.lampGlow, want = Math.PI * 1.45 * Math.pow(seen, -0.885) * Math.min(1, seen / 4e-5) ** 0.42 * 2 ** (this.exposure + (this.room?.view ?? 0)) * (1 - 0.5 * smooth(0.6, 1, c.cover) * smooth(0.8, 3, c.deep * c.thick)) * (1 - 0.3 * c.settled) * (1 + 0.28 * smooth(8, 30, h.sunAlt) * smooth(0.7, 0.3, c.cover) + 0.22 * c.heat) * (1 - 0.58 * smooth(9, 0, h.sunAlt) * smooth(-13, -5, h.sunAlt));
     this.pre = this.jumped || !Number.isFinite(this.pre) ? want : this.pre * Math.pow(want / this.pre, 1 - Math.exp(-dt * (1.6 + 30 * rush))); const pre = U.uPre.value = this.pre;
-    U.uSunE.value.set(1, 0.97, 0.93).multiplyScalar(pre); U.uMoonE.value.set(0.78, 0.88, 1).multiplyScalar(moonE * pre); U.uGlow.value.set(0.55, 0.78, 1.15).multiplyScalar(FLOOR * night * pre);
+    U.uSunE.value.set(1, 0.97, 0.93).multiplyScalar(pre); U.uMoonE.value.set(0.78, 0.88, 1).multiplyScalar(moonE * pre); U.uGlow.value.set(0.55, 0.78, 1.15).multiplyScalar(FLOOR * this.starlight * night * pre);
     const cloudMoon = h.sunAlt < -5; U.uCloudDir.value.copy(cloudMoon ? moon : sun); if (cloudMoon) U.uCloudE.value.copy(U.uMoonE.value); else {
       // Light that has bounced around inside a cloud deck loses the sunset's red: a grey dusk is grey, only broken cloud blushes
       const low = 1 - smooth(1, 14, h.sunAlt), solid = smooth(0.55, 0.95, c.cover), t = sunThroughAir(Math.max(sun.y, 0.03), c.haze, c.dust), l = luma(t), k = low * (0.25 + 0.6 * solid), fix = (x: number) => Math.min(9 + 36 * solid, Math.max(0.2, (l / Math.max(x, 1e-9)) ** k));

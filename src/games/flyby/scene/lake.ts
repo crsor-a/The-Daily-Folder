@@ -50,7 +50,7 @@ export class LakeWillow {
     const m = Number(this.o.day.slice(5, 7)); this.floor = new Undergrowth(this.land, { autumn: U.uLandAutumn.value, bare: U.uLandBare.value, flowers: m > 4 && m < 9 ? 1 : 0, patchy, clear: (x, z) => Math.min(paths.road(x, z) - 0.9, paths.trail(x, z) - 0.25, paths.lot(x, z) - 0.9, Math.max(Math.abs(x) - DOCK.half - 0.2, z - DOCK.shore - 0.6)) });
     this.group.add(this.forest.group, this.floor.group);
   }
-  tick(t: number, dt: number) { this.land.tick(); this.forest.tick(); this.floor.tick(this.world.camera); this.place.tick(t, dt); this.moor(dt); this.each.forEach((f) => f(t, dt)); }
+  tick(t: number, dt: number) { this.land.tick(); this.forest.tick(); this.floor.tick(this.world.camera, this.world.now.conditions.settled); this.place.tick(t, dt); this.moor(dt); this.each.forEach((f) => f(t, dt)); }
   private rides = [0, 0, 0];
   /** The rowing boat rides the waves on its rope, slower than the water because it's heavy. Ice holds it still. */
   private moor(dt: number) {

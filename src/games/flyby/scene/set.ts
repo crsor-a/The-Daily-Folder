@@ -50,7 +50,7 @@ export class LakeSet {
   private async open() {
     const w = this.world, L = this.lake = await LakeWillow.load(w, { base: this.o.base, day: this.o.day, calm: this.calm }); if (this.gone) { L.dispose(); return; }
     const far = L.land.far; let top = 0; for (const h of far.h) if (h > top) top = h; w.terrain({ height: L.land.tall, at: [far.x, far.z, far.half], top }); w.thunder = 0.8; w.peaks = true;
-    this.lantern = w.lamp(new THREE.Vector3(0, -400, 0), 46, 0xffa552, false); this.stops.push(w.onFrame((t, dt) => this.tick(t, dt)));
+    w.starlight = 12; this.lantern = w.lamp(new THREE.Vector3(0, -400, 0), 46, 0xffa552, false); this.stops.push(w.onFrame((t, dt) => this.tick(t, dt)));
   }
   private async fill() {
     if (this.gone) return; const { day, base, calm } = this.o, P = this.lake.place, w = this.world, d = parseDayKey(day), m = d.getMonth() + d.getDate() / 31, k = w.now?.conditions, cold = this.cold = 0.5 + 0.5 * Math.cos(((m - 0.9) / 12) * Math.PI * 2);
@@ -141,7 +141,7 @@ export class LakeSet {
     for (const T of [this.towed, ...this.leaving]) if (T) { for (let left = real; left > 1e-4; left -= 0.1) T.tick(t, Math.min(0.1, left)); if (T.gone && T !== this.towed) { T.dispose(); this.leaving.delete(T); } }
     const eyes = this.eyes.tick(t, dt), s = this.view === 'eyes' ? eyes : this.view(), c = w.camera; c.position.copy(s.p); c.quaternion.copy(s.q); if (Math.abs(c.fov - s.fov) > 1e-3) { c.fov = s.fov; c.updateProjectionMatrix(); } c.near = this.view === 'eyes' ? 0.05 : 0.1; c.updateMatrixWorld(); if (this.calls) { this.calls = 0; w.cut(); } this.focus(c);
     if (this.arms) { this.arms.tick(t, dt); this.rods.forEach((r) => r.tick(t, dt)); this.fish.tick(t, dt); this.cast.tick(dt); this.car.tick(t, dt); this.field.tick(t, dt); }
-    const lit = this.bearer?.shown ? this.bearer.body?.flameAt?.(this.flame) : null; const down = this.lamp?.object; if (lit) this.lantern.position.copy(lit); else if (down && w.evening > 0.4) this.lantern.position.copy(down.position).setY(down.position.y + 0.13); else this.lantern.position.y = -400; this.lake.tick(t, dt); this.hear(c, dt);
+    if (w.now) w.exposure = 0.65 * w.evening * smooth(0.5, 0.95, w.now.conditions.cover); const lit = this.bearer?.shown ? this.bearer.body?.flameAt?.(this.flame) : null; const down = this.lamp?.object; if (lit) this.lantern.position.copy(lit); else if (down && w.evening > 0.4) this.lantern.position.copy(down.position).setY(down.position.y + 0.13); else this.lantern.position.y = -400; this.lake.tick(t, dt); this.hear(c, dt);
   }
   /** Sharp shadows go where the camera is looking: a small patch from the dock, a big one from the air. It moves in steps, so they don't crawl. */
   private focus(c: THREE.PerspectiveCamera) {

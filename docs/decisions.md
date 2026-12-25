@@ -131,6 +131,34 @@ The style itself: [graphical-style.md](graphical-style.md). The story behind the
 | Height of The Crawford | About 90 m above the river. Any higher and the floor hides the water from the desk. |
 | Originality | Nothing of Teardown's is used: no textures, models, palettes or names. |
 
+## Flyby
+
+The plan: [flyby-plan.md](flyby-plan.md). From the owner in chat, 2026-12-25, unless it says otherwise.
+
+| Topic | Decision |
+|---|---|
+| Time of day | Its own clock: morning, afternoon, midnight. The third exception to the real-clock rule |
+| The planes | Nobody ever explains them (owner: "Hell no") |
+| Logos | Cut. No brands on a banner either |
+| The five kinds | Definition, Who Paid for This?, Torn, In Common, Where's This?. One of each in every catch, with its name and what to do written above the answer box |
+| Outlines | Countries come as flags or outlines |
+| Scoring | Full marks for 3 seconds, then an even slide to 70% at 15. Wrong is 0. Easy 4, medium 6, hard 10 |
+| Bars | Three along the top, the open one split in five, with a fishing line and a float for the clock. They never change colour for right or wrong |
+| Looking away | Loses the banner that's up, then the game waits |
+| Who lands the fish | Changes daily and never depends on how you did |
+| The finish page | Fades in over the live lake only once the car is out of sight. The answers are already kept if the window is closed before that |
+| Lake Willow | Seen and approved by the owner before the rest was built ("It looks stunning") |
+| Builders | Four separate chats, not helpers inside one (owner) |
+| Which places are asked (building) | 144 countries. Near twins, sacred words and argued borders are left out, with a reason for each in `places/list.ts` |
+| Spelling (building) | One slip is forgiven in words of five letters or more, unless it spells something else |
+| The avalanche (building) | On days with deep snow, the swarm shakes one loose, and so does every fifth banner |
+| A country's turn (building) | Used once, whichever way it's shown. "England" is wrong for the United Kingdom |
+| Points (building) | Each banner's are kept to one decimal, and only the total is rounded |
+| The flight of a banner (building) | A bend of 130 m, nearest 92 m away, 24 m up, 13 m/s, in over the right-hand shore. Letters are 3.55 to 4.1 m. A long message is narrowed, never shrunk |
+| Smoke (building) | Hangs for 60 to 75 seconds, contrails for 110. Winding the day on clears them |
+| How dark midnight is (building) | Never pitch black. Under cloud or with no moon, the lake keeps about as much light as a half moon gives (`starlight`) |
+| Lamplight on the dock (building) | The hand lantern stands between the two of them and lights itself after dark. The dock keeps its light off the water |
+
 ## Gavel
 
 The plan: [gavel-plan.md](gavel-plan.md). All from the owner, 2026-12-23.

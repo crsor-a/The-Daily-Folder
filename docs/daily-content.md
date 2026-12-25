@@ -233,3 +233,7 @@ A case is written as a plain text file in `cases/`, never by hand in a day file.
 ```bash
 npm run case build voss 2027-01-15
 ```
+
+## Flyby
+
+Fifteen banners are written as a plain text file in `banners/`, never by hand in a day file. **[writing-a-flyby.md](writing-a-flyby.md)** explains all of it, and `npm run flyby` checks one, quizzes you on it cold and puts it in a day.

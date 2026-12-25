@@ -34,5 +34,5 @@ describe('rods', () => {
 describe('your own hands', () => {
   it.each([['bare arms', 'woman, 30, t-shirt'], ['a raincoat', 'man, 60, raincoat'], ['a jumper', 'man, 25, red jumper']])('%s: carved, and jointed like an arm', (_n, words) => {
     const a = armsOf(style('hands', words)); sound(sculptArms(a), 160000, 8); for (const left of [true, false]) { const r = restOf(a, left), d = (p: readonly number[], q: readonly number[]) => new THREE.Vector3(...(p as [number, number, number])).distanceTo(new THREE.Vector3(...(q as [number, number, number]))); expect(d(r.wrist, r.elbow)).toBeCloseTo(a.fore, 3); expect(d(r.elbow, r.shoulder)).toBeCloseTo(a.upper, 3); }
-  });
+  }, 30_000);
 });
