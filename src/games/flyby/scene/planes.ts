@@ -1,9 +1,14 @@
-// The aeroplanes over Lake Willow. Working: the fifteen that tow a banner. NOT BUILT YET: `swarm`, `turnBack` and trails.ts are empty and finish at once. See docs/flyby-handoff-machines.md.
+// The aeroplanes over Lake Willow: the fifteen that tow a banner, the swarm they first arrive in, and the one that turns back.
 //
 //   const air = new Airfield(world, { base: `${import.meta.env.BASE_URL}flyby/`, seed: `flyby:${day}`, calm }); await air.ready;
 //   const t = air.tow(3, { lines: ['FOR LAKE WILLOW'] }, eye);     // eye: where your eyes are on the dock. Nothing else has to be placed
 //   every frame: air.tick(t, dt); towed.tick(t, dt);               // towed.gaze is a good place to look; towed.middle is the middle of the cloth
 //   when towed.gone: towed.dispose();
+//   await air.swarm(reel, 14);  await air.turnBack(reel, 12);      // both are over the dock at (0, 0), and both can be skipped. Look at air.gaze during either
+//
+// The swarm. Forty-five of them (thirty, higher and slower, under reduced motion) come from behind you, low, and away over the lake, climbing over the mountains. The first is alone, low and very loud; then all of them at once; then the stragglers.
+// The promise is kept after `seconds`, when the last has gone over: what's left of them carries on shrinking into the distance by itself for another ten seconds, and their trails hang there for about a minute, drifting on the wind.
+// Every path is worked out from the time alone (`flights`), so a skipped swarm leaves an empty sky with the smoke it would have left. `air.loud` is how much engine is overhead, 0 to 1, and `air.pan` where, −1 left to 1 right.
 //
 // How a banner goes by. The aeroplane comes in over the trees on your right, and flies a long bend round you about 94 m away, so the cloth is always side-on to you and every letter is the same size.
 // It does 13 m/s. `age` counts from when the first letter comes into the picture of somebody already looking at the aeroplane; a second later the whole message is in view, and stays there for the full fifteen
@@ -18,7 +23,8 @@ import { loadRoom, type Room } from '../../../voxel/room';
 import { seeded } from '../../tickets';
 import { AHEAD, Banner, designs, PAST, type BannerJob } from './banner';
 import { ACROSS, liveries, paintLivery, TILE, TILE_H, type Livery } from './livery';
-import { Trails } from './trails';
+import { DOCK, EYE } from './layout';
+import { SMOKE, SOOT, Trails, VAPOUR, type Lot, type Trail } from './trails';
 
 export type { BannerJob };
 interface Kind { props: number[][]; lamps: { tip: number[]; tail: number[]; front: number[] }; hinges: Record<string, number[]>; block: number; smoke: number[]; hook: number[] }
@@ -113,6 +119,27 @@ function steer(c: Craft, d: THREE.Vector3, bank: number, lift: number, dt: numbe
   c.roll = go(c.roll, (-w.z / dt) * 1.4 + 0.18 * Math.sin(far * 0.31 + c.own * 9), 5); c.pitch = go(c.pitch, (-w.x / dt) * 2 + 0.12 * Math.sin(far * 0.23), 5); c.yaw = go(c.yaw, curve * 30, 3);
 }
 
+// ————— the swarm —————
+/** x² / (x + w): nothing at first, then a straight line. */
+const ramp = (x: number, w: number) => (x <= 0 ? 0 : (x * x) / (x + w));
+/** One aeroplane's way through the swarm, from the time alone. */
+export interface Flight { n: number; /** When it goes over the dock. */ over: number; /** Which side of you, and how high. */ side: number; low: number; smoke: number; vapour: boolean; own: number; at(t: number, to: THREE.Vector3): THREE.Vector3 }
+export function flights(seed: string, seconds: number, calm = false): Flight[] {
+  const r = seeded(`${seed}:swarm`), many = calm ? 30 : FLEET, slow = calm ? 0.62 : 1, order = Array.from({ length: FLEET }, (_, i) => i); for (let i = FLEET - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const who = [...order.filter((n) => n < BANNERS), ...order.filter((n) => n >= BANNERS)].slice(0, many); for (let i = many - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [who[i], who[j]] = [who[j], who[i]]; }
+  return who.map((n, i) => {
+    // One alone, then the crowd, then a few late ones
+    const k = i / (many - 1), over = seconds * (i === 0 ? 0.09 : i < many * 0.84 ? 0.18 + 0.36 * ((i - 1) / (many * 0.84)) ** 0.85 + 0.02 * r() : 0.56 + 0.22 * ((k - 0.84) / 0.16)), wide = i === 0 ? 5 : (r() < 0.5 ? -1 : 1) * (7 + 150 * r() ** 1.5), low = (i === 0 ? 15 : 17 + Math.abs(wide) * 0.13 + 48 * r() ** 1.4) + (calm ? 24 : 0);
+    const v = (40 + 15 * r()) * slow, gain = (7 + 4 * r()) * slow, turn = clamp(wide * 0.0016 + (r() - 0.5) * 0.7, -0.5, 0.5), climb = 0.3 + 0.3 * r() ** 1.3, w1 = (0.2 + 0.25 * r()) * slow, p1 = r() * 6.3, sway = calm ? 1.5 : 3 + 7 * r(), kind = r(), own = r();
+    return { n, over, side: wide, low, own, smoke: kind < 0.6 ? SMOKE : kind < 0.76 ? SOOT : -1, vapour: r() < 0.75, at(t: number, to: THREE.Vector3) {
+      const q = t - over, c = clamp(q, 0, 11), s = v * q + gain * (c * c * 0.5 + c * Math.max(0, q - 11)), bend = turn * ramp(s, 260), weave = sway * (Math.sin(q * w1 * 6.283 + p1) - Math.sin(p1)) * smooth(-9, 3, q);
+      return to.set(wide + bend + weave + ramp(-s - 60, 200) * 0.25 * Math.sign(wide), low + climb * ramp(s - 25, 190) + 0.46 * ramp(-s - 28, 60) + 0.22 * weave * Math.cos(p1), -s);
+    } };
+  }).sort((a, b) => a.over - b.over);
+}
+/** The one that comes back: away over the lake, a hard climbing turn, then down the lake towards you and off behind the trees on your right, where banners come in from. */
+export const BACK: [number, number, number][] = [[-70, 74, -230], [-74, 88, -300], [-56, 104, -362], [-12, 114, -392], [36, 110, -366], [56, 98, -300], [52, 82, -225], [54, 66, -150], [82, 54, -84], [160, 52, -30], [300, 60, 20]];
+
 // ————— drawing them —————
 const HINGE = /* glsl */`
   uniform vec4 uHingeAt[6]; uniform vec3 uHingeAxis[6]; varying vec3 vLP; flat varying vec3 vLN, vLS; vec3 hP, hN, hS, hG;
@@ -165,7 +192,7 @@ export class Airfield {
   readonly ready: Promise<void>; readonly group = new THREE.Group(); readonly calm: boolean; readonly seed: string; readonly fleet: { kind: string; livery: Livery }[]; readonly towing = new Set<Towed>(); readonly trails: Trails;
   private kinds: Record<string, Kind> = {}; private near: Record<string, Pool> = {}; private far: Record<string, Pool> = {}; private room: Room | null = null; private junk: { dispose(): void }[] = []; private sparks: Sparks; private crafts: Craft[]; private plan: string[]; private dead = false; private spin = 0; private m = new THREE.Matrix4(); private q = V(); private x = V(); private y = V(); private one = V(1, 1, 1);
   constructor(readonly world: World, o: { base: string; seed: string; calm: boolean }) {
-    this.calm = o.calm; this.seed = o.seed; this.fleet = fleet(o.seed); this.plan = designs(o.seed, BANNERS); const r = seeded(`${o.seed}:crafts`); this.group.name = 'aeroplanes'; this.crafts = this.fleet.map((f, i) => ({ kind: f.kind, tile: i, at: V(0, -500, 0), turn: new THREE.Quaternion(), roll: 0, pitch: 0, yaw: 0, power: 0.6, own: r(), shown: false })); this.sparks = new Sparks(world); this.trails = new Trails(world, FLEET, o.calm); this.group.add(this.sparks.mesh, this.trails.group); world.add(this.group); this.ready = this.load(o.base);
+    this.calm = o.calm; this.seed = o.seed; this.fleet = fleet(o.seed); this.plan = designs(o.seed, BANNERS); const r = seeded(`${o.seed}:crafts`); this.group.name = 'aeroplanes'; this.crafts = this.fleet.map((f, i) => ({ kind: f.kind, tile: i, at: V(0, -500, 0), turn: new THREE.Quaternion(), roll: 0, pitch: 0, yaw: 0, power: 0.6, own: r(), shown: false })); this.sparks = new Sparks(world); this.trails = new Trails(world); this.group.add(this.sparks.mesh, this.trails.group); world.add(this.group); this.ready = this.load(o.base);
   }
   kind(n: string): Kind | undefined { return this.kinds[n]; }
   craft(n: number) { return this.crafts[n]; }
@@ -180,25 +207,51 @@ export class Airfield {
     for (const name of KINDS) {
       const k = this.kinds[name], parts = [name, ...Object.keys(k.hinges).map((n) => `${name}_${n}`)].map(geometry), g = join(parts), g2 = join([geometry(`${name}_far`)]), pivots = [new THREE.Vector4(), ...Object.entries(k.hinges).map(([n, h]) => new THREE.Vector4(h[0], h[1], h[2], CONTROLS[n][0]))], axes = [new THREE.Vector3(), ...Object.entries(k.hinges).map(([n, h]) => new THREE.Vector3(h[3], h[4], h[5]).multiplyScalar(CONTROLS[n][1]))]; while (pivots.length < 6) { pivots.push(new THREE.Vector4()); axes.push(new THREE.Vector3()); }
       const mat = (block: number) => { const m = dress(blockMaterial(room.U, { weather: true, loose: true, many: id }), { uSheet: { value: sheet }, uSheetSize: { value: new THREE.Vector2(canvas.width, canvas.height) }, uDot: { value: k.block }, uBlock: { value: block }, uHingeAt: { value: pivots }, uHingeAxis: { value: axes } }); m.userData.weather = { known: true, puddles: 0, soak: 0.1, snow: 0 }; this.junk.push(m); return m; };
-      this.near[name] = new Pool(g, mat(k.block), CLOSE); this.far[name] = new Pool(g2, mat(h.far), 14); this.group.add(this.near[name].mesh, this.far[name].mesh);
+      this.near[name] = new Pool(g, mat(k.block), CLOSE); this.far[name] = new Pool(g2, mat(h.far), 16); this.group.add(this.near[name].mesh, this.far[name].mesh);
     }
   }
   /** Tonight's fifteenth of everything: which plane, which paint, which banner, for banner n (0 to 14). eye: where you're watching from. */
   tow(n: number, job: BannerJob, eye: THREE.Vector3): Towed { return new Towed(this, ((n % BANNERS) + BANNERS) % BANNERS, this.design(n), job, eye); }
-  /** NOT BUILT YET: does nothing and finishes at once. Forty or so planes fleeing over your head and away over the mountains, for about this long. */
-  async swarm(_reel: Reel, _seconds: number): Promise<void> {}
-  /** NOT BUILT YET: does nothing and finishes at once. One of them peels off and turns back. */
-  async turnBack(_reel: Reel, _seconds: number): Promise<void> {}
+  /** Forty or so aeroplanes tearing away over your head and off over the mountains, for about this long. The fifteen that tow banners are among them. */
+  async swarm(reel: Reel, seconds: number): Promise<void> {
+    await this.ready; if (this.dead) return; this.settle(); const list = flights(this.seed, seconds, this.calm), far = this.calm ? 34 : 24, lines: Trail[] = [];
+    for (const f of list) { const k = this.kinds[this.crafts[f.n].kind], to = f.over + far * 0.75, size = 0.8 + 0.5 * f.own, back = k?.smoke[2] ?? -3, tip = (k?.lamps.tip[0] ?? 5) * 0.96, q = V(); if (f.smoke >= 0) lines.push({ from: Math.max(-2, f.over - 6), to, size, kind: f.smoke, at: (t, p) => { f.at(t, p); f.at(t + 0.05, q); q.sub(p).normalize(); return p.addScaledVector(q, back).addScaledVector(UP, k?.smoke[1] ?? 0); } }); if (f.vapour) for (const e of [1, -1]) lines.push({ from: f.over + 1.6 + 2 * f.own, to, size: 1, kind: VAPOUR, at: (t, p) => { f.at(t, p); f.at(t + 0.05, q); q.sub(p); const l = Math.hypot(q.x, q.z) || 1; p.x += (q.z / l) * tip * e; p.z -= (q.x / l) * tip * e; return p; } }); }
+    const lot = this.trails.lay(lines, this.eye), S = this.flock = { list, t: 0, end: seconds + 11, lot, held: true as boolean, was: 0 };
+    await reel.move(seconds, (k) => { if (this.flock === S) { S.t = k * seconds; lot.now = S.t; S.held = k < 1; } }, (x) => x); S.held = false; if (reel.rushing && this.flock === S) { lot.now = seconds + 9; this.settle(); }
+  }
+  /** One of them, small and far off, peels away from where the rest went and turns back. It ends out of sight on your right, which is where `tow(0)` comes from. */
+  async turnBack(reel: Reel, seconds: number): Promise<void> {
+    await this.ready; if (this.dead) return; const c = this.crafts[0]; if ([...this.towing].some((x) => x.craft === c)) return; const path = new THREE.CatmullRomCurve3(BACK.map((p) => V(...p)), false, 'centripetal'), long = path.getLength(), T = this.calm ? seconds * 1.25 : seconds, go = (t: number) => { const k = clamp(t / T); return k + 0.045 * Math.sin(k * 6.283); }, k = this.kinds[c.kind];
+    const lot = this.trails.lay([{ from: 0, to: T, size: 0.9, kind: SMOKE, at: (t, p) => { path.getPointAt(clamp(go(t)), p); p.y += k?.smoke[1] ?? 0; return p; } }], this.eye), S = this.lone = { c, at: (t: number, p: THREE.Vector3) => path.getPointAt(clamp(go(t)), p), t: 0, was: 0, T, v: long / T, lot }; c.shown = true; c.power = 0.9;
+    await reel.move(T, (x) => { if (this.lone === S) { S.t = x * T; lot.now = S.t; } }, (x) => x); if (this.lone === S) { this.lone = null; c.shown = false; } if (reel.rushing) lot.now = T + 6;
+  }
+  /** Empties the sky of everything but banners and smoke. */
+  settle() { const kept = new Set([...this.towing].map((x) => x.craft)); for (const c of this.crafts) if (!kept.has(c)) c.shown = false; this.flock = null; this.lone = null; this.loud = 0; }
+  /** A good place to look during the swarm and the turn back. */ readonly gaze = V(0, 60, -140);
+  /** How much engine is overhead, 0 to 1, and where: −1 is left, 1 is right. */ loud = 0; pan = 0;
+  private eye = V(0, DOCK.deck + EYE, 0.1); private flock: { list: Flight[]; t: number; was: number; end: number; lot: Lot; held: boolean } | null = null; private lone: { c: Craft; at(t: number, p: THREE.Vector3): THREE.Vector3; t: number; was: number; T: number; v: number; lot: Lot } | null = null;
+  /** Flies whatever isn't towing a banner. */
+  private fly(dt: number) {
+    const a = this.x, b = this.y, e = V(), d = V(); let loud = 0, pan = 0;
+    const along = (c: Craft, at: (t: number, p: THREE.Vector3) => unknown, t: number, step: number, most: number, more = 0) => { at(t, c.at); at(t + 0.12, a); at(t + 0.5, b); at(t + 0.62, e); d.subVectors(a, c.at); const v = d.length() / 0.12; d.normalize(); e.sub(b).normalize(); const curve = (d.x * e.z - d.z * e.x) / Math.max(0.5 * v, 1); steer(c, d, clamp(-Math.atan((v * v * curve) / 9.8) * 1.15, -most, most) + more, 0.03, step, v * t, curve); const far = c.at.distanceTo(this.eye), k = 1 / (1 + (far / 55) ** 2); loud += k; pan += (k * c.at.x) / (far + 1); };
+    const F = this.flock; if (F) {
+      if (!F.held) F.t += dt; const step = Math.max(0, F.t - F.was); F.was = F.t; const G = V(), P = V(); let sum = 0.001;
+      for (const f of F.list) { const c = this.crafts[f.n]; if (this.lone?.c === c || [...this.towing].some((x) => x.craft === c)) continue; along(c, f.at, F.t, step, this.calm ? 0.45 : 0.95, (this.calm ? 0 : 0.05) * Math.sin(F.t * 3 + f.own * 40)); c.power = 1; const far = c.at.distanceTo(this.eye); c.shown = far < 2600 && c.at.z < 420; if (c.at.z < -30) { P.copy(c.at).sub(this.eye).normalize(); P.y = Math.max(P.y, 0.3); const w = smooth(1500, 200, far) + 0.05; G.addScaledVector(P, w); sum += w; } }
+      if (sum > 0.01 && !this.lone) { G.multiplyScalar(1 / sum).normalize().multiplyScalar(140).add(this.eye); this.gaze.lerp(G, 1 - Math.exp(-dt * 1.1)); } if (F.t > F.end && !F.held) { for (const f of F.list) { const c = this.crafts[f.n]; if (c !== this.lone?.c && ![...this.towing].some((x) => x.craft === c)) c.shown = false; } this.flock = null; }
+    }
+    const L = this.lone; if (L) { const step = Math.max(0, L.t - L.was); L.was = L.t; const k = L.t / L.T; along(L.c, L.at, L.t, step, 1.15, 0.32 * Math.sin((k - 0.66) * 60) * smooth(0.64, 0.68, k) * smooth(0.82, 0.76, k)); d.copy(L.c.at).sub(this.eye).normalize().multiplyScalar(140).add(this.eye); this.gaze.lerp(d, L.t < 0.2 ? 1 : 1 - Math.exp(-dt * 3)); }
+    const now = F || L ? Math.min(1, loud * 0.55) : 0; this.loud += (now - this.loud) * Math.min(1, dt * 8); this.pan = loud > 1e-4 ? clamp(pan / loud, -1, 1) : 0;
+  }
 
   tick(t: number, dt: number) {
-    const w = this.world, cam = w.camera.getWorldPosition(this.q.clone()), night = w.evening, F = this.sparks, tall = w.canvas.height; if (tall) F.u.uTall.value = tall; this.spin += Math.min(dt, 0.1) * 7.3; F.start(); for (const p of [...Object.values(this.near), ...Object.values(this.far)]) p.start();
+    this.fly(Math.min(dt, 0.1)); const w = this.world, cam = w.camera.getWorldPosition(this.q.clone()), night = w.evening, F = this.sparks, tall = w.canvas.height; if (tall) F.u.uTall.value = tall; this.spin += Math.min(dt, 0.1) * 7.3; F.start(); for (const p of [...Object.values(this.near), ...Object.values(this.far)]) p.start();
     const up = this.crafts.filter((c) => c.shown).map((c) => ({ c, d: c.at.distanceTo(cam) })).sort((a, b) => a.d - b.d), fog = w.now?.conditions.fog ?? 0; let close = 0;
     for (const { c, d } of up) {
       const k = this.kinds[c.kind]; if (!k) continue; this.m.compose(c.at, c.turn, this.one); const towing = [...this.towing].some((x) => x.craft === c), glow = night * (towing ? 0.26 : 0.10), lamp = [glow, glow * 0.86, glow * 0.7, 0.8]; if (d < 125 && close < CLOSE && this.near[c.kind].put(this.m, c, lamp)) close++; else this.far[c.kind].put(this.m, c, lamp);
       const at = (p: number[]) => this.q.set(p[0], p[1], p[2]).applyMatrix4(this.m); for (const p of k.props) { this.x.set(p[3], 0, 0).applyQuaternion(c.turn); this.y.set(0, p[3], 0).applyQuaternion(c.turn); F.disc(at(p), this.x, this.y, this.spin * (1 + c.own * 0.4) + c.own * 9, p[4], d > 900 ? 0 : 1); }
-      const L = k.lamps, on = Math.max(night, Math.min(0.5, fog / 14)), beat = (t * 0.9 + c.own) % 1, flash = beat < 0.05 || (beat > 0.12 && beat < 0.17) ? 1 : 0; if (on > 0.02) { const s = 0.9; F.lamp(at(L.tip), s, 7 * on, 0.35 * on, 0.2 * on); F.lamp(at([-L.tip[0], L.tip[1], L.tip[2]]), s, 0.3 * on, 6 * on, 1.4 * on); F.lamp(at(L.tail), s, 3 * on, 2.9 * on, 2.6 * on); F.lamp(at(L.front), s * 1.3, 5 * on, 4.4 * on, 3.4 * on); } if (flash) { const f = 1.2 + 14 * on; F.lamp(at([0, L.tip[1] + 0.1, L.tip[2]]), 1.6, f, f * 0.94, f * 0.9); }
+      const L = k.lamps, on = Math.max(night, Math.min(0.5, fog / 14)) * Math.min(1, (320 / d) ** 1.5), beat = (t * 0.9 + c.own) % 1, flash = beat < 0.05 || (beat > 0.12 && beat < 0.17) ? 1 : 0; if (on > 0.02) { const s = 0.9; F.lamp(at(L.tip), s, 7 * on, 0.35 * on, 0.2 * on); F.lamp(at([-L.tip[0], L.tip[1], L.tip[2]]), s, 0.3 * on, 6 * on, 1.4 * on); F.lamp(at(L.tail), s, 3 * on, 2.9 * on, 2.6 * on); F.lamp(at(L.front), s * 1.3, 5 * on, 4.4 * on, 3.4 * on); } if (flash) { const f = (1.2 + 14 * on) * Math.min(1, 500 / d); F.lamp(at([0, L.tip[1] + 0.1, L.tip[2]]), 1.6, f, f * 0.94, f * 0.9); }
     }
-    for (const p of [...Object.values(this.near), ...Object.values(this.far)]) p.done(); F.done(); this.trails.tick(t, dt);
+    for (const p of [...Object.values(this.near), ...Object.values(this.far)]) p.done(); F.done(); this.trails.tick(dt, this.flock?.held ? this.flock.lot : this.lone?.lot);
   }
   dispose() { this.dead = true; [...this.towing].forEach((x) => x.dispose()); this.group.removeFromParent(); [...Object.values(this.near), ...Object.values(this.far)].forEach((p) => p.dispose()); this.sparks.dispose(); this.trails.dispose(); this.junk.forEach((x) => x.dispose()); this.room?.dispose(); }
 }
