@@ -40,6 +40,8 @@ export class FirstPerson implements Angler {
   /** Where you are sitting: the point you sit on, and which way you face, in degrees (180 looks to −z). */
   sit(x: number, y: number, z: number, yaw = 180) { this.seat = { at: V([x, y, z]), yaw: yaw * R + Math.PI }; this.fresh = true; return this; }
   /** Shows or hides all of it, for a cutscene. */
+  /** Leaves your arms out of whatever is drawn next, such as a lake's reflection, where nobody would ever see them. */
+  skip(on: boolean) { const l = this.limbs?.object.layers; if (on) l?.disable(0); else l?.enable(0); }
   show(on: boolean) { this.shown = on; this.fresh = true; }
   /** Something startles you: a jolt through the arms and the rod. 0.2 is a bump, 1 a jet going over. */
   start(strength = 1) { const s = clamp(strength, 0, 1.5) * (this.o.calm ? 0.25 : 1); this.jolt.at.v.add(V([-0.25, 0.95, 0.75]).multiplyScalar(s)); this.jolt.pitch.v += 3.1 * s; this.knock = Math.max(this.knock, s); this.knees.start(s); }

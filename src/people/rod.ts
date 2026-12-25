@@ -98,7 +98,7 @@ export class Rod {
 
   // ————— every frame —————
   tick(t: number, dt: number) {
-    this.t = t; const M = this.by?.rodAt(this.at) ?? null, on = !!M && !!this.handle; this.soft.mesh.visible = on; if (this.handle) this.handle.object.visible = on; if (!on) { this.seen = false; if (this.stick) this.stick.visible = false; return; }
+    this.t = t; const M = this.by?.rodAt(this.at) ?? null, on = !!M && !!this.handle, away = on ? this.world.camera.position.distanceToSquared(this.e[0].setFromMatrixPosition(this.at)) : 0; this.soft.mesh.visible = on; if (this.handle) { this.handle.object.visible = on && away < 1600; this.handle.far(away > 12); } if (!on) { this.seen = false; if (this.stick) this.stick.visible = false; return; }
     const L = this.look.length, h = Math.min(dt, 0.05); this.axis.set(0, 0, -1).transformDirection(this.at); this.rigid.set(0, 0, -L).applyMatrix4(this.at);
     if (!this.seen) { this.was.copy(this.rigid); this.p.copy(this.rigid); this.v.set(0, 0, 0); this.whip.set(0, 0, 0); this.whipV.set(0, 0, 0); this.bend(0); this.lay(); this.seen = true; for (let i = 0; i < 90; i++) { this.sway(1 / 60); this.slack(1 / 60); } }
     if (h > 0) { this.since += h; this.sway(h); this.slack(h); }

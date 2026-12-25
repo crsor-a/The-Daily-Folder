@@ -14,7 +14,7 @@ const MAX = { room: 120, open: 250, triangles: 500000 };   // draws and triangle
 const DAY = [['day', 'hour=12:30&weather=fair'], ['rain', 'hour=21:30&weather=rain'], ['low-sun', 'hour=15:30&facing=180&weather=clear']];
 const conditions = (place) => (['materials', 'furniture', 'small'].includes(place) || place.startsWith('crawford/') ? [['', '']] : DAY);
 
-const rooms = fs.readdirSync(path.join(root, 'src/games')).flatMap((g) => { const f = path.join(root, 'src/games', g, 'scene/show.ts'); if (!fs.existsSync(f)) return []; const dir = path.join(root, 'public', g); return fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.bin')).map((x) => `${g}/${x.slice(0, -4)}`) : []; });
+const rooms = fs.readdirSync(path.join(root, 'src/games')).flatMap((g) => { const f = path.join(root, 'src/games', g, 'scene/show.ts'); if (!fs.existsSync(f)) return []; const dir = path.join(root, 'public', g); return fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.bin') && x !== 'land.bin').map((x) => `${g}/${x.slice(0, -4)}`) : []; });
 const halls = fs.readdirSync(path.join(root, 'tools/voxel/showroom/baked')).filter((f) => f.endsWith('.bin') && f !== 'case.bin').map((f) => f.slice(0, -4)), known = [...halls, ...rooms];
 for (const a of asked) if (!known.includes(a)) { console.error(`There is no baked place called ${a}. There are: ${known.join(', ')}`); process.exit(2); }
 const jobs = (asked.length ? asked : known).flatMap((place) => conditions(place).map(([tag, query]) => ({ place, tag, query })));

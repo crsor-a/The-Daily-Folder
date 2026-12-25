@@ -26,7 +26,7 @@ export class Lit {
   }
 }
 export class Carved {
-  readonly object: THREE.Mesh; readonly U: SkinUniforms; private shapes: THREE.BufferGeometry[]; private skin: THREE.MeshStandardMaterial | null = null; private shadow: THREE.Material | null = null; private key = ''; private lit = new Lit(); place: Place | null = null;
+  readonly object: THREE.Mesh; readonly U: SkinUniforms; private shapes: THREE.BufferGeometry[]; private skin: THREE.MeshStandardMaterial | null = null; private shadow: THREE.Material | null = null; private key = ''; private lit = new Lit(); private cast: THREE.Mesh | null = null; place: Place | null = null;
   /** only: the triangles to draw, if not all of them. */
   constructor(readonly s: ArmSculpt, name: string, only?: (h: Hull) => Uint32Array) {
     this.U = skinUniforms(s.built, s.paints); this.shapes = s.built.hulls.slice(0, 2).filter((h) => h.index.length).map((h) => { const g = skinned(h, [-1, -1]); if (only) g.setIndex(new THREE.BufferAttribute(only(h), 1)); return g; }); this.object = new THREE.Mesh(this.shapes[0]); this.object.name = name; this.object.frustumCulled = false; this.object.visible = false;
@@ -38,7 +38,7 @@ export class Carved {
   into(p: Place | null) {
     this.object.removeFromParent(); this.object.visible = !!p; this.place = p; if (!p) return this;
     const o = { weather: p.kind === 'open', sunny: p.kind === 'room' && p.room.head.groups.includes('day') }, key = JSON.stringify(o);
-    if (this.skin && key === this.key) moveBody(this.skin, p.room.U); else { this.skin?.dispose(); this.shadow?.dispose(); this.key = key; this.object.material = this.skin = skinMaterial(p.room.U, this.U, o); this.shadow = o.weather || o.sunny ? shadowMaterial(this.U) : null; this.object.castShadow = this.object.receiveShadow = !!this.shadow; if (this.shadow) this.object.customDepthMaterial = this.shadow as THREE.MeshDepthMaterial; }
+    if (this.skin && key === this.key) moveBody(this.skin, p.room.U); else { this.skin?.dispose(); this.shadow?.dispose(); this.key = key; this.object.material = this.skin = skinMaterial(p.room.U, this.U, o); this.shadow = o.weather || o.sunny ? shadowMaterial(this.U) : null; this.object.receiveShadow = !!this.shadow; this.cast?.removeFromParent(); this.cast = null; if (this.shadow) { const m = this.cast = new THREE.Mesh(this.shapes[this.shapes.length - 1], this.skin); m.castShadow = true; m.frustumCulled = false; m.customDepthMaterial = this.shadow as THREE.MeshDepthMaterial; m.layers.disableAll(); m.name = 'shadow'; this.object.add(m); } }   // the lighter shape is plenty for a shadow, and no camera is on its layer
     p.group.add(this.object); return this;
   }
   bone(n: number, m: THREE.Matrix4) { const e = m.elements, B = this.U.uBones.value; for (let r = 0; r < 3; r++) B[n * 3 + r].set(e[r], e[r + 4], e[r + 8], e[r + 12]); }
