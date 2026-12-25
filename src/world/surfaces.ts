@@ -83,9 +83,7 @@ uniform vec4 uShelterAt;      // centre x, centre z, half-width, top
 uniform float uShelterDeep, uTime, uWet, uPuddles, uSettled, uFrost, uRain, uAOon, uCloudy, uIce, uGate, uSunIn;
 uniform vec3 uCloudShadowAt;
 uniform vec4 uWindV;
-#ifndef WX_PEAKS
 uniform vec2 uRes;
-#endif
 uniform mat4 uPrevVP;
 #ifdef WX_SSR
 uniform sampler2D uPrevColor, uPrevDepth; uniform vec2 uNearFar;
