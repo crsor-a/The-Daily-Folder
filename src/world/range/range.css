@@ -37,3 +37,4 @@ footer { margin-top: 24px; color: var(--dim); font-size: 13px; }
   button, .tight button { min-height: 44px; } #line, #date, select { font-size: 16px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .hint { animation: none; } }
+.row output.small { font-size: 14px; font-weight: 500; }

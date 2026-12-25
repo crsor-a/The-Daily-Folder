@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import type { World } from '../world';
 import { Lake } from '../lake';
+import { Slide, downhill } from '../slide';
 import { seeded } from '../../games/tickets';
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), s = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -24,7 +25,7 @@ export function chart(at: [number, number, number], n: number, f: (x: number, z:
   const t = new THREE.DataTexture(d, n, n, THREE.RedFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 
-export interface Valley { lake: Lake; root: THREE.Group; dispose(): void }
+export interface Valley { lake: Lake; slide: Slide; root: THREE.Group; dispose(): void }
 export function buildValley(world: World): Valley {
   const root = new THREE.Group(), rnd = seeded('valley'), M = (o: THREE.MeshStandardMaterialParameters, w?: object) => { const m = new THREE.MeshStandardMaterial(o); if (w) m.userData.weather = w; return m; };
   world.focus(0, 4, 30, 0);
@@ -57,8 +58,11 @@ export function buildValley(world: World): Valley {
 
   const wide: [number, number, number] = [0, -600, 5600]; world.terrain({ height: chart(wide, 512, ground), at: wide, top: 2700 });
   const at: [number, number, number] = [LX, LZ, 2000], lake = new Lake(world, { at, depth: chart(at, 1024, (x, z) => -ground(x, z)) });
+  // ——— the longest way down for snow, of the slopes you can see from the dock ———
+  let way: THREE.Vector3[] = [], best = 0; for (let x = -1500; x <= 1500; x += 150) for (let z = -4600; z <= -2600; z += 150) { if (ground(x, z) < 1300) continue; const p = downhill(ground, x, z), drop = p[0].y - p[p.length - 1].y - Math.abs(x) * 0.3; if (drop > best) { best = drop; way = p; } }
+  const slide = new Slide(world, way);
   // ——— a fishing float, bobbing on whatever the lake says ———
   const float = new THREE.Group(); for (const [y, c, r] of [[0.02, 0xb3170f, 0.036], [-0.012, 0xe8e2d2, 0.034]] as const) { const q = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), M({ color: c, roughness: 0.25 })); q.position.y = y; q.castShadow = true; float.add(q); } root.add(float);
   const off = world.onFrame(() => { float.position.set(0.9, lake.height(0.9, -9.5) + 0.004, -9.5); float.rotation.z = (lake.height(1.1, -9.5) - lake.height(0.7, -9.5)) * 2.5; });
-  return { lake, root, dispose() { off(); lake.dispose(); } };
+  return { lake, slide, root, dispose() { off(); slide.dispose(); lake.dispose(); } };
 }
