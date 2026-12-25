@@ -85,7 +85,7 @@ export class Rod {
   async land(reel: Reel, fish: Fish, to: 'hand' = 'hand'): Promise<void> {
     void to; const w = this.water; if (!this.taken) this.bite(true); this.fish = fish; fish.into(this.place); fish.hide(); const quiet = this.o.calm ? 0.35 : 1; const a = this.out, tip = V().copy(this.tip), way = V().copy(this.ride).sub(tip).setY(0), far = way.length(), hole = !!w?.hole, near = hole ? far : 1.5, seconds = 2.6 + far * 0.14; way.normalize(); const side = new THREE.Vector3(-way.z, 0, way.x), from = this.ride.clone(); let splash = 0;
     await Promise.all([this.wind(reel, 9 + far, seconds), reel.move(seconds, (k) => {
-      const d = far + (near - far) * k, s = quiet * Math.sin(k * 11) * 0.8 * (1 - k) * smooth(0, 0.12, k) + Math.sin(k * 27) * 0.16 * (1 - k), side_ = hole ? s * 0.06 : s; this.run.copy(this.tip).setY(0).addScaledVector(way, d).addScaledVector(side, side_); if (hole) this.run.copy(from).setY(0).addScaledVector(side, side_); else this.run.lerp(this.e[0].copy(from).setY(0), 1 - smooth(0, 0.16, k)); this.out = a + (Math.hypot(near, this.tip.y) - a) * k;
+      const d = far + (near - far) * k, s = quiet * Math.sin(k * 11) * 0.8 * (1 - k) * smooth(0, 0.12, k) + Math.sin(k * 27) * 0.16 * (1 - k), side_ = hole ? s * 0.06 : s; this.run.copy(this.tip).setY(0).addScaledVector(way, d).addScaledVector(side, side_); if (hole) this.run.copy(this.home).setY(0).addScaledVector(side, side_); else this.run.lerp(this.e[0].copy(from).setY(0), 1 - smooth(0, 0.16, k)); this.out = a + (Math.hypot(near, this.tip.y) - a) * k;
       if (w && k > 0.45 + splash * 0.14 && !reel.rushing) { splash++; w.ring(this.ride.x, this.ride.z, 1.1); }
     }, (x) => x)]);
     // Out of the water, up, and in
@@ -149,7 +149,8 @@ export class Rod {
   }
   /** Something below has it: it runs one way, then the other, and the float goes with it. */
   private tow(h: number) {
-    const w = this.water, r = this.ride, t = this.since, y = w?.height(r.x, r.z) ?? 0, goal = this.e[0]; if (this.fish) goal.copy(this.run); else goal.copy(this.home).setY(0).add(this.e[1].set(Math.sin(t * 1.35) * 0.9 + Math.sin(t * 3.9) * 0.22, 0, Math.cos(t * 1.05) * 0.5 - 0.35)); goal.y = y - 0.34 - 0.16 * wave(t * 2.2) - (t < 0.25 ? 0.1 : 0);
+    const w = this.water, r = this.ride, t = this.since, y = w?.height(r.x, r.z) ?? 0, goal = this.e[0], room = w?.hole ? 0.05 : 1;   // down a hole in the ice there's nowhere to run to
+    if (this.fish) goal.copy(this.run); else goal.copy(this.home).setY(0).add(this.e[1].set((Math.sin(t * 1.35) * 0.9 + Math.sin(t * 3.9) * 0.22) * room, 0, (Math.cos(t * 1.05) * 0.5 - 0.35) * room)); goal.y = y - 0.34 - 0.16 * wave(t * 2.2) - (t < 0.25 ? 0.1 : 0);
     if (this.fish) goal.y = y - 0.12 - 0.1 * wave(t * 5); r.lerp(goal, 1 - Math.exp(-(this.fish ? 7 : 5.5) * h)); if (!this.fish) { const d = r.distanceTo(this.tip); this.out += (d * 1.002 - this.out) * Math.min(1, h * 9); } else this.out = Math.max(this.out, 0.6); if (this.fish) { const d = r.distanceTo(this.tip); this.out = d * 1.001; }
   }
 

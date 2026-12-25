@@ -87,7 +87,7 @@ def signboard(at, turn, w, h, top, lines, posts=2, roof=False, ink='signCream', 
     if roof: v.fn((-w / 2 - .12, top + .04, -.12), (w / 2 + .12, top + .32, .14), lambda x, y, z: np.abs(y - top - .24 + np.abs(z - .01) * .95) < .025, WA)
     return v
 signboard((2.3, height(2.3, 17.6), 17.6), 12, .92, .4, 1.25, [('LAKE WILLOW', .1, .1), ('MIND THE LAST PLANK', .045, .27)], posts=1)
-T = (23.6, height(23.6, 85.2), 85.2); signboard(T, 8, 1.5, .95, 1.95, [('WILLOW TRAIL', .13, .1), ('DOCK  90 M', .07, .31), ('NO FIRES   NO DRONES', .055, .52), ('TAKE YOUR LINE HOME', .055, .63), ('BEARS HAVE RIGHT OF WAY', .055, .74)], roof=True)
+T = (23.6, height(23.6, 85.2), 85.2); signboard(T, 8, 1.5, .95, 1.95, [('WILLOW TRAIL', .112, .11), ('DOCK  90 M', .07, .31), ('NO FIRES   NO DRONES', .055, .52), ('TAKE YOUR LINE HOME', .055, .63), ('BEARS HAVE RIGHT OF WAY', .055, .74)], roof=True)
 s.group('trailhead', like='dusk'); q = spot_at(T, 8, (0, 1.99, .12)); s.smooth('smoothGlow', rod(spot_at(T, 8, (-.18, 2.0, .11)), spot_at(T, 8, (.18, 2.0, .11)), .009, seg=6)); s.lamp('trailhead', 'point', q, size=.08, lumens=260, kelvin_=2600); s.beacon(q, 22, 2600, 'trailhead')
 # ——— the car park ———
 Y = 6.53
@@ -107,4 +107,5 @@ signboard((56.5, height(56.5, 107.4), 107.4), 75, 1.3, .52, 1.55, [('LAKE WILLOW
 for i in range(9): x, z = 60 + i * 4.2, 101.2 + i * .9 + max(0, i - 3) * .75; g = height(x, z); v = s.vol((-.06, -.2, -.06), (.06, .82, .06), .01, at=(x, g, z), turn=float(rng.uniform(0, 30)), light=.08); v.box((-.05, -.2, -.05), (.05, .8, .05), 'signCream'); v.box((-.05, .56, -.05), (.05, .68, .05), 'boatRed')
 
 s.shot('perch', (-9.5, 3.2, -5.5), (1.2, .9, 1.5), fov=40); s.shot('eye', (.62, 1.42, .1), (.62, 2.2, -9), fov=46); s.shot('lot', (46, 13, 118), (27, 7, 86), fov=42); s.shot('board', (22.6, 8, 90), (23.6, 7.6, 85.2), fov=40)
+s.grid((-3.4, .8, -1.4), (3.4, 2.6, 20.6), (.97, .9, 1.1))   # lamplight for whoever is on the dock or the shingle: without it people stand dark beside a lit lantern
 if __name__ == '__main__': s.finish()
