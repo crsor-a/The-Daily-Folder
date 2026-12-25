@@ -23,8 +23,8 @@ export class LakeWillow {
     const away = (l: [number, number, number][]) => (x: number, z: number) => { let r = 1e18; for (const p of l) { const u = p[0] - x, v = p[2] - z, d = u * u + v * v; if (d < r) r = d; } return Math.sqrt(r); }, toRoad = away(line(ROAD, 30)), toTrail = away(line(TRAIL, 6)), near = (x: number, z: number) => Math.min(Math.hypot(x, z < 0 ? z : z > 16 ? z - 16 : 0, 1.2), Math.hypot(toTrail(x, z), 20), Math.hypot(Math.max(0, toRoad(x, z) - 15), 38));
     // Trees stand on ground that isn't too steep or too high or too near the water, in patches, and never where somebody has cleared them
     const woods = (x: number, z: number, y: number, up: number) => {
-      if (y < 0.7) return 0; const clear = Math.min(paths.road(x, z) - 2.4, paths.trail(x, z) - 0.7, paths.lot(x, z) - 2.6); if (clear < 0) return 0; const line_ = 1010 + (patchy(x, z, 420, 1) - 0.5) * 420, thin = patchy(x, z, 60, 2) * 0.55 + patchy(x, z, 260, 3) * 0.45, dock = Math.hypot(x, z - 13);
-      return smooth(0.66, 0.8, up) * smooth(line_ + 60, line_ - 240, y) * smooth(0.7, 1.8, y) * smooth(0.18, 0.4, thin + (dock < 60 ? 0.12 : 0)) * (0.35 + 0.65 * smooth(0, 6, clear)) * smooth(5, 9, dock);
+      if (y < 0.7) return 0; const clear = Math.min(paths.road(x, z) - 4.6, paths.trail(x, z) - 1.5, paths.lot(x, z) - 4.2); if (clear < 0) return 0; const line_ = 1010 + (patchy(x, z, 420, 1) - 0.5) * 420, thin = patchy(x, z, 60, 2) * 0.55 + patchy(x, z, 260, 3) * 0.45, dock = Math.hypot(x, z - 13);
+      return smooth(0.66, 0.8, up) * smooth(line_ + 60, line_ - 240, y) * smooth(0.7, 1.8, y) * smooth(0.18, 0.4, thin + (dock < 60 ? 0.12 : 0)) * (0.12 + 0.88 * smooth(0, 9, clear)) * smooth(5, 9, dock);
     };
     const land = await Land.load(world, { url: `${o.base}land.bin`, near, paths, woods }), me = new LakeWillow(world, land, o); me.group.add(land.group); me.lay(line(ROAD, 1.6)); me.season(); me.plant(paths); me.fill(); me.place = await loadPlace(world, { base: o.base, own, name: 'lake', calm: o.calm, split: true }); me.group.add(me.place.group); me.place.enter(); world.add(me.group); return me;
   }

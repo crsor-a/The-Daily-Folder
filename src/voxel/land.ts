@@ -135,7 +135,7 @@ shade(sixths: Uint8Array) { const { b, W, y } = this.sheet, n = this.levels[1].n
 
   /** The ground's own look, for anything lying on it: a road (its geometry carries `road`: metres across and along) or a car park. */
   material(kind: '' | 'road' | 'lot' = '', extra: Record<string, { value: unknown }> = {}): THREE.MeshStandardMaterial {
-    const m = new THREE.MeshStandardMaterial({ name: `land${kind}` }), U = this.U, def = kind === 'road' ? '#define LAND_ROAD\n' : kind === 'lot' ? '#define LAND_LOT\n' : ''; m.userData.weather = { land: true, puddles: kind ? 1 : 0.6, soak: 0.75 }; if (kind) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
+    const m = new THREE.MeshStandardMaterial({ name: `land${kind}` }), U = this.U, def = kind === 'road' ? '#define LAND_ROAD\n' : kind === 'lot' ? '#define LAND_LOT\n' : ''; m.userData.weather = { land: true, puddles: kind ? 1 : 0.25, soak: 0.75 }; if (kind) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U, extra);
       s.vertexShader = def + s.vertexShader.replace('#include <common>', '#include <common>\n#ifdef LAND_ROAD\nattribute vec2 road; varying vec2 vRoad;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef LAND_ROAD\nvRoad = road;\n#endif');
@@ -158,13 +158,15 @@ shade(sixths: Uint8Array) { const { b, W, y } = this.sheet, n = this.levels[1].n
       // neighbours may be one size bigger at most
       const n = 2 ** l; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + b; if (l > 0 && u >= 0 && v >= 0 && u < n && v < n && !split.has(key(l - 1, u >> 1, v >> 1))) cut(l - 1, u >> 1, v >> 1); } };
     leaf.set(key(0, 0, 0), 1); const grow = (l: number, i: number, j: number) => { if (!split.has(key(l, i, j)) && !wants(l, i, j)) return; cut(l, i, j); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) grow(l + 1, i * 2 + a, j * 2 + b); }; timed('squares', () => grow(0, 0, 0));
+    // Too deep to see the bottom, one dark sheet stands in for it
+    const DEEP = -8, deep = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2).translate(F.x, DEEP - 3, F.z), new THREE.MeshStandardMaterial({ color: 0x5e5c49, roughness: 1 })); deep.material.userData.weather = { puddles: 0, soak: 0 }; deep.userData.weather = { shelter: false }; deep.name = 'the deep'; this.group.add(deep); this.made.push(deep.geometry, deep.material);
     // Pieces small enough to leave out when they're behind you
     let all = 0; const mat = this.material(), cost = new Map<number, number>(); const count = (l: number, i: number, j: number): number => { const k = key(l, i, j); if (!split.has(k)) return 1; let c = 0; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) c += count(l + 1, i * 2 + a, j * 2 + b); cost.set(k, c); return c; }; count(0, 0, 0);
     const piece = (l0: number, i0: number, j0: number) => {
       const pos: number[] = [], nor: number[] = [], idx: number[] = [], seen = new Map<string, number>(), v = new THREE.Vector3(), at = (x: number, z: number) => { const k = `${x},${z}`, o = seen.get(k); if (o !== undefined) return o; const n = pos.length / 3; pos.push(x, H(x, z), z); this.up(x, z, 2, v); nor.push(v.x * 127, v.y * 127, v.z * 127, 0); seen.set(k, n); return n; };
       const walk = (l: number, i: number, j: number) => {
         if (split.has(key(l, i, j))) { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) walk(l + 1, i * 2 + a, j * 2 + b); return; }
-        const s = SIZE / 2 ** l, x = x0 + i * s, z = z0 + j * s, n = 2 ** l; if (H(x + s / 2, z + s / 2) < -4 && H(x, z) < -4 && H(x + s, z) < -4 && H(x, z + s) < -4 && H(x + s, z + s) < -4 && near(x + s / 2, z + s / 2) > 45) return;
+        const s = SIZE / 2 ** l, x = x0 + i * s, z = z0 + j * s, n = 2 ** l; if (H(x + s / 2, z + s / 2) < DEEP && H(x, z) < DEEP && H(x + s, z) < DEEP && H(x, z + s) < DEEP && H(x + s, z + s) < DEEP && near(x + s / 2, z + s / 2) > 45) return;
         const finer = (a: number, b: number) => a >= 0 && b >= 0 && a < n && b < n && split.has(key(l, a, b)), N = finer(i, j - 1), S = finer(i, j + 1), W = finer(i - 1, j), E = finer(i + 1, j), ring: number[] = [at(x, z)]; if (W) ring.push(at(x, z + s / 2)); ring.push(at(x, z + s)); if (S) ring.push(at(x + s / 2, z + s)); ring.push(at(x + s, z + s)); if (E) ring.push(at(x + s, z + s / 2)); ring.push(at(x + s, z)); if (N) ring.push(at(x + s / 2, z));
         if (ring.length === 4) { const a = H(x, z) + H(x + s, z + s), b = H(x + s, z) + H(x, z + s), m = 2 * H(x + s / 2, z + s / 2); if (Math.abs(a - m) < Math.abs(b - m)) idx.push(ring[0], ring[1], ring[2], ring[0], ring[2], ring[3]); else idx.push(ring[0], ring[1], ring[3], ring[1], ring[2], ring[3]); }
         else { const c = at(x + s / 2, z + s / 2); ring.forEach((r, k) => idx.push(c, r, ring[(k + 1) % ring.length])); }

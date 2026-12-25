@@ -6,8 +6,9 @@ import { LakeWillow } from './lake';
 import { EYE, FACING, SIT } from './layout';
 
 export const LOOKS: Record<string, Shot> = {
-  above: shot([128, 112, 232], [6, -14, -60], 46), road: shot([150, 70, 330], [60, 8, 205], 42), lot: shot([62, 34, 132], [27, 4, 78], 42), trail: shot([44, 40, 74], [8, 0, 22], 42), dock: heading([SIT.right[0], SIT.right[1] + EYE, SIT.right[2]], 6, 6, 46), sky: heading([SIT.right[0], SIT.right[1] + EYE, SIT.right[2]], 4, 14, 46),
+  above: shot([128, 112, 232], [6, -14, -60], 46), road: shot([46, 58, 338], [48, 12, 236], 50), start: shot([58, 190, 470], [18, 0, 40], 50), lot: shot([62, 34, 132], [27, 4, 78], 42), trail: shot([44, 40, 74], [8, 0, 22], 42), dock: heading([SIT.right[0], SIT.right[1] + EYE, SIT.right[2]], 6, 6, 46), sky: heading([SIT.right[0], SIT.right[1] + EYE, SIT.right[2]], 4, 14, 46),
   walk: shot([9, 5.2, 52], [2, 5, 26], 50), under: shot([26, 8.3, 88], [20, 9, 62], 55),
+  far: heading([0.62, 1.42, 0.1], 6, 1, 9),
   perch: shot([-9.5, 3.2, -5.5], [1.2, 0.9, 1.5], 40), shore: shot([-14, 2.2, 21], [6, 1.6, 2], 46), high: shot([60, 420, 420], [-100, 100, -1200], 50), left: heading([SIT.left[0], 1.42, 0.1], 62, 8, 46), right: heading([SIT.left[0], 1.42, 0.1], -62, 8, 46), back: shot([-1, 3, -14], [6, 5, 40], 50),
 };
 export async function look(host: HTMLElement) {
