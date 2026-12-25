@@ -6,8 +6,8 @@
 //   when towed.gone: towed.dispose();
 //
 // How a banner goes by. The aeroplane comes in over the trees on your right, and flies a long bend round you about 94 m away, so the cloth is always side-on to you and every letter is the same size.
-// It does 13 m/s. `age` counts from when the first letter comes into the picture of somebody already looking at the aeroplane; a second later the whole message should be in view, and stay there for the full fifteen
-// (worked out on paper, not yet tested: tests/flyby-machines.test.ts is still to be written). Then it opens its throttle and climbs away to the left. `leave()` does that sooner.
+// It does 13 m/s. `age` counts from when the first letter comes into the picture of somebody already looking at the aeroplane; a second later the whole message is in view, and stays there for the full fifteen
+// (tests/flyby-machines.test.ts flies every length of banner past to be sure). Then it opens its throttle and climbs away to the left. `leave()` does that sooner.
 //
 // planes.bin holds nine kinds. Each kind is one draw however many are flying: a close model with ailerons, elevators and a rudder that move, and a plainer one for anything past about 100 m.
 import * as THREE from 'three';
@@ -61,38 +61,57 @@ export class Course {
   at(s: number, to: { x: number; y: number; z: number }) { const f = Math.max(0, s + FROM - 1), i = Math.floor(f), t = f - i; while (this.n < i + 2) this.lay(); const p = this.p, j = i * 3; to.x = p[j] + (p[j + 3] - p[j]) * t; to.y = p[j + 1] + (p[j + 4] - p[j + 1]) * t; to.z = p[j + 2] + (p[j + 5] - p[j + 2]) * t; return to; }
 }
 /** How far along the aeroplane is when `age` is 0: its first letter is just coming into a picture 74° wide that has already turned `EARLY` degrees towards it. */
-const EARLY = 12, SIDE = 36.9;
+const EARLY = 16, SIDE = 36.9, NOSE_ = 1.4;
+/** Metres a second at each moment: it comes in briskly and settles. */
+const pacing = (age: number) => SPEED + 9 * (1 - smooth(-0.5, 2.6, age));
 export function entry(course: Course, eye: THREE.Vector3): number { const q = V(); for (let s = -FROM + 60; s < 0; s += 0.25) { course.at(s, q); if ((Math.atan2(q.x - eye.x, -(q.z - eye.z)) * 180) / Math.PI < SIDE + EARLY && q.z < eye.z) return s; } return -120; }
 
-export class Towed {
-  /** Seconds since the first letter came into the picture. Negative before that. */ age: number; readonly middle = V(); gone = false;
-  /** A good place to look: the aeroplane as it comes in, then the middle of the cloth, turned to gently. */ readonly gaze = V();
-  /** The aeroplane itself, for its sound: where it is, and how hard it's working (0 to 1). */ readonly craft: Craft;
-  readonly banner: Banner; readonly long: number;
-  private course: Course; private s: number; private v = SPEED; private going = -1; private lead: number; private a = V(); private b = V(); private c = V(); private hook = V(); private m = new THREE.Matrix4(); private turned = 0; private dead = false; private eye: THREE.Vector3;
-  constructor(private air: Airfield, readonly n: number, readonly design: string, job: BannerJob, eye: THREE.Vector3) {
-    this.eye = eye.clone(); this.course = new Course(eye, n * 1.7); this.craft = air.craft(n); this.craft.shown = true; this.banner = new Banner(air.world, { job, design, seed: `${air.seed}:${n}`, calm: air.calm }); this.long = this.banner.size.long; this.lead = ROPE + (air.kind(this.craft.kind)?.hook[2] ?? -3.5) * -1 + 4;
-    this.s = entry(this.course, eye) + this.lead - 7.5 * SPEED; this.age = -7.5; air.world.add(this.banner.group); air.towing.add(this); this.place(0);
-  }
-  tick(t: number, dt: number) {
-    if (this.dead) return; const k = Math.min(dt, 0.1); this.age += k; if (this.going < 0 && this.age > 16.6) this.leave(); if (this.going >= 0) { this.going += k; this.v += (30 - this.v) * (1 - Math.exp(-k * 0.3)); if (this.going > 24 || this.middle.distanceTo(this.eye) > 620) this.gone = true; }
-    this.s += this.v * k; this.place(k); this.banner.tick(t, k);
-  }
-  /** Opens the throttle and clears off. */
+/** How a banner goes by, with nothing drawn: where the aeroplane and its cloth are at each moment, and where to look. No graphics, so a test can fly it. */
+export class Pass {
+  /** Seconds since the first letter came into the picture. Negative before that. */ age = -7.5; readonly middle = V(); readonly gaze = V(); /** Metres along the course: the aeroplane, and its speed. */ s: number; v = SPEED; /** Seconds since it opened its throttle, or −1. */ going = -1; gone = false; readonly course: Course; private eye: THREE.Vector3; private a = V();
+  /** long: the cloth. lead: from the aeroplane back to the cloth's pole. */
+  constructor(eye: THREE.Vector3, readonly long: number, readonly lead: number, n = 0) { this.eye = eye.clone(); this.course = new Course(eye, n * 1.7); this.s = entry(this.course, eye) + lead + NOSE_; for (let a = this.age; a < -0.005; a += 0.01) this.s -= pacing(a + 0.005) * 0.01; this.v = pacing(this.age); this.look(); }
+  tick(dt: number) { this.age += dt; if (this.going < 0 && this.age > 16.6) this.leave(); if (this.going >= 0) { this.going += dt; this.v += (30 - this.v) * (1 - Math.exp(-dt * 0.3)); if (this.going > 24 || this.middle.distanceTo(this.eye) > 620) this.gone = true; } else this.v = pacing(this.age); this.s += this.v * dt; this.look(); }
   leave() { if (this.going < 0) { this.going = 0; this.course.leave(); } }
-  private place(dt: number) {
-    const c = this.craft, { a, b, course: C } = this, up = 1.5; C.at(this.s, a); C.at(this.s + 2.5, b); this.c.subVectors(b, a); const d = this.c.normalize(); C.at(this.s + 6, b); const e = V().subVectors(b, a).normalize(), curve = (d.x * e.z - d.z * e.x) / 3.5;   // plus: turning right
-    const bank = clamp(-Math.atan((this.v * this.v * curve) / 9.8) * 1.5, -0.6, 0.6) + 0.02 * Math.sin(this.s * 0.11 + c.own * 7), lean = c.turn.clone(); a.y += up; c.at.copy(a);
-    pose(c.turn, d, bank, 0.05); if (dt > 0) { const w = lean.invert().multiply(c.turn); c.roll += (clamp((-w.z / dt) * 1.4 + 0.18 * Math.sin(this.s * 0.31 + c.own * 9), -1, 1) - c.roll) * Math.min(1, dt * 5); c.pitch += (clamp((-w.x / dt) * 2 + 0.12 * Math.sin(this.s * 0.23), -1, 1) - c.pitch) * Math.min(1, dt * 5); c.yaw += (clamp(curve * 30, -1, 1) - c.yaw) * Math.min(1, dt * 3); }
-    c.power = this.going >= 0 ? Math.min(1, 0.62 + this.going * 0.4) : 0.62;
-    const k = this.air.kind(c.kind), h = k?.hook ?? [0, 0, -3.5]; this.hook.set(h[0], h[1], h[2]).applyQuaternion(c.turn).add(c.at); const zero = this.s - this.lead; this.banner.hang((m, to) => { C.at(zero - m, to); to.w = 0; }, this.hook); C.at(zero - this.long / 2, this.middle);
-    // Where to look: ahead, then round to the aeroplane as it appears, then the middle of the message
-    const w = smooth(-3.4, -0.2, this.age), q = smooth(-1.5, 0.9, this.age), eye = this.eye, yaw = (p: { x: number; z: number }) => Math.atan2(p.x - eye.x, -(p.z - eye.z)), limit = 0.87; const plane = clamp(yaw(c.at), -limit, limit), mid = yaw(this.middle), end = this.going >= 0 ? smooth(1.5, 6, this.going) : 0; let g = plane * 0.7 * w; g += (mid - g) * q; g *= 1 - end; this.turned = g; const far = Math.hypot(this.middle.x - eye.x, this.middle.z - eye.z), low = MIDDLE - eye.y; this.gaze.set(eye.x + Math.sin(g) * NEAR, eye.y + low * (0.35 + 0.65 * q) * (1 - 0.6 * end), eye.z - Math.cos(g) * NEAR); void far;
+  /** The line the cloth hangs on, m metres back from its pole. */
+  line(m: number, to: { x: number; y: number; z: number }) { return this.course.at(this.s - this.lead - m, to); }
+  /** Where to look: a little to the right, where the aeroplane will appear; still, until the first letter crosses the edge of the picture; then quickly round to the middle of the message, and along with it. */
+  private look() {
+    this.line(this.long / 2, this.middle); this.line(NOSE_, this.a); const eye = this.eye, rad = Math.PI / 180, w = smooth(-4.5, -1.2, this.age), q = smooth(0, 1.12, this.age), yaw = (p: THREE.Vector3) => Math.atan2(p.x - eye.x, -(p.z - eye.z)), end = this.going >= 0 ? smooth(1.5, 6, this.going) : 0, low = MIDDLE - eye.y;
+    let g = EARLY * rad * w; if (this.age < 0 && this.a.z < eye.z) g = Math.min(g, yaw(this.a) - SIDE * rad); g += (yaw(this.middle) - g) * q; g *= 1 - end; this.gaze.set(eye.x + Math.sin(g) * NEAR, eye.y + low * (0.35 + 0.65 * q) * (1 - 0.6 * end), eye.z - Math.cos(g) * NEAR);
   }
-  dispose() { if (this.dead) return; this.dead = true; this.gone = true; this.banner.dispose(); this.craft.shown = false; this.air.towing.delete(this); }
+}
+
+export class Towed {
+  /** The aeroplane itself, for its sound: where it is, and how hard it's working (0 to 1). */ readonly craft: Craft;
+  readonly banner: Banner; readonly long: number; readonly pass: Pass;
+  private b = V(); private c = V(); private hook = V(); private dead = false;
+  constructor(private air: Airfield, readonly n: number, readonly design: string, job: BannerJob, eye: THREE.Vector3) {
+    this.craft = air.craft(n); this.craft.shown = true; this.banner = new Banner(air.world, { job, design, seed: `${air.seed}:${n}`, calm: air.calm }); this.long = this.banner.size.long;
+    this.pass = new Pass(eye, this.long, ROPE + (air.kind(this.craft.kind)?.hook[2] ?? -3.5) * -1 + 4, n); air.world.add(this.banner.group); air.towing.add(this); this.place(0);
+  }
+  /** Seconds since the first letter came into the picture. Negative before that. */ get age() { return this.pass.age; }
+  /** The middle of the cloth. */ get middle() { return this.pass.middle; }
+  /** A good place to look: the aeroplane as it comes in, then the middle of the cloth, turned to gently. */ get gaze() { return this.pass.gaze; }
+  /** Out of sight, and ready for dispose(). */ get gone() { return this.dead || this.pass.gone; }
+  tick(t: number, dt: number) { if (this.dead) return; const k = Math.min(dt, 0.1); this.pass.tick(k); this.place(k); this.banner.tick(t, k); }
+  /** Opens the throttle and clears off. */
+  leave() { this.pass.leave(); }
+  private place(dt: number) {
+    const c = this.craft, P = this.pass, { b, c: d } = this, C = P.course, going = P.going; C.at(P.s, c.at); C.at(P.s + 2.5, b); d.subVectors(b, c.at).normalize(); C.at(P.s + 6, this.hook); const e = this.hook.sub(b).normalize(), curve = (d.x * e.z - d.z * e.x) / 3.5;   // plus: turning right
+    steer(c, d, clamp(-Math.atan((P.v * P.v * curve) / 9.8) * 1.5, -0.6, 0.6) + 0.02 * Math.sin(P.s * 0.11 + c.own * 7), 0.05, dt, P.s, curve); c.at.y += 1.5; c.power = going >= 0 ? Math.min(1, 0.62 + going * 0.4) : 0.62;
+    const h = this.air.kind(c.kind)?.hook ?? [0, 0, -3.5]; this.hook.set(h[0], h[1], h[2]).applyQuaternion(c.turn).add(c.at); this.banner.hang((m, to) => { P.line(m, to); to.w = 0; }, this.hook);
+  }
+  dispose() { if (this.dead) return; this.dead = true; this.banner.dispose(); this.craft.shown = false; this.air.towing.delete(this); }
 }
 /** Points an aeroplane along d, banked (plus is left wing up, turning right) and nose up by `lift`. */
 function pose(q: THREE.Quaternion, d: THREE.Vector3, bank: number, lift = 0) { const x = V().crossVectors(UP, d).normalize(), y = V().crossVectors(d, x); q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, d)); q.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), bank)); if (lift) q.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -lift)); return q; }
+
+/** Turns an aeroplane to fly along d, and moves its ailerons, elevators and rudder the way that would do it. far: metres flown, so its small corrections come as it goes. */
+function steer(c: Craft, d: THREE.Vector3, bank: number, lift: number, dt: number, far: number, curve = 0) {
+  const was = c.turn.clone(); pose(c.turn, d, bank, lift); if (dt <= 0) return; const w = was.invert().multiply(c.turn), go = (now: number, to: number, quick: number) => now + (clamp(to, -1, 1) - now) * Math.min(1, dt * quick);
+  c.roll = go(c.roll, (-w.z / dt) * 1.4 + 0.18 * Math.sin(far * 0.31 + c.own * 9), 5); c.pitch = go(c.pitch, (-w.x / dt) * 2 + 0.12 * Math.sin(far * 0.23), 5); c.yaw = go(c.yaw, curve * 30, 3);
+}
 
 // ————— drawing them —————
 const HINGE = /* glsl */`
