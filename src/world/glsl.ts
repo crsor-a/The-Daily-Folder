@@ -1,6 +1,8 @@
 // Shader building blocks shared by every pass and every material in the kit.
 // Lengths are metres in the scene and kilometres in the sky. +y is up, −z is the way a new camera faces.
 
+import { RIDGE } from './terrain';
+
 export const NOISE = /* glsl */`
 #ifndef WX_NOISE
 #define WX_NOISE
@@ -115,6 +117,9 @@ vec3 shRadiance(vec3 n) {
 export const AIR = /* glsl */`
 #ifndef WX_AIR
 #define WX_AIR
+#ifdef WX_TERRAIN
+${RIDGE}
+#endif
 #define WX_LAMPS 4
 uniform vec3 uLampTone;   // lamplight times this looks the same at dusk as it does at night, whatever the camera's white balance is doing
 uniform vec4 uFog;        // per metre at the ground, height scale m, ground level y, patchiness
@@ -150,7 +155,11 @@ vec3 throughAir(vec3 col, vec3 o, vec3 p) {
     if (uFog.w > 0.) { vec2 q = (o + d * min(t, 160.) * .7).xz; fd *= mix(1., .35 + 1.5 * textureLod(uMap, q * .0011 + uFogDrift, 0.).a * textureLod(uMap, q * .00037 - uFogDrift * .4, 0.).r * 1.6, uFog.w); }
   }
   float ft = exp(-fd), c = dot(d, uKeyDir);
+  #ifdef WX_TERRAIN
+  float sunny = ridgeAir(o, v, t); vec3 lit = uKeyE * uKeyOver * sunny; glow *= mix(.62, 1., sunny);
+  #else
   vec3 lit = uKeyE * uKeyVis;
+  #endif
   vec3 fogCol = (shRadiance(d) * .55 + uSH[0] * .13 + lit * (.6 * hg(c, .72) + .4 * .0796) * 1.2) * uDustTint + uCity.rgb * uCity.w;
   #ifdef WX_LAKE
   airLeft = hz * ft;

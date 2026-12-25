@@ -109,12 +109,17 @@ float wxBehind(vec3 p, vec3 r) {  // whether a wet street mirrors a building or 
 #endif
 float wxSun(vec3 p) {
   vec2 q = (p.xz * .001 - uCloudShadowAt.xy) / uCloudShadowAt.z; float e = smoothstep(1., .8, max(abs(q.x), abs(q.y)));
+  #ifdef WX_TERRAIN
+  float gate = ridgeLit(p, 0.), over = uKeyOver;
+  #else
+  float over = uKeyVis;
   #if defined( WX_FAR ) || defined( WX_LAND )
   float gate = mix(uGate, 1., smoothstep(15., 260., p.y));   // peaks keep the sun after the valley has lost it
   #else
   float gate = uGate;
   #endif
-  return gate * mix(1., mix(uKeyVis, textureLod(uCloudShadow, q * .5 + .5, 0.).r, e), uCloudy);
+  #endif
+  return gate * mix(1., mix(over, textureLod(uCloudShadow, q * .5 + .5, 0.).r, e), uCloudy);
 }
 vec2 wxRing(vec2 p, float t) {  // one layer of raindrop rings, as a slope
   vec2 i = floor(p), f = fract(p) - .5, g = vec2(0.);
@@ -179,6 +184,9 @@ wxSee = mix(1., wxSee, .3);
   float open = 1.;
   #else
   float open = wxOpen(vWxP, wxG);
+  #if defined( WX_LAKE ) && defined( WX_LEAF )
+  { float give = max(uShelterAt.z / 70., .3); open = max(open, .35 + .65 * smoothstep(give * 3., give * .5, wxTop(vWxP.xz) - vWxP.y)); }   // a tree's own top doesn't keep the snow off its branches
+  #endif
   #endif
   #ifdef WX_LAND
   vec3 wxQ = wxCell;
@@ -229,6 +237,12 @@ wxSee = mix(1., wxSee, .3);
     float k = mix(textureLod(uMap, vWxP.xz * .0016, 0.).a, textureLod(uMap, vWxP.xz * .0071, 0.).r, .35) + .35 - min(vWxP.y, 260.) * .0022;   // thin snow lies high up first, in broad patches
     #else
     float k = textureLod(uMap, vWxP.xz * .043 + vWxP.y * .02, 0.).a * .55 + grain * .45;
+    #ifdef WX_LAKE
+    k = .3 + .5 * vn(vWxP.xz * 1.9 + vWxP.y * 1.3) + (k - .5) * .5;
+    #endif
+    #endif
+    #if defined( WX_LAKE ) && defined( WX_LEAF )
+    k = .22 + .62 * vn(wxQ.xz * .9 + wxQ.y * .8) + (k - .5) * .3;   // in the wild every tree catches some, rather than all of one and none of the next
     #endif
     float cover = smoothstep(0., .2, uSettled * 1.3 - k) * smoothstep(.22, .62, up + (grain - .5) * .35) * open * WX_SNOW * (1. - wxPool);
     #ifdef WX_LAND

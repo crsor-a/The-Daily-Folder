@@ -55,6 +55,7 @@ export function buildValley(world: World): Valley {
   const near = spots.filter((m) => Math.hypot(m.elements[12], m.elements[14]) < 90), rest = spots.filter((m) => !near.includes(m)); for (const [list, cast] of [[near, true], [rest, false]] as const) { const im = new THREE.InstancedMesh(fir, leaf, list.length); list.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = cast; im.receiveShadow = true; im.frustumCulled = false; if (!cast) im.userData.weather = { shelter: false }; root.add(im); }
   world.add(root);
 
+  const wide: [number, number, number] = [0, -600, 5600]; world.terrain({ height: chart(wide, 512, ground), at: wide, top: 2700 });
   const at: [number, number, number] = [LX, LZ, 2000], lake = new Lake(world, { at, depth: chart(at, 1024, (x, z) => -ground(x, z)) });
   // ——— a fishing float, bobbing on whatever the lake says ———
   const float = new THREE.Group(); for (const [y, c, r] of [[0.02, 0xb3170f, 0.036], [-0.012, 0xe8e2d2, 0.034]] as const) { const q = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), M({ color: c, roughness: 0.25 })); q.position.y = y; q.castShadow = true; float.add(q); } root.add(float);
