@@ -202,7 +202,7 @@ export class World {
   private high = false; private cling = 0;
   // ————— what the engine's own parts use (lake.ts, terrain.ts, slide.ts): never games —————
   /** What they share with the world. */
-  get parts() { return { U: this.U, sky: this.sky, key: this.key, ambience: this.ambience, level: this.governor.level, size: this.size, spot: this.spot, count: this.count, jumped: this.jumped }; }
+  get parts() { return { U: this.U, sky: this.sky, key: this.key, ambience: this.ambience, level: this.governor.level, size: this.size, spot: this.spot, seed: this.opts.seed ?? 'any', count: this.count, jumped: this.jumped }; }
   /** Runs once the light and weather of this moment are known, just before the scene is drawn. */
   early(fn: (dt: number) => void) { this.earlies.add(fn); return () => { this.earlies.delete(fn); }; }
   /** Switches on a piece of shader in everything there is and everything still to come. Until something calls this, not a line of it is compiled. */
