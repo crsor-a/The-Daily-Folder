@@ -2,7 +2,9 @@
 // The game forgives a slip, but not one that spells something else. Run from the project's folder: node tools/flyby/banners/make-words.mjs
 // The words come from the wordlist-english package (SCOWL, by Kevin Atkinson: free to use), the commonest ones only.
 import fs from 'node:fs';
-const dir = 'node_modules/wordlist-english', load = (sizes) => new Set(sizes.flatMap((n) => [`english-words-${n}`, `american-words-${n}`]).flatMap((f) => JSON.parse(fs.readFileSync(`${dir}/${f}.json`, 'utf8'))).filter((w) => /^[a-z]{4,}$/.test(w))), common = load([10, 20]), any = load([10, 20, 35, 40, 50]);
+// Animals and food the commonest lists leave out, which are just what a banner is likely to be about
+const ALSO = 'moose goose raven heron stork otter camel bison squid trout peach melon mango crane robin finch hound beetle hornet lizard badger beaver weasel ferret'.split(' ');
+const dir = 'node_modules/wordlist-english', load = (sizes) => new Set(sizes.flatMap((n) => [`english-words-${n}`, `american-words-${n}`]).flatMap((f) => JSON.parse(fs.readFileSync(`${dir}/${f}.json`, 'utf8'))).filter((w) => /^[a-z]{4,}$/.test(w))), common = load([10, 20]).union(new Set(ALSO)), any = load([10, 20, 35, 40, 50]);
 const one = (w) => [w, ...(w.endsWith('ies') ? [`${w.slice(0, -3)}y`] : []), ...(w.endsWith('ves') ? [`${w.slice(0, -3)}f`, `${w.slice(0, -3)}fe`] : []), ...(w.endsWith('es') ? [w.slice(0, -2)] : []), ...(w.endsWith('s') && !w.endsWith('ss') ? [w.slice(0, -1)] : [])];
 // Ran, running and runner aren't worth their room here
 const base = [...common].filter((w) => { if (one(w).slice(1).some((x) => common.has(x))) return false; for (const end of ['ed', 'ing', 'er', 'ly', 'est', 'd', 'r']) { if (!w.endsWith(end)) continue; const s = w.slice(0, -end.length); if (s.length > 2 && [s, `${s}e`, s.replace(/(.)\1$/, '$1'), s.replace(/i$/, 'y')].some((x) => common.has(x)) && !['er', 'd', 'r', 'est'].includes(end)) return false; } return true; });

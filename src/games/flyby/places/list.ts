@@ -65,7 +65,7 @@ kh | Cambodia | Kampuchea | hard | - | ${BLOB}
 ki | Kiribati | | hard | - | ${ISLANDS}
 kr | South Korea | Korea, Republic of Korea, S Korea | easy | hard
 kw | Kuwait | | hard | - | ${BLOB}
-kz | Kazakhstan | | hard | hard
+kz | Kazakhstan | Kazakstan, Kazahkstan | hard | hard
 la | Laos | Lao | hard | hard
 lb | Lebanon | | medium | - | ${BLOB}
 lk | Sri Lanka | Ceylon | hard | medium
@@ -91,7 +91,7 @@ om | Oman | | hard | - | ${ENCLAVES}
 pa | Panama | | hard | hard
 pe | Peru | | medium | hard
 pg | Papua New Guinea | PNG | hard | hard
-ph | Philippines | Pilipinas | medium | medium
+ph | Philippines | Pilipinas, Phillipines, Filipines, Phillippines | medium | medium
 pk | Pakistan | | medium | - | ${BORDER}
 pl | Poland | Polska | medium | - | ${BLOB}
 pt | Portugal | | medium | medium
