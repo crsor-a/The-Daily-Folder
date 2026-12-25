@@ -71,7 +71,7 @@ The third Graphical game. File: `Flyby.flby`. The owner's idea, settled in chat 
 | **Definition** | What's the word? | A HOUSE MADE OF SNOW | A GROUP OF CROWS | THE DOT OVER AN I |
 | **Who Paid for This?** | Name the sender. | LOST: ONE GLASS SLIPPER. LEFT PARTY IN A HURRY | I CAME, I SAW, I RENTED A PLANE | WILL TRADE KINGDOM FOR HORSE. URGENT. |
 | **Torn** | What's the missing word? | DON'T COUNT YOUR ▒▒▒ BEFORE THEY HATCH | A ROLLING STONE GATHERS NO ▒▒▒ | ▒▒▒ IS THE SOUL OF WIT |
-| **In Common** | One word links all three. | TREES, CARS, ELEPHANTS | NEEDLES, STORMS, POTATOES | SHOES, WAGONS, SNAKES |
+| **In Common** | One word links all three. | TREES, CARS, ELEPHANTS | NEEDLES, STORMS, POTATOES | SHOES, SNAKES, FLAMES |
 | **Where's This?** | Name the country. | A flag or a country's outline | | |
 
 - **No logos and no brands** (owner).
@@ -130,6 +130,7 @@ Its engines' parts: the lake, ice, mist and avalanche in `src/world/`; the land,
 - The banner and the smoke have shaders of their own, so the mountains' shadows don't fall on them.
 - A trail's corners must sit closer together than the ripples in `stray`, or old trails break into teeth.
 - Import `places/draw.ts` lazily: it's 148 KB of pictures.
+- Below 20 pictures a second the world runs in slow motion, but the fifteen seconds are real ones. Without a graphics card the change to midnight takes minutes, so a script has to wait for it.
 
 ### Looking at it (`npm run dev` first)
 

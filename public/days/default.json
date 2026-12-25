@@ -2181,7 +2181,7 @@
           "answers": ["Richard III", "Richard the Third", "Richard the 3rd", "Richard 3", "King Richard"]
         },
         { "kind": "torn", "lines": ["▒▒▒ IS THE SOUL OF WIT"], "answers": ["brevity"] },
-        { "kind": "common", "lines": ["SHOES, WAGONS, SNAKES"], "answers": ["tongue"] },
+        { "kind": "common", "lines": ["SHOES, SNAKES, FLAMES"], "answers": ["tongue"] },
         { "kind": "place", "place": { "code": "cy", "as": "flag" }, "answers": ["Cyprus"] }
       ]
     }

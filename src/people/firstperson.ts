@@ -27,7 +27,7 @@ const REACH = V([-0.16, -0.02, -0.33]), CATCH = V([-0.2, 0.03, -0.68]), ZERO = V
 export const POSE = { VIEW: { at: V([0.205, -0.158, -0.525]), pitch: 3.2, yaw: 22.5, roll: -13 }, LAP: { at: V([0.16, -0.37, -0.46]), pitch: 22, yaw: 11, roll: -10 } };
 const { VIEW, LAP } = POSE, LINE_HOLD = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.35, -0.3, 0.15, 'YXZ'));
 export class FirstPerson implements Angler {
-  readonly arms: Arms; /** Settles once the arms have been carved. */ readonly ready: Promise<void>;
+  readonly arms: Arms; /** Settles once the arms and the legs have been carved. */ readonly ready: Promise<void>;
   private limbs: Carved | null = null; readonly knees: Knees; private gone = false; private rod: Rod | null = null; private shown = true;
   private rest: { R: Rest; L: Rest }; private yaw = new Lag(15, 0.82); private pitch = new Lag(17, 0.85); private fresh = true; private rodM = new THREE.Matrix4(); private rig = new THREE.Matrix4(); private hands = { R: new THREE.Matrix4(), L: new THREE.Matrix4() }; private elbow = { R: new Lag3(24, 0.62), L: new Lag3(24, 0.62) }; private hem = { R: new Lag3(20, 0.25), L: new Lag3(20, 0.25) }; private wristWas = { R: V(), L: V() }; private pace = { R: V(), L: V() };
   private seat: { at: THREE.Vector3; yaw: number } | null = null; private jolt = { at: new Lag3(17, 0.3), pitch: new Lag(15, 0.24) }; private knock = 0;
@@ -35,7 +35,7 @@ export class FirstPerson implements Angler {
   private swingAt = V(); private swingPitch = 0; private swingYaw = 0; private off = new Lag(9, 0.9); private leaves = 0; private pull = 0; private thud = 0; private landing = 0; private landed = new Lag(9, 0.95); private strainAt = new Lag(8, 0.7);
   constructor(readonly world: World, readonly place: Place, readonly look: Person, readonly o: { /** The player asked for less movement: gentle swaying, small starts. */ calm?: boolean } = {}) {
     this.arms = armsOf(look); const of = (left: boolean): Rest => { const r = restOf(this.arms, left); return { wrist: V(r.wrist), elbow: V(r.elbow), shoulder: V(r.shoulder), back: V(r.back), up: V(r.up) }; }; this.rest = { R: of(false), L: of(true) };
-    this.ready = carve({ what: 'arms', with: this.arms }).then((s) => { if (this.gone) return; this.limbs = new Carved(s, 'your own arms').into(place); this.fresh = true; }); this.knees = new Knees(place, look, !!o.calm);
+    this.knees = new Knees(place, look, !!o.calm); const arms = carve({ what: 'arms', with: this.arms }).then((s) => { if (this.gone) return; this.limbs = new Carved(s, 'your own arms').into(place); this.fresh = true; }); this.ready = Promise.all([arms, this.knees.ready]).then(() => {});
   }
   /** Where you are sitting: the point you sit on, and which way you face, in degrees (180 looks to −z). */
   sit(x: number, y: number, z: number, yaw = 180) { this.seat = { at: V([x, y, z]), yaw: yaw * R + Math.PI }; this.fresh = true; return this; }

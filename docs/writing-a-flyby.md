@@ -108,7 +108,7 @@ Hard means a clever way in, not an obscure answer. If the player has never heard
 
 **Torn.** A saying people know by heart, with the word that matters torn out. Check the wording: many sayings are remembered wrongly. If two versions are common, tear a word they share, or accept both (valour, valor).
 
-**In common.** Three things as far apart as you can find: SHOES, WAGONS, SNAKES. The word should mean something different each time. All three must *really* have it or do it. Look up any you aren't sure of, and put why in a note.
+**In common.** Three things as far apart as you can find: SHOES, SNAKES, FLAMES. The word should mean something different each time. All three must *really* have it or do it. Look up any you aren't sure of, and put why in a note.
 
 **Mix them up.** Over a day, use at least four of: myth, history, science, nature, books, everyday life, food, sport, music, language. Don't have two banners about the same thing.
 

@@ -1,7 +1,7 @@
 /* Flyby: what's in a good tackle box. Cream enamel, brass, deep spruce and float red, and nothing over the picture that isn't being used. Words are Barlow, which was drawn from number plates and road signs;
    the few big ones are the banners' own lettering (Letters.tsx). Scoped under .fb; selectors are doubled where a shell styles bare elements. */
 .fb { --enamel: #f5ebd3; --enamel-low: #e2d3b1; --spruce: #143c33; --deep: #0c211c; --red: #cf2c1c; --brass: #c79f49; --brass-hi: #f3dc9c; --say: 'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif;
-  position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--deep); color: var(--spruce); font-family: var(--say); font-size: 17px; font-weight: 500; line-height: 1.35; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; cursor: default; container-type: size; }
+  position: relative; width: 100%; height: 100%; overflow: hidden; overflow: clip; /* clip: typing while the plate is still coming up must not scroll the lake */ background: var(--deep); color: var(--spruce); font-family: var(--say); font-size: 17px; font-weight: 500; line-height: 1.35; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; cursor: default; container-type: size; }
 .fb *, .fb *::before, .fb *::after { box-sizing: border-box; }
 .fb .world { background: var(--deep); font-family: var(--say); } .fb .fb-bare { position: absolute; inset: 0; background: linear-gradient(#9cc3d8, #dce9e4 46%, #4b7f7f 47%, #1b4448); }
 .fb.fb h1, .fb.fb p { margin: 0; padding: 0; border: 0; background: none; color: inherit; font-family: var(--say); text-shadow: none; }

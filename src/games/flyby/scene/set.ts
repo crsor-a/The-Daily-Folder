@@ -44,7 +44,10 @@ export class LakeSet {
   constructor(readonly world: World, readonly o: SetOptions) {
     const r = seeded(`flyby:${o.day}:people`); this.at_once.skip(); this.side = r() < 0.5 ? 'left' : 'right'; this.luck = r() < 0.5 ? 'you' : 'friend'; this.eyes = new Eyes(o.calm); this.sound = new Sound(o.sounds); this.eyes.at.set(SIT[this.side][0], SIT[this.side][1] + EYE, SIT[this.side][2]);
     this.cast = new Cast(world, (who, _w, place) => embody(this.looks[who.id === 'you' ? 0 : 1], place)); this.cast.lively = true; this.cast.onStep = (p) => { if (!this.reel.rushing) this.sound.step(this.ground(p), Math.max(0, 0.9 - world.camera.position.distanceTo(p) / 60)); };
-    this.first = this.open(); this.ready = this.first.then(() => this.fill()); this.ready.catch((e) => { if (!this.gone) console.error('[flyby]', e); });
+    this.first = this.open(); this.ready = this.first.then(() => this.fill()).catch((e) => {
+      // Closed while people were still being made: nobody is left to tell, and nothing may carry on
+      if (this.gone) return new Promise<void>(() => {}); throw e;
+    }); this.ready.catch((e) => console.error('[flyby]', e));
   }
   get calm() { return this.o.calm; }
   private async open() {

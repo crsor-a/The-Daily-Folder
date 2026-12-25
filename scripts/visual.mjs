@@ -56,7 +56,7 @@ const holdGavel = () => page.evaluate(() => { window.__world?.pause(); });
 const openFlyby = async (open) => {
   await page.evaluate(async () => { const { useWM } = await import('/src/wm/wm.ts'), st = useWM.getState(); st.wins.filter((w) => /game-gavel$/.test(w.type)).forEach((w) => st.destroy(w.id)); });
   const was = page.url(); await page.evaluate(() => { const u = new window.URL(location.href); u.searchParams.set('quality', 'low'); history.replaceState(null, '', u); });
-  await page.addStyleTag({ content: '.fb .world canvas{visibility:hidden!important}.fb .fb-lids{display:none!important}' });
+  await page.addStyleTag({ content: '.fb .world-picture canvas{visibility:hidden!important}.fb .fb-lids{display:none!important}' });
   await open(); await page.waitForSelector('.fb-title .fb-press', { timeout: 180000 }); await page.waitForTimeout(1200); await page.evaluate((u) => history.replaceState(null, '', u), was);
 };
 const openCrawford = async (open) => {
