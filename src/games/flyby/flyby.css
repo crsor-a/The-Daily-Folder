@@ -53,3 +53,5 @@
 @keyframes fb-tow { from { transform: translateX(-130%); } } @keyframes fb-off { to { transform: translateX(-140%); } }
 @container (max-height: 600px) { .fb-plate { bottom: 14px; padding: 11px 18px 14px; gap: 7px 14px; } .fb.fb .fb-box, .fb.fb .fb-plate .fb-press { height: 46px; } }
 @media (prefers-reduced-motion: reduce) { .fb *, .fb *::before { animation: none !important; transition: none !important; } .fb-ribbon.is-off { opacity: 0; } }
+.fb-lids { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+.fb-lids svg { display: block; width: 100%; height: 100%; }
