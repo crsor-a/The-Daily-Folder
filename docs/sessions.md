@@ -19,6 +19,11 @@ Newest entry at the top. At the end of every chat that changed something, add an
 - Words drawn over the picture inherit its pale colour. Anything on cream has to set its own.
 - A window that hides what hangs over its edge can still be scrolled by the browser when somebody types. Use `overflow: clip`.
 - Four chats built it at once against [flyby-agreement.md](flyby-agreement.md). Agreeing sizes and names first is what made the parts fit.
+- A script that plays it without a graphics card needs patience: one picture a second, and minutes for the sky to reach midnight.
+
+**Checked:** types, all 640 unit tests, the build, every reference screenshot of both computers, and how loud each sound is. It was played by script on its own page from the title to "Saved" without an error, in summer, rain and snow, by moonlight and under cloud, with and without skipping, and in the smallest window. Inside both computers: typing, Enter, letting go, looking away, closing with a banner up, coming back, midnight, the ending, saving, moving to Finished and submitting; and closing the window at six moments while it loads.
+
+**Not checked:** a real graphics card, how smoothly it runs, Safari, Firefox, the sounds by ear, the whole film unskipped inside either computer (it was played whole on its own page), and the banners on a person who hasn't seen them.
 
 ---
 
