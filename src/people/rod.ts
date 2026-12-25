@@ -17,7 +17,7 @@ import { carve } from './studio';
 import { tint } from './fabrics';
 import { blankAt, PIECE, reelOf, ringsOf, STIFF, type Reeling, type RodLook } from './tackle';
 
-export { rodLook, type RodLook } from './tackle';
+export { rodLook, type RodKind, type RodLook } from './tackle';
 /** The water a line lies on: how high it is somewhere, and a ripple to start there. */
 export interface Water { height(x: number, z: number): number; ring(x: number, z: number, strength?: number): void }
 /** Anyone who can hold a rod: you, or somebody else (angler.ts). */
@@ -50,7 +50,7 @@ export class Rod {
   private cord = Array.from({ length: NODES }, V); private old = Array.from({ length: NODES }, V); private out = 0.75; private water: Water | null = null; private how: 'hang' | 'air' | 'ride' | 'under' | 'fish' = 'hang';
   // the float
   private ride = V(); private rideV = V(); private home = V(); private lean = V(); private leanV = V(); private taken = false; private since = 0; private run = V(); private nib = 0; private fish: Fish | null = null; private flight: { from: THREE.Vector3; v: THREE.Vector3; t: number; T: number } | null = null; private t = 0; private winding = 0; private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = [V(), V(), V(), V()];
-  constructor(readonly world: World, readonly place: Place, readonly look: RodLook) {
+  constructor(readonly world: World, readonly place: Place, readonly look: RodLook, readonly o: { calm?: boolean } = {}) {
     this.reeling = reelOf(look.kind); this.rings = ringsOf(look); this.through = Array.from({ length: this.rings.length + 1 }, V); const g = (a: [number, number, number], r: number, metal = 0) => ({ a, b: tint(a, -0.3), r, metal }), F = look.float;
     this.soft = new Supple(1500, [g(look.blank, 0.24), g(look.blank2, 0.24), g(look.wrap, 0.4), g(look.wrap2, 0.35), g(look.metal, 0.25, 0.9), g(look.line, 0.55), g(F.body, 0.32), g(F.tip, 0.36), g(F.band, 0.32), g([0.16, 0.15, 0.14], 0.5)], 'rod');
     this.ready = carve({ what: 'tackle', with: look }).then((s) => { if (this.gone) return; this.handle = new Carved(s, 'the rod’s handle').into(place); this.soft.into(place); this.seen = false; });
@@ -160,12 +160,12 @@ export class Rod {
     S.tube(this.spine, BEND, (i) => wide(this.spine[i], blankAt(L, s0(i)) + (near(s0(i)) ? 0.0005 : 0), 0.9), (i) => (near(s0(i)) ? P.wrap : tele && Math.floor((s0(i) / L.length) * 5) !== Math.floor(((s0(i) - seg) / L.length) * 5) ? P.metal : L.kind === 'cane' && i % 4 === 2 ? P.wrap : i > BEND * 0.55 ? P.blank2 : P.blank), 7);
     // The rings, on the side the reel hangs from, and the line through them
     const loop = LOOP; this.rings.forEach(([s, r], i) => { const f = clamp((s - STIFF) / seg, 0, BEND - 1.001), k = Math.floor(f), a = this.spine[k], b = this.spine[k + 1], d = this.e[2].copy(b).sub(a).normalize(), c = this.through[i + 1].lerpVectors(a, b, f - k), o = this.e[3].copy(up).addScaledVector(d, -up.dot(d)).normalize(), x = CROSS.crossVectors(d, o), base = blankAt(L, s); c.addScaledVector(o, base + r * 1.15); if (i === this.rings.length - 1) c.copy(this.tip).addScaledVector(d, 0.002); for (let j = 0; j < 8; j++) { const q = (j / 8) * Math.PI * 2; loop[j].copy(c).addScaledVector(o, Math.cos(q) * r).addScaledVector(x, Math.sin(q) * r); } const R = wide(c, 0.0009, 0.55); S.tube(loop, 8, () => R, P.metal, 3, true); });
-    this.through[0].copy(local.set(...E.line).applyMatrix4(this.at)); const T = this.through; S.tube(T, T.length, (i) => wide(T[i], 0.0003, 0.42), P.line, 3); S.tube(this.cord, NODES, (i) => wide(this.cord[i], 0.0003, 0.46), P.line, 3);
+    this.through[0].copy(local.set(...E.line).applyMatrix4(this.at)); const T = this.through; S.tube(T, T.length, (i) => wide(T[i], 0.0003, 0.42), P.line, 3); S.tube(this.cord, NODES, (i) => wide(this.cord[i], 0.0003, 0.72), P.line, 3);
     // The float
     const m = this.m, dir = this.e[2]; if (this.how === 'hang' || this.how === 'fish') dir.copy(this.cord[NODES - 4]).sub(this.cord[NODES - 1]).normalize(); else if (this.how === 'air') { const f = this.flight; dir.set(-(f?.v.x ?? 0), 6, -(f?.v.z ?? 0)).normalize(); } else if (this.how === 'under') dir.copy(this.cord[NODES - 4]).sub(this.ride).normalize().lerp(UPW, 0.35).normalize(); else dir.set(this.lean.x, 1, this.lean.z).normalize();
-    this.q.setFromUnitVectors(UPW, dir); const at = this.e[0].copy(this.cord[NODES - 1]); if (this.how === 'hang') at.addScaledVector(dir, -0.11); if (this.how === 'fish') at.addScaledVector(dir, 0.3); m.compose(at, this.q, ONE); const rows = FLOATS[L.float.kind]; S.lathe(rows, m, 8, at.distanceTo(eye) * thin * 1.05); S.end();
+    this.q.setFromUnitVectors(UPW, dir); const at = this.e[0].copy(this.cord[NODES - 1]); if (this.how === 'hang') at.addScaledVector(dir, -0.11); if (this.how === 'fish') at.addScaledVector(dir, 0.3); const big = 1 + 2 * smooth(1.6, 9, at.distanceTo(eye)); m.compose(at, this.q, BIG.setScalar(big)); const rows = FLOATS[L.float.kind]; S.lathe(rows, m, 8, (at.distanceTo(eye) * thin * 1.05) / big); S.end();
     const st = this.stick!; st.visible = this.world.evening > 0.04; if (st.visible) { st.position.set(0, rows[rows.length - 1][0] - 0.016, 0).applyMatrix4(m); st.quaternion.copy(this.q); st.scale.setScalar(Math.max(1, (at.distanceTo(eye) * thin * 1.5) / 0.0068)); }
   }
   dispose() { this.gone = true; this.by?.takes(null); this.by = null; this.handle?.dispose(); this.soft.dispose(); if (this.stick) { this.stick.removeFromParent(); this.stick.geometry.dispose(); (this.stick.material as THREE.Material).dispose(); } }
 }
-const ROT = new THREE.Matrix4(), BACK = new THREE.Matrix4(), CROSS = V(), UPW = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1), LOOP = Array.from({ length: 8 }, V);
+const ROT = new THREE.Matrix4(), BACK = new THREE.Matrix4(), CROSS = V(), UPW = new THREE.Vector3(0, 1, 0), BIG = V(), LOOP = Array.from({ length: 8 }, V);

@@ -13,3 +13,7 @@ export { Crowd, type Mood as CrowdMood, type Side, type Spot } from './crowd';
 export { Laid } from './held';
 export { wield, Wielding } from './wielding';
 export { DOINGS, FEELINGS, GESTURES, THINGS, momentOf, naturally, type Doing, type Feeling, type Gesture, type Thing } from './acting';
+// Your own hands, a rod and a fish (docs/character-engine.md, "Your own hands")
+export { FirstPerson } from './firstperson';
+export { Rod, rodLook, type Angler, type RodKind, type RodLook, type Water } from './rod';
+export { Fish, fishLook, type FishKind } from './fish';
