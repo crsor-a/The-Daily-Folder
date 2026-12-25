@@ -10,7 +10,9 @@ export { read, sift, Unknown, vocabulary } from './words';
 export { commission, openStudio } from './studio';
 export type { Person } from './sculpt';
 export { Crowd, type Mood as CrowdMood, type Side, type Spot } from './crowd';
-export { Laid } from './held';
+export { Laid, type Kit } from './held';
+export { bodily } from './angler';
+export { getIn, getOut, ride, type Ride, type Seat } from './car';
 export { wield, Wielding } from './wielding';
 export { DOINGS, FEELINGS, GESTURES, THINGS, momentOf, naturally, type Doing, type Feeling, type Gesture, type Thing } from './acting';
 // Your own hands, a rod and a fish (docs/character-engine.md, "Your own hands")

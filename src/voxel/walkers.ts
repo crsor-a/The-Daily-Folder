@@ -8,8 +8,9 @@ import type { Place } from './place';
 import { momentOf, naturally, type Doing, type Feeling, type Gesture, type Partner, type Thing } from '../people/acting';
 import type { Kit } from '../people/held';
 import { SPAN } from '../people/ledge';
+import type { Riding } from '../people/car';
 
-export interface Pose { gait: 'stand' | 'walk' | 'sit' | /** On an edge, with their legs over it: `at` is the point they sit on. */ 'ledge'; stride: number; speed: number; gaze: THREE.Vector3 | null; talk: number; smile: number; /** Posing for a picture: nobody blinks. */ still?: boolean;
+export interface Pose { gait: 'stand' | 'walk' | 'sit' | /** On an edge, with their legs over it: `at` is the point they sit on. */ 'ledge' | /** In a car, or getting in or out of one (people/car.ts). */ 'car'; stride: number; speed: number; gaze: THREE.Vector3 | null; talk: number; smile: number; /** Posing for a picture: nobody blinks. */ still?: boolean;
   /** What they feel right now, and how strongly, 0 to 1. */ feel?: { what: Feeling; much: number };
   /** Something being done once: how far through it is, 0 to 1. */ act?: { what: Gesture; k: number; hand?: 'left' | 'right' } | null;
   /** Something being done until told to stop. */ doing?: Doing | null;
@@ -17,6 +18,7 @@ export interface Pose { gait: 'stand' | 'walk' | 'sit' | /** On an edge, with th
   /** In their left hand as well: something that hangs from it. */ also?: Thing | null;
   /** What their fishing things look like. */ kit?: Kit;
   /** A rod in both hands (people/angler.ts): how hard it pulls, whether they're winding, where the crank's knob is in the rod's own space, and where the end of the line is in the scene. */ rod?: { pull: number; winding: boolean; knob(out: THREE.Vector3): THREE.Vector3; line(out: THREE.Vector3): THREE.Vector3 } | null;
+  /** The car they're in. */ car?: Riding | null;
   /** This gait has been going on all along: nobody sees them get into it. */ cut?: boolean;
   /** In handcuffs: the wrists stay together in front. */ bound?: boolean;
   /** Hurrying: leaning into it, with longer steps. 0 to 1. */ haste?: number;
