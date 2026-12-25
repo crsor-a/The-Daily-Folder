@@ -1,0 +1,4 @@
+// Which countries have a drawing, so a day can be checked without loading any. Written by tools/flyby/banners/make-places.py.
+const FLAGS = new Set('ae ag al am ao ar at az ba bb bd be bf bg bi bj br bs bw ca cf ch cl cm cn cr cu cv cy cz de dj dk do dz ee eg er es et fi fj fr ga gb gd ge gh gm gr gt gw gy hr hu il in is it jm jp ke kg kh ki kn kp kr kw kz la lb lc lk lr ls lt lv ma mg mh mk mm mn mt mu mv mw mx my mz na ng no np nr om pa pe pg ph pk pl pt pw rs ru rw sb sc se sg sl sn so sr st tg th tl tn to tr tt tz ua ug us uy uz vc ve vn vu ws za zm zw'.split(' '));
+const OUTLINES = new Set('ar at au br ca cl cm co cr cu cz de dk eg es fi fr gb gm gr hr id ie is it jm jp kr kz la lk mg mn mw mx my mz na nl no np nz pa pe pg ph pt se sn th tn tr us vn za zm'.split(' '));
+export const canDraw = (p: { code: string; as: 'flag' | 'outline' }) => (p.as === 'flag' ? FLAGS : OUTLINES).has(p.code);
