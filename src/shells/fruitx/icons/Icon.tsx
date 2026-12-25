@@ -275,6 +275,28 @@ const gavel: Draw = (g) => (
     <path d="M36 80 l-5 -8 l7 3 z M112 76 l3 -9 l3 8 z M24 96 l-6 -1 l4 -4 z" fill="#a8744a" stroke="#3a1e11" strokeWidth=".7" />
   </>
 );
+/** Flyby: a fishing float with wings, coming straight at you with its hook out. */
+const flyby: Draw = (g) => (
+  <>
+    <defs>
+      {rad(g('fr'), [[0, '#ff9a86'], [0.4, '#e23a26'], [0.82, '#b31d10'], [1, '#7a0f07']], 0.5, 0.5, 0.62, 0.34, 0.26)}{rad(g('fc'), [[0, '#ffffff'], [0.55, '#fbf1dc'], [1, '#c3b08a']], 0.5, 0.2, 0.9, 0.36, 0.1)}{lin(g('fw'), [[0, '#fffaf0'], [0.5, '#f0e2c2'], [1, '#c5b083']])}{lin(g('fs'), [[0, '#f0503b'], [1, '#a81a0e']])}
+      {lin(g('fb'), [[0, '#8a6222'], [0.3, '#ffeeb4'], [0.6, '#d3a03e'], [1, '#7d5517']], 0, 0, 1, 0)}{rad(g('fq'), [[0, 'rgba(0,0,0,.4)'], [1, 'rgba(0,0,0,0)']])}{lin(g('fl'), [[0, 'rgba(255,255,255,.95)'], [1, 'rgba(255,255,255,0)']])}{lin(g('fn'), [[0, '#0f3a30'], [0.4, '#2f7a66'], [1, '#0f3a30']], 0, 0, 1, 0)}{lin(g('fd'), [[0, '#5b3a22'], [0.5, '#a87449'], [1, '#4a2c18']])}
+    </defs>
+    <ellipse cx="66" cy="120" rx="40" ry="5.500" fill={`url(#${g('fq')})`} />
+    <path d="M69 92 C70 101 60 103 60 109" stroke="#33413d" strokeWidth="1.800" fill="none" /><path d="M60 107 V113 C60 122 74 122 74 112 M74 112 L70.500 115.500" stroke="#2f3b42" strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M60 107 V113 C60 122 74 122 74 112 M74 112 L70.500 115.500" stroke="#c9d4da" strokeWidth="2" fill="none" strokeLinecap="round" />
+    <g transform="rotate(-11 64 60)">
+      <path d="M46 47 L9 41 C2 40 1 55 8 56.500 L46 68 Z M82 47 L119 41 C126 40 127 55 120 56.500 L82 68 Z" fill={`url(#${g('fw')})`} stroke="#6d5a35" strokeWidth="1.200" strokeLinejoin="round" />
+      <path d="M25 43.600 L9 41 C2 40 1 55 8 56.500 L25 61.600 Z M103 43.600 L119 41 C126 40 127 55 120 56.500 L103 61.600 Z" fill={`url(#${g('fs')})`} stroke="#6d1208" strokeWidth="1" strokeLinejoin="round" /><path d="M9 44 L44 49.600 M119 44 L84 49.600" stroke="#fff" strokeOpacity=".75" strokeWidth="2" strokeLinecap="round" />
+      <rect x="61.500" y="9" width="5" height="22" rx="1.500" fill={`url(#${g('fb')})`} stroke="#5d3f10" strokeWidth=".7" /><circle cx="64" cy="9" r="5.800" fill={`url(#${g('fr')})`} stroke="#6d1208" strokeWidth=".9" /><rect x="61.500" y="91" width="5" height="6" rx="1.500" fill={`url(#${g('fb')})`} stroke="#5d3f10" strokeWidth=".7" />
+      <path d="M64 25 C84 25 91 44 91 60 C91 78 80 93 64 93 C48 93 37 78 37 60 C37 44 44 25 64 25 Z" fill={`url(#${g('fc')})`} stroke="#5f4d2c" strokeWidth="1.200" />
+      <path d="M39 47 C43 32 51 25 64 25 C77 25 85 32 89 47 C80 51.500 48 51.500 39 47 Z" fill={`url(#${g('fr')})`} stroke="#6d1208" strokeWidth="1" /><path d="M39 47 C48 51.500 80 51.500 89 47 L90.200 52.500 C80 57.500 48 57.500 37.800 52.500 Z" fill={`url(#${g('fn')})`} />
+      <path d="M44 42 C47 32 54 28 64 28 C74 28 80 32 83.500 41 C74 36 54 36 44 42 Z" fill={`url(#${g('fl')})`} opacity=".7" /><path d="M41 66 C43 78 49 86 57 89" stroke="#fff" strokeWidth="2.600" fill="none" strokeLinecap="round" opacity=".8" />
+      <circle cx="64" cy="61" r="33" fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.4)" strokeWidth="1" />
+      <g transform="rotate(32 64 61)"><path d="M61 58 C57 44 58 31 63 28 C69 31 70 45 67 58 Z M67 64 C71 78 70 91 65 94 C59 91 58 77 61 64 Z" fill={`url(#${g('fd')})`} stroke="#2a150a" strokeWidth="1" /><path d="M59.800 40 C60.200 33 61.500 30 63 28 C66.500 30 68 35 68.500 40 Z M68.200 82 C67.800 89 66.500 92 65 94 C61.500 92 60 87 59.500 82 Z" fill="#f4c542" stroke="#2a150a" strokeWidth=".7" /></g>
+      <circle cx="64" cy="61" r="7" fill={`url(#${g('fb')})`} stroke="#5d3f10" strokeWidth="1" /><circle cx="62" cy="58.800" r="2.200" fill="#fff" opacity=".85" />
+    </g>
+  </>
+);
 /** A Fruit X document owned by an app: a dog-eared page with the app's icon on it. */
 function docWithApp(app: Draw): Draw {
   return (g, u) => (
@@ -710,7 +732,7 @@ const DRAWS: Record<string, Draw> = {
   cornucopia, 'cornucopia-mono': cornucopiaMono,
   accounts, appearance, wallpaper: wallpaperIcon, startupdisk: startupDisk, aboutsystem: aboutSystem,
   'downloads-stack': downloadsStack, 'lock-closed': lockClosed, 'lock-open': lockOpen, caution, glasspanes,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses), crawford, 'doc-crawford': docWithApp(crawford), gavel, 'doc-gavel': docWithApp(gavel),
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses), crawford, 'doc-crawford': docWithApp(crawford), gavel, 'doc-gavel': docWithApp(gavel), flyby, 'doc-flyby': docWithApp(flyby),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 USER_PICTURES.forEach((p, i) => { DRAWS[`user-${i}`] = p.draw; });

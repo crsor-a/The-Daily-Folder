@@ -63,6 +63,7 @@ const STATES: Record<string, () => void> = {
   'Sorts': () => { open('gp-game-sorts', 'sorts', { day: '2026-12-19', game: 'sorts' }); },
   'Crawford': () => { open('gp-game-crawford', 'crawford', { day: '2026-12-19', game: 'crawford' }); },
   'Gavel': () => { open('gp-game-gavel', 'gavel', { day: '2026-12-19', game: 'gavel' }); },
+  'Flyby': () => { open('gp-game-flyby', 'flyby', { day: '2026-12-19', game: 'flyby' }); },
   'Pretenses': () => { open('gp-game-pretenses', 'pretenses', { day: '2026-12-19', game: 'pretenses' }); },
   'Autocomplete': () => { open('gp-game-autocomplete', 'autocomplete', { day: '2026-12-19', game: 'autocomplete' }); },
   'Chesser': () => { open('gp-game-chesser', 'chesser', { day: '2026-12-19', game: 'chesser' }); },
@@ -112,8 +113,8 @@ describe('GlassPanes: no dead menus', () => {
     expect(problems).toEqual([]);
   });
   it('registers all five programs, every game, and their windows', () => {
-    expect(allGpPrograms().map((p) => p.id).sort()).toEqual(['autocomplete', 'chesser', 'cmdpanel', 'crawford', 'explorer', 'gavel', 'pretenses', 'ruminator', 'scratchpad', 'sorts', 'taskmgr']);
-    expect(allGpWindowTypes().map(([t]) => t).sort()).toEqual(['gp-cmdpanel', 'gp-explorer', 'gp-game-autocomplete', 'gp-game-chesser', 'gp-game-crawford', 'gp-game-gavel', 'gp-game-pretenses', 'gp-game-sorts', 'gp-help', 'gp-ruminator', 'gp-scratchpad', 'gp-taskmgr']);
+    expect(allGpPrograms().map((p) => p.id).sort()).toEqual(['autocomplete', 'chesser', 'cmdpanel', 'crawford', 'explorer', 'flyby', 'gavel', 'pretenses', 'ruminator', 'scratchpad', 'sorts', 'taskmgr']);
+    expect(allGpWindowTypes().map(([t]) => t).sort()).toEqual(['gp-cmdpanel', 'gp-explorer', 'gp-game-autocomplete', 'gp-game-chesser', 'gp-game-crawford', 'gp-game-flyby', 'gp-game-gavel', 'gp-game-pretenses', 'gp-game-sorts', 'gp-help', 'gp-ruminator', 'gp-scratchpad', 'gp-taskmgr']);
   });
   it('actually walked the menus', () => { expect(visited).toBeGreaterThan(500); });
 });

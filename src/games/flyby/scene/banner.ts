@@ -4,8 +4,8 @@
 //   cloth.hang(line, hook);  cloth.tick(t, dt);       // line: where the cloth runs, as points a set distance apart (see POINTS); hook: the aeroplane's tail
 //
 // What makes it readable at any hour and in any weather:
-//  · every design's ink stands out from its cloth at least 5 to 1 (the unit test for it is still to be written), and no edging ever comes near the letters;
-//  · ripples are long and shallow, so a letter is never squeezed by more than a fifth;
+//  · every design's ink stands out from its cloth at least 5 to 1, and no edging ever comes near the letters;
+//  · ripples are long and shallow, so a letter is never squeezed by more than a fifth, and full sun is held just under white so the folds still show;
 //  · it carries its own lamps along both hems. They work out how dark it is and make up exactly what's missing, so it looks about the same at midnight as at noon;
 //  · fog can only take so much of it. The cloth fades with the weather until about a third is gone, then its lamps hold it there.
 //
@@ -141,30 +141,32 @@ const FRAGMENT = /* glsl */`
   void main() {
     vec3 v = vP - cameraPosition; float t = length(v); vec3 d = v / t, n = normalize(vN), alb = vC.rgb; float a = 1., thin = .34, px = max(fwidth(vA.x), fwidth(vA.y)), row = 9.;
     if (vK == 0) {
-      vec4 q = texture(uCloth, vA.zw); a = q.a; if (a < .02) discard; alb = q.rgb / a * .86; float e = .06, s = vA.x, y = vA.y; vec2 w0 = blown(s, y);
+      vec4 q = texture(uCloth, vA.zw); a = q.a; if (a < .02) discard; alb = q.rgb / a; float e = .06, s = vA.x, y = vA.y; vec2 w0 = blown(s, y);
       float ds = (blown(s + e, y).x - w0.x) / e, dv = (blown(s, y + e).x - w0.x) / e;
       // Pulls and puckers: tight creases fanning from the pole's corners, a gathered line at each seam, the weave close to
       float corner = exp(-s * .55), fan = sin((abs(y) + s * .35) * 6.5) * corner * .22, near = smoothstep(.05, .012, px), seam = (fract(s / 1.8) - .5) * exp(-abs(fract(s / 1.8) - .5) * 14.) * .5;
       dv += fan + (vn(vec2(s * .9, y * 1.6)) - .5) * .12; ds += seam + (vn(vec2(s * 2.1 + 9., y * .7)) - .5) * .10;
       n = normalize(vN - vT * ds - vUp * dv); alb *= 1. + near * .10 * (sin(s * 150.) * sin(y * 150.)); alb *= .96 + .08 * vn(vec2(s * .33, y * .5 + 3.)); thin = mix(.10, .36, smoothstep(.02, .5, lum(alb))); row = .5 * uHigh - .3 - abs(y);
     } else if (vK == 2) thin = 0.;
-    if (dot(n, d) > 0.) n = -n; alb *= 1. - .22 * uWet;
+    vec3 flat_ = normalize(cross(vT, vUp)); if (dot(n, d) > 0.) n = -n; if (dot(flat_, n) < 0.) flat_ = -flat_; alb *= .86 - .19 * uWet;
     vec3 key = uKeyE * uKeyVis, front = shIrradiance(n) + key * max(dot(n, uKeyDir), 0.), back = shIrradiance(-n) + key * max(-dot(n, uKeyDir), 0.), own = (front + back * thin * mix(vec3(1.), alb * 1.3, .6)) * .3183;
+    // A camera can't hold white cloth in full sun and the folds in it as well. So the light is measured against what a flat sheet would get: the sheet is held just under white, and its folds are drawn a little deeper
+    float had = lum(own) * .9, level = max(lum((shIrradiance(flat_) + key * (max(dot(flat_, uKeyDir), 0.) + thin * max(-dot(flat_, uKeyDir), 0.))) * .3183), 1e-5), fold = clamp(lum(own) / level, .2, 1.8), held = level / pow(1. + pow(level / .98, 3.), .3333); own *= held / level * (1. + .36 * tanh((fold - 1.) * 5.2)) / max(fold, .2);
     // Its own lamps, down both hems, make up whatever the sky isn't giving
-    vec3 bare = throughAir(vec3(0.), cameraPosition, vP), full = throughAir(vec3(1.), cameraPosition, vP); float clear = clamp(lum(full - bare), 0., 1.), have = lum(own) * .9, need = clamp(uLamps * max(1. - smoothstep(.22, .66, have), .8 * smoothstep(.72, .3, clear)), 0., 1.);
+    vec3 bare = throughAir(vec3(0.), cameraPosition, vP), full = throughAir(vec3(1.), cameraPosition, vP); float clear = clamp(lum(full - bare), 0., 1.), have = had, need = clamp(uLamps * max(1. - smoothstep(.22, .66, have), .8 * smoothstep(.72, .3, clear)), 0., 1.);
     float hem = exp(-max(row, 0.) * .5), h2 = (vA.y > 0. ? 1. : 0.), x = vA.x / uGap + .5 * h2, id = floor(x), off = (fract(x) - .5) * uGap; vec3 tint = uBulb[int(mod(id + h2, uBulbs))];
     float flood = max(.80 - have * .8, 0.) * (.82 + .38 * hem) * (vK == 0 ? 1. : .8); vec3 warm = mix(vec3(1., .95, .87), tint, .35) * uLampTone; vec3 col = alb * (own + warm * flood * need);
     if (vK == 0) { float r2 = off * off + row * row, r = max(.13, px * .75), spot = exp(-r2 / (r * r)) * (.13 * .13) / (r * r); col += tint * uLampTone * need * (alb * .55 * exp(-sqrt(r2) * 2.1) + spot * 16.); }
     // The air takes its share, but never more than the lamps can give back
-    vec3 air = throughAir(col, cameraPosition, vP); float hold = .93 * (1. - clear) * uLamps; col = mix(air, col, hold);
+    vec3 air = throughAir(col, cameraPosition, vP); float hold = .92 * smoothstep(1., .5, clear) * uLamps; col = mix(air, col, hold);
     outColor = vec4(col * a, a);
   }`;
 // The glow round it when the air is thick: a soft band a little bigger than the cloth
 const HALO_V = /* glsl */`in vec4 aA; uniform vec4 uLine[${POINTS}]; uniform float uStep, uLong, uHigh; out vec3 vP; out vec2 vQ;
-  void main() { float f = clamp((clamp(aA.y, -5.9, uLong + 4.9) + ${AHEAD.toFixed(1)}) / uStep, 0., ${(POINTS - 1.001).toFixed(3)}); int i = int(f); vP = mix(uLine[i].xyz, uLine[i + 1].xyz, f - float(i)); vP.y += aA.z; vP += normalize(vP - cameraPosition) * 1.2; vQ = aA.yz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
+  void main() { float f = (aA.y + ${AHEAD.toFixed(1)}) / uStep; int i = int(clamp(f, 0., ${(POINTS - 1.001).toFixed(3)})); vP = mix(uLine[i].xyz, uLine[i + 1].xyz, f - float(i)); vP.y += aA.z; vP += normalize(vP - cameraPosition) * 1.2; vQ = aA.yz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
 const HALO_F = /* glsl */`in vec3 vP; in vec2 vQ; uniform float uLong, uHigh, uLamps; uniform vec3 uBulb[3];
   void main() { vec3 v = vP - cameraPosition; float t = length(v), fd = fogDepth(cameraPosition, v / t, t), thick = 1. - exp(-fd); vec2 q = vec2(max(max(-vQ.x, vQ.x - uLong), 0.), max(abs(vQ.y) - uHigh * .5, 0.)); float r = length(q); vec3 nat = shIrradiance(vec3(0., 0., 1.)) * .3183; float night = 1. - smoothstep(.15, .7, lum(nat));
-    outColor = vec4(uBulb[0] * uLampTone * uLamps * (thick * mix(.07, .26, night) * (exp(-r * .8) + .35 * exp(-r * .3)) + night * .03 * exp(-r * .8)) * smoothstep(9., 4., r), 0.); }`;
+    outColor = vec4(uBulb[0] * uLampTone * uLamps * (thick * mix(.07, .26, night) * (exp(-r * .8) + .35 * exp(-r * .3)) + night * .03 * exp(-r * .8)) * smoothstep(15., 3., r), 0.); }`;
 
 export class Banner {
   readonly group = new THREE.Group(); readonly size: Layout; readonly design: Design; readonly triangles: number;
@@ -180,7 +182,7 @@ export class Banner {
     const hg = this.glow(); this.junk.push(hg); this.halo = new THREE.Mesh(hg, world.shader({ name: 'banner glow', uniforms: this.u, vertex: HALO_V, fragment: HALO_F, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation })); this.halo.name = 'banner glow'; this.halo.frustumCulled = false; this.halo.renderOrder = 3; this.halo.userData.weather = { shelter: false };
     this.junk.push(skin, this.halo.material as THREE.Material); this.group.add(mesh, this.halo); this.group.name = 'banner';
   }
-  private glow() { const A: number[] = [], I: number[] = [], { long: L, high: H } = this.size, n = 24; for (let i = 0; i <= n; i++) for (const e of [-1, 1]) A.push(3, -9 + ((L + 18) * i) / n, e * (H / 2 + 9), 0); for (let i = 0; i < n; i++) { const q = i * 2; I.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(((n + 1) * 2) * 3), 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(A, 4)); g.setIndex(I); return g; }
+  private glow() { const A: number[] = [], I: number[] = [], { long: L, high: H } = this.size, n = 24; for (let i = 0; i <= n; i++) for (const e of [-1, 1]) A.push(3, -15 + ((L + 30) * i) / n, e * (H / 2 + 15), 0); for (let i = 0; i < n; i++) { const q = i * 2; I.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(((n + 1) * 2) * 3), 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(A, 4)); g.setIndex(I); return g; }
   private shape() {
     const A: number[] = [], B: number[] = [], C: number[] = [], I: number[] = [], { long: L, high: H } = this.size, d = this.design, r = this.rand, put = (a: number[], b: number[], c: number[]) => { A.push(...a); B.push(...b); C.push(...c, 1); return A.length / 4 - 1; };
     const nx = Math.max(8, Math.round(L * 1.5)), ny = Math.max(6, Math.round(H * 0.9)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const p = put([0, (L * i) / nx, H * (j / ny - 0.5), 0], [0, 0, 0, 0], [1, 1, 1]); if (i < nx && j < ny) { const u = p + ny + 1; I.push(p, u, p + 1, p + 1, u, u + 1); } }

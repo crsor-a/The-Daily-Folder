@@ -7,6 +7,7 @@ import type { ArmSculpt } from './arm';
 import { skinned } from './figure';
 import type { World } from '../world';
 import { COUNT } from './bones';
+import type { Hull } from './build';
 import { paints, shadowMaterial, skinMaterial, skinUniforms, trimMaterial, type Paint, type SkinUniforms } from './skin';
 
 const UP = [0.12, 0.12, 0, 0.52, 0.12, 0.12], BRIGHT = 1.35;
@@ -21,9 +22,9 @@ export class Lit {
 }
 export class Carved {
   readonly object: THREE.Mesh; readonly U: SkinUniforms; private shapes: THREE.BufferGeometry[]; private skin: THREE.MeshStandardMaterial | null = null; private shadow: THREE.Material | null = null; private key = ''; private lit = new Lit(); place: Place | null = null;
-  /** keep: which of its parts (regions) to draw, if not all of them. */
-  constructor(readonly s: ArmSculpt, name: string) {
-    this.U = skinUniforms(s.built, s.paints); this.shapes = s.built.hulls.slice(0, 2).filter((h) => h.index.length).map((h) => skinned(h, [-1, -1])); this.object = new THREE.Mesh(this.shapes[0]); this.object.name = name; this.object.frustumCulled = false; this.object.visible = false;
+  /** only: the triangles to draw, if not all of them. */
+  constructor(readonly s: ArmSculpt, name: string, only?: (h: Hull) => Uint32Array) {
+    this.U = skinUniforms(s.built, s.paints); this.shapes = s.built.hulls.slice(0, 2).filter((h) => h.index.length).map((h) => { const g = skinned(h, [-1, -1]); if (only) g.setIndex(new THREE.BufferAttribute(only(h), 1)); return g; }); this.object = new THREE.Mesh(this.shapes[0]); this.object.name = name; this.object.frustumCulled = false; this.object.visible = false;
   }
   /** How many triangles its lighter shape has, and its full one. */
   get triangles() { return this.shapes.map((g) => g.index!.count / 3); }

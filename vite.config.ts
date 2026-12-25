@@ -39,7 +39,7 @@ function showroom(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), referenceScreenshots(), showroom()],
-  build: { rollupOptions: { input: { main: path.resolve(import.meta.dirname, 'index.html'), crawford: path.resolve(import.meta.dirname, 'crawford.html'), gavel: path.resolve(import.meta.dirname, 'gavel.html') } } },   // Crawford and Gavel also have pages of their own
+  build: { rollupOptions: { input: { main: path.resolve(import.meta.dirname, 'index.html'), crawford: path.resolve(import.meta.dirname, 'crawford.html'), gavel: path.resolve(import.meta.dirname, 'gavel.html'), flyby: path.resolve(import.meta.dirname, 'flyby.html') } } },   // these three also have pages of their own
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.ts'],

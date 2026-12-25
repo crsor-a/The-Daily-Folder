@@ -194,6 +194,21 @@ const gavel: Draw = (g) => (
     </g>
   </>
 );
+const flyby: Draw = (g) => (
+  <>
+    <defs>{lin(g('fr'), [[0, '#ff6a4d'], [1, '#c01808']])}{lin(g('fc'), [[0, '#ffffff'], [1, '#ffe0a6']])}{lin(g('fw'), [[0, '#fffdf2'], [1, '#f2cf86']])}{lin(g('fb'), [[0, '#ffe58a'], [1, '#c78a1a']])}{shadow(g)}</defs>
+    <g filter={`url(#${g('sh')})`}>
+      <path d="M26 34 C26.500 38 22.500 38 22.500 41 V42.500 C22.500 46 28 46 28 42 L26.300 43.600" stroke="#2b3a52" strokeWidth="1.500" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="rotate(-11 24 23)">
+        <path d="M17 17.500 L3 15.200 C.4 14.900 .2 20.800 2.800 21.400 L17 26 Z M31 17.500 L45 15.200 C47.600 14.900 47.800 20.800 45.200 21.400 L31 26 Z" fill={`url(#${g('fw')})`} stroke="#7a5210" strokeWidth="1" strokeLinejoin="round" /><path d="M9 16.200 L3 15.200 C.4 14.900 .2 20.800 2.800 21.400 L9 23.400 Z M39 16.200 L45 15.200 C47.600 14.900 47.800 20.800 45.200 21.400 L39 23.400 Z" fill={`url(#${g('fr')})`} stroke="#7a1206" strokeWidth="1" strokeLinejoin="round" />
+        <path d="M24 4 V9 M24 35 V37" stroke="#a87414" strokeWidth="2.200" strokeLinecap="round" /><circle cx="24" cy="3.600" r="2.500" fill={`url(#${g('fr')})`} stroke="#7a1206" strokeWidth=".9" />
+        <path d="M24 9.500 C31.500 9.500 34.300 16.500 34.300 22.800 C34.300 29.800 30 35.400 24 35.400 C18 35.400 13.700 29.800 13.700 22.800 C13.700 16.500 16.500 9.500 24 9.500 Z" fill={`url(#${g('fc')})`} stroke="#6b4a14" strokeWidth="1.100" /><path d="M14.500 18 C16 12.500 19 9.500 24 9.500 C29 9.500 32 12.500 33.500 18 C30 19.700 18 19.700 14.500 18 Z" fill={`url(#${g('fr')})`} stroke="#7a1206" strokeWidth="1" /><path d="M14.500 18 C18 19.700 30 19.700 33.500 18 L34 20.300 C30 22 18 22 14 20.300 Z" fill="#1c7a5f" /><path d="M17.300 15.300 C18.600 12.600 20.700 11.500 23.600 11.500" stroke="#fff" strokeWidth="1.600" fill="none" strokeLinecap="round" opacity=".85" />
+        <g transform="rotate(34 24 23.400)"><path d="M22.800 22 C21.300 16.500 21.700 11.800 23.800 10.600 C26.200 11.800 26.700 17 25.200 22 Z M25.200 24.800 C26.700 30.300 26.300 35 24.200 36.200 C21.800 35 21.300 29.800 22.800 24.800 Z" fill="#8a5528" stroke="#33180a" strokeWidth=".9" /><path d="M22.200 14.500 C22.500 12.500 23 11.200 23.800 10.600 C25 11.300 25.700 12.800 26 14.500 Z M25.800 32.300 C25.500 34.300 25 35.600 24.200 36.200 C23 35.500 22.300 34 22 32.300 Z" fill="#ffd23e" stroke="#33180a" strokeWidth=".6" /></g>
+        <circle cx="24" cy="23.400" r="3" fill={`url(#${g('fb')})`} stroke="#6b4a14" strokeWidth=".9" /><circle cx="23.200" cy="22.500" r=".9" fill="#fff" />
+      </g>
+    </g>
+  </>
+);
 function docWithApp(app: Draw): Draw {
   return (g) => (
     <>
@@ -420,7 +435,7 @@ const DRAWS: Record<string, Draw> = {
   info, warning, error, question, display, accounts, startup, system, taskbar: taskbarIcon, 'folder-options': folderOptions,
   'internet-options': internetOptions, appearance, performance, network, programs, tray, key, power, standby, restart, turnoff,
   shortcut, favorites, history, home, refresh, stop, back, forward, up, views, folders,
-  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph), chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses), crawford, 'doc-crawford': docWithApp(crawford), gavel, 'doc-gavel': docWithApp(gavel),
+  sorts, 'doc-sorts': docWithApp(sorts), 'sorts-folder': sortsFolder, 'folder-games': folder(gamesGlyph), chesser, 'doc-chesser': docWithApp(chesser), autocomplete, 'doc-autocomplete': docWithApp(autocomplete), pretenses, 'doc-pretenses': docWithApp(pretenses), crawford, 'doc-crawford': docWithApp(crawford), gavel, 'doc-gavel': docWithApp(gavel), flyby, 'doc-flyby': docWithApp(flyby),
   'sorts-group-1': ribbonFolder(0), 'sorts-group-2': ribbonFolder(1), 'sorts-group-3': ribbonFolder(2), 'sorts-group-4': ribbonFolder(3),
 };
 
