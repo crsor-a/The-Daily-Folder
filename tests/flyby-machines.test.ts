@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { contrast, DESIGNS, designs, holes, layout, PENS, type BannerJob } from '../src/games/flyby/scene/banner';
 import { DOCK, EYE, line, PARK, ROAD, ROAD_WIDE } from '../src/games/flyby/scene/layout';
 import { AUTO_KINDS, autoLook, Trip } from '../src/voxel/auto';
-import { BANNERS, fleet, FLEET, KINDS, NEAR, Pass, ROPE } from '../src/games/flyby/scene/planes';
+import { BACK, BANNERS, fleet, FLEET, flights, KINDS, NEAR, Pass, ROPE } from '../src/games/flyby/scene/planes';
 
 const art = () => {}, W30 = 'WHOM DO MAMMOTHS WARM WOMBATS?', jobs: Record<string, BannerJob> = {
   'one word': { lines: ['IGLOO'] }, 'one line': { lines: ['WHERE THE RIVER BENDS TWICE'] }, 'the widest line there could be': { lines: [W30, W30] }, 'thirty narrow letters': { lines: ["IT'S ILL IF I FILL IT, I'LL SIT"] },
@@ -60,4 +60,19 @@ describe('the car', () => {
   it('pulls away from where it stands, and can be cut away from while it is still moving', () => {
     const t = new Trip([[0, 0], [0, 60]], axles, { start: { x: 0.6, z: -0.4, yaw: 0.1, v: 0 }, stop: false }); expect(t.at(0)).toMatchObject({ v: 0 }); expect(t.at(0).x).toBeCloseTo(0.6, 1); expect(t.at(1).v).toBeGreaterThan(1); expect(t.at(t.time).v).toBeGreaterThan(9); expect(new Trip([[0, 0], [0, 60]], axles, { from: 40 }).long).toBeCloseTo(20);
   });
+});
+
+describe('Flyby swarm', () => {
+  const p = new THREE.Vector3(), q = new THREE.Vector3(), days = Array.from({ length: 40 }, (_, i) => `flyby:2027-01-${i}`);
+  it('has forty-five aeroplanes, the banner fifteen among them, and thirty slower ones under reduced motion', () => { for (const d of days) { const a = flights(d, 14), b = flights(d, 14, true); expect(new Set(a.map((f) => f.n)).size).toBe(FLEET); expect(new Set(b.map((f) => f.n)).size).toBe(30); for (const l of [a, b]) for (let n = 0; n < BANNERS; n++) expect(l.some((f) => f.n === n)).toBe(true); } });
+  it('goes over the dock from behind, clear of you, the hill behind and the water, and is all but gone by the end', () => {
+    for (const d of days) for (const calm of [false, true]) for (const f of flights(d, 14, calm)) {
+      expect(f.over).toBeGreaterThan(0.5); expect(f.over).toBeLessThan(14 * 0.8); f.at(f.over, p); expect(Math.abs(p.z)).toBeLessThan(1); let back = -Infinity, near = Infinity, spare = Infinity, fast = 0, was = Infinity;
+      for (let t = f.over - 10; t < 25; t += 0.1) { f.at(t, p); back = Math.max(back, p.z - was); near = Math.min(near, p.distanceTo(eyes[0])); spare = Math.min(spare, p.y - (p.z > 300 ? 100 : p.z > 100 ? 30 : 9)); if (was < Infinity) fast = Math.max(fast, p.distanceTo(q) * 10); was = p.z; q.copy(p); }
+      expect(back, 'always going away').toBeLessThan(0); expect(near, 'metres from your head').toBeGreaterThan(9); expect(spare, 'metres to spare over the ground').toBeGreaterThan(0); expect(fast, 'metres a second').toBeLessThan(260);
+      f.at(25, p); expect(p.distanceTo(eyes[0])).toBeGreaterThan(calm ? 600 : 1100);
+    }
+  });
+  it('is the same for everybody on a day, and different the next', () => { const at = (d: string) => flights(d, 14).map((f) => [f.n, ...f.at(9, p).toArray()].join()).join(); expect(at(days[0])).toBe(at(days[0])); expect(at(days[0])).not.toBe(at(days[1])); });
+  it('sends one back that starts and ends well away, and stays above the trees', () => { const c = new THREE.CatmullRomCurve3(BACK.map((x) => new THREE.Vector3(...x)), false, 'centripetal'); expect(c.getPointAt(0).z).toBeLessThan(-200); expect(c.getPointAt(1).x).toBeGreaterThan(250); for (let k = 0; k <= 1; k += 0.01) { c.getPointAt(k, p); expect(p.y).toBeGreaterThan(45); expect(p.distanceTo(eyes[0])).toBeGreaterThan(70); } });
 });
