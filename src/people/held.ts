@@ -38,12 +38,12 @@ export function kitted(k: Kit = {}): Paint[] {
 }
 /** Two rods across a shoulder, y towards their tips, at least this thick: from far off a real one is thinner than a dot of the picture. */
 const rods = (k: Pile, thick: number) => [0, 1].forEach((i) => {
-  const s = i ? -1 : 1, n = i * 4, long = i ? 1.62 : 1.78, r = (v: number, much = 1) => Math.max(v, thick * much), o = { r: [0.012 * s, 0, 0.034 * s] as P3, n: thick > 0.01 ? 6 : 9 }, at: P3 = [0.011 * s, 0, 0.012 * s], turned = (rows: [number, number][], paint: number) => k.turned(rows, paint, at, o);
+  const s = i ? -1 : 1, n = i * 4, long = i ? 1.62 : 1.78, r = (v: number, much = 1) => Math.max(v, thick * much), o = { r: [0.012 * s, 0, (0.034 + thick * 1.1) * s] as P3, n: thick > 0.01 ? 6 : 9 }, at: P3 = [0.011 * s, 0, 0.012 * s], turned = (rows: [number, number][], paint: number) => k.turned(rows, paint, at, o);
   turned([[0, -0.36], [r(0.0135), -0.358], [r(0.0128), -0.2], [r(0.0135), -0.1], [r(0.0128), 0.03], [r(0.009), 0.1], [0, 0.101]], CORK + n); turned([[r(0.0066), 0.1], [r(0.0052), 0.6], [r(0.0034, 0.85), 1.15], [r(0.0016, 0.65), long], [0, long + 0.002]], ROD + n); if (thick < 0.006) for (const y of [0.3, 0.52, 0.76, 1.02, 1.27, 1.5]) { turned([[r(0.0072 - y * 0.003), y - 0.011], [r(0.0074 - y * 0.003), y], [r(0.0072 - y * 0.003), y + 0.011]], WRAP + n); k.add(new THREE.TorusGeometry(0.0095 - y * 0.0042, 0.0011, 5, 10), STEEL, { p: [at[0] - 0.034 * s * y, y, at[2] + 0.013 + 0.012 * s * y], r: [Math.PI / 2, 0, 0] }); }
   const w = Math.max(1, thick / 0.012); k.add(new THREE.CylinderGeometry(0.026 * w, 0.026 * w, 0.044 * Math.min(w, 1.7), thick > 0.01 ? 8 : 18).rotateZ(Math.PI / 2 * (i ? 1 : 0)), REEL + n, { p: [at[0] + 0.004 * s, -0.13, at[2] + 0.058] }); k.box([0.012, 0.018, 0.05], REEL + n, [at[0] + 0.004 * s, -0.13, at[2] + 0.03], 0.004); if (thick < 0.006) { k.tube([[at[0], -0.13, at[2] + 0.058], [at[0] - 0.045, -0.13, at[2] + 0.058], [at[0] - 0.05, -0.17, at[2] + 0.07]], 0.0035, STEEL); k.add(new THREE.SphereGeometry(0.0085, 10, 8), BLACK, { p: [at[0] - 0.056, -0.172, at[2] + 0.071] }); }
 });
 /** How thick they are drawn, and how wide a dot of the picture has to be (in metres, where they are) before each takes over. */
-const THICK: [number, number][] = [[0, 0], [0.0055, 0.006], [0.0125, 0.015], [0.022, 0.029], [0.033, 0.05]];
+const THICK: [number, number][] = [[0, 0], [0.0065, 0.005], [0.017, 0.012], [0.033, 0.024], [0.055, 0.042]];
 /** A swinging wire handle: from one side of whatever it is, up through the hand, to the other. */
 const bail = (k: Pile, half: number, low: number, r: number, paint: number, along: 'x' | 'z' = 'z') => { const P = (a: number, y: number): P3 => (along === 'z' ? [0, y, a] : [a, y, 0]); k.tube([P(-half, low), P(-half * 0.97, low * 0.62), P(-half * 0.62, low * 0.2), P(-0.05, 0), P(0, 0), P(0.05, 0), P(half * 0.62, low * 0.2), P(half * 0.97, low * 0.62), P(half, low)], r, paint); };
 

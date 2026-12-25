@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import * as THREE from 'three';
 import { bodily } from '../src/people/angler';
+import { DOOR, getIn, getOut, ride, type Seat } from '../src/people/car';
 import { COUNT } from '../src/people/bones';
 import { joints } from '../src/people/fingers';
 import { makeBody } from '../src/people/body';
@@ -64,4 +65,18 @@ describe('two people side by side', () => {
     const { who: [a, b], run, reel, body } = await stage(2); a.put(-0.62, 0, 0, 0); b.put(0.62, 0, 0, 0); a.ledge(); b.ledge(); await run(1); void a.do(reel, 'glance'); void b.do(reel, 'glance'); await run(1.3); const turned = (p: Person<Who>) => { const q = (body(p).pup as unknown as { q: { head: THREE.Quaternion } }).q.head; return new THREE.Vector3(0, 0, 1).applyQuaternion(q).x; }; expect(turned(a)).toBeGreaterThan(0.5); expect(turned(b)).toBeLessThan(-0.5); await run(2.5); expect(a.pose.act).toBe(null); expect(Math.abs(turned(a))).toBeLessThan(0.5);
   });
   it('put away what they hold: the hand is empty once it’s in the box', async () => { const { who: [p], run, reel } = await stage(1); p.ledge(); p.hold('coffee'); await run(1); let at: THREE.Matrix4 | null = null; void p.do(reel, 'stow', { moment: (m) => { at = m; } }); await run(1); expect(p.pose.holds).toBe('coffee'); await run(1); expect(p.pose.holds).toBe(null); expect(at).not.toBeNull(); expect(Math.abs(local(p, new THREE.Vector3().setFromMatrixPosition(at!)).x)).toBeGreaterThan(0.25); });
+});
+describe('a car', () => {
+  const seat: Seat = [4, 0.55, -7, 30], turn = (30 * Math.PI) / 180, beside = (door: number): Seat => [4 + Math.cos(turn) * 0.95 * door, 0, -7 - Math.sin(turn) * 0.95 * door, 30];
+  /** Across the car from the middle of the seat, towards the door; and up. */
+  const across = (v: THREE.Vector3, door: number) => ((v.x - 4) * Math.cos(turn) - (v.z + 7) * Math.sin(turn)) * door;
+  const crown = (b: Bones) => { const q = (b.pup as unknown as { q: { head: THREE.Quaternion } }).q.head, up = b.s.shape.height - b.s.bones.at.head[1]; return b.object.localToWorld(b.pup.joint('head').add(new THREE.Vector3(0, up, 0.03).applyQuaternion(q))); };
+  for (const door of [1, -1]) it(`out and back in on ${door > 0 ? 'their left' : 'their right'}: under the roof, over the sill, and no jumps`, async () => {
+    const { who, run, reel, body } = await stage(6); who.forEach((p) => ride(p, seat)); await run(0.5); const names = ['hips', 'footL', 'footR', 'handL', 'handR', 'head'], was = who.map((p) => names.map((b) => body(p).where(b)));
+    let worst = 0, least = 9; const check = () => who.forEach((p, i) => { const b = body(p); if (!fine(b)) throw new Error('lost'); names.forEach((n, j) => { const v = b.where(n), d = v.distanceTo(was[i][j]); if (d > 0.12) throw new Error(`${i} ${n} jumps ${d.toFixed(3)} at ${p.pose.car?.k ?? p.pose.gait}`); was[i][j].copy(v); if (n.startsWith('foot')) { const s = v.y - b.s.bones.at.footL[1], x = across(v, door); least = Math.min(least, s); if (Math.abs(x - 0.43) < 0.03 && p.pose.car) expect(s, `${i}: ${n} over the sill`).toBeGreaterThan(0.36); } }); const c = crown(b); if (across(c, door) < 0.38 && p.pose.car) worst = Math.max(worst, c.y); });
+    let out = 0; who.forEach((p) => void getOut(reel, p, seat, beside(door)).then(() => out++)); await run(DOOR + 2.6, check); expect(out).toBe(6); expect(worst, 'under the roof').toBeLessThan(1.45); expect(least, 'above the ground').toBeGreaterThan(-0.02);
+    who.forEach((p) => { expect(p.pose.gait).toBe('stand'); expect(p.at.distanceTo(new THREE.Vector3(...(beside(door).slice(0, 3) as [number, number, number])))).toBeLessThan(0.03); expect(Math.abs(Math.atan2(Math.sin(p.yaw - turn), Math.cos(p.yaw - turn)))).toBeLessThan(0.05); });
+    let inside = 0; who.forEach((p) => void getIn(reel, p, seat, beside(door)).then(() => inside++)); await run(DOOR + 2.8, check); expect(inside).toBe(6); expect(worst).toBeLessThan(1.45); who.forEach((p) => { expect(p.pose.car!.k).toBe(0); expect(p.at.distanceTo(new THREE.Vector3(4, 0, -7))).toBeLessThan(0.001); });
+  }, 40000);
+  it('can be skipped, and carries them along', async () => { const { who: [p], run, reel, body } = await stage(1); ride(p, seat, { wheel: true }); await run(0.6); expect(body(p).where('handL').y).toBeGreaterThan(0.75); ride(p, [9, 1.55, 3, 90], { wheel: true }); await run(0.05); expect(body(p).where('hips').distanceTo(new THREE.Vector3(9, 1.6, 3))).toBeLessThan(0.25); void getOut(reel, p, seat, beside(1)); await run(0.3); reel.skip(); await run(0.4); expect(p.pose.gait).toBe('stand'); expect(p.pose.car).toBe(null); });
 });
