@@ -27,6 +27,7 @@ export interface Angler {
   /** Swings a cast. letGo is called at the moment the line is let go. */ swing(reel: Reel, letGo: () => void): Promise<void>;
   /** How they stand up to a fish: how hard it pulls, 0 to 1, and whether they are winding. */ strain(pull: number, winding: boolean): void;
   /** Where a landed fish ends up hanging. */ catchAt(out: THREE.Vector3): THREE.Vector3;
+  /** 0 to 1: how far the fish has come to hand, so that they can raise the rod and take the line. 0 again once it's free. */ lands?(k: number): void;
 }
 const V = () => new THREE.Vector3(), G = 9.8, NODES = 30, BEND = 34, STEP = 1 / 240, clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, wave = (t: number) => Math.sin(t) * 0.6 + Math.sin(t * 2.31 + 1.7) * 0.3 + Math.sin(t * 5.17 + 4) * 0.1;
 const P = { blank: 0, blank2: 1, wrap: 2, wrap2: 3, metal: 4, line: 5, body: 6, tip: 7, band: 8, dark: 9 };
@@ -82,18 +83,18 @@ export class Rod {
   nibble(much = 1) { if (this.how !== 'ride') return; this.nib = Math.max(this.nib, much); this.water?.ring(this.ride.x, this.ride.z, 0.25 * much); }
   /** Fights a fish in, lifts it out of the water, and swings it to the hand, where it hangs and flaps until something else happens. */
   async land(reel: Reel, fish: Fish, to: 'hand' = 'hand'): Promise<void> {
-    void to; const w = this.water; if (!this.taken) this.bite(true); this.fish = fish; fish.into(this.place); fish.object.visible = false; const a = this.out, tip = V().copy(this.tip), way = V().copy(this.ride).sub(tip).setY(0), far = way.length(), near = 1.5, seconds = 2.6 + far * 0.14; way.normalize(); const side = new THREE.Vector3(-way.z, 0, way.x), from = this.ride.clone(); let splash = 0;
+    void to; const w = this.water; if (!this.taken) this.bite(true); this.fish = fish; fish.into(this.place); fish.hide(); const quiet = this.o.calm ? 0.35 : 1; const a = this.out, tip = V().copy(this.tip), way = V().copy(this.ride).sub(tip).setY(0), far = way.length(), near = 1.5, seconds = 2.6 + far * 0.14; way.normalize(); const side = new THREE.Vector3(-way.z, 0, way.x), from = this.ride.clone(); let splash = 0;
     await Promise.all([this.wind(reel, 9 + far, seconds), reel.move(seconds, (k) => {
-      const d = far + (near - far) * k, s = Math.sin(k * 11) * 0.8 * (1 - k) * smooth(0, 0.12, k) + Math.sin(k * 27) * 0.16 * (1 - k); this.run.copy(this.tip).setY(0).addScaledVector(way, d * (1 - 0) + (1 - smooth(0, 0.1, k)) * 0).addScaledVector(side, s); this.run.lerp(this.e[0].copy(from).setY(0), 1 - smooth(0, 0.16, k)); this.out = a + (Math.hypot(near, this.tip.y) - a) * k;
-      if (w && k > 0.45 + splash * 0.14 && !reel.rushing) { splash++; w.ring(this.ride.x, this.ride.z, 1.1); fish.leap(0.7); }
+      const d = far + (near - far) * k, s = quiet * Math.sin(k * 11) * 0.8 * (1 - k) * smooth(0, 0.12, k) + Math.sin(k * 27) * 0.16 * (1 - k); this.run.copy(this.tip).setY(0).addScaledVector(way, d).addScaledVector(side, s); this.run.lerp(this.e[0].copy(from).setY(0), 1 - smooth(0, 0.16, k)); this.out = a + (Math.hypot(near, this.tip.y) - a) * k;
+      if (w && k > 0.45 + splash * 0.14 && !reel.rushing) { splash++; w.ring(this.ride.x, this.ride.z, 1.1); }
     }, (x) => x)]);
     // Out of the water, up, and in
-    w?.ring(this.ride.x, this.ride.z, 1.6); this.how = 'fish'; fish.object.visible = true; fish.leap(1); const b = this.out, short = 0.62; this.cord[NODES - 1].copy(this.ride); this.old[NODES - 1].copy(this.ride);
-    await Promise.all([this.wind(reel, 3, 1.5), reel.move(1.5, (k) => { this.out = b + (short - b) * k; this.lifted = smooth(0, 1, k); })]);
+    w?.ring(this.ride.x, this.ride.z, 1.6); this.how = 'fish'; fish.surface(this.ride); const b = this.out, by = this.by, c = V(); this.cord[NODES - 1].copy(this.ride); this.old[NODES - 1].copy(this.ride);
+    await Promise.all([this.wind(reel, 2, 1), reel.move(this.o.calm ? 2.6 : 1.9, (k) => { by?.lands?.(k); const short = by ? this.tip.distanceTo(by.catchAt(c)) * 1.01 : 0.62; this.out = b + (short - b) * k; this.lifted = smooth(0.15, 1, k); })]);
   }
   /** Lets go of whatever is on the line. */
-  free() { this.fish = null; this.taken = false; this.lifted = 0; if (this.how === 'fish') this.how = 'hang'; this.out = Math.min(this.out, 0.75); }
-  private lifted = 0;
+  free() { this.by?.lands?.(0); this.fish = null; this.taken = false; this.lifted = 0; if (this.how === 'fish') this.how = 'hang'; this.out = Math.min(this.out, 0.75); }
+  private lifted = 0; private mouth = V(); private leader = [V(), V()];
 
   // ————— every frame —————
   tick(t: number, dt: number) {
@@ -115,7 +116,7 @@ export class Rod {
   /** How hard, and which way, the line pulls on the tip: a newton is about a small apple. */
   private pulling(dt: number): THREE.Vector3 {
     const F = this.force, to = this.e[3].copy(this.cord[1]).sub(this.cord[0]); if (to.lengthSq() < 1e-8) to.set(0, -1, 0); to.normalize(); let want = 0.22; const t = this.since;
-    if (this.how === 'under') { const thump = Math.max(0, wave(t * 7.3)) ** 2 + 0.7 * Math.max(0, wave(t * 3.1 + 2)); want = 3.2 + 6.4 * thump + (t < 0.5 ? 7 * (1 - t * 2) : 0) + (this.fish ? 1.6 : 0); } else if (this.how === 'fish') want = (this.fish?.weight ?? 0.8) * G * (0.75 + 0.35 * wave(t * 9)) * 0.9; else if (this.how === 'hang') want = 0.35; else if (this.how === 'air') want = 0.12;
+    if (this.how === 'under') { const thump = Math.max(0, wave(t * 7.3)) ** 2 + 0.7 * Math.max(0, wave(t * 3.1 + 2)); want = 3.2 + (this.o.calm ? 2 : 6.4) * thump + (t < 0.5 ? 7 * (1 - t * 2) : 0) + (this.fish ? 1.6 : 0); } else if (this.how === 'fish') want = (this.fish?.weight ?? 0.8) * G * (0.75 + 0.35 * wave(t * 9)) * 0.9 * (1 - 0.8 * this.lifted); else if (this.how === 'hang') want = 0.35; else if (this.how === 'air') want = 0.12;
     this.load += (want - this.load) * Math.min(1, dt * (want > this.load ? 22 : 9)); return F.copy(to).multiplyScalar(this.load);
   }
   /** Shapes the rod so its tip is where the weight is, bending more the thinner it gets. */
@@ -134,9 +135,9 @@ export class Rod {
       for (let i = 1; i < free; i++) { const c = C[i], o = O[i], last = i === NODES - 1, keep = Math.exp(-(last ? (this.how === 'fish' ? 1.1 : 0.9) : 4.2) * h), vx = (c.x - o.x) * keep, vy = (c.y - o.y) * keep, vz = (c.z - o.z) * keep; o.copy(c); c.x += vx + gust.x * h * h * (last ? 0.2 : 1.6); c.y += vy - G * (last ? 1 : 0.62) * h * h; c.z += vz + gust.z * h * h * (last ? 0.2 : 1.6); const y = w && light ? w.height(c.x, c.z) + 0.002 : -1e9; if (c.y < y) { c.y = y; const k = Math.exp(-14 * h); o.x = c.x - (c.x - o.x) * k; o.z = c.z - (c.z - o.z) * k; o.y = y; } }
       if (this.how === 'under') end.copy(this.ride); if (this.how === 'ride') end.copy(this.ride).addScaledVector(this.lean, 0.02);
       const rest = this.out / (NODES - 1); for (let k = 0; k < 18; k++) { C[0].copy(this.tip); for (let i = 0; i < NODES - 1; i++) { const a = C[i], b = C[i + 1], d = this.e[0].copy(b).sub(a), l = d.length(); if (l <= rest) continue; const over = (l - rest) / l, fa = i === 0 ? 0 : i === NODES - 2 && heavy ? 0.97 : i === NODES - 2 ? 1 : 0.5, fb = i === 0 ? 1 : i === NODES - 2 ? (heavy ? 0.03 : 0) : 0.5; a.addScaledVector(d, over * fa); b.addScaledVector(d, -over * fb); } }
-      if (heavy) { const d = this.e[0].copy(end).sub(this.tip), l = d.length(); if (l > this.out) end.copy(this.tip).addScaledVector(d, this.out / l); if (this.how === 'fish' && this.lifted > 0 && this.by) { const c = this.by.catchAt(this.e[1]), k = this.lifted * 0.14; end.lerp(c, Math.min(1, k * 0.6)); } }
+      if (heavy) { const d = this.e[0].copy(end).sub(this.tip), l = d.length(); if (l > this.out) end.copy(this.tip).addScaledVector(d, this.out / l); if (this.how === 'fish' && this.lifted > 0 && this.by) { const c = this.by.catchAt(this.e[1]); end.lerp(c, this.lifted ** 2 * 0.35); if (this.lifted > 0.99) this.out = this.tip.distanceTo(c) * 1.01; } }
     }
-    this.float.copy(end); if (this.fish) { if (this.how === 'fish') this.fish.hang(end, this.e[0].copy(end).sub(C[NODES - 3]).normalize(), dt); else this.fish.object.position.copy(this.ride); }
+    this.float.copy(end); if (this.fish) { if (this.how === 'fish') { const way = this.e[0].copy(end).sub(C[NODES - 3]).normalize().lerp(DOWNW, this.lifted).normalize(); this.mouth.copy(end).addScaledVector(way, 0.1 * this.lifted); this.fish.hang(this.mouth, way, dt); } else this.fish.object.position.copy(this.ride); }
   }
   private blow = V(); private breeze(wind: number) { return this.blow.set(0.7, 0, 0.35).multiplyScalar((wind / (1 + wind * 0.09)) * 0.5 * (1 + 0.6 * wave(this.t * 0.9))); }
   /** The float on the water: it rides up and down, leans with the waves and the line, drifts a little, and is pulled back by its weight. */
@@ -161,11 +162,13 @@ export class Rod {
     // The rings, on the side the reel hangs from, and the line through them
     const loop = LOOP; this.rings.forEach(([s, r], i) => { const f = clamp((s - STIFF) / seg, 0, BEND - 1.001), k = Math.floor(f), a = this.spine[k], b = this.spine[k + 1], d = this.e[2].copy(b).sub(a).normalize(), c = this.through[i + 1].lerpVectors(a, b, f - k), o = this.e[3].copy(up).addScaledVector(d, -up.dot(d)).normalize(), x = CROSS.crossVectors(d, o), base = blankAt(L, s); c.addScaledVector(o, base + r * 1.15); if (i === this.rings.length - 1) c.copy(this.tip).addScaledVector(d, 0.002); for (let j = 0; j < 8; j++) { const q = (j / 8) * Math.PI * 2; loop[j].copy(c).addScaledVector(o, Math.cos(q) * r).addScaledVector(x, Math.sin(q) * r); } const R = wide(c, 0.0009, 0.55); S.tube(loop, 8, () => R, P.metal, 3, true); });
     this.through[0].copy(local.set(...E.line).applyMatrix4(this.at)); const T = this.through; S.tube(T, T.length, (i) => wide(T[i], 0.0003, 0.42), P.line, 3); S.tube(this.cord, NODES, (i) => wide(this.cord[i], 0.0003, 0.72), P.line, 3);
+    // From the fingers that hold it to the fish
+    const D = this.leader; D[0].copy(this.cord[NODES - 1]); D[1].copy(this.how === 'fish' ? this.mouth : D[0]); D[1].y -= 1e-4; S.tube(D, 2, (i) => wide(D[i], 0.0003, 0.72), P.line, 3);
     // The float
     const m = this.m, dir = this.e[2]; if (this.how === 'hang' || this.how === 'fish') dir.copy(this.cord[NODES - 4]).sub(this.cord[NODES - 1]).normalize(); else if (this.how === 'air') { const f = this.flight; dir.set(-(f?.v.x ?? 0), 6, -(f?.v.z ?? 0)).normalize(); } else if (this.how === 'under') dir.copy(this.cord[NODES - 4]).sub(this.ride).normalize().lerp(UPW, 0.35).normalize(); else dir.set(this.lean.x, 1, this.lean.z).normalize();
-    this.q.setFromUnitVectors(UPW, dir); const at = this.e[0].copy(this.cord[NODES - 1]); if (this.how === 'hang') at.addScaledVector(dir, -0.11); if (this.how === 'fish') at.addScaledVector(dir, 0.3); const big = 1 + 2 * smooth(1.6, 9, at.distanceTo(eye)); m.compose(at, this.q, BIG.setScalar(big)); const rows = FLOATS[L.float.kind]; S.lathe(rows, m, 8, (at.distanceTo(eye) * thin * 1.05) / big); S.end();
+    this.q.setFromUnitVectors(UPW, dir); const at = this.e[0].copy(this.cord[NODES - 1]); if (this.how === 'hang') at.addScaledVector(dir, -0.11); if (this.how === 'fish') at.addScaledVector(dir, 0.3 - 0.08 * this.lifted); const big = 1 + 2 * smooth(1.6, 9, at.distanceTo(eye)); m.compose(at, this.q, BIG.setScalar(big)); const rows = FLOATS[L.float.kind]; S.lathe(rows, m, 8, (at.distanceTo(eye) * thin * 1.05) / big); S.end();
     const st = this.stick!; st.visible = this.world.evening > 0.04; if (st.visible) { st.position.set(0, rows[rows.length - 1][0] - 0.016, 0).applyMatrix4(m); st.quaternion.copy(this.q); st.scale.setScalar(Math.max(1, (at.distanceTo(eye) * thin * 1.5) / 0.0068)); }
   }
   dispose() { this.gone = true; this.by?.takes(null); this.by = null; this.handle?.dispose(); this.soft.dispose(); if (this.stick) { this.stick.removeFromParent(); this.stick.geometry.dispose(); (this.stick.material as THREE.Material).dispose(); } }
 }
-const ROT = new THREE.Matrix4(), BACK = new THREE.Matrix4(), CROSS = V(), UPW = new THREE.Vector3(0, 1, 0), BIG = V(), LOOP = Array.from({ length: 8 }, V);
+const ROT = new THREE.Matrix4(), BACK = new THREE.Matrix4(), CROSS = V(), UPW = new THREE.Vector3(0, 1, 0), DOWNW = new THREE.Vector3(0, -1, 0), BIG = V(), LOOP = Array.from({ length: 8 }, V);
