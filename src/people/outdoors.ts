@@ -30,7 +30,6 @@ export function outdoors({ C, simple, shoe }: Loan, { top, legs, worn, cap, whol
   top('shearling lined jacket|lined trucker jacket', 'coat', { fabric: 'denim', colour: C['denim blue'], room: 1.35, long: 0.14, collar: 'fur', fit: 0.3, trim: { fabric: 'shearling', colour: C.cream }, detail: { pockets: ['chest pair'], stitch: [0.72, 0.55, 0.33] } });
   top('overshirt|shacket', 'jacket', { fabric: 'flannel', room: 1.35, long: 0.25, collar: 'shirt', fit: 0.2, detail: { pockets: ['chest pair'] } }); top('softshell', 'jacket', { fabric: 'jersey', room: 0.95, long: 0.2, collar: 'funnel', fit: 0.45, buttons: null, detail: { zip: 'full', pockets: ['slash'] } });
   top('pile fleece|teddy fleece', 'jacket', { fabric: 'shearling', colour: C.cream, room: 1.25, long: 0.18, collar: 'funnel', fit: 0.2, buttons: null, detail: { zip: 'full', pockets: ['chest'] } });
-  top('poncho|rain poncho', 'cape', { fabric: 'nylon', room: 1.2, long: 0.42, collar: 'funnel', flare: 0.2 });
   // ————— jumpers and shirts —————
   top('fisherman\'s jumper|fishermans jumper|aran jumper', 'jumper', { fabric: 'cable knit', colour: C.cream, room: 1.15, long: 0.2, collar: 'crew', fit: 0.3, detail: { ribbed: true } });
   top('guernsey|gansey', 'jumper', { fabric: 'knit', colour: C.navy, room: 0.85, long: 0.2, collar: 'funnel', fit: 0.4, detail: { ribbed: true } });
@@ -114,5 +113,7 @@ export function wrapUp(o: Outfit, cold: number, d: Dice, no: Set<string>, asked:
   if (cold > 0.7 && !o.gloves && !no.has('gloves')) { const mitt = d.chance(cold > 0.84 ? 0.7 : 0.25); o.gloves = { fabric: mitt ? 'knit' : d.pick(['leather', 'fleece', 'knit']), colour: mitt ? bright() : d.pick([C.charcoal, C.black, C.brown, C.navy]), long: false, ...(mitt ? { mitt: true } : {}) }; }
   if (o.scarf?.kind === 'scarf' && o.coat) o.scarf.over = true;
   if (!o.trousers && ['wellingtons', 'work boots', 'boots'].includes(o.shoes.kind)) o.shoes = { ...o.shoes, tucked: true };
+  // Boots the colour of the trousers tucked into them look like the feet of a sleepsuit
+  if (o.shoes.kind === 'wellingtons' && o.trousers && swap('shoes')) { const t = o.trousers.colour, far = (c: RGB) => Math.hypot(c[0] - t[0], c[1] - t[1], c[2] - t[2]); if (far(o.shoes.colour) < 0.2) { const other = [C['bottle green'], C.red, C.mustard, C.black, C.olive].filter((c) => far(c) >= 0.2); if (other.length) o.shoes = { ...o.shoes, colour: d.pick(other) }; } }
   if (o.shoes.kind === 'wellingtons' && o.trousers && !['shorts', 'wide'].includes(o.trousers.cut) && d.chance(0.86)) o.shoes = { ...o.shoes, tucked: true };
 }

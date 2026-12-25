@@ -78,7 +78,7 @@ woman, late 60s, tiny, plump, olive skin, silver beehive, huge round glasses, sa
 | Bearing | `upright` `stooped`, `glides` `struts` `shuffles` `sashays`, `hands in pockets`, `arms folded`, `hand on hip`, `fidgety` |
 | Resting face | `friendly` `amused` `cheerful` `aloof` `stern` `thoughtful` `shy` `weary` `sceptical` `composed` |
 
-About 1,250 words in all, in `src/people/words.ts` and `lexicon.ts`. [Adding to it](#adding-to-it) says how to teach it another.
+About 1,350 words in all, in `src/people/words.ts` and `lexicon.ts`. [Adding to it](#adding-to-it) says how to teach it another.
 
 **Writing a good one**
 - **One bold idea each.** The emerald fur. The very tall man in black leather. Two bold ideas fight.
@@ -105,13 +105,26 @@ style('juror-4', 'woman, 60s, tired', { set: 'court' });
 | `street` | Anyone walking past | 24 |
 | `police` | Uniform, plain clothes, forensics, the front desk | 13 |
 | `custody` | People being held, and the officers holding them | 9 |
+| `lake` | People going fishing in the mountains, dressed for the weather | 35 |
 
 - **Always give a set for anyone who isn't at a party,** even if you described all of their clothes. It also turns on the tailoring: seams, pockets, plackets, cuffs, layers that fit over each other, and room for muscle and hips. Without it, clothes are cut the old way, on purpose, so Crawford never changes.
 - What the description says always wins. The set fills in the rest.
 - **No set uses violet or lilac.** In Gavel that colour belongs to the stamp ink. Anyone can still be given it by name.
 - Everything in a set was researched: [court-dress.md](library/research/court-dress.md).
 
-A way of dressing is one line in `sets.ts`, in the engine's own words, with choices in it:
+**`lake` takes the weather as a hint,** and the other sets ignore it:
+
+```ts
+party(people, { set: 'lake', cold: 0.95, wet: 0 });   // cold: 0 a July noon, 1 January with wind off the ice. wet: 0 dry, 1 pouring
+style('l', 'woman, 60s', { set: 'lake', cold: 0.1 });
+```
+
+- Each look says which weather it's for (`cold: [from, to]`, and `wet: true` if it's made for rain), in `outdoors.ts`. Around 0 it's T-shirts, shorts and straw hats; 0.3 to 0.6 is checked shirts, jumpers and fleeces; from 0.75 everyone has a coat, a hat and gloves, and many have mittens.
+- **The cold has the last word.** Anybody given `cold`, even somebody described in full, adds what they'd need: a coat, a hat, a scarf outside the collar, gloves, boots instead of heels. Nothing you asked for by name is taken away, and `no hat` or `no gloves` still works.
+- **For a new pair every day, put the date in the ids** (`'2026-07-04-left'`). `tests/fishing-people.test.ts` makes a whole year of pairs and none repeat.
+- New words, usable in any description: `waders` `waist waders` `fishing bibs` `fishing vest` `fishing shirt` `waxed coat` `rain shell` `oilskin` `quilted jacket` `down jacket` `fisherman's jumper` `guernsey` `nordic jumper` `canvas smock` `overshirt` `walking boots` `duck boots` `snow boots` `mittens` `snood` `bush hat` `fly hat` `straw hat` `bobble hat` `ear flap hat` `sou'wester` `creel` `landing net` `binoculars` … 80-odd in all.
+
+A way of dressing is one line in `sets.ts` (`outdoors.ts` for `lake`), in the engine's own words, with choices in it:
 
 ```ts
 { name: 'borrowed jacket', w: [1, 3], ages: [21, 60], say: '[navy|grey|black] [too big|too small] blazer, white shirt, {bold} [too short|loosened] tie(, white trainers)' }
@@ -175,6 +188,7 @@ person.bind();                                       // handcuffs
 | **Gestures** (once) | `nod` `shake` `shrug` `point` `open-hands` `hand-to-chest` `look-down` `look-away` `lean-in` `cover-face` `wipe-eyes` `slam` `fold-arms` `adjust-tie` `oath` `check-watch` `cough` `sigh` `hand-over` `count-off` `dismiss` `raise-finger` |
 | **Doings** (until `null`) | `applaud` `cheer` `slump` `head-in-hands` `whisper` `write` `film` `lean-on` `comfort` `embrace` |
 | **Things** | `folder` `papers` `notebook` `microphone` `camera` `phone` `coffee` `briefcase` `recorder` `tissue` |
+| **For fishing** | Gestures: `cast` `reel in` `look up` `glance` `lift the catch` `stow`. Things: `rods` `tackle box` `cool box` `lantern` `bucket`. See [Fishing](#fishing) |
 
 **Good to know when directing**
 - **They all mix.** Somebody can walk, carry a folder, be furious and shake their head at once. Everything works sitting too.
@@ -191,6 +205,50 @@ person.bind();                                       // handcuffs
 - **Hanging hands keep clear of a full skirt** by themselves, standing or walking.
 - **`rise(reel)` and `settle(reel)`** get somebody out of a seat and back, over their own feet. Plain `stand()` leaves them standing in the chair.
 - Without `lively` or any of these words, people move exactly as they did in Crawford. `tests/acting.test.ts` compares every number.
+
+---
+
+## Fishing
+
+Two people on the end of a dock, and everything they carry there. Without these words nobody moves any differently.
+
+```ts
+const [left, right] = party([{ id: `${day}-l` }, { id: `${day}-r` }], { set: 'lake', cold, wet });
+a.put(-0.62, 0.62, 0.1, Math.PI); a.ledge();         // sitting on the edge at once. `at` is the point they sit on
+await a.settle(reel, 'ledge');  await a.rise(reel);  // sitting down from standing, and getting up: 2.4 seconds each
+rod.hold(a);  await rod.cast(reel, [-0.9, 0, -9], water);   // a Rod does the rest through angler.ts
+void b.do(reel, 'glance', { at: a });                // astonished, at them. Without `at`, whoever is nearest
+await a.do(reel, 'stow', { moment: (held) => {} });  // puts what they hold in a box beside them. moment: when it's let go
+```
+
+**On an edge.** Put `at` on the edge itself and face them outwards. Legs hang below it, swing a little, and the spare hand rests on the wood. The drop needs to be about half a metre or more.
+
+**With a rod.** `rod.hold(person)` is all a game writes. `bodily(person)` (`angler.ts`) is what tells the rod where their hands are. The right hand has the rod, the left goes to the crank when it winds, and they lean back harder the harder the fish pulls. `lift the catch` holds the line up in the left hand with whatever hangs from it.
+
+**Carrying.** One thing in the right hand, one in the left:
+
+```ts
+a.hold('rods');     a.also('tackle box');            // rods go over the shoulder
+b.hold('lantern');  b.also('cool box');
+a.kit({ seed: day, rods: [rodLook(day + 'l'), rodLook(day + 'r')] });   // today's colours, and the rods they'll really fish with
+b.lamp = world.lamp(new THREE.Vector3(), 18, '#ffb35c', true);          // a light that goes where the lantern goes
+```
+
+- **Rods thicken with distance,** so two people 40 m away still read as people going fishing. It's worked out for a picture about 700 pixels high.
+- **Keep the lantern near 18.** At 60 it burns out whatever they're wearing. Make the lamp while the scene loads: adding a light later stops the picture while every material is made again.
+
+**Getting in and out of a car** (`car.ts`). Both places are `[x, y, z, yaw in degrees]`: the middle of the seat cushion, and where they stand beside the car.
+
+```ts
+ride(p, seat, { wheel: true });                      // in it at once. Call it every frame while the car moves
+await getOut(reel, p, seat, beside);                 // feet over the sill, head under the roof, up, and round to beside
+await getIn(reel, p, seat, beside);
+```
+
+- Made for a roof 1.45 m up and a seat 0.55 m off the ground, for anyone from 1.57 to 1.9 m. Which side the door is on comes from the two places. Open the door first.
+- Swinging out takes `DOOR` (2.7) seconds, and then they walk to `beside`. Keep it within about a metre of the seat and clear of the door.
+
+**What it costs.** Two people with both rods, both lines and a fish came to 26 draws at most, counting shadows and reflections; the two of them carrying a lantern, a cool box, a bucket and rods came to 24.
 
 ---
 
@@ -285,6 +343,9 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `fabrics.ts` | How each cloth takes light, and the patterns |
 | `lexicon.ts` | The everyday, work, faith and uniform words. `words.ts` reads them as its own |
 | `sets.ts` | The named sets |
+| `outdoors.ts` | The `lake` set, its words, and what the cold adds |
+| `ledge.ts`, `car.ts` | Sitting on an edge; getting in and out of a car |
+| `angler.ts` | Lets a `Rod` be held by somebody in the scene |
 | `tailoring.ts` | Seams, pockets, zips, cuffs, piping, lettering, creases |
 | `attire.ts` | Everything pinned, slung or draped on top |
 | `headwear.ts` | Head coverings and working hats |
@@ -316,6 +377,7 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `npx vitest run tests/people.test.ts` | Words that don't work, people who aren't the same twice, look-alikes, bad sizes, too many blocks |
 | `npx vitest run tests/acting.test.ts tests/crowd.test.ts` | Sliding feet, staring eyes, gestures that miss the desk, a crowd over its budget, two sides that don't match, and anybody moving differently from before |
 | `npx vitest run tests/wardrobe.test.ts` | A new word that doesn't work, 300 strangers from each set, look-alikes, a layer coming through the one over it, violet in a set, and **Crawford's people changing by a single block** |
+| `npx vitest run tests/fishing-people.test.ts` | A hand jumping, a head through a car roof, a foot through its sill, a rod let go at the wrong moment, bare legs in January, the same pair twice in a year |
 | `npx vitest run tests/faces.test.ts` | A chin that doesn't turn with the head, staring eyes, odd proportions, everyone wearing the same expression |
 | `/people.html?day=…` | Anything that looks wrong. Add `&shot&face` for faces only, then `&yaw=60` for turned, `&talk=1`, `&smile=1`, or `&blink` for shut eyes |
 | The game itself | How they sit, walk through doors and take the light |
@@ -332,6 +394,7 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `face` | Faces only, a picture each |
 | `only` | Makes just the heads. Much quicker |
 | `set=court` | Dressed from a named set |
+| `set=lake&cold=0.9&wet=1` | Dressed for the weather |
 | `rows=2` | In two rows |
 | `yaw=60` | Turned |
 | `gait=walk` or `gait=sit` | Walking or sitting |
@@ -343,6 +406,9 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `feel=angry&much=0.8` | A feeling, or one for each person: `feel=angry,grief` |
 | `hold=folder`, `keep=applaud`, `bound` | Things in hands, things that go on, handcuffs. Lists work here too |
 | `route=in&haste=1&strip=9&to=3` | Walking in, from 0 to 3 seconds. Also `turn` `corner` `short` `back` |
+| `gait=ledge&rod`, with `pull=0.8` or `wind` | On an edge with a rod, with a fish on it, winding |
+| `route=down` or `up`, `route=out` or `into` | Sitting down on an edge and getting up; out of a car and back in. `door=-1` is the other side |
+| `hold=rods&also=tackle box&kit=friday` | Carrying two things, in that day's colours |
 | `pair&keep=embrace` | Two by two. `apart` and `facing` place them |
 | `table=0.76`, `gait=sit`, `talk=1` | With any of the above |
 | `view=face`, `tall=0.7`, `mid=1.3`, `yaw=60` | The camera for all of these: how much it sees, how high it looks, from which side |
@@ -406,6 +472,13 @@ Things that already went wrong once.
 - **A gesture that uses the table bends them as far as their own arms need,** so tall people bend more. Tell them there's a table (`table()`) or their hands land at 0.76.
 - **Somebody sitting back from a table needs its distance too:** `table(0.75, 0.55)`, in metres from their feet to its near edge. Without it their hands work in the air in front of it. Somebody with no table before them, like a lawyer past the end of one, gets none: `write` then brings a notebook.
 - **Cloth across the armpit is only drawn for people who act.** Nobody else lifts an arm that far.
+
+- **Never blend two arm poses that are nearly opposite.** The arm flips over halfway. Keep the hand's weight at 1 and move the place it's reaching for.
+- **A limb still fading out of a seat bends somebody who is already standing.** Let go of the edge before the hips leave it.
+
+**Outdoors**
+- **A coat with a high collar swallows a scarf** and leaves two strips on the chest. `scarf.over` winds it outside; only `cold` turns it on.
+- **Trousers go into wellingtons only when `shoes.tucked` is set,** which also closes the boot over the instep. Boots the colour of the trousers look like the feet of a sleepsuit, so `wrapUp` changes them.
 
 **Crowd**
 - **It reuses the ordinary skin shader by rewriting its text** (`mod` in `crowd.ts`): `uPaints[…]` becomes a look-up. Never put one square bracket inside another in `skin.ts`.
