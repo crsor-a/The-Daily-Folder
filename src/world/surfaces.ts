@@ -25,6 +25,8 @@ export interface SurfaceHints {
   sunny?: boolean;
   /** It already knows how much sky it can see (worked out beforehand), so the world doesn't guess. */
   known?: boolean;
+  /** The land itself, near and far, drawn in blocks (src/voxel/land.ts). Its shader says which block a pixel is in (`wxCell`) and how much snow always lies there (`wxHigh`); rain, frost and snow then change whole blocks at a time, and lie deeper the higher you go. */
+  land?: boolean;
   /** On an object, not a material: false means rain and snow pass straight through it. */
   shelter?: boolean;
   /** On an InstancedMesh, not a material: slower computers may draw fewer of them (grass, pebbles). Never on anything that matters to play. */
@@ -107,7 +109,7 @@ float wxBehind(vec3 p, vec3 r) {  // whether a wet street mirrors a building or 
 #endif
 float wxSun(vec3 p) {
   vec2 q = (p.xz * .001 - uCloudShadowAt.xy) / uCloudShadowAt.z; float e = smoothstep(1., .8, max(abs(q.x), abs(q.y)));
-  #ifdef WX_FAR
+  #if defined( WX_FAR ) || defined( WX_LAND )
   float gate = mix(uGate, 1., smoothstep(15., 260., p.y));   // peaks keep the sun after the valley has lost it
   #else
   float gate = uGate;
@@ -151,7 +153,7 @@ float wxGlint(vec3 p, vec3 n, vec3 v, float scale) {
 const SURFACE = /* glsl */`
 vec3 wxV = normalize(cameraPosition - vWxP), wxN = normalize((vec4(normal, 0.) * viewMatrix).xyz), wxG = normalize((vec4(nonPerturbedNormal, 0.) * viewMatrix).xyz);
 float wxSee = 1., wxPool = 0., wxGlitter = 0., wxSnowed = 0.;
-#if !defined( WX_FAR ) && !defined( WX_BAKED ) && !defined( WX_KNOWN )
+#if !defined( WX_FAR ) && !defined( WX_BAKED ) && !defined( WX_KNOWN ) && !defined( WX_LAND )
 wxSee = wxSkySeen(vWxP, wxG);
 #ifdef WX_LEAF
 wxSee = mix(1., wxSee, .3);
@@ -164,7 +166,12 @@ wxSee = mix(1., wxSee, .3);
   #else
   float open = wxOpen(vWxP, wxG);
   #endif
-  float up = wxG.y, grain = textureLod(uMap, vWxP.xz * .13, 0.).r * .5 + textureLod(uMap, vWxP.xz * .021, 0.).a * .5;
+  #ifdef WX_LAND
+  vec3 wxQ = wxCell;
+  #else
+  vec3 wxQ = vWxP;
+  #endif
+  float up = wxG.y, grain = textureLod(uMap, wxQ.xz * .13, 0.).r * .5 + textureLod(uMap, wxQ.xz * .021, 0.).a * .5;
   #ifdef WX_WATER
     vec3 wave = wxWave(vWxP.xz, uTime); float ice = smoothstep(.5, 1., uIce + (grain - .5) * .4);
     vec2 sl = wave.xy + wxRings(vWxP.xz) * .3; sl *= 1. - ice;
@@ -178,7 +185,7 @@ wxSee = mix(1., wxSee, .3);
   #else
     float por = WX_SOAK * (1. - metalnessFactor); if (WX_SOAK < 0.) por = sat((roughnessFactor - .3) * 1.8) * (1. - metalnessFactor);
     float wet = uWet * mix(.12, 1., open) * mix(.75, 1., sat(up + .5));
-    float level = textureLod(uMap, vWxP.xz * .031, 0.).a * .74 + textureLod(uMap, vWxP.xz * .11 + .4, 0.).r * .26;
+    float level = textureLod(uMap, wxQ.xz * .031, 0.).a * .74 + textureLod(uMap, wxQ.xz * .11 + .4, 0.).r * .26;
     float flatness = smoothstep(.965, .995, up) * open * WX_PUDDLES;
     #ifdef WX_KNOWN
     flatness *= smoothstep(.95, .925, roughnessFactor);   // grass and earth drink it
@@ -196,22 +203,35 @@ wxSee = mix(1., wxSee, .3);
       vec2 sl = wxRings(vWxP.xz) * .34 + (vec2(vn(vWxP.xz * 9. + uTime * uWindV.xy * 2.2), vn(vWxP.zx * 9. - uTime * uWindV.yx * 2.)) - .5) * .0028 * uWindV.z;
       wxN = normalize(mix(wxN, normalize(vec3(-sl.x, 1., -sl.y)), wxPool)); diffuseColor.rgb *= mix(1., .52, wxPool); roughnessFactor = mix(roughnessFactor, .035, wxPool); metalnessFactor *= 1. - wxPool;
     }
-    #ifdef WX_FAR
+    #ifdef WX_LAND
+    float k = mix(textureLod(uMap, wxQ.xz * .0016, 0.).a, textureLod(uMap, wxQ.xz * .043, 0.).r, .45) * .8 + .16 - min(wxQ.y, 1400.) * .0007;   // it comes down the mountain to meet you
+    #elif defined( WX_FAR )
     float k = mix(textureLod(uMap, vWxP.xz * .0016, 0.).a, textureLod(uMap, vWxP.xz * .0071, 0.).r, .35) + .35 - min(vWxP.y, 260.) * .0022;   // thin snow lies high up first, in broad patches
     #else
     float k = textureLod(uMap, vWxP.xz * .043 + vWxP.y * .02, 0.).a * .55 + grain * .45;
     #endif
     float cover = smoothstep(0., .2, uSettled * 1.3 - k) * smoothstep(.22, .62, up + (grain - .5) * .35) * open * WX_SNOW * (1. - wxPool);
+    #ifdef WX_LAND
+    cover = max(cover, wxHigh);
+    #endif
     float fr = uFrost * WX_SNOW * mix(.35, 1., open) * smoothstep(.2, .75, grain * .7 + .3 * sat(up + .3) + .22 * pow(1. - abs(dot(wxN, wxV)), 2.));
+    #ifdef WX_LAND
+    float nip = h12(wxQ.xz * 7.31 + wxQ.y);
+    #else
     float nip = vn(vWxP.xz * 140.) * .5 + vn(vWxP.xy * 170. + vWxP.z * 90.) * .5;
+    #endif
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78, .85, .92), fr * (.3 + .5 * nip)); roughnessFactor = mix(roughnessFactor, .55, fr * .7); wxGlitter = fr * .5;
   #endif
   wxSnowed = cover;
+  #ifdef WX_LAND
+  if (cover > .001) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .885, .92) * (.93 + .1 * h12(wxQ.xz * 3.17 + wxQ.y)), cover); roughnessFactor = mix(roughnessFactor, .82, cover); wxGlitter = max(wxGlitter, cover * .8); }
+  #else
   if (cover > .001) {
     vec2 s = vWxP.xz; float a = vn(s * 2.3) + .4 * vn(s * 7.1), ax = vn((s + vec2(.06, 0.)) * 2.3) + .4 * vn((s + vec2(.06, 0.)) * 7.1), ay = vn((s + vec2(0., .06)) * 2.3) + .4 * vn((s + vec2(0., .06)) * 7.1);
     float near = exp(-distance(vWxP, cameraPosition) * .03); vec3 sn = normalize(vec3((a - ax) * 1.3 + (vn(s * 90.) - .5) * .16 * near, 1., (a - ay) * 1.3 + (vn(s.yx * 90.) - .5) * .16 * near));
     wxN = normalize(mix(wxN, normalize(mix(wxG, sn, .72)), cover)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .885, .92), cover); roughnessFactor = mix(roughnessFactor, .82, cover); metalnessFactor *= 1. - cover; wxGlitter = max(wxGlitter, cover);
   }
+  #endif
 }
 #endif
 normal = normalize((viewMatrix * vec4(wxN, 0.)).xyz);
@@ -276,7 +296,7 @@ export function weatherize(mat: THREE.Material, mesh: THREE.Mesh, U: Uniforms, s
   if (h.sway) { mesh.geometry.computeBoundingBox(); tall = Math.max(0.01, mesh.geometry.boundingBox!.max.y); }
   const f = (n: number) => n.toFixed(3);
   const defs = () => swayDefs(h, tall) + `#define WX_TAPS ${state.taps}\n#define WX_SOAK ${f(h.soak ?? -1)}\n#define WX_PUDDLES ${f(h.puddles ?? 1)}\n#define WX_SNOW ${f(h.snow ?? 1)}\n`
-    + (h.leaf ? '#define WX_LEAF\n' : '') + (h.water ? '#define WX_WATER\n' : '') + (h.dry || h.baked ? '#define WX_DRY\n' : '') + (h.baked ? '#define WX_BAKED\n' : '') + (h.sunny ? '#define WX_SUNNY\n' : '') + (h.known ? '#define WX_KNOWN\n' : '') + (mat.userData.far ? '#define WX_FAR\n' : '') + (state.ssr && !mat.userData.far && !h.baked ? '#define WX_SSR\n' : '');
+    + (h.leaf ? '#define WX_LEAF\n' : '') + (h.water ? '#define WX_WATER\n' : '') + (h.dry || h.baked ? '#define WX_DRY\n' : '') + (h.baked ? '#define WX_BAKED\n' : '') + (h.sunny ? '#define WX_SUNNY\n' : '') + (h.known ? '#define WX_KNOWN\n' : '') + (h.land ? '#define WX_LAND\n' : '') + (mat.userData.far ? '#define WX_FAR\n' : '') + (state.ssr && !mat.userData.far && !h.baked ? '#define WX_SSR\n' : '');
   const own = mat.onBeforeCompile;
   mat.onBeforeCompile = (s, r) => {
     own.call(mat, s, r); const d = defs();
