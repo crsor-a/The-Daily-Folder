@@ -1,6 +1,8 @@
 // Lake Willow, put together: the land, the road and the car park on it, the woods, the water, and everything somebody has built there.
 import * as THREE from 'three';
-import { Land } from '../../../voxel/land';
+import { Land, type Paths } from '../../../voxel/land';
+import { Forest } from '../../../voxel/forest';
+import { Undergrowth } from '../../../voxel/undergrowth';
 import type { World } from '../../../world';
 import { beside, DOCK, line, LOT, onLot, ROAD, ROAD_WIDE, TRAIL, TRAIL_WIDE } from './layout';
 
@@ -22,7 +24,7 @@ export class LakeWillow {
       if (y < 0.7) return 0; const clear = Math.min(paths.road(x, z) - 2.4, paths.trail(x, z) - 0.7, paths.lot(x, z) - 2.6); if (clear < 0) return 0; const line_ = 1010 + (patchy(x, z, 420, 1) - 0.5) * 420, thin = patchy(x, z, 60, 2) * 0.55 + patchy(x, z, 260, 3) * 0.45, dock = Math.hypot(x, z - 13);
       return smooth(0.66, 0.8, up) * smooth(line_ + 60, line_ - 240, y) * smooth(0.7, 1.8, y) * smooth(0.18, 0.4, thin + (dock < 60 ? 0.12 : 0)) * (0.35 + 0.65 * smooth(0, 6, clear)) * smooth(5, 9, dock);
     };
-    const land = await Land.load(world, { url: `${o.base}land.bin`, near, paths, woods }), me = new LakeWillow(world, land, o); me.group.add(land.group); me.lay(line(ROAD, 1.6)); me.season(); world.add(me.group); return me;
+    const land = await Land.load(world, { url: `${o.base}land.bin`, near, paths, woods }), me = new LakeWillow(world, land, o); me.group.add(land.group); me.lay(line(ROAD, 1.6)); me.season(); me.plant(paths); world.add(me.group); return me;
   }
   height(x: number, z: number) { return this.land.height(x, z); }
 
@@ -37,7 +39,13 @@ export class LakeWillow {
   }
   /** Where the lasting snow lies and what colour the grass is, from the date. */
   private season() { const d = new Date(`${this.o.day}T12:00:00`), m = d.getMonth() + d.getDate() / 31, cold = 0.5 + 0.5 * Math.cos(((m - 0.9) / 12) * Math.PI * 2), U = this.land.U; U.uLandLine.value = 1620 - 1050 * cold; U.uLandAutumn.value = smooth(8.4, 9.6, m) * (1 - smooth(10.4, 11.4, m)); U.uLandBare.value = m > 10.4 || m < 3.2 ? 1 - smooth(2.2, 3.6, m < 6 ? m : 0) : 0; }
-  tick(t: number, dt: number) { this.land.tick(); this.each.forEach((f) => f(t, dt)); }
-  dispose() { this.stops.forEach((f) => f()); this.land.dispose(); }
+  forest!: Forest; floor!: Undergrowth;
+  private plant(paths: Paths) {
+    const U = this.land.U; this.forest = new Forest(this.world, this.land, { seed: this.o.day, autumn: U.uLandAutumn.value, bare: U.uLandBare.value, middle: [30, 260], reach: 820, far: 5200, clear: (x, z) => z < 24 && Math.abs(x) < 7, leafy: (x, z) => smooth(0.56, 0.74, patchy(x, z, 90, 5)) * 0.75 + (this.land.height(x, z) < 5 ? 0.08 : 0) });
+    const m = Number(this.o.day.slice(5, 7)); this.floor = new Undergrowth(this.land, { autumn: U.uLandAutumn.value, bare: U.uLandBare.value, flowers: m > 4 && m < 9 ? 1 : 0, patchy, clear: (x, z) => Math.min(paths.road(x, z) - 0.9, paths.trail(x, z) - 0.25, paths.lot(x, z) - 0.9, Math.max(Math.abs(x) - DOCK.half - 0.2, z - DOCK.shore - 0.6)) });
+    this.group.add(this.forest.group, this.floor.group);
+  }
+  tick(t: number, dt: number) { this.land.tick(); this.forest.tick(); this.floor.tick(this.world.camera); this.each.forEach((f) => f(t, dt)); }
+  dispose() { this.stops.forEach((f) => f()); this.forest.dispose(); this.floor.dispose(); this.land.dispose(); }
 }
 export { DOCK };
