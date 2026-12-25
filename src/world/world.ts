@@ -106,7 +106,7 @@ export class World {
   exposure = 0;
   now!: Reading;
   private U: Uniforms; private sky: Sky; private falling: Falling; private lightning: Lightning; private finish: Finish; private ambience: Ambience; private governor: Governor;
-  private key = new THREE.DirectionalLight(0xffffff, 1); private state: PatchState = { ssr: false, taps: 3 };
+  private key = new THREE.DirectionalLight(0xffffff, 1); private state: PatchState = { ssr: false, taps: 3, extra: '' };
   private kept: StillShadow; private shelter: THREE.WebGLRenderTarget; private shelterCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 70); private shelterMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
   private thin: [THREE.InstancedMesh, number][] = []; private lamps: Lamp[] = []; private glows: { m: THREE.MeshStandardMaterial; nits: number; auto: boolean }[] = []; private frames = new Set<(t: number, dt: number) => void>();
   private spot = { x: 0, y: 0, z: 0, r: 34 }; private t = 0; private count = 0; private raf = 0; private last = 0; private running = false; private dead = false; private jumped = true; private size: [number, number] = [0, 0];
@@ -183,8 +183,20 @@ export class World {
   get flash(): { level: number; bearing: number } { const s = this.lightning.current; return { level: s ? Math.min(1, this.lightning.level * (s.bolt ? 1 : 0.6) * (1.6 / (1 + s.km * 0.3))) : 0, bearing: s?.bearing ?? 0 }; }
   /** A shader of your own that sits in the same air: it can call skyLight, shRadiance, shIrradiance, throughAir and the noise functions, and read every world uniform it declares. Write `outColor`. */
   shader(o: { uniforms?: Uniforms; vertex: string; fragment: string } & Omit<THREE.ShaderMaterialParameters, 'uniforms' | 'vertexShader' | 'fragmentShader'>): THREE.ShaderMaterial {
-    const { uniforms, vertex, fragment, ...rest } = o; return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...this.U, ...uniforms }, vertexShader: vertex, fragmentShader: `precision highp sampler2D;\n${NOISE}${SKY_READ}${AMBIENT}${AIR}\nlayout(location = 0) out vec4 outColor;\n${fragment}`, ...rest });
+    const { uniforms, vertex, fragment, ...rest } = o, m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...this.U, ...uniforms }, vertexShader: vertex, fragmentShader: `precision highp sampler2D;\n${NOISE}${SKY_READ}${AMBIENT}${AIR}\nlayout(location = 0) out vec4 outColor;\n${fragment}`, ...rest });
+    for (const f of this.worn) m.defines[f] = 1; this.shaders.add(m); m.addEventListener('dispose', () => this.shaders.delete(m)); return m;
   }
+  // ————— what the engine's own parts use (lake.ts, terrain.ts, slide.ts): never games —————
+  /** What they share with the world. */
+  get parts() { return { U: this.U, sky: this.sky, key: this.key, ambience: this.ambience, level: this.governor.level, size: this.size, spot: this.spot, count: this.count, jumped: this.jumped }; }
+  /** Runs once the light and weather of this moment are known, just before the scene is drawn. */
+  early(fn: (dt: number) => void) { this.earlies.add(fn); return () => { this.earlies.delete(fn); }; }
+  /** Switches on a piece of shader in everything there is and everything still to come. Until something calls this, not a line of it is compiled. */
+  wear(flag: string, uniforms: Uniforms = {}) {
+    Object.assign(this.U, uniforms); const all = [...this.shaders, this.sky.dome.material as THREE.RawShaderMaterial]; for (const m of all) for (const [k, v] of Object.entries(uniforms)) m.uniforms[k] ??= v;
+    if (this.worn.has(flag)) return; this.worn.add(flag); this.state.extra = [...this.worn].map((f) => `#define ${f}\n`).join(''); for (const m of all) { m.defines = { ...m.defines, [flag]: 1 }; m.needsUpdate = true; } this.scene.traverse((o: any) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(repatch); });
+  }
+  private worn = new Set<string>(); private shaders = new Set<THREE.ShaderMaterial>(); private earlies = new Set<(dt: number) => void>();
   /** Changes the weather. The day file does this normally; a cutscene might too. `seconds` lets it roll in instead of cutting to it. */
   setWeather(line: unknown, seconds = 0) { this.line = line; this.spells = null; this.override = null; if (seconds > 0) this.slide = seconds / 3; else this.jump(); }
   /** Exact conditions, for previews. */
@@ -373,6 +385,7 @@ export class World {
      if (this.count % (this.rush ? (this.kept.on ? 2 : Math.min(2, q.shadowEvery)) : q.shadowEvery) === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;
     if (this.finish.prev) { this.finish.swap(); U.uPrevColor.value = this.finish.prev.texture; U.uPrevDepth.value = this.finish.prev.depthTexture; }
     U.uPrevVP.value.copy(this.count ? this.rays.vpWas : this.rays.vp); U.uAO.value = this.finish.ao[0].texture; U.uAOon.value = q.ao && !this.room && this.count > 0 ? 1 : 0;
+    for (const f of this.earlies) f(dt);
     gl.setRenderTarget(this.finish.scene); gl.clear(); gl.render(this.scene, cam);
     const map = this.key.shadow.map; this.finish.local.uKeyShadowM.value.copy(this.key.shadow.matrix);
     this.finish.run(null, { ao: q.ao && !this.room, shafts: q.shafts && !this.room && U.uFog.value.x > 2e-4 && this.U.uKeyVis.value > 0.03, shadow: map?.depthTexture ?? null, airs: this.airs });

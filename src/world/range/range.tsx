@@ -11,17 +11,18 @@ import { WEATHER_IDS } from '../conditions';
 import type { Level } from '../quality';
 import type { World } from '../world';
 import { WorldView } from '../WorldView';
-import { VIEWS, type ViewName } from './views';
+import { VALLEY, VIEWS, type ValleyView, type ViewName } from './views';
 import './range.css';
 
 const q = new URLSearchParams(location.search);
-const aim = (w: World, v: ViewName) => { const { at, look, fov } = VIEWS[v]; w.camera.fov = fov; w.camera.position.set(...at); w.camera.lookAt(...look); w.camera.updateProjectionMatrix(); w.cut(); };
+const aim = (w: World, v: ViewName | ValleyView) => { const { at, look, fov } = v in VALLEY ? VALLEY[v as ValleyView] : VIEWS[v as ViewName]; w.camera.fov = fov; w.camera.position.set(...at); w.camera.lookAt(...look); w.camera.updateProjectionMatrix(); w.cut(); };
 
 async function still(host: HTMLElement) {
   const { createWorld } = await import('../world'), at = q.get('t') ? new Date(`${q.get('d') ?? '2026-06-21'}T${q.get('t')}`) : null;
   const world = await createWorld(host, { weather: q.get('w') ?? undefined, seed: q.get('seed') ?? 'range', facing: Number(q.get('f') ?? 0), clock: at ? () => at : undefined, quality: (q.get('q') as Level) ?? undefined });
-  if (!q.get('bare')) (await import('./place')).buildPlace(world);
-  aim(world, (q.get('v') as ViewName) ?? 'Road'); Object.assign(window, { world, ready: true });
+  const valley = q.get('place') === 'valley';
+  if (valley) Object.assign(window, { valley: (await import('./valley')).buildValley(world) }); else if (!q.get('bare')) (await import('./place')).buildPlace(world);
+  aim(world, (q.get('v') as ViewName | ValleyView) ?? (valley ? 'Dock' : 'Road')); Object.assign(window, { world, ready: true });
 }
 
 interface Moment { name: string; line: string; time: string; date: string; view: ViewName; }

@@ -133,7 +133,14 @@ float fogDepth(vec3 o, vec3 d, float t) {
   float k = d.y * t / uFog.y, b = uFog.x * exp(-max(o.y - uFog.z, -uFog.y) / uFog.y);
   return b * t * (abs(k) < 1e-3 ? 1. : (1. - exp(-k)) / k);
 }
+#ifdef WX_LAKE
+uniform vec4 uMirrorAir;  // x: 1 while a lake's reflection is being drawn, y: how high the water is
+vec3 airLeft;             // how much of what's behind the air gets through it, from the last call
+#endif
 vec3 throughAir(vec3 col, vec3 o, vec3 p) {
+  #ifdef WX_LAKE
+  if (uMirrorAir.x > .5) o += (p - o) * sat((uMirrorAir.y - o.y) / max(p.y - o.y, 1e-3));   // a reflection sees through the air from the water on; the air before it belongs to the water
+  #endif
   vec3 v = p - o; float t = max(length(v), 1e-3); vec3 d = v / t;
   vec3 hz = exp(-uHazeB * t);
   vec3 glow = airGlow(d);
@@ -145,6 +152,9 @@ vec3 throughAir(vec3 col, vec3 o, vec3 p) {
   float ft = exp(-fd), c = dot(d, uKeyDir);
   vec3 lit = uKeyE * uKeyVis;
   vec3 fogCol = (shRadiance(d) * .55 + uSH[0] * .13 + lit * (.6 * hg(c, .72) + .4 * .0796) * 1.2) * uDustTint + uCity.rgb * uCity.w;
+  #ifdef WX_LAKE
+  airLeft = hz * ft;
+  #endif
   col = col * hz * ft + glow * (1. - hz) * ft + fogCol * (1. - ft);
   for (int i = 0; i < WX_LAMPS; i++) {
     if (uLampP[i].w <= 0.) continue;
