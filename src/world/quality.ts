@@ -3,14 +3,14 @@
 // Quality only changes how finely things are drawn, never what is there: the weather, light and time are the same for everyone.
 
 export type Level = 'low' | 'standard' | 'rich' | 'high';
-export interface Quality { pixels: number; samples: number; ao: boolean; taps: number; steps: number; shadow: number; shadowEvery: number; share: number; mirror: boolean; shafts: boolean; /** A lake's reflection: its size against the picture's, how many frames each one lasts, and how many looks a pixel takes at it. */ lake: [size: number, every: number, looks: number] }
+export interface Quality { pixels: number; samples: number; ao: boolean; taps: number; steps: number; shadow: number; shadowEvery: number; share: number; mirror: boolean; shafts: boolean; /** A lake's reflection: its size against the picture's, how many frames each one lasts, and how many looks a pixel takes at it. */ lake: [size: number, every: number, looks: number]; /** With `World.terrain`: how many places along each line of sight are asked whether the sun is on the air there. */ rays: number }
 
 export const LEVELS: Record<Level, Quality> = {
   //          most pixels drawn   edge smoothing                  cloud detail   shadow map                       particles
-  low:      { pixels: 420_000,    samples: 2, ao: false, taps: 2, steps: 20, shadow: 1024, shadowEvery: 4, share: 0.45, mirror: false, shafts: false, lake: [0.36, 3, 2] },
-  standard: { pixels: 850_000,    samples: 4, ao: true,  taps: 3, steps: 28, shadow: 2048, shadowEvery: 2, share: 0.75, mirror: false, shafts: false, lake: [0.45, 2, 3] },
-  rich:     { pixels: 1_000_000,  samples: 4, ao: true,  taps: 4, steps: 34, shadow: 2048, shadowEvery: 2, share: 1,    mirror: true,  shafts: true, lake: [0.5, 2, 4] },
-  high:     { pixels: 2_300_000,  samples: 4, ao: true,  taps: 5, steps: 44, shadow: 2048, shadowEvery: 1, share: 1,    mirror: true,  shafts: true, lake: [0.55, 1, 4] },
+  low:      { pixels: 420_000,    samples: 2, ao: false, taps: 2, steps: 20, shadow: 1024, shadowEvery: 4, share: 0.45, mirror: false, shafts: false, lake: [0.36, 3, 2], rays: 1 },
+  standard: { pixels: 850_000,    samples: 4, ao: true,  taps: 3, steps: 28, shadow: 2048, shadowEvery: 2, share: 0.75, mirror: false, shafts: false, lake: [0.45, 2, 3], rays: 2 },
+  rich:     { pixels: 1_000_000,  samples: 4, ao: true,  taps: 4, steps: 34, shadow: 2048, shadowEvery: 2, share: 1,    mirror: true,  shafts: true, lake: [0.5, 2, 4], rays: 3 },
+  high:     { pixels: 2_300_000,  samples: 4, ao: true,  taps: 5, steps: 44, shadow: 2048, shadowEvery: 1, share: 1,    mirror: true,  shafts: true, lake: [0.55, 1, 4], rays: 6 },
 };
 const ORDER: Level[] = ['low', 'standard', 'rich', 'high'];
 

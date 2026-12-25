@@ -20,6 +20,8 @@ export interface LakeOptions {
   at: [x: number, z: number, half: number];
   /** R: metres of water, positive under the lake, negative on land. Linear filtering. The first row of the picture is the −z edge, the first column the −x edge. */
   depth: THREE.Texture;
+  /** A second, finer map of the shore people stand on, for a lake kilometres across. The same kind of picture; it fades into the big one at its edges. */
+  near?: { at: [x: number, z: number, half: number]; depth: THREE.Texture };
   /** How far out the water reaches from the camera, in metres. */
   far?: number;
   /** Called just before (true) and after (false) the reflection is drawn, so the game can leave small things out of it. */
@@ -31,6 +33,9 @@ export interface LakeOptions {
 }
 
 const MAP = 256, RINGS = 10;
+/** One of the maps, on the processor. */
+type Chart = { x: number; z: number; half: number; d: Float32Array };
+const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export class Lake {
   readonly mesh: THREE.Mesh;
   /** A drilled hole that stays open in the ice. */
@@ -38,7 +43,7 @@ export class Lake {
   /** How far the ice has got, 0 none, 1 right across. Follows the weather unless you set it. */
   ice: number | null = null;
   readonly level: number;
-  private U: Uniforms; private waves = new Waves(); private tiles: THREE.WebGLRenderTarget[]; private light: THREE.WebGLRenderTarget; private add: Pass; private gather: Pass; private seen: Reflection; private mat: THREE.ShaderMaterial; private rings: Ring[] = []; private map = new Float32Array(MAP * MAP); private off: (() => void)[]; private t = 0; private count = 0; private is: Level | null = null; private ownU: Uniforms;
+  private U: Uniforms; private waves = new Waves(); private tiles: THREE.WebGLRenderTarget[]; private light: THREE.WebGLRenderTarget; private add: Pass; private gather: Pass; private seen: Reflection; private mat: THREE.ShaderMaterial; private rings: Ring[] = []; private maps: Chart[]; private off: (() => void)[]; private t = 0; private count = 0; private is: Level | null = null; private ownU: Uniforms;
 
   constructor(private world: World, private o: LakeOptions) {
     const level = this.level = o.level ?? 0, { U, sky } = world.parts, gl = world.gl; this.U = U;
@@ -46,10 +51,10 @@ export class Lake {
     const tile = (n: number) => { const t = picture(n, n, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); t.texture.anisotropy = 8; return t; }, small = world.parts.level === 'high' || world.parts.level === 'rich' ? 256 : 128;
     this.tiles = [tile(128), tile(small), tile(small)]; this.light = tile(256); U.uCaustic.value = this.light.texture;
     const w = { uWave: { value: Array.from({ length: COUNT }, () => new THREE.Vector4()) }, uTile: { value: 1 } }; this.add = new Pass(gl, TILE, w, { name: 'waves' }); this.gather = new Pass(gl, CAUSTIC, w, { name: 'caustics' });
-    this.seen = new Reflection(world, level, world.parts.level === 'low' ? 0 : 4); this.read(gl, o.depth);
+    this.seen = new Reflection(world, level, world.parts.level === 'low' ? 0 : 4); this.maps = [{ at: o.at, depth: o.depth }, ...(o.near ? [o.near] : [])].map((m) => ({ x: m.at[0], z: m.at[1], half: m.at[2], d: this.read(gl, m.depth) }));
     this.ownU = {
       uWaveA: { value: this.tiles[0].texture }, uWaveB: { value: this.tiles[1].texture }, uWaveC: { value: this.tiles[2].texture }, uGain: { value: new THREE.Vector4() }, uPawWay: { value: new THREE.Vector2(world.wind.x, world.wind.z) },
-      uLakeMap: { value: o.depth }, uLakeAt: { value: new THREE.Vector4(o.at[0], o.at[1], o.at[2], level) }, uIceOn: { value: 0 }, uHole: { value: new THREE.Vector3() }, uBlock: { value: o.block ?? 0 }, uLap: { value: 0.006 }, uTint: { value: new THREE.Vector3(...(o.tint ?? [0.0075, 0.031, 0.037])) },
+      uLakeMap: { value: o.depth }, uLakeAt: { value: new THREE.Vector4(o.at[0], o.at[1], o.at[2], level) }, uLakeFine: { value: o.near?.depth ?? o.depth }, uFineAt: { value: new THREE.Vector4(...(o.near?.at ?? [0, 0, 0]), 0) }, uIceOn: { value: 0 }, uHole: { value: new THREE.Vector3() }, uBlock: { value: o.block ?? 0 }, uLap: { value: 0.006 }, uTint: { value: new THREE.Vector3(...(o.tint ?? [0.0075, 0.031, 0.037])) },
       uMirror: { value: this.seen.target.texture }, uMirrorZ: { value: this.seen.target.depthTexture }, uMirrorSees: { value: this.seen.sees }, uMirrorBack: { value: this.seen.back }, uMirrorDot: { value: 0 }, uSkyCube: { value: sky.around }, uCubeK: { value: 1 },
       uKeyShadow: { value: null }, uKeyShadowM: { value: new THREE.Matrix4() }, uRings: { value: Array.from({ length: RINGS }, () => new THREE.Vector4()) }, uRingN: { value: 0 }, uCalm: { value: 1 },
     };
@@ -79,13 +84,16 @@ export class Lake {
   iceAt(x: number, z: number): number { if (this.inHole(x, z)) return 0; const k = Math.min(1, Math.max(0, frozen(x, z, this.deep(x, z), this.ownU.uIceOn.value) / 0.1)); return k * k * (3 - 2 * k); }
   /** Metres of water here, from the map. Negative on land. */
   deep(x: number, z: number): number {
-    const [cx, cz, half] = this.o.at, u = Math.min(MAP - 1.001, Math.max(0, ((x - cx) / half * 0.5 + 0.5) * MAP - 0.5)), v = Math.min(MAP - 1.001, Math.max(0, ((z - cz) / half * 0.5 + 0.5) * MAP - 0.5)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, m = this.map, a = j * MAP + i;
+    const [far, near] = this.maps, k = near ? smooth(0.98, 0.8, Math.max(Math.abs(x - near.x), Math.abs(z - near.z)) / near.half) : 0; if (k >= 1) return this.look(near, x, z); const d = this.look(far, x, z); return k > 0 ? d + (this.look(near, x, z) - d) * k : d;
+  }
+  private look({ x: cx, z: cz, half, d: m }: Chart, x: number, z: number): number {
+    const u = Math.min(MAP - 1.001, Math.max(0, ((x - cx) / half * 0.5 + 0.5) * MAP - 0.5)), v = Math.min(MAP - 1.001, Math.max(0, ((z - cz) / half * 0.5 + 0.5) * MAP - 0.5)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, a = j * MAP + i;
     return (m[a] * (1 - f) + m[a + 1] * f) * (1 - g) + (m[a + MAP] * (1 - f) + m[a + MAP + 1] * f) * g;
   }
-  /** Copies the map to the processor once, whatever kind of texture it is. */
-  private read(gl: THREE.WebGLRenderer, depth: THREE.Texture) {
+  /** Copies a map to the processor once, whatever kind of texture it is. */
+  private read(gl: THREE.WebGLRenderer, depth: THREE.Texture): Float32Array {
     const t = new THREE.WebGLRenderTarget(MAP, MAP, { type: THREE.FloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), p = new Pass(gl, 'uniform sampler2D uFrom; void main() { outColor = vec4(textureLod(uFrom, vUv, 0.).r, 0., 0., 1.); }', { uFrom: { value: depth } }), all = new Float32Array(MAP * MAP * 4), was = gl.getRenderTarget();
-    p.run(t); gl.readRenderTargetPixels(t, 0, 0, MAP, MAP, all); gl.setRenderTarget(was); for (let i = 0; i < MAP * MAP; i++) this.map[i] = all[i * 4]; p.dispose(); t.dispose();
+    p.run(t); gl.readRenderTargetPixels(t, 0, 0, MAP, MAP, all); gl.setRenderTarget(was); p.dispose(); t.dispose(); return Float32Array.from({ length: MAP * MAP }, (_, i) => all[i * 4]);
   }
   /** Everything that has to wait for this moment's light: the waves' pictures, and the reflection. */
   private early(dt: number) {

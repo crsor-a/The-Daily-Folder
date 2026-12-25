@@ -9,8 +9,11 @@ export const FROZEN = /* glsl */`
 float frozen(vec2 p, float depth, float ice) { float f = 1. - exp(-max(depth, 0.) / 5.5), n = sin(p.x * .083 + .6) * sin(p.y * .071 + 2.1) + .5 * sin(p.x * .19 - p.y * .16 + 1.); return ice * 1.34 - f - .07 * (n + 1.5); }
 `;
 const MAP = /* glsl */`
-uniform sampler2D uLakeMap; uniform vec4 uLakeAt;
-float deep(vec2 p) { return textureLod(uLakeMap, clamp((p - uLakeAt.xy) / uLakeAt.z * .5 + .5, .001, .999), 0.).r; }
+uniform sampler2D uLakeMap, uLakeFine; uniform vec4 uLakeAt, uFineAt;
+float deep(vec2 p) {
+  vec2 q = (p - uFineAt.xy) / max(uFineAt.z, 1.); float k = uFineAt.z > 0. ? smoothstep(.98, .8, max(abs(q.x), abs(q.y))) : 0., d = 0.;
+  if (k < 1.) d = textureLod(uLakeMap, clamp((p - uLakeAt.xy) / uLakeAt.z * .5 + .5, .001, .999), 0.).r; if (k > 0.) d = mix(d, textureLod(uLakeFine, q * .5 + .5, 0.).r, k); return d;
+}
 `;
 
 export const LAKE_VERTEX = /* glsl */`
@@ -37,7 +40,11 @@ const vec3 DRINK = vec3(.40, .092, .082);  // how much of each colour a metre of
 
 float sunAt(vec3 p) {
   vec2 q = (p.xz * .001 - uCloudShadowAt.xy) / uCloudShadowAt.z; float e = smoothstep(1., .8, max(abs(q.x), abs(q.y)));
+  #ifdef WX_TERRAIN
+  return ridgeLit(p, 0.) * mix(1., mix(uKeyOver, textureLod(uCloudShadow, q * .5 + .5, 0.).r, e), uCloudy);
+  #else
   return uGate * mix(1., mix(uKeyVis, textureLod(uCloudShadow, q * .5 + .5, 0.).r, e), uCloudy);
+  #endif
 }
 /** Cat's paws: where the wind has hold of the water. They wander downwind; a light air touches only patches, a gale all of it. */
 float paws(vec2 p, float far) {
@@ -113,7 +120,9 @@ void main() {
   float F = .02 + .98 * pow(1. - sat(c), 5.); vec3 mir = mirrored(vP, V, lean, to, rough, mu);
   // The water's own colour: daylight that went down, was scattered, and came back up
   float slant = 1. / sqrt(1. - (1. - mu * mu) / 1.77), path = max(d, 0.) * (slant + 1.15); vec3 body = day / WPI * uTint * (1. - exp(-(DRINK + .05) * path));
-  vec3 col = mir * F + body * (1. - F); float through = 1. - F;
+  // Further out, the land may not have a bottom made for it where it's deep: the lake brings its own
+  float lost = smoothstep(2.5, 3.7, d) * smoothstep(24., 42., far); body += day / WPI * vec3(.13, .12, .085) * exp(-DRINK * path) * lost;
+  vec3 col = mir * F + body * (1. - F); float through = (1. - F) * (1. - lost);
   // The sun or the moon in it. Where waves are big enough to see, each one makes its own glint
   vec3 H = normalize(V + uKeyDir); float glint = 0.;
   if (uKeyDir.y > -.02) {

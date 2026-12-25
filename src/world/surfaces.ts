@@ -109,12 +109,17 @@ float wxBehind(vec3 p, vec3 r) {  // whether a wet street mirrors a building or 
 #endif
 float wxSun(vec3 p) {
   vec2 q = (p.xz * .001 - uCloudShadowAt.xy) / uCloudShadowAt.z; float e = smoothstep(1., .8, max(abs(q.x), abs(q.y)));
+  #ifdef WX_TERRAIN
+  float gate = ridgeLit(p, 0.), over = uKeyOver;
+  #else
+  float over = uKeyVis;
   #if defined( WX_FAR ) || defined( WX_LAND )
   float gate = mix(uGate, 1., smoothstep(15., 260., p.y));   // peaks keep the sun after the valley has lost it
   #else
   float gate = uGate;
   #endif
-  return gate * mix(1., mix(uKeyVis, textureLod(uCloudShadow, q * .5 + .5, 0.).r, e), uCloudy);
+  #endif
+  return gate * mix(1., mix(over, textureLod(uCloudShadow, q * .5 + .5, 0.).r, e), uCloudy);
 }
 vec2 wxRing(vec2 p, float t) {  // one layer of raindrop rings, as a slope
   vec2 i = floor(p), f = fract(p) - .5, g = vec2(0.);

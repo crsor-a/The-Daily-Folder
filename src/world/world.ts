@@ -19,6 +19,7 @@ import type { Uniforms } from './pass';
 import { Governor, LEVELS, guessLevel, type Level } from './quality';
 import { Sky } from './sky';
 import { StillShadow } from './still';
+import { Terrain, type TerrainOptions } from './terrain';
 import { repatch, weatherize, type PatchState } from './surfaces';
 import { seeded } from '../games/tickets';
 
@@ -186,6 +187,11 @@ export class World {
     const { uniforms, vertex, fragment, ...rest } = o, m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...this.U, ...uniforms }, vertexShader: vertex, fragmentShader: `precision highp sampler2D;\n${NOISE}${SKY_READ}${AMBIENT}${AIR}\nlayout(location = 0) out vec4 outColor;\n${fragment}`, ...rest });
     for (const f of this.worn) m.defines[f] = 1; this.shaders.add(m); m.addEventListener('dispose', () => this.shaders.delete(m)); return m;
   }
+  /** Mountains that throw their shadows across everything here, at whatever height it is. Takes the place of the outline `far` meshes make. */
+  terrain(o: TerrainOptions) {
+    this.land?.dispose(); const t = this.land = new Terrain(this.gl, o, this.governor.level); this.wear('WX_TERRAIN', t.uniforms); for (const [k, v] of Object.entries(t.uniforms)) this.U[k].value = v.value; t.outline(this.spot.x, this.spot.y + 2, this.spot.z, this.ridge); this.ridgePic.needsUpdate = true; this.jump();
+  }
+  private land: Terrain | null = null; private shone = 1;
   // ————— what the engine's own parts use (lake.ts, terrain.ts, slide.ts): never games —————
   /** What they share with the world. */
   get parts() { return { U: this.U, sky: this.sky, key: this.key, ambience: this.ambience, level: this.governor.level, size: this.size, spot: this.spot, count: this.count, jumped: this.jumped }; }
@@ -241,7 +247,7 @@ export class World {
   }
   set quality(l: Level | 'auto') { (this.governor as any).fixed = l !== 'auto'; if (l !== 'auto') this.governor.set(l); }
   dispose() {
-    this.dead = true; this.pause(); this.sky.stop = true; document.removeEventListener('visibilitychange', this.away); this.watch.disconnect(); this.ambience.dispose(); this.sky.dispose(); this.falling.dispose(); this.lightning.dispose(); this.finish.dispose(); this.shelter.depthTexture?.dispose(); this.shelter.dispose(); this.kept.dispose(); this.shelterMat.dispose(); this.key.dispose();
+    this.dead = true; this.pause(); this.sky.stop = true; document.removeEventListener('visibilitychange', this.away); this.watch.disconnect(); this.ambience.dispose(); this.sky.dispose(); this.falling.dispose(); this.lightning.dispose(); this.finish.dispose(); this.land?.dispose(); this.shelter.depthTexture?.dispose(); this.shelter.dispose(); this.kept.dispose(); this.shelterMat.dispose(); this.key.dispose();
     const kill = (m: any) => { for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose(); m.dispose(); };
     this.scene.traverse((o: any) => { o.geometry?.dispose(); o.customDepthMaterial?.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(kill); if (o.isInstancedMesh) o.dispose(); });
     this.gl.dispose(); this.gl.forceContextLoss(); this.canvas.remove();
@@ -298,7 +304,7 @@ export class World {
     sky.trails.visible = rush > 0; sky.stars.visible = !rush;
     // How bright is it, measured from the sky itself? Expose for that, but let night stay darker than day.
     const useMoon = luma(this.sunG) * Math.max(sun.y, 0) < 1e-7 && h.sunAlt < -3, dir = useMoon ? moon : sun, keyG = useMoon ? sunThroughAir(moon.y, c.haze, c.dust).multiplyScalar(moonE) : this.sunG.clone(), over = sky.overhead, sink = 1 - smooth(-0.5, 7, useMoon ? h.moonAlt : h.sunAlt), warm1 = luma(keyG); keyG.lerp(new THREE.Vector3(warm1, warm1, warm1), 0.3 * sink).multiplyScalar(1 - 0.72 * sink * sink); keyG.multiplyScalar(Math.exp(-0.32 * Math.min(12, ((c.fog / 1000) * c.fogTop) / Math.max(dir.y, 0.15)))); // fog swallows direct light
-    const skyE = Math.max(0, luma(sky.sh[0]) * 0.886 + luma(sky.sh[1]) * 1.023), total = Math.max(skyE, 1e-7) + luma(keyG) * Math.max(dir.y, 0.05) * over + FLOOR * 0.8, seen = total + this.lampGlow, want = Math.PI * 1.45 * Math.pow(seen, -0.885) * Math.min(1, seen / 4e-5) ** 0.42 * 2 ** (this.exposure + (this.room?.view ?? 0)) * (1 - 0.5 * smooth(0.6, 1, c.cover) * smooth(0.8, 3, c.deep * c.thick)) * (1 - 0.3 * c.settled) * (1 + 0.28 * smooth(8, 30, h.sunAlt) * smooth(0.7, 0.3, c.cover) + 0.22 * c.heat) * (1 - 0.58 * smooth(9, 0, h.sunAlt) * smooth(-13, -5, h.sunAlt));
+    const skyE = Math.max(0, luma(sky.sh[0]) * 0.886 + luma(sky.sh[1]) * 1.023), total = Math.max(skyE, 1e-7) + luma(keyG) * Math.max(dir.y, 0.05) * over * (this.land ? 0.3 + 0.7 * this.shone : 1) + FLOOR * 0.8, seen = total + this.lampGlow, want = Math.PI * 1.45 * Math.pow(seen, -0.885) * Math.min(1, seen / 4e-5) ** 0.42 * 2 ** (this.exposure + (this.room?.view ?? 0)) * (1 - 0.5 * smooth(0.6, 1, c.cover) * smooth(0.8, 3, c.deep * c.thick)) * (1 - 0.3 * c.settled) * (1 + 0.28 * smooth(8, 30, h.sunAlt) * smooth(0.7, 0.3, c.cover) + 0.22 * c.heat) * (1 - 0.58 * smooth(9, 0, h.sunAlt) * smooth(-13, -5, h.sunAlt));
     this.pre = this.jumped || !Number.isFinite(this.pre) ? want : this.pre * Math.pow(want / this.pre, 1 - Math.exp(-dt * (1.6 + 30 * rush))); const pre = U.uPre.value = this.pre;
     U.uSunE.value.set(1, 0.97, 0.93).multiplyScalar(pre); U.uMoonE.value.set(0.78, 0.88, 1).multiplyScalar(moonE * pre); U.uGlow.value.set(0.55, 0.78, 1.15).multiplyScalar(FLOOR * night * pre);
     const cloudMoon = h.sunAlt < -5; U.uCloudDir.value.copy(cloudMoon ? moon : sun); if (cloudMoon) U.uCloudE.value.copy(U.uMoonE.value); else {
@@ -328,7 +334,7 @@ export class World {
     if (s && L.level > 0.002) { flash = Math.min(0.05 / (1 + s.km * 0.6), total * 7 + 1e-4) * L.level * (s.bolt ? 1 : 0.55); const a = (s.bearing * Math.PI) / 180; U.uFlash.value.set(flash * pre * 1.2, Math.sin(a), -Math.cos(a)); } else U.uFlash.value.set(0, 1, 0);
     const keyE = luma(keyG) * over; this.flashShadow = flash > keyE * 0.6 && !!s;
     if (this.flashShadow) { const a = (s!.bearing * Math.PI) / 180; U.uKeyDir.value.set(Math.sin(a), 0.75, -Math.cos(a)).normalize(); U.uKeyE.value.set(0.76, 0.84, 1).multiplyScalar(flash * pre * 1.5); U.uKeyVis.value = 1; U.uCloudy.value = 0; U.uGate.value = 1; }
-    else { U.uKeyDir.value.copy(dir); U.uKeyE.value.copy(keyG).multiplyScalar(pre * (useMoon ? 1 : smooth(-0.6, 0.8, h.sunAlt))); const gate = U.uGate.value = smooth(-0.004, 0.012, dir.y - this.ridgeAt(dir)); U.uKeyVis.value = over * gate; U.uCloudy.value = c.cover > 0.01 ? 1 : 0; }
+    else { U.uKeyDir.value.copy(dir); U.uKeyE.value.copy(keyG).multiplyScalar(pre * (useMoon ? 1 : smooth(-0.6, 0.8, h.sunAlt))); const gate = U.uGate.value = this.land ? this.land.lit(U.uCamPos.value.x, U.uCamPos.value.y, U.uCamPos.value.z, dir) : smooth(-0.004, 0.012, dir.y - this.ridgeAt(dir)); if (this.land) this.shone = this.jumped || !this.count ? gate : this.shone + (gate - this.shone) * (1 - Math.exp(-dt * (0.7 + 12 * rush))); U.uKeyVis.value = over * gate; U.uCloudy.value = c.cover > 0.01 ? 1 : 0; }
     for (let i = 0; i < 9; i++) U.uSH.value[i].copy(sky.sh[i]).multiplyScalar(pre); U.uSH.value[0].x += flash * pre * 0.5; U.uSH.value[0].y += flash * pre * 0.56; U.uSH.value[0].z += flash * pre * 0.68;
     this.key.color.setRGB(1, 1, 1); const e = U.uKeyE.value, m = Math.max(e.x, e.y, e.z, 1e-9); this.key.color.setRGB(e.x / m, e.y / m, e.z / m); this.key.intensity = m;
     // Lamps
@@ -367,7 +373,7 @@ export class World {
   }
   private ridgeAt(d: THREE.Vector3) { const n = this.ridge.length, a = (Math.atan2(d.x, -d.z) / (2 * Math.PI) + 0.5) * n - 0.5, i = Math.floor(a), f = a - i, g = (k: number) => this.ridge[((k % n) + n) % n]; return g(i) * (1 - f) + g(i + 1) * f; }
   private adopt() {
-    this.scene.traverse((o: any) => { if (!o.isMesh || o.userData.wx) return; o.userData.wx = true; this.kept.sort(o); if (o.material.userData?.far && !o.isInstancedMesh) this.skyline(o); if (o.userData.weather?.shelter !== false && (o.castShadow || o.receiveShadow)) o.layers.enable(9); if (o.isInstancedMesh && o.userData.weather?.thin) { this.thin.push([o, o.count]); o.count = Math.ceil(o.count * LEVELS[this.governor.level].share); } (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: THREE.Material) => weatherize(m, o, this.U, this.state)); });
+    this.scene.traverse((o: any) => { if (!o.isMesh || o.userData.wx) return; o.userData.wx = true; this.kept.sort(o); if (o.material.userData?.far && !o.isInstancedMesh && !this.land) this.skyline(o); if (o.userData.weather?.shelter !== false && (o.castShadow || o.receiveShadow)) o.layers.enable(9); if (o.isInstancedMesh && o.userData.weather?.thin) { this.thin.push([o, o.count]); o.count = Math.ceil(o.count * LEVELS[this.governor.level].share); } (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: THREE.Material) => weatherize(m, o, this.U, this.state)); });
   }
 
   /** One frame. */
@@ -380,6 +386,7 @@ export class World {
     gl.info.reset(); this.governor.begin();
     const was = this.pre; if (this.jumped) { sky.run(false); for (let i = 0; i < 4; i++) { this.read(0); sky.cut(); sky.prepare(this.t, true); } this.jumped = false; this.count = 0; }
     this.read(dt); sky.prepare(this.t); sky.clouds(this.count ? this.rays.was : this.rays.now, this.count ? this.pre / was : 1);
+    if (this.land) { U.uPeakOn.value = this.flashShadow ? 0 : 1; U.uKeyOver.value = this.flashShadow ? 1 : sky.overhead; U.uPeakRays.value = q.rays; if (!this.flashShadow) this.land.draw(U.uKeyDir.value, this.rush, this.count === 0); U.uPeakShade.value = this.land.uniforms.uPeakShade.value; }
     if (sky.environment) { this.scene.environment = sky.environment.texture; this.scene.environmentIntensity = (this.pre / sky.envPre) * sky.sinceEnv; sky.tint(U.uEnvTint.value); }
     this.aimLight(); if (this.kept.on ? this.kept.bare : this.count % 40 === 0) this.drawShelter();   // where nothing moves but people, cover from the rain stays where it is
      if (this.count % (this.rush ? (this.kept.on ? 2 : Math.min(2, q.shadowEvery)) : q.shadowEvery) === 0 || this.flashShadow) this.key.shadow.needsUpdate = true;

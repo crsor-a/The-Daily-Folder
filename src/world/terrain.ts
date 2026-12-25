@@ -1,4 +1,4 @@
-// Mountains that get in the way of the sun. NOT CONNECTED YET, and never drawn: docs/flyby-handoff-weather.md has the edits that connect it.
+// Mountains that get in the way of the sun: `world.terrain({ height, at, top })`.
 //
 // From a picture of how high the land is, this works out the height the shade reaches above every spot in the valley: a thing is in the shade
 // when it's lower than that, whether it's a rock, a treetop or a plane. One picture covers the whole valley, and reading it costs one look,
