@@ -1,0 +1,30 @@
+{
+  "pens": {
+    "tail":   { "thick": 2.15, "corner": "cut" },
+    "road":   { "thick": 2.0, "corner": "round" },
+    "poster": { "thick": 1.95, "corner": "square", "feet": true },
+    "dash":   { "thick": 2.15, "corner": "cut", "lean": 0.32 },
+    "fat":    { "thick": 2.5, "corner": "round" },
+    "plain":  { "thick": 2.2, "corner": "square", "wide": 0.96 },
+    "slant":  { "thick": 2.05, "corner": "round", "lean": 0.26 }
+  },
+  "banners": {
+    "airmail":  { "cloth": ["#f3ecda"], "ink": "#14264a", "trim": ["#b8322a", "#24569a"], "edge": "airmail", "pen": "tail", "tail": "streamers", "bulbs": ["#ffd9a0"] },
+    "float":    { "cloth": ["#c3281f"], "ink": "#fff4e0", "trim": ["#fff4e0"], "edge": "band", "pen": "road", "tail": "pennant", "bulbs": ["#ffe2b0"] },
+    "spruce":   { "cloth": ["#123b30"], "ink": "#f7ecd2", "trim": ["#d3a24a"], "edge": "double", "pen": "poster", "tail": "none", "bulbs": ["#ffd38a"] },
+    "caution":  { "cloth": ["#f5c21b"], "ink": "#16140f", "trim": ["#16140f"], "edge": "hazard", "pen": "tail", "tail": "none", "bulbs": ["#ffb648"] },
+    "picnic":   { "cloth": ["#fbf6ea"], "ink": "#8f1621", "trim": ["#c9343a"], "edge": "gingham", "pen": "fat", "tail": "none", "bunting": true, "bulbs": ["#ffe4bd"] },
+    "regatta":  { "cloth": ["#15305c"], "ink": "#ffffff", "trim": ["#f0c33c", "#d0392f", "#ffffff"], "edge": "band", "pen": "dash", "tail": "signals", "bulbs": ["#fff0d2"] },
+    "circus":   { "cloth": ["#fdf1cf"], "ink": "#a3171d", "trim": ["#1d5d74", "#e2a126"], "edge": "scallop", "pen": "poster", "tail": "streamers", "bunting": true, "bulbs": ["#ffcf7a", "#ff8a6a", "#8fd0ff"] },
+    "slate":    { "cloth": ["#23282d"], "ink": "#ffd95a", "trim": ["#ffd95a"], "edge": "hem", "pen": "fat", "tail": "pennant", "bulbs": ["#ffe08a"] },
+    "mint":     { "cloth": ["#c4e6d0"], "ink": "#3a1a22", "trim": ["#3a1a22", "#f4f7ee"], "edge": "dots", "pen": "road", "tail": "none", "bulbs": ["#f3ffe8"] },
+    "patchwork":{ "cloth": ["#e6d3ac", "#e0cba0", "#ecdcba", "#dcc9a4"], "ink": "#1d3524", "trim": ["#8a5a36"], "edge": "stitch", "pen": "plain", "tail": "rags", "bulbs": ["#ffd08c"] },
+    "bedsheet": { "cloth": ["#f7f5ef", "#f0f1ee", "#faf8f3"], "ink": "#1b3f8c", "trim": ["#7fa3cf"], "edge": "hem", "pen": "slant", "tail": "rags", "bulbs": ["#fff1d6"] },
+    "winner":   { "cloth": ["#f4f3ef"], "ink": "#111214", "trim": ["#111214", "#c62f27"], "edge": "chequers", "pen": "dash", "tail": "none", "bulbs": ["#ffffff"] },
+    "tangerine":{ "cloth": ["#f07a1c"], "ink": "#1c1009", "trim": ["#fff3dc"], "edge": "band", "pen": "plain", "tail": "streamers", "bulbs": ["#ffe0b0"] },
+    "plum":     { "cloth": ["#4a1b40"], "ink": "#ffe6d6", "trim": ["#f08a7a"], "edge": "double", "pen": "slant", "tail": "pennant", "bulbs": ["#ffc4a8"] },
+    "tape":     { "cloth": ["#f7dc5e"], "ink": "#1a1a18", "trim": ["#1a1a18", "#c2281e"], "edge": "ruler", "pen": "road", "tail": "none", "bulbs": ["#fff0b8"] },
+    "sardine":  { "cloth": ["#0f5a66"], "ink": "#fdf6e6", "trim": ["#f4b942", "#0a4350"], "edge": "scales", "pen": "tail", "tail": "pennant", "bulbs": ["#ffe9bd"] },
+    "canvas":   { "cloth": ["#d9ccb0"], "ink": "#23201b", "trim": ["#7d6b4e"], "edge": "hem", "pen": "tail", "tail": "none", "bulbs": ["#ffdca6"] }
+  }
+}
