@@ -39,7 +39,9 @@ export class Figure {
   sunlit(on: boolean) { if (this.cast) this.cast.visible = on; }
   private held: Held | null = null; private look: { weather?: boolean; sunny?: boolean; lean?: boolean };
   /** Puts something in their hands, or handcuffs round their wrists. */
-  carry(R: RoomUniforms, thing: Thing | 'pen' | null, bound: boolean) { if (!this.held) { if (!thing && !bound) return; const a = this.s.bones, w = 0.0139 * a.height * (0.95 + 0.12 * Math.max(0, this.s.shape.weight)) * (0.9 + 0.2 * this.s.shape.frame); this.held = new Held(R, this.U, a, w, this.look); this.materials.push(this.held.material); this.made.push(this.held); this.object.add(this.held.object); } this.held.show(thing, bound); }
+  carry(R: RoomUniforms, thing: Thing | 'pen' | null, bound: boolean, also: Thing | null = null) { if (!this.held) { if (!thing && !bound && !also) return; const a = this.s.bones, w = 0.0139 * a.height * (0.95 + 0.12 * Math.max(0, this.s.shape.weight)) * (0.9 + 0.2 * this.s.shape.frame); this.held = new Held(R, this.U, a, w, this.look); this.materials.push(this.held.material); this.made.push(this.held); this.object.add(this.held.object); } this.held.show(thing, bound, also); }
+  /** What their things look like, and the light in their lantern. */
+  get things() { return this.held; }
   /** Swaps the resting hands for the ones with fingers that move. */
   acting(on: boolean) { if (on === this.lively) return; this.lively = on; const [rest, acting] = this.s.hands; this.skins.forEach((_, i) => { const h = this.s.built.hulls[i]; if (rest < 0 || acting < 0) this.skins[i].setDrawRange(0, h.index.length); else if (on) { const n = h.starts[rest + 2] - h.starts[rest]; this.skins[i].setDrawRange(n, h.index.length + h.patch.length - n); } else this.skins[i].setDrawRange(0, h.starts[acting]); }); }
   dispose() { this.object.removeFromParent(); this.made.forEach((m) => m.dispose()); }

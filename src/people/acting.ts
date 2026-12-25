@@ -23,11 +23,11 @@ export type Channel = (typeof CHANNELS)[number];
 export type Stance = Record<Channel, number>;
 export const still = (): Stance => Object.fromEntries(CHANNELS.map((c) => [c, 0])) as Stance;
 
-/** chest: from the middle of the shoulders, in arm's lengths. face: from between the eyes, in metres for an ordinary head. table: metres, from the feet, with y measured from the top of the table. aim: from the shoulder towards whatever they look at, in arm's lengths. other: from the feet of their partner, in their heights, with x towards the near shoulder and z in thicknesses of their back. */
-export type Space = 'chest' | 'face' | 'table' | 'aim' | 'other';
+/** chest: from the middle of the shoulders, in arm's lengths. face: from between the eyes, in metres for an ordinary head. table: metres, from the feet, with y measured from the top of the table. aim: from the shoulder towards whatever they look at, in arm's lengths. other: from the feet of their partner, in their heights, with x towards the near shoulder and z in thicknesses of their back. seat: metres, from where they sit or stand, always clear of their hips. here: the same, exactly. */
+export type Space = 'chest' | 'face' | 'table' | 'aim' | 'other' | 'seat' | 'here';
 /** Where one hand should be. x is out to its own side; below 0 crosses the body. */
 export interface Reach { s?: Space; at: P3; /** Which way the palm faces, x again outwards. */ palm?: P3; /** The wrist bends towards the palm. */ flex?: number; /** Which way the fingers point, as far as the wrist can. Left out, they follow the forearm. */ dir?: P3; /** Which way the elbow points. */ pole?: P3; f?: HandShape; w?: number }
-const POLES: Record<Space, P3> = { chest: [0.75, -0.75, -0.45], face: [0.45, -1, 0.15], table: [0.9, 0.1, -0.7], aim: [0.6, -0.9, -0.2], other: [1, -0.25, 0] };
+const POLES: Record<Space, P3> = { chest: [0.75, -0.75, -0.45], face: [0.45, -1, 0.15], table: [0.9, 0.1, -0.7], aim: [0.6, -0.9, -0.2], other: [1, -0.25, 0], seat: [0.7, 0.1, -1], here: [0.6, -1, -0.25] };
 /** A hand's orders as plain numbers, so they can be blended: at 0–2, palm 3–5, flex 6, elbow 7–9, fingers 10–16, and 17–19 which way the fingers point, if it matters. */
 export class Limb { s: Space = 'chest'; w = 0; readonly v = new Float64Array(20);
   set(r: Reach, w = r.w ?? 1): this { this.s = r.s ?? 'chest'; this.w = w; numbers(r).forEach((n, i) => (this.v[i] = n)); return this; }
@@ -83,7 +83,24 @@ const GESTURE: Record<Gesture, Made> = {
   'count-off': made(3.0, 0.26, [[0.14, {}, { at: [0.3, -0.36, 0.5], palm: [-0.25, 0, -1], dir: [-0.1, 1, 0.1], pole: [0.7, -1, -0.1], f: 'fist' }], [0.22, { head: 0.08 }, { at: [0.3, -0.27, 0.55], palm: [-0.25, 0, -1], dir: [-0.1, 1, 0.1], pole: [0.7, -1, -0.1], f: 'point' }], [0.38, { head: 0 }, { at: [0.3, -0.31, 0.5], palm: [-0.25, 0, -1], dir: [-0.1, 1, 0.1], pole: [0.7, -1, -0.1], f: 'point' }], [0.46, { head: 0.09 }, { at: [0.32, -0.26, 0.56], palm: [-0.25, 0, -1], dir: [-0.1, 1, 0.1], pole: [0.7, -1, -0.1], f: 'two' }], [0.62, { head: 0 }, { at: [0.32, -0.31, 0.5], palm: [-0.25, 0, -1], dir: [-0.1, 1, 0.1], pole: [0.7, -1, -0.1], f: 'two' }], [0.7, { head: 0.12, brow: 0.3 }, { at: [0.33, -0.25, 0.57], palm: [-0.25, 0, -1], dir: [-0.1, 1, 0.1], pole: [0.7, -1, -0.1], f: 'three' }], [0.84, {}, { at: [0.33, -0.29, 0.53], palm: [-0.25, 0, -1], dir: [-0.1, 1, 0.1], pole: [0.7, -1, -0.1], f: 'three' }]]),
   dismiss: made(1.4, 0.42, [[0.24, { head: -0.02, brow: 0.2 }, { at: [0.02, -0.3, 0.42], palm: [-0.35, -0.6, -0.7], flex: 0.5, pole: [1, -0.6, 0], f: 'soft' }], [0.44, { turn: -0.22, head: -0.07, avert: 0.9, lookX: -0.5, lookY: 0.05, lids: 0.55, quirk: 0.3 }, { at: [0.72, -0.2, 0.55], palm: [0.55, -0.75, 0.35], flex: -0.55, pole: [0.2, -1, -0.25], f: 'open' }], [0.62, { turn: -0.2, avert: 0.9, lookX: -0.5, lids: 0.6 }, { at: [0.7, -0.32, 0.46], palm: [0.4, -0.9, 0.2], flex: 0.15, pole: [0.2, -1, -0.25], f: 'soft' }]]),
   'raise-finger': made(2.0, 0.3, [[0.15, {}, { at: [0.36, -0.38, 0.42], palm: [-0.55, 0, 0.8], flex: 0, dir: [-0.08, 1, 0.1], pole: [0.6, -1, 0], f: 'fist' }], [0.29, { head: -0.07, lift: 0.4, curve: -0.05, part: 0.1 }, { at: [0.36, -0.1, 0.46], palm: [-0.55, 0, 0.8], flex: 0, dir: [-0.08, 1, 0.1], pole: [0.6, -1, 0], f: 'point' }], [0.38, {}, { at: [0.36, -0.15, 0.44], palm: [-0.55, 0, 0.8], flex: 0, dir: [-0.08, 1, 0.1], pole: [0.6, -1, 0], f: 'point' }], [0.5, {}, { at: [0.36, -0.11, 0.49], palm: [-0.55, 0, 0.8], flex: 0, dir: [-0.08, 1, 0.1], pole: [0.6, -1, 0], f: 'point' }], [0.72, { head: -0.05, lift: 0.35, curve: -0.04 }, { at: [0.36, -0.13, 0.45], palm: [-0.55, 0, 0.8], flex: 0, dir: [-0.08, 1, 0.1], pole: [0.6, -1, 0], f: 'point' }]]),
+  // Fishing. Where the hands go comes from RODDING, below, whether or not there's a rod in them
+  cast: made(1.9, 0.56, [[0.16, { bend: 0.05, twist: 0.02, head: 0.02 }], [0.38, { bend: -0.1, curve: -0.06, twist: -0.2, list: -0.05, head: 0.02, up: 0.04, brow: 0.35, press: 0.4 }], [0.46, { bend: -0.12, twist: -0.23, press: 0.6, brow: 0.5 }], [0.62, { bend: 0.2, curve: 0.05, twist: 0.13, head: -0.2, up: 0, lift: 0.25, brow: 0.1, press: 0.2 }], [0.82, { bend: 0.09, twist: 0.05, head: -0.1, lift: 0.3, press: 0 }]]),
+  'reel in': made(3.2, 0.5, [[0.12, { bend: 0.05, head: 0.08 }], [0.3, { bend: -0.09, up: 0.04, press: 0.35, brow: 0.3, head: 0.02 }], [0.5, { bend: 0.06, head: 0.07 }], [0.68, { bend: -0.09, up: 0.04, press: 0.35, brow: 0.3, head: 0.02 }], [0.86, { bend: 0.03, head: 0.05, brow: 0.1 }]]),
+  // The flat of the hand over the eyes, like the peak of a cap
+  'look up': made(3.0, 0.3, [[0.14, { head: -0.06, lift: 0.3 }, { s: 'face', at: [0.16, -0.12, 0.2], palm: [-0.5, -0.7, -0.4], dir: [-0.5, 0.8, 0.1], pole: [1, -0.5, 0.2], f: 'soft' }], [0.3, { head: -0.24, neck: 0.05, curve: -0.12, bend: -0.05, lids: 0.42, under: 0.3, brow: 0.25, part: 0.16, up: 0.03 }, { s: 'face', at: [0.128, 0.026, 0.098], palm: [-0.12, -1, -0.12], dir: [-1, 0.1, 0.34], pole: [1, -0.25, 0.35], f: 'flat' }], [0.76, { head: -0.27, neck: 0.05, curve: -0.13, bend: -0.06, lids: 0.4, under: 0.3, brow: 0.2, part: 0.2, up: 0.03 }, { s: 'face', at: [0.128, 0.028, 0.098], palm: [-0.12, -1, -0.12], dir: [-1, 0.1, 0.34], pole: [1, -0.25, 0.35], f: 'flat' }], [0.88, { head: -0.06, lids: 0.1 }, { s: 'face', at: [0.2, -0.2, 0.2], palm: [-0.5, -0.7, -0.4], pole: [1, -0.5, 0.2], f: 'soft' }]]),
+  // Did you see that? The face goes first, then the whole head. Which way is up to whoever is beside them (gesture, below)
+  glance: made(2.6, 0.34, [[0.13, { lift: 1.0, lids: -0.4, part: 0.45, head: -0.03 }], [0.34, { lookX: 1, avert: 1, lift: 1.3, lids: -0.5, part: 0.8, wide: -0.5, brow: -0.3, twist: 0.1, list: 0.03, head: -0.02, up: 0.09, curve: -0.05 }], [0.66, { lookX: 1, avert: 1, lift: 1.15, lids: -0.42, part: 0.5, wide: 0.1, mouth: 0.4, brow: -0.3, twist: 0.1, list: 0.03, up: 0.05, curve: -0.04 }], [0.86, { avert: 0.1, lift: 0.4, mouth: 0.45, part: 0.1 }]]),
+  'lift the catch': made(3.8, 0.4, [[0.2, { bend: 0.05, head: -0.04, lift: 0.4, part: 0.2 }], [0.4, { bend: -0.08, curve: -0.12, head: -0.08, up: 0.04, mouth: 0.85, under: 0.55, lift: 0.5, part: 0.3, wide: 0.25 }], [0.78, { bend: -0.06, curve: -0.12, head: -0.06, tilt: 0.06, mouth: 0.9, under: 0.6, lift: 0.4, part: 0.2, wide: 0.25 }]]),
+  stow: made(2.6, 0.5, [[0.2, { twist: -0.08, head: 0.06 }, { s: 'seat', at: [0.3, 0.42, 0.2], palm: [-0.6, -0.7, 0], f: 'cup' }], [0.42, { bend: 0.14, twist: -0.34, list: -0.2, head: 0.22, avert: 1, lookX: -0.95, lookY: -0.6 }, { s: 'seat', at: [0.5, 0.36, 0.02], palm: [-0.3, -1, 0], dir: [0.3, -0.9, 0.2], f: 'cup' }], [0.5, { bend: 0.18, twist: -0.38, list: -0.26, head: 0.24 }, { s: 'seat', at: [0.5, 0.24, 0.02], palm: [-0.3, -1, 0], dir: [0.3, -0.9, 0.2], f: 'cup' }], [0.58, { bend: 0.18, twist: -0.38, list: -0.25, avert: 1, lookX: -0.95, lookY: -0.6 }, { s: 'seat', at: [0.5, 0.25, 0.02], palm: [-0.3, -1, 0], dir: [0.3, -0.9, 0.2], f: 'open' }], [0.74, { bend: 0.06, twist: -0.12, list: -0.06, head: 0.06, avert: 0.3 }, { s: 'seat', at: [0.38, 0.42, 0.12], palm: [-0.6, -0.7, 0], f: 'soft' }]]),
 };
+/** Where a rod is while something is done with it, moment by moment: when, then its grip from the middle of the shoulders in arm's lengths (out to the right, up, ahead), how high it points and how far out to the right (radians), and how much the other hand is on the crank. */
+type Rodding = [t: number, x: number, y: number, z: number, high: number, out: number, crank: number];
+const AT_REST: Record<State, [number, number, number, number, number]> = { sit: [0.27, -0.66, 0.5, 0.4, 0.1], stand: [0.3, -0.62, 0.42, 0.5, 0.08], walk: [0.36, -0.62, 0.36, 1.12, 0.1] };
+const RODDING: Partial<Record<Gesture, Track[]>> = Object.fromEntries((Object.entries({
+  cast: [[0, 0, 0, 0, 0, 0, 0], [0.15, 0.02, 0.14, -0.04, 0.3, 0, 0], [0.36, 0.15, 0.78, -0.48, 1.78, 0.14, 0], [0.46, 0.15, 0.82, -0.54, 1.95, 0.16, 0], [0.56, 0.02, 0.62, 0.14, 0.52, 0, 0], [0.66, -0.06, 0.4, 0.34, -0.1, -0.08, 0], [0.82, -0.03, 0.22, 0.2, 0.02, -0.04, 0.3], [1, 0, 0, 0, 0, 0, 1]],
+  'reel in': [[0, 0, 0, 0, 0, 0, 1], [0.12, 0, 0.02, 0.06, -0.08, 0, 1], [0.3, 0.02, 0.12, -0.1, 0.34, 0.03, 1], [0.5, 0, 0.02, 0.05, -0.04, 0, 1], [0.68, 0.02, 0.12, -0.1, 0.34, 0.03, 1], [0.86, 0, 0.03, 0, 0.05, 0, 1], [1, 0, 0, 0, 0, 0, 1]],
+  'lift the catch': [[0, 0, 0, 0, 0, 0, 1], [0.2, 0.05, 0.18, -0.02, 0.45, 0.1, 0.5], [0.4, 0.12, 0.3, -0.06, 0.86, 0.2, 0], [0.8, 0.12, 0.3, -0.06, 0.84, 0.2, 0], [1, 0, 0, 0, 0, 0, 0.5]],
+} as Record<string, Rodding[]>)).map(([g, rows]) => [g, [1, 2, 3, 4, 5, 6].map((i) => new Track(rows.map((r) => r[0]), rows.map((r) => r[i])))]));
 /** How long a gesture takes by itself, in seconds. */
 export const naturally = (g: Gesture): number => GESTURE[g].seconds;
 /** How far through a gesture the thing itself happens, 0 to 1: the palm meets the desk, the paper leaves the hand. */
@@ -127,7 +144,16 @@ const CARRY: Record<Thing, (s: State) => [Reach, Reach?]> = {
   briefcase: () => [{ at: [0.36, -0.98, 0.02], palm: [-1, 0, 0], pole: [0.3, 0, -1], f: 'hook', w: 0 }],
   recorder: () => [{ at: [0.14, -0.3, 0.62], palm: [-0.85, 0.35, -0.2], pole: [0.8, -1, -0.1], f: 'grip' }],
   tissue: (s) => [{ at: s === 'walk' ? [0.34, -0.66, 0.36] : [0.06, s === 'sit' ? -0.55 : -0.62, 0.36], palm: [-0.6, 0.3, -0.7], pole: [0.8, -0.8, -0.2], f: 'pinch' }],
+  // Over the right shoulder, with the hand low on the handles
+  rods: (s) => [{ at: s === 'sit' ? [0.3, -0.36, 0.42] : [0.24, -0.34, 0.4], palm: [-0.55, 0.35, -0.75], dir: [-0.2, 0.75, 0.4], pole: [0.55, -1, -0.15], f: 'grip' }],
+  'tackle box': (s) => HANGS(s, 0.4), 'cool box': (s) => HANGS(s, 0.47), bucket: (s) => HANGS(s, 0.42),
+  // Held a little ahead and out, to see by
+  lantern: (s) => (s === 'sit' ? [{ s: 'seat', at: [0.36, 0.36, 0.16], palm: [-1, 0, 0], f: 'hook' }] : [{ at: [0.44, -0.72, s === 'walk' ? 0.36 : 0.26], palm: [-0.92, -0.2, -0.2], dir: [0, -0.9, 0.5], pole: [0.45, -0.3, -1], f: 'hook' }]),
 };
+/** Something heavy with a handle: the arm hangs straight, out of the way of the legs. Sitting, it waits beside them. */
+const HANGS = (s: State, out: number): [Reach] => [s === 'sit' ? { s: 'seat', at: [out, 0.4, 0.05], palm: [-1, 0, 0], f: 'hook' } : { at: [out, -0.965, s === 'walk' ? 0.06 : 0.03], palm: [-1, 0, 0], dir: [0, -1, 0.02], pole: [0.3, 0, -1], f: 'hook' }];
+/** Things that hang from a hand, and can go in the other one as well as whatever the first is busy with. */
+export const HANGING: readonly Thing[] = ['tackle box', 'cool box', 'lantern', 'bucket', 'briefcase'];
 /** Things that take both hands, so nothing else can be carried. */
 export const both2 = (t: Thing | null | undefined) => t === 'notebook' || t === 'camera';
 
@@ -151,6 +177,9 @@ const SITS: [Reach | null, Reach | null][] = [
   [LIE(0.045, 0.05, 0.375, [-0.35, -0.94, 0], 'easy', [-0.75, 0, 0.8]), LIE(0.06, 0.026, 0.365, [-0.3, -0.95, 0], 'easy', [-0.7, 0, 0.85])],   // one hand over the other
   [LIE(0.2, 0.024, 0.365, [-0.3, -0.95, 0], 'easy'), LIE(0.15, 0.024, 0.355, [-0.35, -0.94, 0], 'easy', [-0.6, 0, 0.9])], [LIE(0.12, 0.026, 0.37, [-0.5, -0.85, 0], 'soft'), null], [null, null], [null, LIE(0.13, 0.024, 0.36, [-0.3, -0.95, 0], 'easy', [-0.6, 0, 0.9])],
 ];
+/** The same for somebody on an edge with their legs over it: hands on the wood either side, or behind them to lean back on. The number is how far they lean back. */
+const EDGE: Reach = { s: 'seat', at: [0.23, 0.045, 0.015], palm: [0.05, -1, 0.1], dir: [0.08, -0.12, 1], pole: [0.75, 0.1, -1], f: 'cup' }, BACK: Reach = { s: 'seat', at: [0.27, 0.05, -0.25], palm: [0, -1, 0], dir: [0.5, -0.05, -0.8], pole: [0.5, 0, -1], f: 'open' };
+const LEDGES: [Reach | null, Reach | null, number][] = [[null, null, 0], [EDGE, EDGE, -0.04], [EDGE, null, 0], [BACK, BACK, -0.22], [BACK, null, -0.12], [null, EDGE, 0]];
 /** What a seated body drifts between, and how far each part goes. */
 const LOLL: [Channel, number][] = [['list', 0.055], ['twist', 0.07], ['bend', 0.06], ['curve', 0.05], ['shift', 0.014], ['tilt', 0.05], ['up', 0.02]];
 
@@ -158,10 +187,12 @@ const LOLL: [Channel, number][] = [['list', 0.055], ['twist', 0.07], ['bend', 0.
 export interface Now {
   feel?: { what: Feeling; much: number }; act?: { what: Gesture; k: number; hand?: 'left' | 'right' } | null; doing?: Doing | null; holds?: Thing | null; bound?: boolean; talk: number;
   /** 0 to 1 */ sit: number; walk: number; /** Something already in their right hand, from their outfit. */ laden: boolean; /** They can't let go of it: a cane, a briefcase. */ tied: boolean; /** Where whoever they're with is, seen from here: x to the left. */ mate?: { x: number; z: number } | null; /** Whether there's a table before them. */ table: boolean; /** Looking at somebody or something, and not the one talking. */ hears?: boolean;
+  /** In their left hand as well. */ also?: Thing | null; /** 0 to 1: sitting on an edge, legs over it. */ ledge?: number; /** They have a rod: how hard it pulls, and whether they're winding. */ rod?: { pull: number; winding: boolean } | null;
 }
 const NOBODY = { x: 0.5, z: 0.1 };
 /** One person's acting. Ask it once a frame; it answers with a stance and what each hand should do, in order: later ones win. */
 export class Acting {
+  /** The rod in their right hand: how much of one there is (0 to 1), where, how high and how far out it points, how much the left hand is on its crank, and how much it's on the line instead, holding up what they caught. */ readonly rod = { w: 0, x: 0, y: 0, z: 0, high: 0, out: 0, crank: 0, line: 0, spin: 0 }; private rodAt = [0, 0, 0, 0, 0]; private heave = 0; private perches = [new Swing(), new Swing()]; private lean = 0; private second = new Swing();
   readonly now = still(); /** Left hand, then right. */ readonly arms: [Limb[], Limb[]] = [[], []]; rest: { from: Rest; to: Rest; k: number } = { from: 'own', to: 'own', k: 1 }; /** How alive their hands are, 0 to 1: for the speech in their head and shoulders. */ stroke = 0; /** Which side holds things: 1 left, −1 right. */ side: 1 | -1 = -1;
   private t: number; private felt = still(); private jolt = 0; private feel: Feeling = 'calm'; private much = 0; private old: { what: Gesture; k: number; left: boolean; f: number } | null = null; private last: { what: Gesture; k: number; left: boolean } | null = null;
   private doing: { what: Doing; w: number; t: number; on: boolean }[] = []; private carry: Swing[] = [new Swing(), new Swing()]; private says: Swing[] = [new Swing(), new Swing()]; private say = 0; private sayTill = 0; private quiet = true; private bind = 0; private own = [0, 0]; private bonds = [new Swing(), new Swing()]; private pool: Limb[] = Array.from({ length: 24 }, () => new Limb()); private used = 0;
@@ -173,7 +204,7 @@ export class Acting {
   private give(left: boolean, l: Limb) { this.arms[left ? 0 : 1].push(l); }
 
   update(n: Now, dt: number): this {
-    const T = (this.t += dt), S = this.now, state: State = n.sit > 0.5 ? 'sit' : n.walk > 0.5 ? 'walk' : 'stand'; this.arms[0].length = this.arms[1].length = 0; this.used = 0; this.stroke = 0; this.side = n.laden ? 1 : -1;
+    const T = (this.t += dt), S = this.now, state: State = n.sit > 0.5 ? 'sit' : n.walk > 0.5 ? 'walk' : 'stand'; this.arms[0].length = this.arms[1].length = 0; this.used = 0; this.stroke = 0; this.side = n.laden || n.rod ? 1 : -1;
     // Feelings arrive, breathe a little, and pass
     const what = n.feel?.what ?? 'calm', F = FELT[what]; if (what !== this.feel) { this.feel = what; this.jolt = 1; } this.much = n.feel?.much ?? 1; const wave = 1 + 0.12 * noise(T * 0.35, this.r(3) * 9, 0), quick = F.quick ?? 1;
     CHANNELS.forEach((c, i) => { const face = i >= 18, own = 0.84 + 0.32 * this.r(20 + i), to = (c === 'breath' || c === 'rate' ? (F.s[c] ?? 1) - 1 : F.s[c] ?? 0) * this.much * wave * own, k = (c === 'flush' || c === 'wet' ? 0.7 : c === 'rate' || c === 'breath' ? 1.2 : face ? 5 : 3) * quick; this.felt[c] += (to - this.felt[c]) * (1 - Math.exp(-dt * k)); S[c] = this.felt[c]; });
@@ -194,6 +225,7 @@ export class Acting {
     // Whatever they have in their hands
     const c = this.side > 0 ? 0 : 1; if (n.holds) { const [a, b] = CARRY[n.holds](state); let main = a; if ((n.holds === 'microphone' || n.holds === 'recorder') && n.talk > 0.4) main = { s: 'face', at: [0.015, -0.135, 0.135], palm: [-0.9, 0, -0.35], pole: [0.8, -1, -0.1], f: 'grip' }; else if (n.holds === 'microphone' && state !== 'walk') main = { ...a, at: [0.14, -0.2, 0.72] }; const s = this.carry[c]; if (s.l.s !== (main.s ?? 'chest') && s.l.w > 0.05) s.fade(dt, 14); else s.to(main, main.w ?? 1, dt, 9, 0.85); if (b) this.carry[1 - c].to(b, 1, dt, 9, 0.85); else this.carry[1 - c].fade(dt); } else this.carry.forEach((s) => s.fade(dt, 7));
     this.carry.forEach((s, i) => { if (s.l.w > 0.003) this.give(i === 0, s.l); });
+    if (n.also) { const q = CARRY[n.also](state)[0]; this.second.to(q, q.w ?? 1, dt, 9, 0.85); } else this.second.fade(dt, 7); if (this.second.l.w > 0.003) this.give(true, this.second.l);
 
     this.own = [this.arms[0].length, this.arms[1].length];
     // Things that go on, coming and going
@@ -201,9 +233,10 @@ export class Acting {
     this.doing = this.doing.filter((d) => { d.t += dt; d.w = clamp(d.w + (d.on ? dt : -dt) / (d.what === 'slump' ? 1.3 : 0.6)); if (d.w > 0) this.goOn(d.what, d.t, d.w * d.w * (3 - 2 * d.w), n, state); return d.on || d.w > 0; });
 
     // A gesture. One cut short lets go gently
-    const a = n.act, left = a ? (a.hand ? a.hand === 'left' : a.what === 'check-watch' ? true : a.what === 'hand-over' ? this.side > 0 : !!n.holds || n.laden ? this.side < 0 : false) : false;
+    const a = n.act, left = a ? (a.hand ? a.hand === 'left' : a.what === 'check-watch' ? true : a.what === 'stow' ? (this.last?.what === 'stow' && a.k >= this.last.k ? this.last.left : !!n.also || this.side > 0) : n.rod || n.also ? !n.also : a.what === 'hand-over' ? this.side > 0 : !!n.holds || n.laden ? this.side < 0 : false) : false;
     if (this.last && (!a || a.what !== this.last.what || a.k < this.last.k - 0.2)) this.old = this.last.k < 0.97 ? { ...this.last, f: 1 } : null; this.last = a ? { what: a.what, k: a.k, left } : null;
     if (this.old) { this.old.f -= dt / 0.28; if (this.old.f <= 0) this.old = null; else this.gesture(this.old.what, this.old.k, this.old.left, smooth(0, 1, this.old.f), n); } if (a) this.gesture(a.what, a.k, left, 1, n);
+    this.angle(n, dt, state);
 
     // Handcuffs: whatever one hand wants, both do
     this.bind = clamp(this.bind + (n.bound ? dt : -dt) / 0.3); if (this.bind > 0) this.cuffed(n, dt, state); return this;
@@ -218,13 +251,32 @@ export class Acting {
     }
     this.loll.forEach((l, i) => { for (let left = dt; left > 1e-6; left -= 0.02) { const h = Math.min(0.02, left); l.v += (14 * ((sit > 0.5 ? l.to : 0) - l.x) - 6.4 * l.v) * h; l.x += l.v * h; } S[LOLL[i][0]] += l.x * sit; }); S.list += 0.012 * noise(T * 0.31, 5, 0) * sit; S.bend += 0.014 * noise(T * 0.27, 6, 0) * sit; S.breath += 0.55 * sit;
     const free = sit * (1 - (this.rest.to === 'hug' ? smooth(0, 1, this.rest.k) : 0)), way = SITS[this.lie], lefty = this.r(8) > 0.72; [0, 1].forEach((i) => { const q = n.table && !n.bound && !n.laden ? way[i === (lefty ? 0 : 1) ? 0 : 1] : null, L = this.lies[i]; if (q && free > 0.5) { const s = i ? -1 : 1, d = 0.016 * noise(T * 0.23, 8, 0) * s, on = 4 * L.l.w * (1 - L.l.w); L.to({ ...q, at: [q.at[0] + d, q.at[1] + 0.05 * on, q.at[2] + 0.02 * noise(T * 0.19, 9, i)] }, 1, dt, 6, 0.9); } else L.fade(dt, 4); if (L.l.w > 0.003) this.give(i === 0, L.l); });
+    if (n.ledge || this.lean || this.perches[0].l.w > 0 || this.perches[1].l.w > 0) this.dangle(n, dt, any);
     this.voice += (n.talk - this.voice) * (1 - Math.exp(-dt * 3.5)); const v = this.voice * (0.7 + 0.4 * Math.min(1.5, this.nature.swing)) * (1 - 0.35 * n.walk); if (v > 0.002) { S.bend += v * (0.03 + 0.085 * noise(T * 0.8, 11, 1)); S.twist += v * 0.15 * noise(T * 0.7, 12, 1); S.list += v * 0.075 * noise(T * 0.62, 13, 1); S.head += v * 0.13 * noise(T * 1.6, 14, 1); S.turn += v * 0.13 * noise(T * 1.1, 15, 1); S.up += v * 0.03 * noise(T * 0.9, 16, 1); }
     if (T > this.nodAt) { this.nods = this.nodAt && n.hears && n.talk < 0.1 && n.walk < 0.1 ? 1 : 0; this.nodAt = T + 2.2 + 5.5 * speck(Math.floor(T * 3), 21, this.seed % 971); } if (this.nods > 0) { const u = 1 - this.nods; S.head += 0.13 * (0.6 + 0.7 * this.r(72)) * Math.sin(Math.PI * u) ** 2 * (1 + 0.4 * Math.sin(u * 12)); this.nods = Math.max(0, this.nods - dt / 0.75); }
   }
 
+  /** On an edge, hands go to the wood on either side of them, or behind. On the way down, one of them takes the weight. */
+  private dangle(n: Now, dt: number, any: (k: number) => number) {
+    const on = n.ledge ?? 0, S = this.now, own = [0, 1, 2, 3, 4, 5].map((i) => 0.8 * this.r(90 + i) + any(30 + i)), way = LEDGES[own.indexOf(Math.max(...own))], lefty = this.r(8) > 0.72, down = smooth(0.08, 0.35, on) * smooth(1, 0.8, on); let lean = 0;
+    [0, 1].forEach((i) => { const L = this.perches[i], s = i ? -1 : 1, lead = i === (lefty ? 0 : 1), busy = (!!n.holds && (both2(n.holds) || (this.side > 0) === !i)) || (!!n.also && !i) || (!!n.rod && !!i) || !!n.bound || n.laden && !!i, q = busy ? null : down > 0.35 && !lead ? BACK : on > 0.9 ? way[lead ? 0 : 1] : null; if (q) { lean = Math.min(lean, on > 0.9 ? way[2] : 0); const step = 4 * L.l.w * (1 - L.l.w); L.to({ ...q, at: [q.at[0] + 0.012 * noise(this.t * 0.2, 8, s), q.at[1] + 0.07 * step, q.at[2] + 0.02 * noise(this.t * 0.17, 9, i)] }, 1, dt, 7, 0.95); } else { L.fade(dt, on < 0.25 ? 10 : 4); if (!on && L.l.w < 0.003) L.l.w = 0; } if (L.l.w > 0.003) this.give(!i, L.l); });
+    this.lean += (lean - this.lean) * (1 - Math.exp(-dt * 2.5)); if (!on && this.lean > -1e-3) this.lean = 0; S.bend += this.lean; S.head -= this.lean * 0.5;
+  }
+  /** A rod: resting, or being swung, or with something heavy on the end of it. */
+  private angle(n: Now, dt: number, state: State) {
+    const R = this.rod, a = n.act, g = a && RODDING[a.what], had = R.w > 0.002, T = this.t, S = this.now; R.w += ((n.rod ? 1 : g ? smooth(0, 0.12, a!.k) * smooth(1, 0.88, a!.k) : 0) - R.w) * (n.rod || !g ? 1 - Math.exp(-dt * 8) : 1); if (R.w < 0.002) { R.w = 0; this.heave = 0; return; }
+    const e = 1 - Math.exp(-dt * (had ? 5 : 1e4)), own = AT_REST[state], pull = n.rod?.pull ?? 0; this.heave += (pull - this.heave) * (1 - Math.exp(-dt * (pull > this.heave ? 9 : 3.5))); own.forEach((v, i) => (this.rodAt[i] += (v + (i === 3 ? 0.12 * (this.r(95) - 0.5) : i === 0 ? 0.05 * (this.r(96) - 0.5) : 0) - this.rodAt[i]) * e));
+    const [x, y, z, high, out] = this.rodAt, h = this.heave, d = g ? g.map((t) => t.at(a!.k)) : [0, 0, 0, 0, 0, 0], jerk = h * (0.05 * noise(T * 3.1, 41, 0) + 0.03 * noise(T * 7, 42, 0));
+    R.x = x + d[0] + 0.012 * noise(T * 0.4, 43, 0); R.y = y + d[1] + 0.26 * h + 0.014 * noise(T * 0.33, 44, 0) + jerk; R.z = z + d[2] - 0.16 * h; R.high = high + d[3] + 0.5 * h + 0.022 * noise(T * 0.37, 45, 0) + jerk; R.out = out + d[4] + 0.03 * noise(T * 0.29, 46, 0) + 0.16 * h * noise(T * 0.6, 47, 0);
+    S.bend -= 0.2 * h; S.up += 0.05 * h; S.press += 0.55 * h; S.brow += 0.4 * h; S.lift -= 0.1 * h; S.under += 0.3 * h; S.breath += h; S.twist += 0.1 * h * noise(T * 0.6, 47, 0);
+    // The left hand stays by the crank much of the time, comes back to wind, and goes wherever else it's needed
+    let else_ = Math.max(this.says[0].l.w, n.also ? 1 : 0); if (a && !g) for (const l of GESTURE[a.what].main) else_ = Math.max(else_, l.w.at(clamp(a.k))); const idle = n.doing ? 0 : speck(this.moves, 51, this.seed % 977) > 0.35 ? 1 : 0, want = (g ? d[5] : n.rod?.winding || h > 0.12 ? 1 : idle) * (1 - else_);
+    R.crank += (want - R.crank) * (1 - Math.exp(-dt * (n.rod?.winding ? 12 : 5))); R.line = a?.what === 'lift the catch' ? smooth(0.16, 0.4, a.k) * smooth(0.98, 0.84, a.k) : R.line * Math.exp(-dt * 8); if (a?.what === 'reel in') R.spin += dt * 8.5 * smooth(0, 0.1, a.k) * smooth(1, 0.9, a.k);
+  }
+
   private gesture(what: Gesture, k: number, left: boolean, w: number, n: Now) {
-    const g = GESTURE[what], S = this.now, big = 0.88 + 0.26 * this.r(30 + GESTURES.indexOf(what)), m = left ? -1 : 1, x = clamp(k); for (const [c, t] of g.ch) S[c] += t.at(x) * w * big * (c === 'turn' || c === 'twist' || c === 'lookX' || c === 'tilt' || c === 'list' ? m : 1);
-    for (const [arm, l] of [...g.main.map((a) => [a, left] as const), ...g.other.map((a) => [a, !left] as const)]) { const busy = n.holds && (both2(n.holds) || (this.side > 0) === l); if (busy && what !== 'hand-over' && what !== 'slam' && !(n.holds === 'tissue' && what === 'wipe-eyes')) continue; if (n.tied && !l) continue; const q = this.limb(); q.s = arm.s; q.w = arm.w.at(x) * w; arm.v.forEach((t, i) => (q.v[i] = t.at(x))); if (q.s === 'chest' && l === left) { q.v[1] += 0.03 * (this.r(60) - 0.5); q.v[0] += 0.04 * (this.r(61) - 0.5) * (q.v[2] > 0.1 ? 1 : 0); } if (busy) for (let i = 10; i < 17; i++) if (what !== 'hand-over' || x < g.moment) q.v[i] = SHAPES.plate[i - 10]; if (q.w > 0.002) this.give(l, q); }
+    const g = GESTURE[what], S = this.now, big = what === 'cast' ? 1 : 0.88 + 0.26 * this.r(30 + GESTURES.indexOf(what)), beside = what === 'glance' ? (n.mate ? Math.atan2(n.mate.x, n.mate.z) : 1.3 * (left ? 1 : -1)) : 0, m = beside ? Math.sign(beside) : left ? -1 : 1, x = clamp(k); for (const [c, t] of g.ch) S[c] += t.at(x) * w * (what === 'glance' && (c === 'lookX' || c === 'avert') ? 1 : big) * (c === 'lookX' && beside ? Math.abs(beside) : 1) * (c === 'turn' || c === 'twist' || c === 'lookX' || c === 'tilt' || c === 'list' ? m : 1);
+    for (const [arm, l] of [...g.main.map((a) => [a, left] as const), ...g.other.map((a) => [a, !left] as const)]) { const busy = n.holds && (both2(n.holds) || (this.side > 0) === l); if (busy && what !== 'hand-over' && what !== 'slam' && what !== 'stow' && !(n.holds === 'tissue' && what === 'wipe-eyes')) continue; if ((n.tied || n.rod) && !l || n.also && l && what !== 'stow') continue; const q = this.limb(); q.s = arm.s; q.w = arm.w.at(x) * w; arm.v.forEach((t, i) => (q.v[i] = t.at(x))); if (q.s === 'chest' && l === left) { q.v[1] += 0.03 * (this.r(60) - 0.5); q.v[0] += 0.04 * (this.r(61) - 0.5) * (q.v[2] > 0.1 ? 1 : 0); } if (busy) for (let i = 10; i < 17; i++) if (what === 'stow') { if (x < g.moment) q.v[i] = SHAPES.cup[i - 10]; } else if (what !== 'hand-over' || x < g.moment) q.v[i] = SHAPES.plate[i - 10]; if (q.w > 0.002) this.give(l, q); }
   }
 
   /** Hands that keep company with a voice: phrases of gesture with rests between, each stroke landing on a stressed word. */
