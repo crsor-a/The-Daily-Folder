@@ -20,18 +20,18 @@ const V = (p: P3 = [0, 0, 0]) => new THREE.Vector3(...p), clamp = (x: number, a 
 class Lag { x = 0; v = 0; constructor(private w: number, private z: number) {} to(goal: number, dt: number) { for (let s = dt; s > 1e-6; s -= STEP) { const h = Math.min(STEP, s); this.v += (goal - this.x) * this.w * this.w * h; this.v *= Math.exp(-2 * this.z * this.w * h); this.x += this.v * h; } return this.x; } set(x: number) { this.x = x; this.v = 0; } }
 class Lag3 { readonly at = V(); readonly v = V(); private g = V(); constructor(private w: number, private z: number) {} to(goal: THREE.Vector3, dt: number) { for (let s = dt; s > 1e-6; s -= STEP) { const h = Math.min(STEP, s); this.v.addScaledVector(this.g.copy(goal).sub(this.at), this.w * this.w * h).multiplyScalar(Math.exp(-2 * this.z * this.w * h)); this.at.addScaledVector(this.v, h); } return this.at; } set(p: THREE.Vector3) { this.at.copy(p); this.v.set(0, 0, 0); } }
 interface Rest { wrist: THREE.Vector3; elbow: THREE.Vector3; shoulder: THREE.Vector3; back: THREE.Vector3; up: THREE.Vector3 }
-const ZERO = V(), ONE = new THREE.Vector3(1, 1, 1);
+const CATCH = V([-0.2, 0.03, -0.68]), ZERO = V(), ONE = new THREE.Vector3(1, 1, 1);
 
 /** Where the hands and the rod are, seen from the eyes: up in view when you look ahead or up, and down where hands really are when you look down. Degrees. */
 export const POSE = { VIEW: { at: V([0.205, -0.158, -0.525]), pitch: 3.2, yaw: 22.5, roll: -13 }, LAP: { at: V([0.16, -0.37, -0.46]), pitch: 22, yaw: 11, roll: -10 } };
-const { VIEW, LAP } = POSE;
+const { VIEW, LAP } = POSE, LINE_HOLD = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.35, -0.3, 0.15, 'YXZ'));
 export class FirstPerson implements Angler {
   readonly arms: Arms; /** Settles once the arms have been carved. */ readonly ready: Promise<void>;
   private limbs: Carved | null = null; readonly knees: Knees; private gone = false; private rod: Rod | null = null; private shown = true;
   private rest: { R: Rest; L: Rest }; private yaw = new Lag(15, 0.82); private pitch = new Lag(17, 0.85); private fresh = true; private rodM = new THREE.Matrix4(); private rig = new THREE.Matrix4(); private hands = { R: new THREE.Matrix4(), L: new THREE.Matrix4() }; private elbow = { R: new Lag3(24, 0.62), L: new Lag3(24, 0.62) }; private hem = { R: new Lag3(20, 0.25), L: new Lag3(20, 0.25) }; private wristWas = { R: V(), L: V() }; private pace = { R: V(), L: V() };
   private seat: { at: THREE.Vector3; yaw: number } | null = null; private jolt = { at: new Lag3(17, 0.3), pitch: new Lag(15, 0.24) }; private knock = 0;
   // what a cast, a bite and a fish do to the hands
-  private swingAt = V(); private swingPitch = 0; private swingYaw = 0; private off = new Lag(9, 0.9); private leaves = 0; private pull = 0; private strainAt = new Lag(8, 0.7);
+  private swingAt = V(); private swingPitch = 0; private swingYaw = 0; private off = new Lag(9, 0.9); private leaves = 0; private pull = 0; private thud = 0; private landing = 0; private landed = new Lag(9, 0.95); private strainAt = new Lag(8, 0.7);
   constructor(readonly world: World, readonly place: Place, readonly look: Person, readonly o: { /** The player asked for less movement: gentle swaying, small starts. */ calm?: boolean } = {}) {
     this.arms = armsOf(look); const of = (left: boolean): Rest => { const r = restOf(this.arms, left); return { wrist: V(r.wrist), elbow: V(r.elbow), shoulder: V(r.shoulder), back: V(r.back), up: V(r.up) }; }; this.rest = { R: of(false), L: of(true) };
     this.ready = carve({ what: 'arms', with: this.arms }).then((s) => { if (this.gone) return; this.limbs = new Carved(s, 'your own arms').into(place); this.fresh = true; }); this.knees = new Knees(place, look, !!o.calm);
@@ -47,14 +47,15 @@ export class FirstPerson implements Angler {
   takes(rod: Rod | null) { this.rod = rod; }
   rodAt(out: THREE.Matrix4) { return this.shown ? out.copy(this.rodM) : null; }
   strain(pull: number) { this.pull = pull; }
-  catchAt(out: THREE.Vector3) { return out.set(-0.06, -0.02, -0.62).applyMatrix4(this.rig); }
+  /** To the left of what you're looking at, as high as your chin, with your other hand on the line. */
+  catchAt(out: THREE.Vector3) { return out.set(CATCH.x, CATCH.y - 0.012 * this.thud, CATCH.z).applyMatrix4(this.rig); }
+  lands(k: number) { this.landing = k; }
   /** Back over the shoulder, and through. */
   async swing(reel: Reel, letGo: () => void) {
     const at = this.swingAt, go = async (s: number, to: P3, pitch: number, yaw: number, e: (x: number) => number, hit?: [number, () => void]) => { const a = at.clone(), b = V(to), p = this.swingPitch, y = this.swingYaw; let told = false; await reel.move(s, (k) => { at.lerpVectors(a, b, k); this.swingPitch = mix(p, pitch, k); this.swingYaw = mix(y, yaw, k); if (hit && !told && k >= hit[0]) { told = true; hit[1](); } }, e); };
     const soft = (x: number) => x * x * (3 - 2 * x), k = this.o.calm ? 0.55 : 1;
     await reel.move(0.22, (k) => { this.leaves = k; }); await go(0.16, [0, 0, -0.02], 3, -4, soft); await go(0.5, [0.05 * k, 0.12 * k, 0.15 * k], 92 * k, -6, soft); await go(0.09, [0.05 * k, 0.125 * k, 0.155 * k], 98 * k, -6, (x) => x);
     await go(0.24, [-0.02, 0.075, -0.1], 24, -9, (x) => x ** 2.2, [0.72, letGo]); await go(0.22, [-0.02, 0.045, -0.11], 8, -9, (x) => 1 - (1 - x) ** 2); await reel.move(0.45); void go(0.8, [0, 0, 0], 0, 0, soft); await reel.move(0.35, (k) => { this.leaves = 1 - k; });
-    await go(0.24, [-0.03, 0.035, -0.12], 6, -4, (x) => x ** 2.2, [0.8, letGo]); await go(0.22, [-0.035, -0.01, -0.13], -10, -5, (x) => 1 - (1 - x) ** 2); await reel.move(0.45); void go(0.8, [0, 0, 0], 0, 0, (x) => x * x * (3 - 2 * x)); await reel.move(0.35, (k) => { this.leaves = 1 - k; });
   }
 
   // ————— every frame —————
@@ -67,9 +68,10 @@ export class FirstPerson implements Angler {
     const down = smooth(-0.1, -0.62, look.x), breath = Math.sin(t * 1.55), drift = Math.sin(t * 0.43) * 0.6 + Math.sin(t * 0.97 + 1) * 0.4, tired = Math.sin(t * 0.71 + 2) * 0.55 + Math.sin(t * 1.93) * 0.2;
     if (this.fresh) { this.jolt.at.set(V()); this.jolt.pitch.set(0); } else { this.jolt.at.to(ZERO, h); this.jolt.pitch.to(0, h); } this.knock *= Math.exp(-h * 1.6); const shake = this.knock * 0.0035;
     const strain = this.strainAt.to(this.pull, h), thud = strain * (0.35 + 0.65 * Math.abs(Math.sin(t * 13) * Math.sin(t * 4.7)));
+    this.thud = thud; const got = this.landed.to(this.landing, h);
     this.rig.compose(c.position, new THREE.Quaternion().setFromEuler(new THREE.Euler(this.pitch.x, home + this.yaw.x, 0, 'YXZ')), ONE);
-    const at = VIEW.at.clone().lerp(LAP.at, down); at.add(this.swingAt); at.x += 0.0022 * drift; at.y += 0.0042 * breath + 0.0016 * tired; at.z += 0.0016 * breath; at.add(this.jolt.at.at); at.add(new THREE.Vector3(Math.sin(t * 61) * shake, Math.sin(t * 73 + 1) * shake, Math.sin(t * 67 + 2) * shake * 0.6)); at.addScaledVector(new THREE.Vector3(-0.02, 0.035, 0.05), strain); at.y -= 0.02 * thud; at.z -= 0.022 * thud;
-    const pitch = mix(VIEW.pitch, LAP.pitch, down) + this.swingPitch + 0.55 * breath + 0.5 * tired + 24 * strain - 9 * thud + (this.jolt.pitch.x / R) * 0.42, yaw = mix(VIEW.yaw, LAP.yaw, down) + this.swingYaw + 0.5 * drift, roll = mix(VIEW.roll, LAP.roll, down) - this.swingPitch * 0.1 + 0.4 * tired;
+    const at = VIEW.at.clone().lerp(LAP.at, down); at.add(this.swingAt); at.x += 0.0022 * drift; at.y += 0.0042 * breath + 0.0016 * tired; at.z += 0.0016 * breath; at.add(this.jolt.at.at); at.add(new THREE.Vector3(Math.sin(t * 61) * shake, Math.sin(t * 73 + 1) * shake, Math.sin(t * 67 + 2) * shake * 0.6)); at.addScaledVector(new THREE.Vector3(-0.02, 0.035, 0.05), strain); at.y -= 0.02 * thud; at.z -= 0.022 * thud; at.x += 0.05 * got; at.y -= 0.02 * got; at.z += 0.05 * got;
+    const pitch = mix(VIEW.pitch, LAP.pitch, down) + this.swingPitch + 0.55 * breath + 0.5 * tired + 24 * strain * (1 - got) - 9 * thud * (1 - got) + 52 * got + (this.jolt.pitch.x / R) * 0.42, yaw = mix(VIEW.yaw, LAP.yaw, down) + this.swingYaw + 0.5 * drift, roll = mix(VIEW.roll, LAP.roll, down) - this.swingPitch * 0.1 + 0.4 * tired;
     this.rodM.compose(at, new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch * R, -yaw * R, roll * R, 'YXZ')), ONE).premultiply(this.rig);
     if (this.limbs) this.pose(h, down); this.fresh = false; if (dt > 0) this.place.stale = true;
   }
@@ -78,6 +80,8 @@ export class FirstPerson implements Angler {
     this.hands.R.copy(this.rodM);
     // The left hand: finger and thumb on the crank, or down out of the way
     const off = this.off.to(this.rod ? Math.max(this.leaves, clamp(this.knock * 1.5 - 0.5)) : 1, h), rodQ = turnOf(this.rodM), knob = (this.rod ? this.rod.knob(V()) : V([-0.056, -0.12, 0.012])).applyMatrix4(this.rodM), swing = this.rod ? Math.sin(this.rod.turn) * 0.1 : 0, lapAt = V([-0.135, mix(-0.4, -0.52, down), -0.42]).applyMatrix4(rig), lapQ = rigQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.5, -0.5, 0.25, 'YXZ'))), handQ = rodQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12 + swing, 0.06, 0.1, 'YXZ'))).slerp(lapQ, off);
+    // or on the line, just over a fish that has come to hand
+    const got = clamp(this.landed.x); if (got > 0.001) { const k = smooth(0.35, 1, got); knob.lerp(this.catchAt(V()), k); handQ.slerp(rigQ.clone().multiply(LINE_HOLD), k); }
     this.hands.L.compose(knob.lerp(lapAt, off), handQ, ONE);
     for (const s of ['R', 'L'] as const) {
       const sg = s === 'R' ? 1 : -1, rest = this.rest[s], hand = this.hands[s], hq = turnOf(hand), wrist = rest.wrist.clone().applyMatrix4(hand), shoulder = new THREE.Vector3(sg * 0.185, -0.285 + lift, mix(0.045, 0.13, down)).applyMatrix4(rig), F = this.arms.fore, U = this.arms.upper, d = shoulder.clone().sub(wrist), max = (F + U) * 0.985; let l = d.length(); if (l > max) { shoulder.copy(wrist).addScaledVector(d, max / l); d.copy(shoulder).sub(wrist); l = max; }
