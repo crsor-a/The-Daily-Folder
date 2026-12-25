@@ -81,6 +81,7 @@ def country():
     if n < N: h, area = nd.zoom(h, N / n, order=1), nd.zoom(area, N / n, order=1)
     x, z = grid(N, FAR); s = lake(x, z); cell = 2 * FAR[2] / (N - 1); u, _ = rising(x, z)
     h = h.astype(np.float32); h += (noise(x, z, 90, 12, 3) * 9 * smooth(80, 700, h) * smooth(0, 300, s)).astype(np.float32); where = (smooth(10, 160, s) * .9 + .1 * (s > 4)).astype(np.float32); C.drops(np.ascontiguousarray(h), np.ascontiguousarray(where), N, 200000 if QUICK else 1600000, 70, cell, .8)
+    h = h * (1 + .3 * smooth(220, 1300, h))                                             # rivers wear mountains down further than a place this grand would allow
     return x, z, h.astype(np.float64), s, area, cell
 def depth(s): t = np.maximum(-s, 0); return -(np.minimum(t * .16, 2.9) + np.maximum(t - 17, 0) * .22 * smooth(17, 120, t) + 40 * smooth(60, 500, t))
 

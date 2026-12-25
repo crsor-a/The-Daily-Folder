@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import { Land, type Paths } from '../../../voxel/land';
 import { Forest } from '../../../voxel/forest';
 import { Undergrowth } from '../../../voxel/undergrowth';
-import type { World } from '../../../world';
+import { loadPlace, type Place } from '../../../voxel/place';
+import { Lake, type World } from '../../../world';
+import own from './materials.json';
 import { beside, DOCK, line, LOT, onLot, ROAD, ROAD_WIDE, TRAIL, TRAIL_WIDE } from './layout';
 
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -21,10 +23,10 @@ export class LakeWillow {
     const away = (l: [number, number, number][]) => (x: number, z: number) => { let r = 1e18; for (const p of l) { const u = p[0] - x, v = p[2] - z, d = u * u + v * v; if (d < r) r = d; } return Math.sqrt(r); }, toRoad = away(line(ROAD, 30)), toTrail = away(line(TRAIL, 6)), near = (x: number, z: number) => Math.min(Math.hypot(x, z < 0 ? z : z > 16 ? z - 16 : 0, 1.2), Math.hypot(toTrail(x, z), 20), Math.hypot(Math.max(0, toRoad(x, z) - 15), 38));
     // Trees stand on ground that isn't too steep or too high or too near the water, in patches, and never where somebody has cleared them
     const woods = (x: number, z: number, y: number, up: number) => {
-      if (y < 0.7) return 0; const clear = Math.min(paths.road(x, z) - 2.4, paths.trail(x, z) - 0.7, paths.lot(x, z) - 2.6); if (clear < 0) return 0; const line_ = 1010 + (patchy(x, z, 420, 1) - 0.5) * 420, thin = patchy(x, z, 60, 2) * 0.55 + patchy(x, z, 260, 3) * 0.45, dock = Math.hypot(x, z - 13);
-      return smooth(0.66, 0.8, up) * smooth(line_ + 60, line_ - 240, y) * smooth(0.7, 1.8, y) * smooth(0.18, 0.4, thin + (dock < 60 ? 0.12 : 0)) * (0.35 + 0.65 * smooth(0, 6, clear)) * smooth(5, 9, dock);
+      if (y < 0.7) return 0; const clear = Math.min(paths.road(x, z) - 4.6, paths.trail(x, z) - 1.5, paths.lot(x, z) - 4.2); if (clear < 0) return 0; const line_ = 1010 + (patchy(x, z, 420, 1) - 0.5) * 420, thin = patchy(x, z, 60, 2) * 0.55 + patchy(x, z, 260, 3) * 0.45, dock = Math.hypot(x, z - 13);
+      return smooth(0.66, 0.8, up) * smooth(line_ + 60, line_ - 240, y) * smooth(0.7, 1.8, y) * smooth(0.18, 0.4, thin + (dock < 60 ? 0.12 : 0)) * (0.12 + 0.88 * smooth(0, 9, clear)) * smooth(5, 9, dock);
     };
-    const land = await Land.load(world, { url: `${o.base}land.bin`, near, paths, woods }), me = new LakeWillow(world, land, o); me.group.add(land.group); me.lay(line(ROAD, 1.6)); me.season(); me.plant(paths); world.add(me.group); return me;
+    const land = await Land.load(world, { url: `${o.base}land.bin`, near, paths, woods }), me = new LakeWillow(world, land, o); me.group.add(land.group); me.lay(line(ROAD, 1.6)); me.season(); me.plant(paths); me.fill(); me.place = await loadPlace(world, { base: o.base, own, name: 'lake', calm: o.calm, split: true }); me.group.add(me.place.group); me.place.enter(); world.add(me.group); return me;
   }
   height(x: number, z: number) { return this.land.height(x, z); }
 
@@ -35,17 +37,18 @@ export class LakeWillow {
     put(road); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('road', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const mat = this.land.material('road', { uRoadHalf: { value: half }, uRoadLine: { value: 1 } }); mat.side = THREE.DoubleSide;
     const w = LOT.x[1] - LOT.x[0], d = LOT.z[1] - LOT.z[0], cx = (LOT.x[0] + LOT.x[1]) / 2, cz = (LOT.z[0] + LOT.z[1]) / 2, lot = new THREE.PlaneGeometry(w + 1.2, d + 1.2, 12, 9).rotateX(-Math.PI / 2).translate(cx, LOT.y + 0.03, cz), lm = this.land.material('lot', { uLot: { value: new THREE.Vector4(cx, cz, w / 2, d / 2) } });
     for (const [geo, m] of [[g, mat], [lot, lm]] as const) { const q = new THREE.Mesh(geo, m); q.receiveShadow = true; q.userData.weather = { shelter: false }; q.userData.still = true; this.group.add(q); }
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2).translate(0, 0, -3000), new THREE.MeshStandardMaterial({ color: 0x06110f, roughness: 0.05 })); water.material.userData.weather = { water: true }; water.receiveShadow = true; water.userData.weather = { shelter: false }; water.name = 'water'; this.group.add(water);
   }
   /** Where the lasting snow lies and what colour the grass is, from the date. */
   private season() { const d = new Date(`${this.o.day}T12:00:00`), m = d.getMonth() + d.getDate() / 31, cold = 0.5 + 0.5 * Math.cos(((m - 0.9) / 12) * Math.PI * 2), U = this.land.U; U.uLandLine.value = 1620 - 1050 * cold; U.uLandAutumn.value = smooth(8.4, 9.6, m) * (1 - smooth(10.4, 11.4, m)); U.uLandBare.value = m > 10.4 || m < 3.2 ? 1 - smooth(2.2, 3.6, m < 6 ? m : 0) : 0; }
+  place!: Place; water!: Lake;
+  private fill() { const at: [number, number, number] = [340, -2245, 3400]; this.water = new Lake(this.world, { at, depth: this.land.depths(at), far: 6500, block: 0.12, mirror: (on) => { this.floor.group.visible = !on; } }); this.stops.push(() => this.water.dispose()); }
   forest!: Forest; floor!: Undergrowth;
   private plant(paths: Paths) {
     const U = this.land.U; this.forest = new Forest(this.world, this.land, { seed: this.o.day, autumn: U.uLandAutumn.value, bare: U.uLandBare.value, middle: [30, 260], reach: 820, far: 5200, clear: (x, z) => z < 24 && Math.abs(x) < 7, leafy: (x, z) => smooth(0.56, 0.74, patchy(x, z, 90, 5)) * 0.75 + (this.land.height(x, z) < 5 ? 0.08 : 0) });
     const m = Number(this.o.day.slice(5, 7)); this.floor = new Undergrowth(this.land, { autumn: U.uLandAutumn.value, bare: U.uLandBare.value, flowers: m > 4 && m < 9 ? 1 : 0, patchy, clear: (x, z) => Math.min(paths.road(x, z) - 0.9, paths.trail(x, z) - 0.25, paths.lot(x, z) - 0.9, Math.max(Math.abs(x) - DOCK.half - 0.2, z - DOCK.shore - 0.6)) });
     this.group.add(this.forest.group, this.floor.group);
   }
-  tick(t: number, dt: number) { this.land.tick(); this.forest.tick(); this.floor.tick(this.world.camera); this.each.forEach((f) => f(t, dt)); }
-  dispose() { this.stops.forEach((f) => f()); this.forest.dispose(); this.floor.dispose(); this.land.dispose(); }
+  tick(t: number, dt: number) { this.land.tick(); this.forest.tick(); this.floor.tick(this.world.camera); this.place.tick(t, dt); this.each.forEach((f) => f(t, dt)); }
+  dispose() { this.stops.forEach((f) => f()); this.forest.dispose(); this.floor.dispose(); this.place.dispose(); this.land.dispose(); }
 }
 export { DOCK };

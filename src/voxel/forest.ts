@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { seeded } from '../games/tickets';
 import type { World } from '../world';
-import type { Land } from './land';
+import { LAND_SHEET, type Land } from './land';
 
 export interface ForestOptions {
   seed: string; /** How far autumn or winter has got with the trees that lose their leaves, 0 to 1. */ autumn: number; bare: number;
@@ -104,12 +104,12 @@ function cards(world: World, land: Land, album: Album, models: number, near: [nu
       .replace('#include <common>', '#include <common>\nuniform float uTimeL, uWindL;');
     s.uniforms.uTimeL = land.U.uTimeL; s.uniforms.uWindL = land.U.uWindL;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvec3 wxCell; float wxHigh; varying float vFoot; varying vec2 vShot; flat varying vec3 vTint, vR, vU2, vF; flat varying float vGone; uniform sampler2D uShotC, uShotN; uniform float uLandLine; vec3 cardN;')
-      .replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\nuniform sampler2D uLandTops, uLandA1; uniform vec3 uLandAt1;')
+      .replace('#include <clipping_planes_pars_fragment>', `#include <clipping_planes_pars_fragment>\n${LAND_SHEET}`)
       .replace('#include <map_fragment>', `vec4 shot = texture2D(uShotC, vShot); float cut = shot.a; if (cut < .42 || vGone < 1. && vGone <= ign(gl_FragCoord.xy)) discard; vec3 nn = texture2D(uShotN, vShot).xyz * 2. - 1.; cardN = normalize(vR * nn.x + vU2 * nn.y + vF * max(nn.z, .05)); shot.rgb /= max(shot.a, .5);
         wxCell = floor(vWxP * 8.) / 8.; diffuseColor.rgb = shot.rgb * shot.rgb * vTint * mix(.42, 1.08, smoothstep(0., .75, vFoot)); wxHigh = smoothstep(uLandLine - 380., uLandLine + 60., vWxP.y) * smoothstep(.1, .5, cardN.y) * .85;`)
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize((viewMatrix * vec4(cardN, 0.)).xyz); vec3 nonPerturbedNormal = normal;').replace('#include <normal_fragment_maps>', '')
       .replace('#include <clearcoat_normal_fragment_begin>', `#include <clearcoat_normal_fragment_begin>
-        { vec2 q = abs(vWxP.xz - uLandAt1.xy) / uLandAt1.z; if (max(q.x, q.y) < .9 && uKeyDir.y > .015) { float lit = 1., t = 4.5; for (int i = 0; i < 4; i++) { vec3 p = vWxP + uKeyDir * t; vec2 u = ((p.xz - uLandAt1.xy) / uLandAt1.z * .5 + .5); float top = textureLod(uLandTops, u, 0.).r; lit *= 1. - .5 * smoothstep(-2.5, 2.5, textureLod(uLandA1, u, 0.).b + top - p.y); t *= 1.8; } wxLit *= lit; } else wxLit *= mix(.35, 1., vFoot); }`)
+        { vec2 q = abs(vWxP.xz - uLandAt1.xy) / uLandAt1.z; if (max(q.x, q.y) < .9 && uKeyDir.y > .015) { float lit = 1., t = 4.5; for (int i = 0; i < 4; i++) { vec3 p = vWxP + uKeyDir * t; vec2 u = landUv(p.xz, 1); float top = textureLod(uLandB, u, 0.).g * 42.5; lit *= 1. - .5 * smoothstep(-2.5, 2.5, textureLod(uLandA, u, 0.).b + top - p.y); t *= 1.8; } wxLit *= lit; } else wxLit *= mix(.35, 1., vFoot); }`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(.38, 1., smoothstep(0., .8, vFoot));');
   };
   m.customProgramCacheKey = () => `cards|${models}|${near}|${far}|${sway}`; void world; return m;
@@ -136,7 +136,7 @@ export class Forest {
       const leafy = this.o.leafy?.(x, z) ?? 0, kind = d < leafy ? (e < 0.6 ? 4 : 5) : d > 0.93 ? 3 : e < 0.42 ? 0 : e < 0.68 ? 1 : 2, edge = 0.45 + 0.55 * w; put(x, z, (0.62 + 0.62 * r()) * edge * (y > 600 ? 0.75 : 1), kind);
     }
     // How high the woods are, for the land's shade
-    const L = land.levels[1], tops = new Uint8Array(L.n * L.n); for (const t of this.trees) { const u = (t.x - L.x + L.half) / L.cell, v = (t.z - L.z + L.half) / L.cell, h = TALL[KINDS[t.kind]] * t.k, R = 1; for (let q = -R; q <= R; q++) for (let p = -R; p <= R; p++) { const i = Math.round(u) + p, j = Math.round(v) + q; if (i < 0 || j < 0 || i >= L.n || j >= L.n) continue; const e = Math.hypot(i - u, j - v), y = h * clamp(1.12 - e * 0.52); const o = j * L.n + i; if (y * 6 > tops[o]) tops[o] = Math.min(255, y * 6); } } land.shade(tops, 1 / 6);
+    const L = land.levels[1], tops = new Uint8Array(L.n * L.n); for (const t of this.trees) { const u = (t.x - L.x + L.half) / L.cell, v = (t.z - L.z + L.half) / L.cell, h = TALL[KINDS[t.kind]] * t.k, R = 1; for (let q = -R; q <= R; q++) for (let p = -R; p <= R; p++) { const i = Math.round(u) + p, j = Math.round(v) + q; if (i < 0 || j < 0 || i >= L.n || j >= L.n) continue; const e = Math.hypot(i - u, j - v), y = h * clamp(1.12 - e * 0.52); const o = j * L.n + i; if (y * 6 > tops[o]) tops[o] = Math.min(255, y * 6); } } land.shade(tops);
   }
   /** Cards for single trees, in squares so what's behind you isn't drawn. */
   private lay(trees: Tree[], mat: THREE.MeshStandardMaterial) {

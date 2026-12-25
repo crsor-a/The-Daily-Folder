@@ -51,14 +51,14 @@ row = [back[0]] + walk[0]; ys = .98
 for p in row: hitch(p, ys)
 for a, c in zip(row, row[1:]): slack((a[0], ys, a[2] + .1), (c[0], ys, c[2] - .1), .2)
 for x in (1.3, 1.66): s.smooth('smoothSteel', pipe([(x, -1.0, -.09), (x, .5, -.09), (x, DECK + .34, -.06), (x, DECK + .42, .06), (x, DECK + .34, .2), (x, DECK, .26)], .018, 9))       # a swimmer's ladder
-for y in (-.7, -.42, -.14, .14, .42): s.smooth('smoothSteel', rod((1.3, y, -.09), (1.66, y, -.09), .016, seg=8))
+for y in (-.7, -.42, -.14, .14, .42): s.smooth('smoothSteel', bar((1.32, y, -.09), (1.64, y, -.09), .016, seg=8))
 
 # The lantern, on an arm from a tall post at the front left, over the water's edge but out of the way of the view
 LX, LZ = -2.12, 2.3; s.group('lantern', like='dusk'); tall = post(LX, LZ, 2.5, .07)
 s.smooth('smoothBlack', join([pipe([(LX, 2.3, LZ), (LX + .2, 2.42, LZ - .1), (LX + .42, 2.4, LZ - .21)], .014, 8), rod((LX + .42, 2.4, LZ - .21), (LX + .42, 2.3, LZ - .21), .006, seg=6)]))
 C = (LX + .42, 1.96, LZ - .21); s.smooth('smoothBlack', join([lathe([(0, 0), (.075, 0), (.08, .02), (.075, .05), (.03, .06)], 18, 35).move(C), lathe([(.06, .24), (.085, .25), (.06, .29), (.03, .33), (0, .34)], 18, 35).move(C)] + [rod((C[0] + .064 * np.cos(a), C[1] + .05, C[2] + .064 * np.sin(a)), (C[0] + .064 * np.cos(a), C[1] + .25, C[2] + .064 * np.sin(a)), .0035, seg=5) for a in np.arange(4) * np.pi / 2]))
 s.smooth('glass', lathe([(.045, .06), (.06, .12), (.06, .18), (.045, .24)], 18, 40).move(C)); s.smooth('smoothGlow', lathe([(0, .08), (.014, .1), (.018, .14), (.006, .19), (0, .2)], 10, 60).move(C))
-s.lamp('lantern', 'point', (C[0], C[1] + .15, C[2]), size=.05, lumens=620, kelvin_=2300); s.beacon((C[0], C[1] + .15, C[2]), 60, 2300, 'lantern')
+s.lamp('lantern', 'point', (C[0], C[1] + .15, C[2]), size=.05, lumens=1500, kelvin_=2250); s.beacon((C[0], C[1] + .15, C[2]), 130, 2250, 'lantern')
 
 # ——— a rowing boat, tied up on the left ———
 BL, BW = 3.5, 1.32; bt = s.vol((-BW / 2 - .06, -.2, -BL / 2 - .06), (BW / 2 + .06, .62, BL / 2 + .1), .015, at=(-3.35, 0, 8.2), turn=4, light=.06, soft=.06, part='boat', bottom=True)
