@@ -9,6 +9,7 @@ The master reference for the sky, weather, light and time of day in every Graphi
 | Know how a Graphical game's own objects look, and are built | [graphical-style.md](graphical-style.md), [fine-voxel-engine.md](fine-voxel-engine.md) |
 | Know what it demands of a game's design | [game-classes.md](game-classes.md#the-shared-world) |
 | Know why it is the way it is | [decisions.md](decisions.md#the-shared-world) |
+| Put it by a lake or among mountains | [Lakes and mountains](#lakes-and-mountains) |
 | Change the engine itself | [How it works](#how-it-works) onward |
 
 **Status (2026-12-23):** built, and used by its first game, [Crawford](crawford-plan.md), which looks out at it from indoors. See [Limits and what's untested](#limits-and-whats-untested).
@@ -68,6 +69,7 @@ export function build(world: World) {
 | `starts` | `{ day: 0, hour: 8.67 }`, for a game that [runs its own clock](#a-game-with-its-own-clock): the moment it opens at. Read once |
 | `sounds` | Pass `host.sounds`. Left out, it's silent |
 | `paused` | Holds the picture still and quiet |
+| `remembers` | The ground keeps what the day has done to it: [Ground that remembers](#ground-that-remembers). Off unless asked |
 | `className`, `children` | Styling, and anything drawn on top once it's ready |
 
 It also shows the loading line, stops drawing and sound when the window is minimized or hidden, honours reduced motion, rebuilds up to twice if the graphics driver restarts, and shows a plain message when 3D isn't available. It does **not** stop the game's own timers.
@@ -101,6 +103,8 @@ It reads the weather line and the seed once, when it opens. A game left open pas
 | `air(draw)` | Light that hangs in the air, drawn over the finished scene. Sunbeams use it: [fine-voxel-engine.md](fine-voxel-engine.md#sunbeams) |
 | `passing(loud, side, pitch)` | The sound of cars going by. [Traffic](fine-voxel-engine.md#traffic) calls it |
 | `thunder` | How loud close thunder may be, 0 to 1. Turn it down if the game has a louder moment of its own; below 1, walls muffle it too |
+| `terrain({ … })`, `peaks`, `remembers` | [Lakes and mountains](#lakes-and-mountains) |
+| `wear(flag, uniforms)`, `early(fn)`, `parts` | For the engine's own optional pieces, not games. See [Optional pieces](#optional-pieces) |
 | `setClock`, `setConditions`, `quality`, `settle(frames)` | For previews and tests, not games |
 
 `WorldView` calls `start`, `pause` and `dispose`; games shouldn't. `dispose` also frees every geometry, material and texture in the scene, so don't share those with another open game.
@@ -176,6 +180,70 @@ From then on there's no sky light or fog in the room, and no sun unless you gave
 
 Two examples: `src/voxel/outlook.ts`, a plain town, and `src/games/crawford/scene/city.ts`, a skyline that sits in the engine's own air.
 
+### Lakes and mountains
+
+Five pieces for a game with room round it. **Every one is off until asked for, and a game that never asks compiles none of it.** Pictures: [after the rain](flyby-pictures/weather/after-the-rain.jpg), [half frozen](flyby-pictures/weather/half-frozen.jpg), [snow coming down](flyby-pictures/weather/snow-slide.jpg), [mist](flyby-pictures/weather/lake-mist.jpg).
+
+```ts
+import { Lake, Slide, downhill } from '../../world';
+
+world.terrain({ height: land, at: [x, z, half], top: 3000 });   // mountains throw their shadows
+world.peaks = true;                                             // and go up into the cloud
+world.remembers = true;                                         // or `remembers` on WorldView
+const lake = new Lake(world, { at: [x, z, half], depth, far: 6500, mirror: (on) => { small.visible = !on; } });
+const slide = new Slide(world, downhill((x, z) => heightAt(x, z), 900, -3100)); await slide.run();
+```
+
+#### `Lake`
+
+`depth` is a picture of how many metres of water there are (red channel, linear filtering, negative on land). Its first row is the −z edge and its first column the −x edge. The lake adds itself to the scene and runs itself.
+
+| Option | |
+|---|---|
+| `at`, `depth` | The square of ground the map covers, `[x, z, half its width]`, and the map |
+| `near: { at, depth }` | A second, finer map for the shore people stand on. It fades into the big one |
+| `level` | Height of the surface: 0 |
+| `far` | How far out the water reaches: 7,000 m |
+| `block` | Metres. Snow on the ice comes and goes in whole blocks of this size, to match a block landscape |
+| `tint` | The deep water's own colour |
+| `mirror(on)` | Called before (`true`) and after (`false`) the reflection is drawn, so small things can be left out of it |
+
+| Member | |
+|---|---|
+| `height(x, z)` | The surface there, waves and rings included: floats, boats, posts |
+| `ring(x, z, strength)` | A ripple spreading out. 1 is a float landing, 3 a big fish. Nothing happens on ice, except in the hole |
+| `iceAt(x, z)` | 0 open water, 1 ice you could stand on |
+| `deep(x, z)` | Metres of water |
+| `ice` | 0 to 1 sets how far the ice has got. `null` (as it starts) follows the weather, or the whole day with `remembers` |
+| `hole` | `{ x, z, r }`: a drilled hole with slush in it and shavings round it. `null` for none |
+| `mist.amount` | 0 to 1 sets the mist. `null` (as it starts) lets it come by itself on cold, still mornings with no ice, and burn off as the sun climbs |
+
+A landscape shader that wants the lake bed bent by the water calls `wxBent(p)`, which gives the place on the bottom you're really looking at. With no lake it gives `p` back.
+
+#### Mountains that throw shadows
+
+`world.terrain({ height, at, top })`: `height` is a picture of the ground in metres (red, linear, up to 12 km across) and `top` its highest point. Peaks then shade land, trees, water, people and planes at each one's own height, and the air between. It replaces the ridge line that `far` meshes make.
+
+#### Cloud round the peaks
+
+`world.peaks = true`. Anything higher than the cloud base goes up into the cloud, wherever there is some, and after rain scraps cling to the slopes for a while. The cloud base is `base` in the weather's amounts, in kilometres: rain hangs at 0.7, a fair day at 1.3.
+
+With it on, puddles at `rich` and `high` mirror the sky and not the things beside them, to stay within 16 textures.
+
+#### Snow sliding off a mountain
+
+`new Slide(world, path, { width })`. `path` is points on the ground from top to bottom. `downhill(height, x, z)` finds one: the way snow would go from there, stopping at water or on the flat. Hand it a height it can call a few hundred times.
+
+- `run(seconds?)` sends it. Left out, it goes about 42 m a second. The promise settles when the last dust has gone, which is about a minute after the front stops.
+- `head` is where the front is now. `running` says whether any of it is left.
+- The rumble starts once sound has had time to cross the distance, and gets duller the further off it is.
+- It's made to be seen from 1 to 6 km. Up close the puffs show.
+- It doesn't check for snow. That's the game's job: `world.now.ground?.deep`, or the snow line.
+
+#### Ground that remembers
+
+Off, snow and puddles are whatever the weather says at this moment. With `remembers`, snow builds up while it snows and goes in warmth, sun and rain; ice creeps out and draws back; puddles fill and dry. It comes from the weather line, the date and the clock and nothing else, so opening at midnight shows the same ground as playing since breakfast. `world.now.ground` holds it: `air` (°C), `deep` (cm of snow), `ice`, `settled`, `wet`, `puddles`, `frost`.
+
 ### Rules for scenes
 
 - **Real units:** metres, +y up, −z ahead.
@@ -250,6 +318,10 @@ Adding a new *amount* also means adding it to `CALM`, then reading it in `World.
 | `surfaces.ts` | Patches materials: wet, puddles, snow, frost, water, sway |
 | `falling.ts` | Rain, splashes, snow, hail, leaves, grit, motes and fireflies |
 | `lightning.ts`, `ambience.ts` | Strikes; live-made sound, including thunder |
+| `lake.ts`, `lake.glsl.ts`, `waves.ts`, `reflection.ts`, `mist.ts` | A lake: the class, its shaders, the sums for its waves, what it mirrors, and what rises off it |
+| `terrain.ts` | Mountain shadows |
+| `memory.ts` | Ground that remembers. No three.js |
+| `slide.ts` | Snow sliding off a mountain |
 | `finish.ts` | Contact shadows, light shafts, bloom, rainbow, heat shimmer, film colour |
 | `quality.ts` | The four levels, and the governor that picks between them |
 | `glsl.ts`, `pass.ts` | Shared shader code; the full-screen drawing helper |
@@ -301,6 +373,17 @@ At normal speed none of this runs, and the picture is exactly what it was before
 - **A wet street mirrors the buildings, not just the sky.** Each wet spot walks along its reflection over the shelter map, the picture of every roof from above, and goes dark where a building is in the way. Without that, puddles looked like leftover snow.
 - **Falling things** are worked out by the graphics chip from time alone, so there's no list of raindrops to update.
 
+### Optional pieces
+
+A piece switches itself on with `world.wear('WX_…', uniforms)`, which adds a `#define` to every material and recompiles. `WX_LAKE`, `WX_TERRAIN` and `WX_PEAKS` exist. Anything new in shared shader code goes inside its own `#ifdef`.
+
+- **The lake** is drawn after the land and before the sky (`renderOrder` 800) and lets the bottom through by as much as it doesn't reflect, so it needs no copy of the scene. What it mirrors is the scene drawn again from under the water, small and only every few frames on slower levels; the sun's glitter is worked out separately. `frozen()` and `lapping()` are written twice, for the graphics chip and the processor: `tests/lake.test.ts` holds them together.
+- **Mountain shadows** are a map of how high the shade reaches over each spot. Anything lower is in shade.
+- **Cloud round the peaks** is four steps through the cloud in front of the slope, inside `throughAir`, coloured from the sky picture so the two match.
+- **The slide's** puffs all follow from the moment each was thrown up, so any time can be worked out on its own.
+- **Memory** works the whole day out at once in ten-minute steps from the evening before (a few milliseconds). Asking is a lookup.
+- **Mist** is drawn at half size through `world.air`. It only adds light, so it can't dim a bright sky behind it.
+
 ### Lightning and sound
 
 - At most three soft pulses a strike. With reduced motion: one slow swell and no bolt. **Keep it that way;** it's there for people with photosensitive epilepsy.
@@ -332,12 +415,13 @@ Measured by the owner on their own computer: 60 frames a second in every view. W
 ## The test page
 
 - **`/weather.html`** (with `npm run dev`): any weather, time, date and quality, with a frame-rate meter.
+- **Two places:** the lakeside road, and a mountain valley with a lake (`?place=valley` opens there). The valley has switches for cloud on the peaks, a hole in the ice, how much ice and mist, and **Send a slide**. *Ground remembers* works in both.
 - **`npm run weather`** packs it into `dist-weather/index.html`, one file that opens on any computer. It isn't part of the site.
-- **Stills for screenshots:** `?still=1` with `w` weather, `t` HH:MM, `d` date, `v` view, `f` facing, `q` quality, `seed`, `bare=1` (sky only). Wait for `window.ready`, call `world.settle(18)`, then read `world.canvas.toDataURL()`.
+- **Stills for screenshots:** `?still=1` with `w` weather, `t` HH:MM, `d` date, `v` view, `f` facing, `q` quality, `seed`, `bare=1` (sky only), `place=valley`. Wait for `window.ready`, call `world.settle(18)`, then read `world.canvas.toDataURL()`.
 
 ## Testing a change
 
-`tests/world.test.ts` covers the line, the seasons, the almanac and the governor. **Nothing automatic checks the picture.** After touching anything visual, look at:
+`tests/world.test.ts` covers the line, the seasons, the almanac and the governor; `lake`, `mist` and `slide` tests cover the sums behind those. **Nothing automatic checks the picture.** After touching anything visual, look at:
 
 - a clear noon, a clear sunset and a moonless night
 - **snow or rain within half an hour of sunset,** where colour goes wrong first
@@ -351,6 +435,8 @@ Our test browser draws in software at a few frames a second. It proves things wo
 - **Upgrading three.js can break the materials.** `surfaces.ts` swaps pieces of its built-in shaders by name. If a piece is renamed, the swap silently does nothing; only the light loop prints a warning. Keep to 0.188, or recheck every weather after moving.
 - **Colour bugs hide behind white balance.** Cloudy sunsets once came out as grey clay under a blue filter because solid cloud was lit pure red. Look at the measured light (`world.sky.sh` in the console) before adjusting colour.
 - **A copied canvas is blank** unless it draws first. `World` replaces `canvas.toDataURL` so minimizing works. Keep that.
+- **A material can read 16 textures** on many graphics chips, though our test browser allows 32 and says nothing. With a lake, terrain and peaks on, the engine and three.js use 11 to 13 of them, so a game's own material has 3 or so. Count the active samplers in `world.gl.info.programs` at `high`.
+- **Fog lying a few metres deep, seen from hundreds of metres up,** used to come out pure white: the sum ran out of numbers. `fogDepth` has a branch for it.
 - **A new object that ignores rain or fog** is probably using the wrong material type.
 
 ## Limits and what's untested
@@ -361,6 +447,9 @@ Our test browser draws in software at a few frames a second. It proves things wo
 - Only the four nearest lamps make fog glow. Lamps reach 45 m.
 - Shadows and shelter exist only inside the `focus` area.
 - Rain shelter comes from straight above, so sideways rain is only approximated.
+- **Lakes and mountains have only been drawn in software.** What they cost on a real graphics chip isn't measured. If it's too much, `lake` and `rays` in `quality.ts` are the first things to turn down.
+- Reflections don't show the mist, and ripples repeat faintly seen from high above.
+- A slide leaves no track in the snow behind it.
 - **Not tested:** a computer known to have built-in graphics, Safari, Firefox, Windows (where the first load may be slower), and the sounds by ear.
 
 ## Credits

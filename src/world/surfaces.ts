@@ -85,6 +85,9 @@ uniform vec3 uCloudShadowAt;
 uniform vec4 uWindV;
 uniform vec2 uRes;
 uniform mat4 uPrevVP;
+#if defined( WX_SSR ) && defined( WX_PEAKS )
+#undef WX_SSR   // a material can read 16 pictures, and the cloud needs one: puddles mirror the sky instead of the last frame
+#endif
 #ifdef WX_SSR
 uniform sampler2D uPrevColor, uPrevDepth; uniform vec2 uNearFar;
 #endif
