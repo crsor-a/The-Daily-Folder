@@ -14,8 +14,13 @@ const UP = [0.12, 0.12, 0, 0.52, 0.12, 0.12], BRIGHT = 1.35;
 /** Light where something is, into the uniforms every body reads: lamps from six sides, and outdoors how much of the sky is over it. */
 export class Lit {
   private six = Array.from({ length: 6 }, () => new THREE.Vector3());
+  private to = new THREE.Vector3();
+  /** A place outdoors baked without a grid of light (`s.grid` in its builder) can't say what its lamps give here, so it's worked out from the lamps themselves. Nothing gets in their way. */
+  private near(p: Place, at: THREE.Vector3) {
+    const S = this.six, t = this.to, R = p.room; S.forEach((v) => v.set(0, 0, 0)); for (const b of R.head.beacons ?? []) { const level = R.lamps[b.group]?.level ?? 0; if (level <= 0) continue; t.set(b.at[0], b.at[1], b.at[2]).sub(at); const d2 = Math.max(0.09, t.lengthSq()); if (d2 > 1600) continue; const e = (0.7 * b.cd * level * R.U.uLampK.value) / (Math.PI * d2), c = b.colour as [number, number, number]; t.normalize(); S.forEach((v, i) => { const a = i < 2 ? t.x : i < 4 ? t.y : t.z, k = e * (Math.max(0, i & 1 ? a : -a) + 0.07); v.x += c[0] * k; v.y += c[1] * k; v.z += c[2] * k; }); }
+  }
   read(p: Place, at: THREE.Vector3, air: THREE.Vector3[], here?: THREE.Vector3) {
-    if (p.kind === 'open') p.room.lightAt(at, this.six, 'lamps', p.room.U.uLampK.value); else p.room.lightAt(at, this.six);
+    if (p.kind === 'open' && !p.room.head.probes) this.near(p, at); else if (p.kind === 'open') p.room.lightAt(at, this.six, 'lamps', p.room.U.uLampK.value); else p.room.lightAt(at, this.six);
     air.forEach((v, i) => { const l = this.six[i % 6], b = l.x * 0.3 + l.y * 0.6 + l.z * 0.1; v.copy(l).multiplyScalar(b > BRIGHT ? (BRIGHT + (b - BRIGHT) * 0.28) / b : 1); });
     if (here) { here.set(1, 1, 1); if (p.kind === 'open' && p.room.head.probes) { p.room.lightAt(at, this.six, 'base', 1); here.set(0, 0, 0); this.six.forEach((v, i) => here.addScaledVector(v, UP[i])); } }
   }

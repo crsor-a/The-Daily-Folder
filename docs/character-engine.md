@@ -237,6 +237,53 @@ arm.into(null);                                        // lets go and is gone. a
 
 ---
 
+## Your own hands
+
+For a game seen through your own eyes: both forearms in some person's own sleeves and skin, their knees when you look down, a fishing rod, and a fish. It's all in blocks except what's thinner than one: the bending half of the rod, the line and the float are smooth. Made for Flyby; nothing in it knows about Flyby.
+
+```ts
+import { FirstPerson, Fish, fishLook, Rod, rodLook, style } from '../../../people';
+const you = new FirstPerson(world, place, style(`flyby:${day}:me`), { calm });   // anybody style() can make
+you.sit(x, y, z, 180);                              // the point you sit on, and which way you face (180 looks to −z)
+const rod = new Rod(world, place, rodLook(`flyby:${day}:mine`), { calm });  rod.hold(you);
+await Promise.all([you.ready, rod.ready]);
+every frame:  aim the camera;  lake.tick(t, dt);  reel.tick(dt);  you.tick(t, dt);  rod.tick(t, dt);   // in this order
+
+await rod.cast(reel, [x, 0, z], lake);              // about 4 seconds. lake: anything with height(x, z) and ring(x, z, strength)
+rod.nibble();   rod.bite(true);                     // false: it got away
+const fish = new Fish(world, place, fishLook(`flyby:${day}:catch`), { calm });  await fish.ready;   // do this well before the bite
+await rod.land(reel, fish, 'hand');                 // fights it in, lifts it out, and you take the line: 5 to 7 seconds
+rod.free();  fish.lay([x, y, z], yaw);  every frame: fish.tick(t, dt);   // or fish.hide(), or fish.dispose()
+you.start(1);                                       // something astonishing went over. 0.2 is a bump
+```
+
+| Part | What to know |
+|---|---|
+| **Arms** (`grip.ts`, `firstperson.ts`) | The hands are carved already holding on: the right round a grip, the left finger and thumb on a crank. They're lifted into view while you look ahead and sink to where hands really are as you look down. `POSE` holds those two places, set for a 46° view. The body turns part of the way with the head |
+| **Knees** (`knees.ts`) | Your own lap and legs, taken from the same person, drawn only when you look down far enough to see them |
+| **Rods** (`tackle.ts`, `rod.ts`) | `fly`, `spinning`, `cane` or `telescopic`, by seed, or name one: `rodLook(seed, 'cane')`. The tip is a weight on a spring, so it lags, bends to what pulls on it, and shivers. `rod.pull` is how hard, 0 to 1; `rod.tip` and `rod.float` are where |
+| **Floats** | Four shapes, always red and white. They're drawn larger with distance (three times at 9 m), or nobody would see a bite. After dark the tip glows |
+| **Fish** (`fishes.ts`, `fish.ts`) | Twelve kinds, by seed, or name one: `fishLook(seed, 'pike')`. `fish.name` is what to call it, `fish.weight` is in kilograms and `fish.long` in metres |
+
+**The fish:** brown, rainbow and brook trout, arctic char, grayling, perch, pike, largemouth bass, pumpkinseed, walleye, brown bullhead, common carp. To add one, add a row to `KINDS`: its back, belly and thickness from snout (0) to the root of the tail (1) as shares of its length, its fins, its colours, and `marks`, which says what's painted at each point. Then look at it from the side.
+
+**Somebody else can hold the same rod.** `rod.hold(who)` takes anything that is an `Angler` (`rod.ts`): where the rod is, how they swing, and where a landed fish hangs. `lands` is optional: without it the fish still comes to `catchAt`, but nobody raises the rod.
+
+**A fish without a rod:** `fish.surface(at)` brings it up in a burst of drops. Then `fish.hang(at, down, dt)` every frame holds it by the mouth, from a hand for instance.
+
+**What it costs:** arms, handle, rod with line and float, and knees are one draw each, plus the glowing tip after dark. Sharing out reflections and shadows, that's about 7 a frame, and 13 in the worst one. A fish and its drops average 3. The arms are about 127,000 triangles.
+
+**With `calm`** the cast is smaller, the rod and the fish thrash far less, and a start is a quarter of its size.
+
+**The test page** is `/tackle.html` (development only), with the options listed at the top of `src/people/pier.ts`. Drag to look; C casts, B is a bite, N a nibble, L lands a fish, S is a start. Scripts add `still` and use `window.__pier`: `skip(seconds)` runs time without drawing it.
+
+| | |
+|---|---|
+| ![Waiting for a bite](flyby-pictures/people/waiting.jpg) | ![A brown trout, just landed](flyby-pictures/people/land-morning.jpg) |
+| ![By lantern](flyby-pictures/people/land-lantern.jpg) | ![All twelve kinds](flyby-pictures/people/fish.jpg) |
+
+---
+
 ## Faces
 
 Chosen by the owner on 2026-12-23. Clearly stylized, never halfway to realistic: halfway is where uncanny lives. What keeps a face from being scary:
@@ -316,6 +363,7 @@ Steps 2 and 3 run in the background on up to three workers, so the picture never
 | `npx vitest run tests/people.test.ts` | Words that don't work, people who aren't the same twice, look-alikes, bad sizes, too many blocks |
 | `npx vitest run tests/acting.test.ts tests/crowd.test.ts` | Sliding feet, staring eyes, gestures that miss the desk, a crowd over its budget, two sides that don't match, and anybody moving differently from before |
 | `npx vitest run tests/wardrobe.test.ts` | A new word that doesn't work, 300 strangers from each set, look-alikes, a layer coming through the one over it, violet in a set, and **Crawford's people changing by a single block** |
+| `npx vitest run tests/tackle.test.ts` | A day whose rod or fish isn't the same twice, a kind too heavy to draw, a float without red and white, a sleeve the engine can't make |
 | `npx vitest run tests/faces.test.ts` | A chin that doesn't turn with the head, staring eyes, odd proportions, everyone wearing the same expression |
 | `/people.html?day=…` | Anything that looks wrong. Add `&shot&face` for faces only, then `&yaw=60` for turned, `&talk=1`, `&smile=1`, or `&blink` for shut eyes |
 | The game itself | How they sit, walk through doors and take the light |
@@ -409,6 +457,15 @@ Things that already went wrong once.
 
 **Crowd**
 - **It reuses the ordinary skin shader by rewriting its text** (`mod` in `crowd.ts`): `uPaints[…]` becomes a look-up. Never put one square bracket inside another in `skin.ts`.
+
+**Your own hands, rods and fish**
+- **Keep an elbow about as bent as it was carved.** Straighten one fully and its sleeve tears. When a hand has to reach, move the shoulder, which nobody sees: `REACH` in `firstperson.ts`.
+- **A loose cuff hides the hand.** From your own eyes you look straight down the sleeve, so wide coats have narrower mouths here than on a body.
+- **A glove is a slightly fatter hand cut short,** not a hand with holes for the fingers.
+- **`speck` gives 0 to 1 and `noise` gives −1 to 1.** Mixing them up put every spot of every fish in tidy rows.
+- **A `Supple` must draw the same shapes in the same order every frame.** Something that isn't there yet is drawn with no length.
+- **Lamplight needs a grid** (`s.grid` in the place's builder). Without one, anybody standing in a place outdoors stays dark beside its lamps. Hands, rods and fish work it out from the lamps instead, with no shadows; whole people don't.
+- **A block sculpture this fine has to be loaded early.** Arms, rod and fish are carved in the background and simply aren't there until they're `ready`.
 
 **Code**
 - **The comment `// end of the block` in `skin.ts` is used by the code,** and so is the start of that block, `{ vec4 at = uAt`. `trimMaterial` cuts there to draw glasses and jewellery. Move it, and they break.
