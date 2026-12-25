@@ -142,11 +142,33 @@ float fogDepth(vec3 o, vec3 d, float t) {
 uniform vec4 uMirrorAir;  // x: 1 while a lake's reflection is being drawn, y: how high the water is
 vec3 airLeft;             // how much of what's behind the air gets through it, from the last call
 #endif
+#if defined( WX_PEAKS ) && !defined( WX_DOME )
+uniform sampler2D uSkyPic; uniform vec2 uPeaks; uniform vec4 uCloud; uniform vec3 uDrift; uniform vec2 uRes;   // uPeaks: whether mountains go up into the cloud, and how much low cloud clings to them
+/** How much of what's at p is behind cloud: four steps through the part of the way there that's high enough, so the edge is soft, hangs in front of the rock and drifts across it. */
+float inCloud(vec3 o, vec3 d, float t, float gone) {
+  float base = uCloud.x * 1000., low = base - 330., from = d.y > 1e-4 ? clamp((low - o.y) / d.y, 0., t) : 0.; from = max(from, t - 2600.); float len = (t - from) * .25, s = 0.;
+  for (int i = 0; i < 4; i++) {
+    vec3 q = o + d * (from + len * (float(i) + .6)); vec2 w = q.xz * .001 + uDrift.xy; float a = textureLod(uMap, w / 3.3 + q.y * .00006, 0.).a - .5, b = textureLod(uMap, w / .83 - q.y * .0003, 0.).r - .5, c = textureLod(uMap, w / .29 + q.y * .0011, 0.).a - .5;
+    float up = q.y - base + (a * 460. + b * 240.) * (.4 + .6 * uCloud.w) + c * 130. + 60.; s += pow(smoothstep(-190., 330., up), 1.7);
+  }
+  return (1. - exp(-s * len / 260.)) * smoothstep(.06, .75, gone);
+}
+/** Scraps of cloud the rain has left on the slopes, in long drifting bands. */
+float clinging(vec3 o, vec3 d, float t) {
+  float s = 0.; for (int i = 0; i < 4; i++) {
+    vec3 q = o + d * max(t - 40. - 130. * float(i), t * .3); vec2 w = q.xz * .001 + uDrift.xy * .6; float a = textureLod(uMap, w / 4.7 + .31, 0.).a, b = textureLod(uMap, w / 1.15 + vec2(q.y * .0007, 0.), 0.).r, c = textureLod(uMap, w / .37 - q.y * .0016, 0.).a;
+    float mid = 130. + 560. * textureLod(uMap, w / 6.1 + .7, 0.).r, up = (q.y - mid) / (40. + 120. * b); up = up > 0. ? up * .7 : up * 1.5; s += exp(-up * up) * smoothstep(1.14 - .5 * uPeaks.y, 1.72 - .5 * uPeaks.y, a + b * .5 + (c - .5) * .34);
+  } return (1. - exp(-s * .9)) * .93;
+}
+#endif
 vec3 throughAir(vec3 col, vec3 o, vec3 p) {
   #ifdef WX_LAKE
   if (uMirrorAir.x > .5) o += (p - o) * sat((uMirrorAir.y - o.y) / max(p.y - o.y, 1e-3));   // a reflection sees through the air from the water on; the air before it belongs to the water
   #endif
   vec3 v = p - o; float t = max(length(v), 1e-3); vec3 d = v / t;
+  #if defined( WX_PEAKS ) && !defined( WX_DOME )
+  if (uPeaks.x > .5 && p.y > uCloud.x * 1000. - 330.) { vec4 cl = textureLod(uSkyPic, gl_FragCoord.xy / uRes, 0.); float hid = inCloud(o, d, t, 1. - cl.a); col = mix(col, skyLight(d) * cl.a + cl.rgb, hid); t = mix(t, max(t, 9000.), hid); }
+  #endif
   vec3 hz = exp(-uHazeB * t);
   vec3 glow = airGlow(d);
   float fd = 0.;
@@ -163,6 +185,9 @@ vec3 throughAir(vec3 col, vec3 o, vec3 p) {
   vec3 fogCol = (shRadiance(d) * .55 + uSH[0] * .13 + lit * (.6 * hg(c, .72) + .4 * .0796) * 1.2) * uDustTint + uCity.rgb * uCity.w;
   #ifdef WX_LAKE
   airLeft = hz * ft;
+  #endif
+  #if defined( WX_PEAKS ) && !defined( WX_DOME )
+  if (uPeaks.y > .02 && t > 350. && p.y > 20.) col = mix(col, shRadiance(vec3(0., 1., 0.)) * .5 + uSH[0] * .16 + lit * .1, clinging(o, d, t) * smoothstep(350., 900., t) * smoothstep(20., 90., p.y) * min(1., uPeaks.y * 2.));
   #endif
   col = col * hz * ft + glow * (1. - hz) * ft + fogCol * (1. - ft);
   for (int i = 0; i < WX_LAMPS; i++) {

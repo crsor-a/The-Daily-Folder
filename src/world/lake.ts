@@ -11,6 +11,7 @@ import { LEVELS, type Level } from './quality';
 import { Pass, picture, type Uniforms } from './pass';
 import { Reflection } from './reflection';
 import { CAUSTIC, COUNT, RING_LIFE, TILE, TILES, Waves, lapping, ringAt, type Ring } from './waves';
+import { Mist } from './mist';
 import type { World } from './world';
 
 export interface LakeOptions {
@@ -32,7 +33,7 @@ export interface LakeOptions {
   tint?: [number, number, number];
 }
 
-const MAP = 256, RINGS = 10;
+const MAP = 512, RINGS = 10;
 /** One of the maps, on the processor. */
 type Chart = { x: number; z: number; half: number; d: Float32Array };
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -43,6 +44,8 @@ export class Lake {
   /** How far the ice has got, 0 none, 1 right across. Follows the weather unless you set it. */
   ice: number | null = null;
   readonly level: number;
+  /** What rises off it on a cold, still morning. `mist.amount` sets how much, 0 to 1; null follows the weather and the clock. */
+  readonly mist: Mist;
   private U: Uniforms; private waves = new Waves(); private tiles: THREE.WebGLRenderTarget[]; private light: THREE.WebGLRenderTarget; private add: Pass; private gather: Pass; private seen: Reflection; private mat: THREE.ShaderMaterial; private rings: Ring[] = []; private maps: Chart[]; private off: (() => void)[]; private t = 0; private count = 0; private is: Level | null = null; private ownU: Uniforms;
 
   constructor(private world: World, private o: LakeOptions) {
@@ -65,6 +68,7 @@ export class Lake {
     // Drawn after everything solid but before the sky, letting the bottom show through by as much as it doesn't reflect
     this.mat = world.shader({ name: 'lake', uniforms: this.ownU, vertex: LAKE_VERTEX, fragment: LAKE_FRAGMENT, defines: { RING_MAX: RINGS, LOOKS: 3 }, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendEquation: THREE.AddEquation });
     const mesh = this.mesh = new THREE.Mesh(g, this.mat); mesh.name = 'lake'; mesh.position.y = level; mesh.frustumCulled = false; mesh.renderOrder = 800; mesh.receiveShadow = true; world.add(mesh);
+    this.mist = new Mist(world, this.ownU.uLakeAt.value, o.depth);
     this.off = [world.onFrame((t, dt) => this.tick(t, dt)), world.early((dt) => this.early(dt))];
   }
   /** Called every frame by itself. Calling it as well does no harm. */
@@ -107,12 +111,13 @@ export class Lake {
     // Ice
     u.uIceOn.value = this.ice ?? U.uIce.value; if (this.hole) u.uHole.value.set(this.hole.x, this.hole.z, this.hole.r); else u.uHole.value.z = 0;
     U.uWaterLine.value.set(this.level, u.uLap.value, Math.min(1, u.uIceOn.value * 1.6), this.waves.gain[1]);
+    this.mist.tick(world.now.time, world.now.heavens.sunAlt, c, u.uIceOn.value, dt, jumped || count === 0 || !this.count);
     // What it mirrors. A new picture every few frames is enough: the old one still knows where everything was
     const [share, every] = q.lake; if (count === 0 || jumped || world.rush > 0 || this.seen.dot === 0 || this.count % every === 0) { const on = this.seen.draw(share, count === 0, [this.mesh], this.o.mirror); u.uMirrorDot.value = on ? this.seen.dot : 0; }
     const s = key.shadow; u.uKeyShadow.value = s.map?.depthTexture ?? null; u.uKeyShadowM.value.copy(s.matrix); u.uCubeK.value = (U.uPre.value / sky.envPre) * sky.sinceEnv; u.uSkyCube.value = sky.around; this.count++;
   }
   dispose() {
-    this.off.forEach((f) => f()); this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mat.dispose(); this.seen.dispose(); this.add.dispose(); this.gather.dispose(); for (const t of [...this.tiles, this.light]) t.dispose(); this.U.uCaustic.value = null;
+    this.off.forEach((f) => f()); this.mist.dispose(); this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mat.dispose(); this.seen.dispose(); this.add.dispose(); this.gather.dispose(); for (const t of [...this.tiles, this.light]) t.dispose(); this.U.uCaustic.value = null;
   }
 }
 export { FROZEN };

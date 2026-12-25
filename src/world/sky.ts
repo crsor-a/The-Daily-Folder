@@ -298,7 +298,7 @@ export class Sky {
     const m = new THREE.RawShaderMaterial({
       name: 'sky', glslVersion: THREE.GLSL3, uniforms: this.U, depthWrite: false, depthFunc: THREE.LessEqualDepth, side: THREE.DoubleSide,
       vertexShader: 'in vec3 position; out vec2 vUv; void main() { vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 1., 1.); }',
-      fragmentShader: `precision highp float; precision highp sampler2D; precision highp sampler3D;\n${NOISE}${ATMOSPHERE}${SKY_READ}${AMBIENT}` + /* glsl */`
+      fragmentShader: `precision highp float; precision highp sampler2D; precision highp sampler3D;\n#define WX_DOME\n${NOISE}${ATMOSPHERE}${SKY_READ}${AMBIENT}` + /* glsl */`
         in vec2 vUv; out vec4 outColor;
         uniform sampler2D uSkyPic; uniform mat4 uRay; uniform vec3 uSunDir, uSunE, uMoonDir, uFlash, uCamPos; uniform float uPre, uNightAmt, uRainbow; uniform mat3 uStars;
 ${AIR}
