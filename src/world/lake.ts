@@ -32,7 +32,7 @@ export interface LakeOptions {
   tint?: [number, number, number];
 }
 
-const MAP = 256, RINGS = 10;
+const MAP = 512, RINGS = 10;
 /** One of the maps, on the processor. */
 type Chart = { x: number; z: number; half: number; d: Float32Array };
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

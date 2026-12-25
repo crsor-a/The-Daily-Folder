@@ -196,6 +196,10 @@ export class World {
     this.land?.dispose(); const t = this.land = new Terrain(this.gl, o, this.governor.level); this.wear('WX_TERRAIN', t.uniforms); for (const [k, v] of Object.entries(t.uniforms)) this.U[k].value = v.value; t.outline(this.spot.x, this.spot.y + 2, this.spot.z, this.ridge); this.ridgePic.needsUpdate = true; this.jump();
   }
   private land: Terrain | null = null; private shone = 1;
+  /** Mountains higher than the clouds go up into them, and after rain low cloud clings to their sides. */
+  get peaks() { return this.high; }
+  set peaks(on: boolean) { if (on === this.high) return; this.high = on; if (on) this.wear('WX_PEAKS', { uPeaks: { value: new THREE.Vector2(1, 0) } }); this.U.uPeaks.value.x = +on; }
+  private high = false; private cling = 0;
   // ————— what the engine's own parts use (lake.ts, terrain.ts, slide.ts): never games —————
   /** What they share with the world. */
   get parts() { return { U: this.U, sky: this.sky, key: this.key, ambience: this.ambience, level: this.governor.level, size: this.size, spot: this.spot, count: this.count, jumped: this.jumped }; }
@@ -339,6 +343,7 @@ export class World {
     Object.assign(this.wind, { x: wx, z: wz, speed }); U.uWindV.value.set(wx, wz, speed, c.gusts); const hurry = dt * (1 + 1.6 * rush), roll = dt * (1 + 24 * rush); U.uBlown.value.x += wx * speed * hurry; U.uBlown.value.z += wz * speed * hurry; U.uFallTime.value += hurry; U.uFogDrift.value.x += wx * (speed + 0.5) * roll * 0.0006; U.uFogDrift.value.y += wz * (speed + 0.5) * roll * 0.0006;
     const go = 0.006 + c.wind * 0.0022, churn = 0.0009 + c.build * 0.0016 + c.wind * 0.0001, drift = go * dt * pace(this.speed, go, 1.3); U.uDrift.value.x -= wx * drift; U.uDrift.value.y -= wz * drift; U.uDrift.value.z += dt * churn * pace(this.speed, churn, 0.05); U.uCurl.value += dt * 0.12 * rush;
     sky.local.uMoved.value.set(this.speed > 1 ? -wx * drift : 0, this.speed > 1 ? -wz * drift : 0); sky.local.uFlow.value = smooth(4, 300, this.speed) * (1 - Math.exp(-dt * 34));
+    if (this.high) { const left = Math.min(1, c.wet * 1.1) * smooth(0.3, 0.05, c.rain) * smooth(0.02, 0.25, c.cover) * smooth(9, 4, c.wind), k = 1 - Math.exp(-dt * this.speed / 400); this.cling = this.jumped ? left : this.cling + (left - this.cling) * k; U.uPeaks.value.y = this.cling; }
     U.uCloud.value.set(c.base, c.deep, c.cover, c.build); U.uCloudMore.value.set(c.thick, c.wisps, 0); U.uHaze.value = c.haze; U.uDust.value = U.uDustV.value = c.dust; U.uGrey.value = smooth(0.6, 0.98, c.cover);
     U.uFog.value.set(c.fog / 1000, c.fogTop, this.spot.y - (this.room?.above ?? 0), smooth(60, 12, c.fogTop) * 0.9 + c.dust * 0.5); U.uHazeB.value.set(5.8, 13.5, 33.1).multiplyScalar(1.5e-6).addScalar(4.4e-6 * 1.5 * c.haze); U.uDustTint.value.set(1, 1 - 0.3 * c.dust, 1 - 0.6 * c.dust);
     const dawn = 1 - smooth(0, 14, Math.abs(h.sunAlt)); U.uWet.value = Math.max(c.wet, c.frost < 0.1 && c.settled < 0.1 ? dawn * 0.08 : 0); U.uPuddles.value = c.puddles; U.uSettled.value = c.settled; U.uFrost.value = c.frost; U.uIce.value = land ? (this.iced = this.jumped ? land.ice : this.iced + (land.ice - this.iced) * this.eased) : Math.max(c.frost * 0.9, c.settled > 0.6 && c.rain < 0.05 ? (c.settled - 0.6) * 2.4 : 0); U.uRain.value = c.rain;
