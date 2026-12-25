@@ -5,10 +5,11 @@
 //   [navy|grey]   one of these, by chance          (tie clip)   perhaps, about one time in three          {bold} {quiet} {dark} {pale}   a colour from this person's own few
 // Choices sit inside choices, so a dozen words make hundreds of outfits. The tests try every one.
 import type { Dice } from './dice';
+import { LAKE } from './outdoors';
 
-export type SetName = 'court' | 'press' | 'street' | 'police' | 'custody';
-export const SETS: SetName[] = ['court', 'press', 'street', 'police', 'custody'];
-export interface Look { name: string; /** How likely: for a woman's frame, and a man's. */ w: [number, number]; ages?: [number, number]; say: string; /** Nothing else may be added: it's a uniform. */ strict?: boolean; /** Haircuts and beards that go with it, where that matters. */ words?: string }
+export type SetName = 'court' | 'press' | 'street' | 'police' | 'custody' | 'lake';
+export const SETS: SetName[] = ['court', 'press', 'street', 'police', 'custody', 'lake'];
+export interface Look { name: string; /** How likely: for a woman's frame, and a man's. */ w: [number, number]; ages?: [number, number]; say: string; /** Nothing else may be added: it's a uniform. */ strict?: boolean; /** Haircuts and beards that go with it, where that matters. */ words?: string; /** The weather it's for, from 0 (hot) to 1 (bitter), and whether it's made for rain. Only sets for outdoors have these. */ cold?: [number, number]; wet?: boolean }
 
 const TIE = '[{bold}|{dark}|{bold}|burgundy|navy|bottle green|silver] [||||polka dot|check|paisley] [silk||||wool|knit] [||windsor|too short|loosened] [tie|tie|tie|skinny tie]', TIED = `[${TIE}|${TIE}|[navy|burgundy|bottle green|charcoal] [gold|silver|cream|sky blue|crimson] striped tie]`, SHIRT = '[white|white|pale blue|pale blue|cream|blush|sage|mint] [||||striped|check|gingham] shirt', FLATS = '[black|brown|navy|tan] [loafers|flats|court shoes|ankle boots|mary janes]', SMART = '[black|brown|chocolate|oxblood] [oxfords|loafers|brogues|oxfords]', EASY = '[white|grey|black|navy] trainers', JEANS = '[|faded |black |midnight |faded grey ]jeans';
 export const COURTLY: Record<SetName, Look[]> = {
@@ -140,6 +141,7 @@ export const COURTLY: Record<SetName, Look[]> = {
     { name: 'dressed by the public defender', w: [2, 3], ages: [21, 74], say: `borrowed [grey|navy|brown|black] suit, white shirt, [[navy|burgundy] badly tied tie|no tie], [black oxfords|black slip ons]`, strict: true },
     { name: 'home detention', w: [1.4, 1.6], ages: [21, 74], say: `ankle monitor, [navy|grey|{quiet}] [polo shirt|jumper|cardigan, white t shirt], [black shorts|khaki shorts|grey shorts], [${EASY}|brown sandals]`, strict: true },
   ],
+  lake: LAKE,
 };
 /** Fills in a recipe. */
 export function recipe(say: string, d: Dice, colours: Record<string, string>): string {

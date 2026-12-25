@@ -72,8 +72,8 @@ export function trimmings(out: Dressed, o: Outfit, b: Body, h: Head, T: { add: (
   }
 
   if (o.gloves) {
-    const m = T.cloth(o.gloves); out.gloved = true; out.hands.push({ name: 'gloves', ops: hand(b, 0.0022), ...m, most: 0.001, bump: undefined });
-    const end = o.gloves.long ? A.foreL : lerp3(A.handL, A.foreL, 0.22), r = (t: number) => b.fore.at(1 - t * (o.gloves!.long ? 1 : 0.22)) + (o.gloves!.long ? 0.0068 : 0.0042), L: Layer = { name: 'glove cuffs', ops: both(limb(A.handL, end, [r(0), r(1) + (o.gloves.long ? 0.001 : 0.003)], { chain: 'armL' })), ...m }, i = out.body.findIndex((l) => ['jacket', 'coat', 'jumper'].includes(l.name)); if (i < 0) out.body.push(L); else out.body.splice(i, 0, L);
+    const m = T.cloth(o.gloves); out.gloved = true; out.hands.push({ name: 'gloves', ops: hand(b, o.gloves.mitt ? 0.0075 : 0.0022), ...m, most: 0.001, bump: undefined });
+    const end = o.gloves.long ? A.foreL : lerp3(A.handL, A.foreL, 0.22), r = (t: number) => b.fore.at(1 - t * (o.gloves!.long ? 1 : 0.22)) + (o.gloves!.long ? 0.0068 : o.gloves!.mitt ? 0.009 : 0.0042), L: Layer = { name: 'glove cuffs', ops: both(limb(A.handL, end, [r(0), r(1) + (o.gloves.long ? 0.001 : 0.003)], { chain: 'armL' })), ...m }, i = out.body.findIndex((l) => ['jacket', 'coat', 'jumper'].includes(l.name)); if (i < 0) out.body.push(L); else out.body.splice(i, 0, L);
   }
 
   if (o.bag) {

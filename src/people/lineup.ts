@@ -2,6 +2,7 @@
 //   ?seed=friday      ten random people; the same seed is always the same ten
 //   ?w=man, 60s, tall|woman, huge emerald fur      people from descriptions
 //   ?crowd=45      a gallery full of people (rehearse.ts)
+//   ?set=lake&cold=0.9&wet=1  dressed for the weather
 //   ?set=court         strangers from a named set (sets.ts); works with w= too
 //   ?day=default      today's Crawford party (any file in public/days)
 // Scripts add `shot` for one still picture. See the bottom of the file for everything else they can ask for.
@@ -20,11 +21,11 @@ const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: tru
 { const s = new THREE.Scene(); s.background = new THREE.Color(0.05, 0.05, 0.055); const box = (x: number, y: number, z: number, w: number, h: number, k: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k * 0.93, k * 0.84), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); }; box(-4, 3, 4, 3, 3, 5); box(5, 1, 1, 1, 4, 3); box(0, 6, 0, 4, 4, 2.4); box(3, 2, -5, 1, 4, 5); const t = new THREE.PMREMGenerator(gl).fromScene(s, 0.02); R.uProbe.value = t.texture; R.uProbeLod.value = t.texture.mipmaps!.length - 1; }
 
 const n = num('n', 10), from = num('from', 0), face = q.has('face'), view = { yaw: num('yaw', 0), black: q.has('black'), gait: (q.get('gait') ?? 'stand') as Pose['gait'], face, smile: num('smile', 0) };
-const set = (q.get('set') ?? undefined) as SetName | undefined;
+const set = (q.get('set') ?? undefined) as SetName | undefined, cold = q.has('cold') ? Number(q.get('cold')) : undefined, wet = q.has('wet') ? Number(q.get('wet')) : undefined;
 async function guests(): Promise<{ p: Person; name: string }[]> {
   const w = q.get('w'), day = q.get('day'); if (day) { const f = await (await fetch(`./days/${day}.json`)).json(), g = f.games.crawford.guests as { id: string; first: string; last: string; look?: string }[]; return party(g.map((x) => ({ id: `crawford-${x.id}-${x.last}`, words: x.look }))).map((p, i) => ({ p, name: g[i].first })); }
-  if (w) { const v = w.split('|'); return (v.length > 1 ? party(v.map((words, i) => ({ id: `${q.get('seed') ?? ''}${i}`, words })), { set }) : v.map((x) => style(q.get('seed') ?? '0', x, { set }))).map((p, i) => ({ p, name: v[i] })); }
-  const seed = q.get('seed') ?? new Date().toDateString(); return party(Array.from({ length: from + n }, (_, i) => ({ id: `${seed}-${i}` })), { set }).map((p, i) => ({ p, name: `${i}` }));
+  if (w) { const v = w.split('|'); return (v.length > 1 ? party(v.map((words, i) => ({ id: `${q.get('seed') ?? ''}${i}`, words })), { set, cold, wet }) : v.map((x) => style(q.get('seed') ?? '0', x, { set, cold, wet }))).map((p, i) => ({ p, name: v[i] })); }
+  const seed = q.get('seed') ?? new Date().toDateString(); return party(Array.from({ length: from + n }, (_, i) => ({ id: `${seed}-${i}` })), { set, cold, wet }).map((p, i) => ({ p, name: `${i}` }));
 }
 if (q.has('crowd')) { const { gallery } = await import('./rehearse'); await gallery(gl, scene, R); await new Promise(() => {}); }
 interface One { f: Figure; pup: Puppet; p: Person; name: string; at: THREE.Vector3; tag: HTMLElement; still: number }

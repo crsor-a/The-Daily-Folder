@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import * as THREE from 'three';
+import { alike, ALIKE, mark, party, style } from '../src/people';
+import { LAKE } from '../src/people/outdoors';
 import { bodily } from '../src/people/angler';
 import { DOOR, getIn, getOut, ride, type Seat } from '../src/people/car';
 import { COUNT } from '../src/people/bones';
@@ -79,4 +81,23 @@ describe('a car', () => {
     let inside = 0; who.forEach((p) => void getIn(reel, p, seat, beside(door)).then(() => inside++)); await run(DOOR + 2.8, check); expect(inside).toBe(6); expect(worst).toBeLessThan(1.45); who.forEach((p) => { expect(p.pose.car!.k).toBe(0); expect(p.at.distanceTo(new THREE.Vector3(4, 0, -7))).toBeLessThan(0.001); });
   }, 40000);
   it('can be skipped, and carries them along', async () => { const { who: [p], run, reel, body } = await stage(1); ride(p, seat, { wheel: true }); await run(0.6); expect(body(p).where('handL').y).toBeGreaterThan(0.75); ride(p, [9, 1.55, 3, 90], { wheel: true }); await run(0.05); expect(body(p).where('hips').distanceTo(new THREE.Vector3(9, 1.6, 3))).toBeLessThan(0.25); void getOut(reel, p, seat, beside(1)); await run(0.3); reel.skip(); await run(0.4); expect(p.pose.gait).toBe('stand'); expect(p.pose.car).toBe(null); });
+});
+
+describe('dressed for the lake', () => {
+  const folk = (cold: number, wet = 0, n = 40, day = 'd') => party(Array.from({ length: n }, (_, i) => ({ id: `${day}${i}` })), { set: 'lake', cold, wet });
+  const share = (all: ReturnType<typeof folk>, f: (o: ReturnType<typeof folk>[number]['outfit']) => unknown) => all.filter((p) => f(p.outfit)).length / all.length, bare = (o: ReturnType<typeof folk>[number]['outfit']) => o.trousers?.cut === 'shorts' || (!o.trousers && !o.tights);
+  it('has at least 25 looks, all with their weather, and something for every degree of it, wet or dry', () => {
+    expect(LAKE.length).toBeGreaterThanOrEqual(25); for (const l of LAKE) { expect(l.cold, l.name).toBeDefined(); expect(l.cold![0]).toBeLessThan(l.cold![1]); }
+    for (let c = 0; c <= 1.001; c += 0.05) for (const side of [0, 1]) expect(LAKE.filter((l) => l.cold![0] <= c + 1e-6 && l.cold![1] >= c - 1e-6 && l.w[side] > 0).length, `${c}`).toBeGreaterThan(2);
+  });
+  it('is a T-shirt in July and a parka and mittens in January', () => {
+    const july = folk(0), jan = folk(1), autumn = folk(0.5);
+    expect(share(july, (o) => o.coat || o.gloves || o.scarf?.kind === 'wrap')).toBe(0); expect(share(july, bare)).toBeGreaterThan(0.1);
+    expect(share(jan, (o) => o.coat)).toBe(1); expect(share(jan, (o) => o.gloves)).toBe(1); expect(share(jan, (o) => o.gloves?.mitt)).toBeGreaterThan(0.4); expect(share(jan, (o) => o.hat)).toBe(1); expect(share(jan, bare)).toBe(0); expect(share(autumn, (o) => o.gloves)).toBeLessThan(0.1); expect(share(autumn, bare)).toBe(0);
+    for (const all of [july, jan, autumn]) expect(share(all, (o) => ['heels', 'platforms', 'court shoes'].includes(o.shoes.kind) || o.bag)).toBe(0);
+  });
+  it('is made for rain when it rains', () => { const rain = (o: ReturnType<typeof folk>[number]['outfit']) => o.coat?.fabric === 'nylon' || o.worn?.some((w) => w.kind === 'waders' || (w.kind === 'bib' && w.fabric === 'nylon')) || (o.coat?.fabric === 'canvas'); expect(share(folk(0.5, 1), rain)).toBeGreaterThan(0.75); expect(share(folk(0.5, 1), rain)).toBeGreaterThan(share(folk(0.5, 0), rain) + 0.25); });
+  it('dresses somebody described for the cold too, and leaves what was asked for', () => { const p = style('x', 'woman, 30, red dress, straw hat', { set: 'lake', cold: 1 }), q = style('x', 'man, no gloves, no hat, blue jeans', { set: 'lake', cold: 1 }); expect(p.outfit.dress).toBeDefined(); expect(p.outfit.hat?.kind).toBe('straw hat'); expect(p.outfit.coat).toBeDefined(); expect(p.outfit.tights).toBeDefined(); expect(q.outfit.gloves).toBeUndefined(); expect(q.outfit.hat).toBeUndefined(); });
+  it('is never the same pair twice in a year', () => { const seen = new Set<string>(); for (let i = 0; i < 365; i++) { const pair = folk(0.5 - 0.5 * Math.cos((i / 365) * Math.PI * 2), i % 4 ? 0 : 1, 2, `2026-${i}-`), k = JSON.stringify(pair.map((p) => p.outfit)); expect(seen.has(k)).toBe(false); seen.add(k); expect(alike(mark(pair[0]), mark(pair[1]))).toBeLessThan(ALIKE); } }, 60000);
+  it('is the same people whenever it is asked again', () => expect(JSON.stringify(folk(0.4, 0, 2))).toBe(JSON.stringify(folk(0.4, 0, 2))));
 });
