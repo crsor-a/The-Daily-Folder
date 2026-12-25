@@ -2144,6 +2144,46 @@
         "They thought murder was a lie. They thought theft was a joke: she was taking it to the regulator, not to a buyer, and you can’t steal the proof of a robbery. Nobody had ever cancelled her badge. They thought nine years for the fall was fair, and that the other five were for the knocking.",
         "Almost everyone added the same thing at the end. They’d like a word with Conrad Pell."
       ]
+    },
+    "flyby": {
+      "v": 1,
+      "easy": [
+        { "kind": "definition", "lines": ["A HOUSE MADE OF SNOW"], "answers": ["igloo"] },
+        {
+          "kind": "sender",
+          "lines": ["LOST: ONE GLASS SLIPPER.", "LEFT PARTY IN A HURRY"],
+          "answers": ["Cinderella"]
+        },
+        {
+          "kind": "torn",
+          "lines": ["DON’T COUNT YOUR ▒▒▒", "BEFORE THEY HATCH"],
+          "answers": ["chickens", "chicks"]
+        },
+        { "kind": "common", "lines": ["TREES, CARS, ELEPHANTS"], "answers": ["trunk"] },
+        { "kind": "place", "place": { "code": "ca", "as": "flag" }, "answers": ["Canada"] }
+      ],
+      "medium": [
+        { "kind": "definition", "lines": ["A GROUP OF CROWS"], "answers": ["murder"] },
+        {
+          "kind": "sender",
+          "lines": ["I CAME, I SAW,", "I RENTED A PLANE"],
+          "answers": ["Julius Caesar", "Caesar", "Ceaser"]
+        },
+        { "kind": "torn", "lines": ["A ROLLING STONE", "GATHERS NO ▒▒▒"], "answers": ["moss"] },
+        { "kind": "common", "lines": ["NEEDLES, STORMS, POTATOES"], "answers": ["eye"] },
+        { "kind": "place", "place": { "code": "is", "as": "outline" }, "answers": ["Iceland"] }
+      ],
+      "hard": [
+        { "kind": "definition", "lines": ["THE DOT OVER AN I"], "answers": ["tittle"] },
+        {
+          "kind": "sender",
+          "lines": ["WILL TRADE KINGDOM FOR HORSE.", "URGENT."],
+          "answers": ["Richard III", "Richard the Third", "Richard the 3rd", "Richard 3", "King Richard"]
+        },
+        { "kind": "torn", "lines": ["▒▒▒ IS THE SOUL OF WIT"], "answers": ["brevity"] },
+        { "kind": "common", "lines": ["SHOES, WAGONS, SNAKES"], "answers": ["tongue"] },
+        { "kind": "place", "place": { "code": "cy", "as": "flag" }, "answers": ["Cyprus"] }
+      ]
     }
   }
 }
