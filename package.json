@@ -17,6 +17,7 @@
     "case": "node scripts/case.mjs",
     "flyby": "node scripts/flyby.mjs",
     "play": "node scripts/play.mjs",
+    "play:flyby": "node scripts/play-flyby.mjs",
     "assets": "node scripts/make-sounds.mjs && node scripts/make-gp-sounds.mjs && python3 scripts/make-fonts.py"
   },
   "dependencies": {

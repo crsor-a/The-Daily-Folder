@@ -13,6 +13,8 @@ const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math
 const lattice = (i: number, j: number) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
 export function patchy(x: number, z: number, wave: number, seed = 0) { const u = x / wave + seed * 17.3, v = z / wave - seed * 9.1, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return (lattice(i, j) * (1 - a) + lattice(i + 1, j) * a) * (1 - b) + (lattice(i, j + 1) * (1 - a) + lattice(i + 1, j + 1) * a) * b; }
 
+/** Where the rowing boat is tied up: lake.py puts it there. */
+const BOAT = [-3.35, 8.2];
 export interface LakeOptions { base: string; day: string; calm: boolean }
 export class LakeWillow {
   readonly group = new THREE.Group(); private stops: (() => void)[] = []; private each: ((t: number, dt: number) => void)[] = [];
@@ -48,7 +50,13 @@ export class LakeWillow {
     const m = Number(this.o.day.slice(5, 7)); this.floor = new Undergrowth(this.land, { autumn: U.uLandAutumn.value, bare: U.uLandBare.value, flowers: m > 4 && m < 9 ? 1 : 0, patchy, clear: (x, z) => Math.min(paths.road(x, z) - 0.9, paths.trail(x, z) - 0.25, paths.lot(x, z) - 0.9, Math.max(Math.abs(x) - DOCK.half - 0.2, z - DOCK.shore - 0.6)) });
     this.group.add(this.forest.group, this.floor.group);
   }
-  tick(t: number, dt: number) { this.land.tick(); this.forest.tick(); this.floor.tick(this.world.camera); this.place.tick(t, dt); this.each.forEach((f) => f(t, dt)); }
+  tick(t: number, dt: number) { this.land.tick(); this.forest.tick(); this.floor.tick(this.world.camera); this.place.tick(t, dt); this.moor(dt); this.each.forEach((f) => f(t, dt)); }
+  private rides = [0, 0, 0];
+  /** The rowing boat rides the waves on its rope, slower than the water because it's heavy. Ice holds it still. */
+  private moor(dt: number) {
+    const boat = this.place.parts.boat; if (!boat) return; const w = this.water, still = this.o.calm || w.iceAt(BOAT[0], BOAT[1]) > 0.3, h = (z: number, x = 0) => (still ? 0 : w.height(BOAT[0] + x, BOAT[1] + z)), bow = h(1.4), stern = h(-1.4), k = 1 - Math.exp(-Math.min(dt, 0.1) * 2.2), r = this.rides;
+    [(bow + stern) / 2 - (still ? 0 : w.level), (stern - bow) / 2.8, (h(0, 0.55) - h(0, -0.55)) / 1.1].forEach((v, i) => { r[i] += (v * [0.8, 0.7, 0.8][i] - r[i]) * k; }); boat.position.y = r[0]; boat.rotation.set(r[1], 0, r[2]);
+  }
   dispose() { this.stops.forEach((f) => f()); this.forest.dispose(); this.floor.dispose(); this.place.dispose(); this.land.dispose(); }
 }
 export { DOCK };
