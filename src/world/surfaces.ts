@@ -144,6 +144,20 @@ vec4 wxMirror(vec3 p, vec3 r) {
   return vec4(0.);
 }
 #endif
+#ifdef WX_LAKE
+uniform sampler2D uCaustic; uniform vec4 uWaterLine;   // the lake's height, how high it laps, how far it's frozen, how sharply its waves gather light
+const vec3 WX_DRINK = vec3(.40, .092, .082);           // how much of each colour a metre of water takes
+/** Where on the bottom you're really looking, once the water has bent your view. For patterns worked out from a position. */
+vec3 wxBent(vec3 p) {
+  float d = uWaterLine.x - p.y; if (d <= 0.) return p; vec3 v = cameraPosition - p; float l = length(v); v /= l; float mu = max(v.y, .06); vec2 at = p.xz + v.xz * min(d / mu, 12.), s = textureLod(uCaustic, at / 6.7, log2(max(l * .03, 1.))).yz * uWaterLine.w * (1. - uWaterLine.z);
+  vec2 r = -v.xz / (1.33 * sqrt(1. - (1. - mu * mu) / 1.77)); return vec3(at + (r - s * .32) * d, p.y).xzy;
+}
+float wxCaustic(vec2 xz, float d, float l) {
+  vec2 q = (xz + uKeyDir.xz / max(uKeyDir.y + .9, .9) * d) / 6.7; float o = log2(max(l * .07, 1.)) + d * .25; return sqrt(textureLod(uCaustic, q * 1.31, o).r * textureLod(uCaustic, mat2(.6, .8, -.8, .6) * q * .83 + .4, o).r);
+}
+#else
+vec3 wxBent(vec3 p) { return p; }
+#endif
 float wxGlint(vec3 p, vec3 n, vec3 v, float scale) {
   float d = distance(p, cameraPosition), s = scale / exp2(floor(log2(max(d, 1.)))); vec3 i = floor(p * s), h = h33(i); vec3 m = normalize(h * 2. - 1. + n * 1.6);
   return smoothstep(.9965, 1., dot(m, normalize(v + uKeyDir))) * smoothstep(.45, .1, length(fract(p * s) - .3 - h.zxy * .4));
@@ -171,6 +185,9 @@ wxSee = mix(1., wxSee, .3);
   #else
   vec3 wxQ = vWxP;
   #endif
+  #ifdef WX_LAKE
+  float wxDryLand = smoothstep(-.02, .01, wxQ.y - uWaterLine.x - uWaterLine.y); open *= wxDryLand;
+  #endif
   float up = wxG.y, grain = textureLod(uMap, wxQ.xz * .13, 0.).r * .5 + textureLod(uMap, wxQ.xz * .021, 0.).a * .5;
   #ifdef WX_WATER
     vec3 wave = wxWave(vWxP.xz, uTime); float ice = smoothstep(.5, 1., uIce + (grain - .5) * .4);
@@ -192,6 +209,9 @@ wxSee = mix(1., wxSee, .3);
     #endif
     float edge = 1. - uPuddles * .92; float damp = smoothstep(edge - .22, edge, level) * flatness; wxPool = smoothstep(edge, edge + .045, level) * flatness * step(.01, uPuddles);
     float soak = max(wet, damp * step(.01, uPuddles)) * por;
+    #ifdef WX_LAKE
+    soak = max(soak, por * smoothstep(.05 + uWaterLine.y * 9., uWaterLine.y * 2., wxQ.y - uWaterLine.x + (grain - .5) * .05));   // where the last wave got to
+    #endif
     diffuseColor.rgb *= mix(vec3(1.), vec3(.5) + .32 * diffuseColor.rgb, soak);
     #ifdef WX_LEAF
     roughnessFactor = mix(roughnessFactor, .5, wet * .6);
@@ -215,6 +235,9 @@ wxSee = mix(1., wxSee, .3);
     cover = max(cover, wxHigh);
     #endif
     float fr = uFrost * WX_SNOW * mix(.35, 1., open) * smoothstep(.2, .75, grain * .7 + .3 * sat(up + .3) + .22 * pow(1. - abs(dot(wxN, wxV)), 2.));
+    #ifdef WX_LAKE
+    fr *= wxDryLand;
+    #endif
     #ifdef WX_LAND
     float nip = h12(wxQ.xz * 7.31 + wxQ.y);
     #else
@@ -242,6 +265,20 @@ float wxLit = 0.;
 #else
 float wxLit = wxSun(vWxP);
 #endif
+#ifdef WX_LAKE
+float wxSank = uWaterLine.x - vWxP.y; vec3 wxDance = vec3(0.);
+if (wxSank > 0.) {
+  // Under water: every metre down and back up takes its share of each colour, and the waves gather the sun into moving lines
+  float l = distance(vWxP, cameraPosition), mu = max(wxV.y, .0); diffuseColor.rgb *= exp(-WX_DRINK * wxSank * (1. / sqrt(1. - (1. - mu * mu) / 1.77) + 1.15)); roughnessFactor = 1.; metalnessFactor = 0.; wxGlitter = 0.; wxPool = 0.;
+  wxLit *= mix(1., wxCaustic(vWxP.xz, wxSank, l), smoothstep(0., .45, wxSank) * exp(-wxSank * .12) * sat(.2 + uWaterLine.w * 16.) * (1. - uWaterLine.z)) * (1. - .5 * uWaterLine.z);
+}
+#ifndef WX_LAND
+else if (wxSank > -5. && uKeyDir.y > .0) {
+  // Just above it: sunlight thrown back up off the water, dancing on posts, hulls and the undersides of things
+  vec3 r = vec3(uKeyDir.x, -uKeyDir.y, uKeyDir.z); float face = dot(wxN, r); if (face > 0.) { vec2 at = vWxP.xz + uKeyDir.xz / max(uKeyDir.y, .12) * -wxSank; float lit = step(wxTop(at), uWaterLine.x + .25); wxDance = uKeyE * wxLit * face * lit * (.02 + .98 * pow(1. - uKeyDir.y, 5.)) * mix(1., pow(wxCaustic(at, .0, distance(vWxP, cameraPosition)), 1.6), sat(-wxSank * 1.6)) * (1. - uWaterLine.z); }
+}
+#endif
+#endif
 `;
 
 const AFTER_LIGHT = /* glsl */`
@@ -266,6 +303,9 @@ const AFTER_LIGHT = /* glsl */`
   #ifdef WX_SSR
   if (wxPool > .02) { vec3 r = reflect(-wxV, wxN); r.y = abs(r.y) + .001; vec4 m = wxMirror(vWxP + wxG * .02, normalize(r)); vec3 F = vec3(.02 + .98 * pow(1. - saturate(dot(wxN, wxV)), 5.)); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, m.rgb * F, m.a * wxPool); }
   #endif
+  #ifdef WX_LAKE
+  if (wxSank > 0.) { reflectedLight.directSpecular = vec3(0.); reflectedLight.indirectSpecular = vec3(0.); } reflectedLight.directDiffuse += wxDance * material.diffuseColor / WPI;
+  #endif
   if (wxGlitter > .01 && uKeyDir.y > 0.) reflectedLight.directSpecular += uKeyE * wxLit * wxGlint(vWxP, wxN, wxV, 160.) * wxGlitter * 2.2 * saturate(dot(wxN, uKeyDir));
 }
 `;
@@ -280,7 +320,7 @@ const lightsBegin = THREE.ShaderChunk.lights_fragment_begin
 if (!lightsBegin.includes('wxLit') || !lightsBegin.includes('WX_LEAF')) console.warn('weather: three.js changed its light loop; cloud shadows are off');
 
 const done = new WeakSet<THREE.Material>();
-export type PatchState = { ssr: boolean; taps: number };
+export type PatchState = { ssr: boolean; taps: number; /** Pieces switched on since (`World.wear`), as lines of `#define`. Empty for a game that asked for nothing. */ extra: string };
 
 function vertex(src: string, defs: string) {
   return defs + VERT_HEAD + src.replace('#include <project_vertex>', PROJECT).replace('#include <worldpos_vertex>', WORLDPOS);
@@ -295,8 +335,8 @@ export function weatherize(mat: THREE.Material, mesh: THREE.Mesh, U: Uniforms, s
   let tall = 1;
   if (h.sway) { mesh.geometry.computeBoundingBox(); tall = Math.max(0.01, mesh.geometry.boundingBox!.max.y); }
   const f = (n: number) => n.toFixed(3);
-  const defs = () => swayDefs(h, tall) + `#define WX_TAPS ${state.taps}\n#define WX_SOAK ${f(h.soak ?? -1)}\n#define WX_PUDDLES ${f(h.puddles ?? 1)}\n#define WX_SNOW ${f(h.snow ?? 1)}\n`
-    + (h.leaf ? '#define WX_LEAF\n' : '') + (h.water ? '#define WX_WATER\n' : '') + (h.dry || h.baked ? '#define WX_DRY\n' : '') + (h.baked ? '#define WX_BAKED\n' : '') + (h.sunny ? '#define WX_SUNNY\n' : '') + (h.known ? '#define WX_KNOWN\n' : '') + (h.land ? '#define WX_LAND\n' : '') + (mat.userData.far ? '#define WX_FAR\n' : '') + (state.ssr && !mat.userData.far && !h.baked ? '#define WX_SSR\n' : '');
+  const defs = () => state.extra + swayDefs(h, tall) + `#define WX_TAPS ${state.taps}\n#define WX_SOAK ${f(h.soak ?? -1)}\n#define WX_PUDDLES ${f(h.puddles ?? 1)}\n#define WX_SNOW ${f(h.snow ?? 1)}\n`
+    + (h.leaf ? '#define WX_LEAF\n' : '') + (h.water ? '#define WX_WATER\n' : '') + (h.dry || h.baked ? '#define WX_DRY\n' : '') + (h.baked ? '#define WX_BAKED\n' : '') + (h.sunny ? '#define WX_SUNNY\n' : '') + (h.known ? '#define WX_KNOWN\n' : '') + (h.land ? '#define WX_LAND\n' : '') + (mat.userData.far ? '#define WX_FAR\n' : '') + (state.ssr && !mat.userData.far && !h.baked && !h.land ? '#define WX_SSR\n' : '');
   const own = mat.onBeforeCompile;
   mat.onBeforeCompile = (s, r) => {
     own.call(mat, s, r); const d = defs();

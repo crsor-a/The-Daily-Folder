@@ -126,6 +126,7 @@ vec3 aurora(vec3 d) {
 }
 `;
 
+export interface SecondSky { low: THREE.WebGLRenderTarget; hist: THREE.WebGLRenderTarget[]; frame: number; fresh: number; full: THREE.Vector2; was: THREE.Matrix4 }
 /** What the sky was last measured to give: soft light in nine numbers, the sun's way through the clouds, and the clear sky above and low down. */
 interface Measured { sh: THREE.Vector3[]; over: number; top: THREE.Vector3; low: THREE.Vector3 }
 
@@ -322,6 +323,9 @@ ${AIR}
           vec3 moon = moonFace(d); float mt = 1.;
           if (moon.x >= 0.) { vec3 t = trans(.1, max(d.y, 0.)); c += moon * t * min(.045 * uPre, 1.9); solid = 0.; }
           const float SR = .0072;
+          #ifdef WX_LAKE
+          if (uMirrorAir.x < .5)   // the lake works out the sun's reflection by itself: as a disc it would break into blocks
+          #endif
           if (ang < SR && d.y > -.02) { float e = sqrt(max(0., 1. - ang * ang / (SR * SR))); vec3 limb = pow(vec3(e), vec3(.4, .53, .67)); c += uSunE * trans(.1, d.y) * limb * min(2600., 9000. / max(uPre, 1.)) * smoothstep(-.02, .0, d.y); }
           c = c * cl.a + cl.rgb;
           if (uFlash.x > 0.) { vec2 h = normalize(d.xz + 1e-5); float near = sat(dot(h, uFlash.yz)); float puff = lum(cl.rgb) / (lum(cl.rgb) + lum(uSH[0]) * .3 + 1e-4);
@@ -456,6 +460,18 @@ ${AIR}
     const [to, from] = this.frame % 2 ? this.hist : [this.hist[1], this.hist[0]];
     L.uHist.value = from.texture; L.uPrevRay.value.copy(prevRay); L.uHistScale.value = preRatio; L.uFresh.value = this.fresh; this.fresh = 0;
     this.p.blend.run(to); this.U.uSkyPic.value = to.texture; this.frame++;
+  }
+  /** The raw cube of the sky that its light is measured from: small and soft, but it covers every direction. */
+  get around() { return this.cube.texture; }
+  /** A second pair of eyes for the clouds: a lake's reflection needs its own picture of them, because it sees sky the camera doesn't. */
+  second(): SecondSky { return { low: picture(1, 1), hist: [picture(1, 1), picture(1, 1)], frame: 0, fresh: 1, full: new THREE.Vector2(), was: new THREE.Matrix4() }; }
+  /** Draws them for this view, whose way of seeing is already in `uRay`, and leaves the picture in `uSkyPic`. */
+  reflected(v: SecondSky, w: number, h: number, ray: THREE.Matrix4, sees: THREE.Matrix4, preRatio: number, afresh = false) {
+    const L = this.local, lw = Math.ceil(w / 4), lh = Math.ceil(h / 4), full = (L.uFull.value as THREE.Vector2).clone(), low = L.uLow.value, sub = (L.uSub.value as THREE.Vector2).clone(), fresh = L.uFresh.value;
+    if (v.low.width !== lw || v.low.height !== lh) { v.low.setSize(lw, lh); for (const t of v.hist) t.setSize(lw * 4, lh * 4); v.fresh = 1; } if (afresh) v.fresh = 1; v.full.set(lw * 4, lh * 4);
+    const k = ORDER[v.frame % 16]; L.uFull.value.copy(v.full); L.uSub.value.set(k % 4, k >> 2); L.uJit.value = (v.frame * 0.618034 + 0.31) % 1; this.U.uRay.value.copy(ray); this.p.low.run(v.low);
+    const [to, from] = v.frame % 2 ? v.hist : [v.hist[1], v.hist[0]]; L.uLow.value = v.low.texture; L.uHist.value = from.texture; L.uPrevRay.value.copy(v.was); L.uHistScale.value = preRatio; L.uFresh.value = v.fresh; v.fresh = 0;
+    this.p.blend.run(to); this.U.uSkyPic.value = to.texture; v.frame++; v.was.copy(sees); L.uFull.value.copy(full); L.uLow.value = low; L.uSub.value.copy(sub); L.uFresh.value = fresh;
   }
   dispose() {
     for (const p of Object.values(this.p)) p.dispose();
