@@ -392,6 +392,7 @@ ILSE: Conrad handles everything. (grief) I want to know if he was alone.
 |---|---|
 | Feelings | `calm` `angry` `grief` `fear` `contempt` `shock` `relief` `pleading` `smug` `weary` `amused` `tense` `triumph` `shame` |
 | Gestures | `nod` `shake` `shrug` `point` `open-hands` `hand-to-chest` `look-down` `look-away` `lean-in` `cover-face` `wipe-eyes` `slam` `fold-arms` `adjust-tie` `oath` `check-watch` `cough` `sigh` `hand-over` `count-off` `dismiss` `raise-finger` |
+| Made for a lake | They work, but no courtroom needs them: `cast` `reel in` `look up` `glance` `lift the catch` `stow` |
 
 ### Reports and appeals
 
@@ -428,7 +429,7 @@ leaves: A page of the Halcyon ledger
 - The time is what's left on the clock, between **4:30** and **1:05**. Leave at least **40 seconds** between two of them. Have one to three.
 - About three turns each: **4 to 8 lines**, and the judge speaks at least twice.
 - `leaves:` is optional. Each `>` line is a paragraph on the page they leave behind.
-- They can carry: `folder` `papers` `notebook` `microphone` `camera` `phone` `coffee` `briefcase` `recorder` `tissue`.
+- They can carry: `folder` `papers` `notebook` `microphone` `camera` `phone` `coffee` `briefcase` `recorder` `tissue`. (`rods` `tackle box` `cool box` `lantern` `bucket` work too. They were made for Flyby.)
 - Usually an assistant, an investigator, a lawyer or Mr. Lovelace. A witness bursting in is a once-a-month event.
 - **Make them different.** One brings news. One wants something from you.
 

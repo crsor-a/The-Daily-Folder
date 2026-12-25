@@ -109,7 +109,7 @@ function Trip({ day, d, r, host, front, saved, fileName, inFinished, onSave }: T
   </>;
   return (
     <div className={`fb fb-on-${ui}`} ref={root} tabIndex={-1} onKeyDownCapture={(e) => { e.currentTarget.dataset.keys = ''; if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) around(e); }} onPointerDownCapture={(e) => { delete e.currentTarget.dataset.keys; }}>
-      {bare ? <div className="fb-bare">{over}</div> : <WorldView label={LABEL[ui]} facing={FACING} starts={startsAt(day, banner(r))} sounds={host.sounds} paused={!!away} build={build}>{over}</WorldView>}
+      {bare ? <div className="fb-bare">{over}</div> : <WorldView remembers label={LABEL[ui]} facing={FACING} starts={startsAt(day, banner(r))} sounds={host.sounds} paused={!!away} build={build}>{over}</WorldView>}
     </div>
   );
 }

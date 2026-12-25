@@ -19,7 +19,7 @@ import { blankAt, PIECE, reelOf, ringsOf, STIFF, type Reeling, type RodLook } fr
 
 export { rodLook, type RodKind, type RodLook } from './tackle';
 /** The water a line lies on: how high it is somewhere, and a ripple to start there. */
-export interface Water { height(x: number, z: number): number; ring(x: number, z: number, strength?: number): void }
+export interface Water { height(x: number, z: number): number; ring(x: number, z: number, strength?: number): void; /** The line goes down a hole in the ice, so whatever is on it has to come straight up. */ hole?: object | boolean | null }
 /** Anyone who can hold a rod: you, or somebody else (angler.ts). */
 export interface Angler {
   /** Where the rod is in the place: its grip at the middle, running to −z, its reel to −y. Null while it can't be seen. */ rodAt(out: THREE.Matrix4): THREE.Matrix4 | null;
@@ -83,9 +83,9 @@ export class Rod {
   nibble(much = 1) { if (this.how !== 'ride') return; this.nib = Math.max(this.nib, much); this.water?.ring(this.ride.x, this.ride.z, 0.25 * much); }
   /** Fights a fish in, lifts it out of the water, and swings it to the hand, where it hangs and flaps until something else happens. */
   async land(reel: Reel, fish: Fish, to: 'hand' = 'hand'): Promise<void> {
-    void to; const w = this.water; if (!this.taken) this.bite(true); this.fish = fish; fish.into(this.place); fish.hide(); const quiet = this.o.calm ? 0.35 : 1; const a = this.out, tip = V().copy(this.tip), way = V().copy(this.ride).sub(tip).setY(0), far = way.length(), near = 1.5, seconds = 2.6 + far * 0.14; way.normalize(); const side = new THREE.Vector3(-way.z, 0, way.x), from = this.ride.clone(); let splash = 0;
+    void to; const w = this.water; if (!this.taken) this.bite(true); this.fish = fish; fish.into(this.place); fish.hide(); const quiet = this.o.calm ? 0.35 : 1; const a = this.out, tip = V().copy(this.tip), way = V().copy(this.ride).sub(tip).setY(0), far = way.length(), hole = !!w?.hole, near = hole ? far : 1.5, seconds = 2.6 + far * 0.14; way.normalize(); const side = new THREE.Vector3(-way.z, 0, way.x), from = this.ride.clone(); let splash = 0;
     await Promise.all([this.wind(reel, 9 + far, seconds), reel.move(seconds, (k) => {
-      const d = far + (near - far) * k, s = quiet * Math.sin(k * 11) * 0.8 * (1 - k) * smooth(0, 0.12, k) + Math.sin(k * 27) * 0.16 * (1 - k); this.run.copy(this.tip).setY(0).addScaledVector(way, d).addScaledVector(side, s); this.run.lerp(this.e[0].copy(from).setY(0), 1 - smooth(0, 0.16, k)); this.out = a + (Math.hypot(near, this.tip.y) - a) * k;
+      const d = far + (near - far) * k, s = quiet * Math.sin(k * 11) * 0.8 * (1 - k) * smooth(0, 0.12, k) + Math.sin(k * 27) * 0.16 * (1 - k), side_ = hole ? s * 0.06 : s; this.run.copy(this.tip).setY(0).addScaledVector(way, d).addScaledVector(side, side_); if (hole) this.run.copy(from).setY(0).addScaledVector(side, side_); else this.run.lerp(this.e[0].copy(from).setY(0), 1 - smooth(0, 0.16, k)); this.out = a + (Math.hypot(near, this.tip.y) - a) * k;
       if (w && k > 0.45 + splash * 0.14 && !reel.rushing) { splash++; w.ring(this.ride.x, this.ride.z, 1.1); }
     }, (x) => x)]);
     // Out of the water, up, and in

@@ -370,7 +370,7 @@ export class World {
     const autumn = [8, 9, 10].includes(time.getMonth()), a = U.uLeafA.value, b = U.uLeafB.value; if (autumn) { a.set(0.42, 0.13, 0.03); b.set(0.5, 0.33, 0.06); } else { a.set(0.1, 0.16, 0.04); b.set(0.26, 0.24, 0.08); }
     const warm = time.getMonth() >= 4 && time.getMonth() <= 8 && c.rain < 0.02 && c.settled < 0.05 && c.frost < 0.1 && c.wind < 6; U.uMotes.value.set(warm ? 1 : 0, warm && night > 0.3 ? night * pre * 1.2e-3 : 0);
     const out = this.room ? 0 : 1; // through a window: only what falls past it
-    this.falling.set({ rain: c.rain, splash: c.rain * out, snow: c.snow, hail: c.hail * out, leaves: c.leaves * out, grit: c.dust * out, motes: warm ? out : 0 }, LEVELS[this.governor.level].share);
+    this.falling.set({ rain: c.rain, splash: c.rain * out, snow: c.snow, hail: c.hail * out, leaves: c.leaves * out * Math.max(0, 1 - 2.2 * c.settled), grit: c.dust * out, motes: warm ? out : 0 }, LEVELS[this.governor.level].share);
     this.ambience.tick(c, gust, time.getMonth() >= 4 && time.getMonth() <= 8 ? night : 0, dt);
     this.now = { weather: at.id, conditions: c, time, heavens: h, lux: total * LUX, dark: night, level: this.governor.level, fps: this.governor.fps, gpuMs: this.governor.gpuMs, pixels: this.size, ...(land && { ground: land }) };
   }

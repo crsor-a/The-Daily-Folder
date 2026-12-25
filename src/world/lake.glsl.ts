@@ -75,7 +75,10 @@ vec3 mirrored(vec3 p, vec3 V, vec2 S, vec2 to, float rough, float mu) {
   }
   return sum / all;
 }
-vec3 lampsOn(vec3 p, vec3 n) { vec3 c = vec3(0.); for (int i = 0; i < WX_LAMPS; i++) if (uLampP[i].w > 0.) { vec3 q = uLampP[i].xyz - p; float d2 = dot(q, q) + .05; c += uLampC[i] * .2487 * max(dot(n, q), 0.) / (d2 * sqrt(d2)); } return c; }
+// A dock keeps the light of a lamp standing on it off the water underneath
+uniform vec4 uLid[2]; uniform vec2 uLidY;
+float lidded(vec3 p, vec3 q) { float s = 1.; for (int i = 0; i < 2; i++) { float up = uLidY[i] - p.y; if (uLid[i].z <= 0. || q.y <= up || up <= 0.) continue; vec2 e = uLid[i].zw - abs(p.xz + q.xz * (up / q.y) - uLid[i].xy); s *= 1. - smoothstep(-.03, .03, min(e.x, e.y)); } return s; }
+vec3 lampsOn(vec3 p, vec3 n) { vec3 c = vec3(0.); for (int i = 0; i < WX_LAMPS; i++) if (uLampP[i].w > 0.) { vec3 q = uLampP[i].xyz - p; float d2 = dot(q, q) + .05; c += uLampC[i] * .2487 * lidded(p, q) * max(dot(n, q), 0.) / (d2 * sqrt(d2)); } return c; }
 /** A flat thing's own colour in this light. */
 vec3 flatLit(vec3 albedo, vec3 n, vec3 p, float sun) { return albedo / WPI * (shIrradiance(n) + uKeyE * max(dot(n, uKeyDir), 0.) * sun + lampsOn(p, n)); }
 

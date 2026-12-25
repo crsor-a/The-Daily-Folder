@@ -21,6 +21,8 @@ export interface LakeOptions {
   at: [x: number, z: number, half: number];
   /** R: metres of water, positive under the lake, negative on land. Linear filtering. The first row of the picture is the −z edge, the first column the −x edge. */
   depth: THREE.Texture;
+  /** Flat things over the water that lamplight can't get through, such as a dock: x from, x to, z from, z to, and how high it is. At most two. */
+  lids?: [x0: number, x1: number, z0: number, z1: number, y: number][];
   /** A second, finer map of the shore people stand on, for a lake kilometres across. The same kind of picture; it fades into the big one at its edges. */
   near?: { at: [x: number, z: number, half: number]; depth: THREE.Texture };
   /** How far out the water reaches from the camera, in metres. */
@@ -57,7 +59,7 @@ export class Lake {
     this.seen = new Reflection(world, level, world.parts.level === 'low' ? 0 : 4); this.maps = [{ at: o.at, depth: o.depth }, ...(o.near ? [o.near] : [])].map((m) => ({ x: m.at[0], z: m.at[1], half: m.at[2], d: this.read(gl, m.depth) }));
     this.ownU = {
       uWaveA: { value: this.tiles[0].texture }, uWaveB: { value: this.tiles[1].texture }, uWaveC: { value: this.tiles[2].texture }, uGain: { value: new THREE.Vector4() }, uPawWay: { value: new THREE.Vector2(world.wind.x, world.wind.z) },
-      uLakeMap: { value: o.depth }, uLakeAt: { value: new THREE.Vector4(o.at[0], o.at[1], o.at[2], level) }, uLakeFine: { value: o.near?.depth ?? o.depth }, uFineAt: { value: new THREE.Vector4(...(o.near?.at ?? [0, 0, 0]), 0) }, uIceOn: { value: 0 }, uHole: { value: new THREE.Vector3() }, uBlock: { value: o.block ?? 0 }, uLap: { value: 0.006 }, uTint: { value: new THREE.Vector3(...(o.tint ?? [0.0075, 0.031, 0.037])) },
+      uLakeMap: { value: o.depth }, uLakeAt: { value: new THREE.Vector4(o.at[0], o.at[1], o.at[2], level) }, uLakeFine: { value: o.near?.depth ?? o.depth }, uFineAt: { value: new THREE.Vector4(...(o.near?.at ?? [0, 0, 0]), 0) }, uIceOn: { value: 0 }, uHole: { value: new THREE.Vector3() }, uBlock: { value: o.block ?? 0 }, uLap: { value: 0.006 }, uLid: { value: [0, 1].map((i) => { const l = o.lids?.[i]; return l ? new THREE.Vector4((l[0] + l[1]) / 2, (l[2] + l[3]) / 2, (l[1] - l[0]) / 2, (l[3] - l[2]) / 2) : new THREE.Vector4(0, 0, -1, -1); }) }, uLidY: { value: new THREE.Vector2(o.lids?.[0]?.[4] ?? 0, o.lids?.[1]?.[4] ?? 0) }, uTint: { value: new THREE.Vector3(...(o.tint ?? [0.0075, 0.031, 0.037])) },
       uMirror: { value: this.seen.target.texture }, uMirrorZ: { value: this.seen.target.depthTexture }, uMirrorSees: { value: this.seen.sees }, uMirrorBack: { value: this.seen.back }, uMirrorDot: { value: 0 }, uSkyCube: { value: sky.around }, uCubeK: { value: 1 },
       uKeyShadow: { value: null }, uKeyShadowM: { value: new THREE.Matrix4() }, uRings: { value: Array.from({ length: RINGS }, () => new THREE.Vector4()) }, uRingN: { value: 0 }, uCalm: { value: 1 },
     };

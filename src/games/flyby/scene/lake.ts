@@ -41,7 +41,7 @@ export class LakeWillow {
   /** Where the lasting snow lies and what colour the grass is, from the date. */
   private season() { const d = new Date(`${this.o.day}T12:00:00`), m = d.getMonth() + d.getDate() / 31, cold = 0.5 + 0.5 * Math.cos(((m - 0.9) / 12) * Math.PI * 2), U = this.land.U; U.uLandLine.value = 1620 - 1050 * cold; U.uLandAutumn.value = smooth(8.4, 9.6, m) * (1 - smooth(10.4, 11.4, m)); U.uLandBare.value = m > 10.4 || m < 3.2 ? 1 - smooth(2.2, 3.6, m < 6 ? m : 0) : 0; }
   place!: Place; water!: Lake;
-  private fill() { const at: [number, number, number] = [340, -2245, 3400]; this.water = new Lake(this.world, { at, depth: this.land.depths(at), far: 6500, block: 0.12, mirror: (on) => { this.floor.group.visible = !on; } }); this.stops.push(() => this.water.dispose()); }
+  private fill() { const at: [number, number, number] = [340, -2245, 3400]; this.water = new Lake(this.world, { at, depth: this.land.depths(at), far: 6500, block: 0.05, near: { at: [0, 0, 64], depth: this.land.depths([0, 0, 64], 768) }, lids: [[-DOCK.wide, DOCK.wide, 0, DOCK.platform, DOCK.deck], [-DOCK.half, DOCK.half, DOCK.platform, DOCK.shore, DOCK.deck]], mirror: (on) => { this.floor.group.visible = !on; } }); this.stops.push(() => this.water.dispose()); }
   forest!: Forest; floor!: Undergrowth;
   private plant(paths: Paths) {
     const U = this.land.U; this.forest = new Forest(this.world, this.land, { seed: this.o.day, autumn: U.uLandAutumn.value, bare: U.uLandBare.value, middle: [30, 260], reach: 820, far: 5200, clear: (x, z) => z < 24 && Math.abs(x) < 7, leafy: (x, z) => smooth(0.56, 0.74, patchy(x, z, 90, 5)) * 0.75 + (this.land.height(x, z) < 5 ? 0.08 : 0) });

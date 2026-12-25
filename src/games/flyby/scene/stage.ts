@@ -29,7 +29,7 @@ export class Stage implements Director {
     const s = this.s, me = ++this.scene; this.coming?.(false); this.coming = null; await s.ready; const job = await this.job(b); if (me !== this.scene || s.gone) return false; this.n = n; this.to = hourFor(this.o.day, n); this.creeping = true; s.shoo(); s.send(s.field.tow(n, job, s.eyes.at)); return new Promise<boolean>((f) => { this.coming = f; });
   }
   private async job(b: Banner): Promise<BannerJob> { if (b.place) { const { drawPlace } = await import('../places/draw'), p = drawPlace(b.place); return { lines: b.lines ?? [], art: p.draw, shape: p.shape }; } return { lines: b.lines ?? [], torn: b.kind === 'torn' }; }
-  clear() { this.scene++; const f = this.coming; this.coming = null; f?.(false); this.s.shoo(); this.s.eyes.look([0, 7], 1.1); }
+  clear() { this.scene++; const f = this.coming; this.coming = null; f?.(false); this.s.shoo(); this.s.eyes.look([0, 7], 1.1); if (this.n % 5 === 2 && this.s.laden) this.s.avalanche(1 + this.n); }
   /** The day runs on. Look up: it's worth it. */
   hours(level: number) {
     const s = this.s, day = this.o.day, from = s.hour, to = hourOf(day, level); return this.play(async () => {

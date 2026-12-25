@@ -46,7 +46,7 @@ void main() {
   sun = uKeyOver * ridgeLit(vP, 25.);
   #endif
   float wrap = pow(sat(dot(n, uKeyDir) * .62 + .38), 1.3), relief = clamp(1. + (a - b) * 5.5, .25, 1.35), deep = mix(.42, 1., vHow.w) * mix(.6, 1., sat(vQ.y * .5 + .6)), thin = 1. - body;
-  vec3 col = .7 / WPI * (shIrradiance(normalize(n + vec3(0., .6, 0.))) * mix(.5, 1., deep) + uKeyE * sun * (wrap * relief * deep + thin * hg(dot(-toEye, uKeyDir), .55) * 2.));
+  vec3 col = .88 / WPI * (shIrradiance(normalize(n + vec3(0., .6, 0.))) * mix(.5, 1., deep) + uKeyE * sun * (wrap * relief * deep + thin * hg(dot(-toEye, uKeyDir), .55) * 2.));
   outColor = vec4(min(throughAir(col, cameraPosition, vP), vec3(30000.)), alpha);
 }`;
 

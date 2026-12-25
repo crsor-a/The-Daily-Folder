@@ -12,8 +12,8 @@ import { readShot } from '../src/voxel/screens';
 import { Person } from '../src/voxel/walkers';
 
 const ROOT = path.join(__dirname, '..');
-/** Every packed place in the repository: the games' and the showroom's. */
-const packed = [...fs.readdirSync(path.join(ROOT, 'public'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(ROOT, 'public', d.name)), path.join(ROOT, 'tools/voxel/showroom/baked')].filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.bin')).map((f) => path.join(d, f)));
+/** Every packed place in the repository: the games' and the showroom's. A land.bin is a map of heights, not blocks. */
+const packed = [...fs.readdirSync(path.join(ROOT, 'public'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(ROOT, 'public', d.name)), path.join(ROOT, 'tools/voxel/showroom/baked')].filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.bin') && f !== 'land.bin').map((f) => path.join(d, f)));
 function read(f: string): Packed & { arrays: Record<string, [string, number, number]> } { const b = zlib.gunzipSync(fs.readFileSync(f)); expect(b.toString('latin1', 0, 4)).toBe('VOX1'); return JSON.parse(b.toString('utf8', 8, 8 + b.readUInt32LE(4))); }
 const ownOf = (game: string): Blocks | undefined => { const f = path.join(ROOT, 'src/games', game, 'scene/materials.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : undefined; };
 

@@ -53,11 +53,12 @@ export async function cast(s: LakeSet) {
 /** What goes over. Nobody will ever explain it. */
 export async function sky(s: LakeSet) {
   const R = s.reel, pal = s.friend, E = s.eyes, side = s.side === 'left' ? -1 : 1, up = V([0, 60, -120]), jump = (k: number) => { if (R.rushing) return; E.bump(k); s.arms.start(k); for (const x of [-1, 1]) s.lake.water.ring(x * (1 + k), -5 - 4 * k, 0.8 * k); };
+  const F = s.field, gaze = () => F.gaze;
   // Something low, felt in the boards before it's heard
-  E.rumble(0.12); jump(0.25); await R.wait(1.1); E.rumble(0.35); jump(0.5); s.rods[0].nibble(1); await R.wait(0.5); const swarm = s.field.swarm(R, 15); await R.wait(0.5); jump(1); E.rumble(0.9); pal.look(up); void pal.do(R, 'look up'); pal.feel('shock', 0.8); E.look([0, 33], 3.2, 60); await R.wait(4.2);
+  E.rumble(0.12); jump(0.25); await R.wait(1.1); E.rumble(0.35); jump(0.5); s.rods[0].nibble(1); await R.wait(0.5); const swarm = F.swarm(R, 17); await R.wait(0.7); jump(1); E.rumble(0.9); pal.look(up); void pal.do(R, 'look up'); pal.feel('shock', 0.8); E.look([0, 30], 1.6, 62); await R.wait(1.5); E.look(gaze, 1.5, 60); if (s.laden) void R.wait(2.5).then(() => s.avalanche()); await R.wait(4.6);
   // The two of you
-  E.rumble(0.5); E.look(() => { const h = pal.body?.where?.('head'); return h ? up.copy(h) : up.set(pal.at.x, pal.at.y + EYE, pal.at.z); }, 3.4, 46); pal.look(E.at); void pal.do(R, 'glance', { at: s.you }); if (!R.rushing) s.sound.play('gasp', 0.7); await R.wait(2.1); pal.look(V([0, 70, -260])); void pal.do(R, 'look up'); E.look([side * -3, 25], 2.6, 56); await R.wait(2.2); E.rumble(0.25); E.look([0, 15], 1.1, 50); await swarm; E.rumble(0); pal.feel('tense', 0.4);
+  E.rumble(0.5); E.look(() => { const h = pal.body?.where?.('head'); return h ? up.copy(h) : up.set(pal.at.x, pal.at.y + EYE, pal.at.z); }, 3.4, 46); pal.look(E.at); void pal.do(R, 'glance', { at: s.you }); if (!R.rushing) s.sound.play('gasp', 0.7); await R.wait(2); pal.look(V([0, 70, -260])); void pal.do(R, 'look up'); E.look(gaze, 2.2, 56); await R.wait(4.4); E.rumble(0.25); E.look([side * -2, 15], 0.9, 54); await swarm; E.rumble(0); pal.feel('tense', 0.4);
   // And one comes back
-  const t = s.field.turnBack(R, 6), c = s.field.craft(0); if (c?.shown) E.look(() => c.at, 1.7, 40); await t; E.look([0, 6], 1.6); await R.wait(0.6);
+  const back = F.turnBack(R, 10); await R.wait(0.4); E.look(gaze, 1.5, 44); await R.wait(8.2); pal.look(null); E.look([6, 6], 1.3, 46); await back; E.look([0, 6], 1.4);
 }
 export async function opening(s: LakeSet, lids: Lids) { await arrive(s); await unload(s); await trail(s); await into(s, lids); await cast(s); await sky(s); }

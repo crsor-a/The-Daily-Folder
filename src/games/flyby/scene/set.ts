@@ -3,11 +3,10 @@
 import * as THREE from 'three';
 import { parseDayKey } from '../../../core/time';
 import { embody, Fish, FirstPerson, fishLook, Laid, openStudio, party, Rod, rodLook, type Person as Look, type Thing } from '../../../people';
-import { SETS } from '../../../people/sets';
 import { Auto, autoLook } from '../../../voxel/auto';
 import { ease, Reel, type Shot } from '../../../voxel/film';
 import { Cast, type Person } from '../../../voxel/walkers';
-import type { World } from '../../../world';
+import { downhill, Slide, type World } from '../../../world';
 import { seeded } from '../../tickets';
 import { Eyes } from './eyes';
 import { Flight, type Key } from './flight';
@@ -50,12 +49,12 @@ export class LakeSet {
   get calm() { return this.o.calm; }
   private async open() {
     const w = this.world, L = this.lake = await LakeWillow.load(w, { base: this.o.base, day: this.o.day, calm: this.calm }); if (this.gone) { L.dispose(); return; }
-    const far = L.land.far; let top = 0; for (const h of far.h) if (h > top) top = h; w.terrain({ height: L.land.tall, at: [far.x, far.z, far.half], top }); w.thunder = 0.8;
+    const far = L.land.far; let top = 0; for (const h of far.h) if (h > top) top = h; w.terrain({ height: L.land.tall, at: [far.x, far.z, far.half], top }); w.thunder = 0.8; w.peaks = true;
     this.lantern = w.lamp(new THREE.Vector3(0, -400, 0), 46, 0xffa552, false); this.stops.push(w.onFrame((t, dt) => this.tick(t, dt)));
   }
   private async fill() {
-    if (this.gone) return; const { day, base, calm } = this.o, P = this.lake.place, w = this.world, d = parseDayKey(day), m = d.getMonth() + d.getDate() / 31, cold = this.cold = 0.5 + 0.5 * Math.cos(((m - 0.9) / 12) * Math.PI * 2);
-    this.looks = party([{ id: `flyby:${day}:one` }, { id: `flyby:${day}:two` }], { set: (SETS as string[]).includes('lake') ? 'lake' : 'street', cold } as never); const rods = [rodLook(`flyby:${day}:rod:one`), rodLook(`flyby:${day}:rod:two`)], kit = this.kit = { seed: `flyby:${day}`, rods: rods.map((r) => ({ blank: r.blank, gripColour: r.gripColour, wrap: r.wrap, reel: r.reel })) };
+    if (this.gone) return; const { day, base, calm } = this.o, P = this.lake.place, w = this.world, d = parseDayKey(day), m = d.getMonth() + d.getDate() / 31, k = w.now?.conditions, cold = this.cold = 0.5 + 0.5 * Math.cos(((m - 0.9) / 12) * Math.PI * 2);
+    this.looks = party([{ id: `flyby:${day}:one` }, { id: `flyby:${day}:two` }], { set: 'lake', cold: Math.min(1, cold + (k?.snow || k?.settled ? 0.25 : 0)), wet: k?.rain ?? 0 }); const rods = [rodLook(`flyby:${day}:rod:one`), rodLook(`flyby:${day}:rod:two`)], kit = this.kit = { seed: `flyby:${day}`, rods: rods.map((r) => ({ blank: r.blank, gripColour: r.gripColour, wrap: r.wrap, reel: r.reel })) };
     this.you = this.cast.person({ id: 'you' }, P); this.friend = this.cast.person({ id: 'friend' }, P); for (const p of [this.you, this.friend]) { p.into(null); p.kit(kit); }
     this.arms = new FirstPerson(w, P, this.looks[0], { calm }); this.arms.sit(...SIT[this.side], 180); this.arms.show(false); this.rods = rods.map((r) => new Rod(w, P, r, { calm })) as [Rod, Rod];
     this.fish = new Fish(w, P, fishLook(`flyby:${day}:catch`), { calm }); this.fish.hide(); this.car = new Auto(w, P, { base, look: autoLook(`flyby:${day}`), ground: (x, z) => (onLot(x, z) < 0.6 ? LOT.y + 0.03 : this.lake.height(x, z) + 0.04) }); this.car.put(PARK.x, PARK.z, PARK.yaw); this.field = new Airfield(w, { base, seed: `flyby:${day}`, calm });
@@ -71,7 +70,7 @@ export class LakeSet {
   get frozen() { return this.lake.water.iceAt(HOLE.x, HOLE.z - 1.2) > 0.5; }
   /** Where a line goes in. */
   spot(side: Side): P3 { return this.lake.water.hole ? [HOLE.x + (side === 'left' ? -0.07 : 0.07), 0, HOLE.z] : FLOAT[side]; }
-  readonly water = { height: (x: number, z: number) => this.lake.water.height(x, z), ring: (x: number, z: number, k = 1) => { this.lake.water.ring(x, z, k); if (!this.reel.rushing && k > 0.6) this.sound.play(k > 1.3 ? 'splash' : 'plop', Math.min(1, k)); } };
+  readonly water = { hole: false, height: (x: number, z: number) => this.lake.water.height(x, z), ring: (x: number, z: number, k = 1) => { this.lake.water.ring(x, z, k); if (!this.reel.rushing && k > 0.6) this.sound.play(k > 1.3 ? 'splash' : 'plop', Math.min(1, k)); } };
   get other(): Side { return this.side === 'left' ? 'right' : 'left'; }
   /** Somebody at a spot: x, y, z, and which way they face in radians. */
   stand(p: Walker, at: P3, yaw: number) { p.into(this.lake.place); p.stand(); p.put(...at, yaw); return p; }
@@ -102,12 +101,12 @@ export class LakeSet {
   // ————— the dock, from your own eyes —————
   /** Everybody where they are for most of the game: sitting on the end of the dock with a line in. `wet`: whether the lines are already in the water. */
   settle(wet = true) {
-    const you = this.you, pal = this.friend; this.bearer = null; you.into(null); you.pose.rod = null; for (const p of [you, pal]) { p.look(null); p.pose.act = null; p.keep(null); } this.seat(pal, this.other); this.gather(); this.pack(); this.lake.water.hole = this.lake.water.iceAt(HOLE.x, HOLE.z - 1.2) > 0.5 ? { ...HOLE } : null;
+    const you = this.you, pal = this.friend; this.bearer = null; you.into(null); you.pose.rod = null; for (const p of [you, pal]) { p.look(null); p.pose.act = null; p.keep(null); } this.seat(pal, this.other); this.gather(); this.pack(); this.lake.water.hole = this.lake.water.iceAt(HOLE.x, HOLE.z - 1.2) > 0.5 ? { ...HOLE } : null; this.water.hole = !!this.lake.water.hole;
     this.rods.forEach((r) => { r.free(); r.bite(false); }); this.fish.hide(); this.rods[0].hold(this.arms); this.rods[1].hold(pal); this.car.put(PARK.x, PARK.z, PARK.yaw); this.car.lamps = 0; this.car.group.visible = true; this.driving = false; this.arms.show(true); this.eyes.set([0, 5]); this.see(); this.cut(); this.inside = true;
     if (wet) { const was = this.sound.play; this.sound.play = () => {}; void this.rods[0].cast(this.at_once, this.spot(this.side), this.water); void this.rods[1].cast(this.at_once, this.spot(this.other), this.water); this.sound.play = was; }
   }
   /** What they brought, behind them on the boards. */
-  private pack() { const y = DOCK.deck; this.lamp = this.leave('lantern', [0.02, y, 0.42], 0.6); this.box = this.leave('cool box', [this.luckAt * 1.32, y, 0.62], this.luckAt < 0 ? 0.2 : -0.3); this.leave('tackle box', [0.1, y, 1.5], 0.5); this.leave('bucket', [-this.luckAt * 1.45, y, 0.95], 0); }
+  private pack() { const y = DOCK.deck; this.lamp = this.leave('lantern', [0, y, 0.13], 0.6); this.box = this.leave('cool box', [this.luckAt * 1.32, y, 0.62], this.luckAt < 0 ? 0.2 : -0.3); this.leave('tackle box', [0.1, y, 1.5], 0.5); this.leave('bucket', [-this.luckAt * 1.45, y, 0.95], 0); }
   /** The cool box, beside whoever has the luck. */ box: Laid | null = null; /** The hand lantern, standing between them. */ lamp: Laid | null = null; private get luckAt() { return (this.luck === 'you' ? this.side : this.other) === 'left' ? -1 : 1; }
   /** Outside again: your own body where your eyes were. */
   outside() { this.inside = false; this.arms.show(false); this.seat(this.you, this.side); this.rods[0].hold(this.you); }
@@ -118,8 +117,21 @@ export class LakeSet {
   /** Whatever is up opens its throttle and goes. at once: it's simply gone, for a cut. */
   shoo(atOnce = false) { const t = this.towed; this.towed = null; this.friend?.look(null); if (t) { if (atOnce || t.age < 0) t.dispose(); else { t.leave(); this.leaving.add(t); } } if (atOnce) { this.leaving.forEach((x) => x.dispose()); this.leaving.clear(); } }
 
+  // ————— the mountain —————
+  private slide: Slide | null = null;
+  /** Whether there's enough snow up there for any of it to come down. */
+  get laden() { return this.cold > 0.42 || (this.world.now?.conditions.settled ?? 0) > 0.4; }
+  /** Snow breaks loose somewhere you can see from the dock, and goes all the way down. `which` picks the gully. */
+  avalanche(which = 0) {
+    if (this.reel.rushing) return; const H = (x: number, z: number) => this.lake.height(x, z), r = seeded(`flyby:${this.o.day}:slide:${which}`), snow = this.lake.land.U.uLandLine.value as number, eye = this.eyes.at; let best: THREE.Vector3[] | null = null, most = 0;
+    // A few dozen places to start from; the winner is the longest fall that's in plain sight
+    const seen = (p: THREE.Vector3) => { for (let k = 0.06; k < 0.97; k += 0.03) if (H(eye.x + (p.x - eye.x) * k, eye.z + (p.z - eye.z) * k) > eye.y + (p.y + 12 - eye.y) * k) return false; return true; };
+    for (let i = 0; i < 90; i++) { const a = -0.42 + r() * 0.62, d = 2300 + r() * 2300, x = Math.sin(a) * d, z = -Math.cos(a) * d; if (H(x, z) < snow + 120) continue; const way = downhill(H, x, z, 1350); if (way.length < 16) continue; let k = 0; for (let j = 0; j < way.length; j += 4) if (seen(way[j])) k++; const score = ((k / Math.ceil(way.length / 4)) ** 2 * (way[0].y - way[way.length - 1].y) * 3000) / d; if (score > most) { most = score; best = way; } }
+    const way = (p: THREE.Vector3[]) => p.reduce((n, q, i) => (i ? n + q.distanceTo(p[i - 1]) : 0), 0); if (!best || most < 160) return; this.slide?.dispose(); const s = this.slide = new Slide(this.world, best, { width: Math.min(420, Math.max(260, way(best) / 5)) }); void s.run(Math.max(12, way(best) / 85)); return s;
+  }
+
   /** Nothing in the sky at all. */
-  empty() { this.shoo(true); for (let i = 0; i < 45; i++) { const c = this.field.craft(i); if (c) c.shown = false; } }
+  empty() { this.shoo(true); this.field?.settle(); }
 
   // ————— every frame —————
   /** While testing: aeroplanes keep the picture's time instead of the clock's. */ manual = false;
@@ -143,6 +155,6 @@ export class LakeSet {
   /** Whether the car's engine is running. */ driving = false; /** How hard the air is shaking, 0 to 1. */ get shaking() { return this.roar; }
   get indoors() { return this.inside; }
   dispose() {
-    this.gone = true; this.reel.close(); this.stops.forEach((f) => f()); this.each.clear(); this.shoo(true); this.sound.dispose(); this.gather(); this.rods?.forEach((r) => r.dispose()); this.arms?.dispose(); this.fish?.dispose(); this.cast.dispose(); this.car?.dispose(); this.field?.dispose(); this.lake?.dispose(); this.studio();
+    this.gone = true; this.reel.close(); this.stops.forEach((f) => f()); this.each.clear(); this.shoo(true); this.sound.dispose(); this.gather(); this.rods?.forEach((r) => r.dispose()); this.arms?.dispose(); this.fish?.dispose(); this.cast.dispose(); this.car?.dispose(); this.field?.dispose(); this.slide?.dispose(); this.lake?.dispose(); this.studio();
   }
 }
