@@ -1,11 +1,13 @@
 // The machines' own test page (/machines.html, development only): the banners, the aeroplanes, the swarm and the cars, over a plain lake, in any weather at any hour.
-//   ?show=banner&n=3&text=FOR LAKE WILLOW|A SECOND LINE&weather=fog&hour=23:00&quality=low&plain      show: banner, planes. (swarm, back, car and road are listed but not built yet.) design=float, torn, art, calm
+//   ?show=banner&n=3&text=FOR LAKE WILLOW|A SECOND LINE&weather=fog&hour=23:00&quality=low&plain      show: banner, planes, swarm, back, car (all five, or kind=boxy&extras=rack,tubes for one), road. design=float, torn, art, calm
 // Scripts use window.stage: `to(age)` runs a banner on to that age, `run(seconds)` runs everything, and `look(x, y, z, tx, ty, tz, fov)` points the camera.
 import * as THREE from 'three';
 import { WEATHER_IDS, World } from '../../../world';
 import { Reel } from '../../../voxel/film';
 import { DESIGNS } from './banner';
-import { DOCK, EYE, FACING } from './layout';
+import { Auto, AUTO_KINDS, autoLook } from '../../../voxel/auto';
+import type { Place } from '../../../voxel/place';
+import { DOCK, EYE, FACING, line, LOT, PARK, ROAD, ROAD_WIDE } from './layout';
 import { Airfield, type BannerJob, type Towed } from './planes';
 
 const q = new URLSearchParams(location.search), $ = (id: string) => document.getElementById(id)!, show = q.get('show') ?? 'banner', still = q.has('still'), calm = q.has('calm'), day = q.get('day') ?? '2026-06-20', seed = `flyby:${day}`;
@@ -33,9 +35,25 @@ const parade = () => { for (let i = 0; i < 9; i++) { const c = air.craft(Number(
 if (show === 'banner') fly(); if (show === 'planes') parade();
 if (show === 'swarm') void air.swarm(reel, Number(q.get('for') ?? 14)); if (show === 'back') void air.turnBack(reel, 12);
 
-const step = (t: number, dt: number) => { reel.tick(dt); towed?.tick(t, dt); air.tick(t, dt); if (follow && towed) { aim.copy(towed.gaze); cam.position.copy(eye); cam.lookAt(aim.x, eye.y + (aim.y - eye.y) * 0.55, aim.z); } };
+// ————— the cars —————
+const track = line(ROAD, 2), autos: Auto[] = [];
+/** The hill the road climbs: level across the road, falling away gently beside it. */
+const land = (x: number, z: number) => { let d2 = 1e9, y = LOT.y; for (const p of track) { const q = (p[0] - x) ** 2 + (p[2] - z) ** 2; if (q < d2) { d2 = q; y = p[1]; } } let w = 0, h = 0; for (const p of track) { const q = (p[0] - x) ** 2 + (p[2] - z) ** 2; if (q > d2 + 60) continue; const k = Math.exp(-(q - d2) / 9); w += k; h += p[1] * k; } y = w ? h / w : y; const d = Math.sqrt(d2), on = x > LOT.x[0] - 2 && x < LOT.x[1] + 2 && z > LOT.z[0] - 2 && z < LOT.z[1] + 2; return on ? LOT.y : y + Math.max(0, d - ROAD_WIDE / 2 - 1) * 0.05 * Math.sin(x * 0.05 + z * 0.031); };
+const stand = { group: new THREE.Group(), kind: 'open', room: { head: {} } } as unknown as Place, forest = () => {
+  const g = new THREE.PlaneGeometry(360, 460, 180, 230).rotateX(-Math.PI / 2).translate(40, 0, 300), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, land(p.getX(i), p.getZ(i)) - 0.03); g.computeVertexNormals(); const m = new THREE.Mesh(g, flat('#4b5534')); m.receiveShadow = true;
+  const P: number[] = [], I: number[] = []; track.forEach((q, i) => { const n = track[Math.min(i + 1, track.length - 1)], b = track[Math.max(0, i - 1)], dx = n[0] - b[0], dz = n[2] - b[2], l = Math.hypot(dx, dz); for (const e of [-1, 1]) P.push(q[0] + (e * dz * ROAD_WIDE) / 2 / l, q[1] + 0.02, q[2] - (e * dx * ROAD_WIDE) / 2 / l); if (i) { const j = i * 2; I.push(j - 2, j - 1, j, j - 1, j + 1, j); } }); const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); r.setIndex(I); r.computeVertexNormals(); const way = new THREE.Mesh(r, flat('#5d5a54', 0.9)); (way.material as THREE.Material).side = THREE.DoubleSide; way.receiveShadow = true;
+  const lot = new THREE.Mesh(new THREE.BoxGeometry(LOT.x[1] - LOT.x[0], 0.1, LOT.z[1] - LOT.z[0]), flat('#7b7467')); lot.position.set((LOT.x[0] + LOT.x[1]) / 2, LOT.y - 0.045, (LOT.z[0] + LOT.z[1]) / 2); lot.receiveShadow = true;
+  const t = new THREE.InstancedMesh(new THREE.ConeGeometry(2.6, 14, 7).translate(0, 8, 0), flat('#24452e'), 1500); let n = 0; for (let i = 0; i < 6000 && n < 1500; i++) { const x = -130 + rnd() * 340, z = 74 + rnd() * 450; if (track.some((q) => Math.hypot(q[0] - x, q[2] - z) < 7) || (x > 12 && x < 56 && z > 80 && z < 114)) continue; const k = 0.7 + rnd() * 0.7; t.setMatrixAt(n++, M4.makeScale(k, k, k).setPosition(x, land(x, z), z)); } t.count = n; t.castShadow = true; world.add(m, way, lot, t); };
+const park = (kind: string, x: number, z: number, yaw: number, extras?: string[], paint?: string) => { const l = autoLook(`${seed}:${kind}`); for (let i = 0; l.kind !== kind && i < 200; i++) Object.assign(l, autoLook(`${seed}:${kind}:${i}`)); const a = new Auto(world, stand, { base, look: { kind, paint: paint ?? l.paint, extras: extras ?? l.extras }, ground: land }); a.put(x, z, yaw); autos.push(a); return a; };
+/** The way in, from s metres short of the car park, ending on the parking spot. */
+const wayIn = (s: number): [number, number][] => { const p = line(ROAD, 6), out: [number, number][] = [[PARK.x, PARK.z], [PARK.x, PARK.z + 5], [PARK.x + 4, PARK.z + 9.5], [PARK.x + 13, PARK.z + 10]]; let d = 0; for (let i = 1; i < p.length && d < s; i++) { d += Math.hypot(p[i][0] - p[i - 1][0], p[i][2] - p[i - 1][2]); out.push([p[i][0], p[i][2]]); } return out.reverse(); };
+if (show === 'car' || show === 'road') { stuff.visible = false; world.add(stand.group); forest(); const one = q.get('kind'), extras = q.get('extras')?.split(',').filter(Boolean); follow = false; world.focus(32, LOT.y, 98, 0);
+  if (show === 'car' && !one) AUTO_KINDS.forEach((k, i) => park(k, 22 + i * 5.2, 96, Math.PI * 1.0 + Number(q.get('yaw') ?? 0.55), extras)); else park(one ?? autoLook(seed).kind, PARK.x, PARK.z, PARK.yaw, extras, q.get('paint') ? `#${q.get('paint')}` : undefined);
+  await Promise.all(autos.map((a) => a.ready)); if (show === 'car') look(32, LOT.y + 3.2, 82, 32, LOT.y + 0.7, 96, 52); else void autos[0].drive(reel, wayIn(Number(q.get('far') ?? 260))); }
+
+const step = (t: number, dt: number) => { reel.tick(dt); towed?.tick(t, dt); air.tick(t, dt); for (const a of autos) a.tick(t, dt); if (show === 'road' && !still) { const a = autos[0].at; look(a.x + 26, a.y + 24, a.z - 30, a.x, a.y, a.z, 40); } if (follow && towed) { aim.copy(towed.gaze); cam.position.copy(eye); cam.lookAt(aim.x, eye.y + (aim.y - eye.y) * 0.55, aim.z); } };
 world.onFrame(step);
-Object.assign(window, { stage: { world, air, reel, cam, THREE, fly, look, eye, art, outline, get towed() { return towed; }, follow: (on: boolean) => { follow = on; },
+Object.assign(window, { stage: { world, air, reel, cam, THREE, fly, look, autos, park, wayIn, land, track, eye, art, outline, get towed() { return towed; }, follow: (on: boolean) => { follow = on; },
   /** Runs without drawing, then draws a few frames. */ run(s: number, frames = 3) { let t = 100; for (let i = 0; i < s * 30; i++) step(t += 1 / 30, 1 / 30); world.settle(frames, 1 / 60); }, to(age: number, frames = 3) { let t = 100; while (towed && towed.age < age) step(t += 1 / 30, 1 / 30); world.settle(frames, 1 / 60); } }, ready: true });
 
 // ————— the panel —————

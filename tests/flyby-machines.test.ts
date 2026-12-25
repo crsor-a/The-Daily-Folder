@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { contrast, DESIGNS, designs, holes, layout, PENS, type BannerJob } from '../src/games/flyby/scene/banner';
-import { DOCK, EYE } from '../src/games/flyby/scene/layout';
+import { DOCK, EYE, line, PARK, ROAD, ROAD_WIDE } from '../src/games/flyby/scene/layout';
+import { AUTO_KINDS, autoLook, Trip } from '../src/voxel/auto';
 import { BANNERS, fleet, FLEET, KINDS, NEAR, Pass, ROPE } from '../src/games/flyby/scene/planes';
 
 const art = () => {}, W30 = 'WHOM DO MAMMOTHS WARM WOMBATS?', jobs: Record<string, BannerJob> = {
@@ -39,4 +40,24 @@ describe('Flyby banners', () => {
 });
 describe('Flyby aeroplanes', () => {
   it('are all painted differently, use every kind, and never fly the same kind twice running', () => { for (const day of ['a', 'b', 'c']) { const f = fleet(`flyby:${day}`); expect(f).toHaveLength(FLEET); expect(new Set(f.map((x) => JSON.stringify(x.livery))).size).toBe(FLEET); expect(new Set(f.map((x) => x.kind)).size).toBe(KINDS.length); expect(new Set(f.slice(0, BANNERS).map((x) => x.kind)).size).toBeGreaterThanOrEqual(8); f.slice(1).forEach((x, i) => expect(x.kind).not.toBe(f[i].kind)); } });
+});
+
+describe('the car', () => {
+  const days = Array.from({ length: 400 }, (_, i) => autoLook(`flyby:day ${i}`)), axles: [number, number] = [1.4, -1.38], d2 = (x: number, z: number, p: number[]) => Math.hypot(p[0] - x, p[p.length - 1] - z);
+  it('is the same all day, and different most days', () => {
+    expect(autoLook('flyby:x')).toEqual(autoLook('flyby:x')); expect(new Set(days.map((d) => d.kind))).toEqual(new Set(AUTO_KINDS)); expect(new Set(days.map((d) => `${d.kind} ${d.paint} ${d.extras}`)).size).toBeGreaterThan(110);
+    for (const k of AUTO_KINDS) expect(days.filter((d) => d.kind === k).length, k).toBeGreaterThan(40); for (const d of days) { expect(d.paint).toMatch(/^#[0-9a-f]{6}$/); if (d.extras.length && d.kind !== 'pickup') expect(d.extras[0]).toBe('rack'); if (d.extras.includes('canoe')) expect(d.extras).toEqual(['rack', 'canoe']); }
+  });
+  const road = line(ROAD, 6).slice(0, 60).map((p) => [p[0], p[2]] as [number, number]).reverse(), way: [number, number][] = [...road, [PARK.x + 13, PARK.z + 10], [PARK.x + 4, PARK.z + 9.5], [PARK.x, PARK.z + 5], [PARK.x, PARK.z]];
+  it('keeps to the road, slows for its bends, and stops exactly where it should', () => {
+    const t = new Trip(way, axles, { speed: 13 }), mid = line(ROAD, 1); let was = t.at(0), top = 0, slow = 99; expect(was.v).toBeGreaterThan(5); expect(t.time).toBeGreaterThan(20);
+    for (let s = 0.05; s < t.time; s += 0.05) {
+      const q = t.at(s); top = Math.max(top, q.v); if (s > 3 && s < t.time - 8) slow = Math.min(slow, q.v); expect(Math.hypot(q.x - was.x, q.z - was.z), `at ${s.toFixed(2)}`).toBeLessThan(13.5 * 0.05); expect(Math.abs(Math.atan2(Math.sin(q.yaw - was.yaw), Math.cos(q.yaw - was.yaw)))).toBeLessThan(0.08); expect(Math.abs(q.steer)).toBeLessThan(0.75);
+      if (q.z > 118) expect(Math.min(...mid.map((p) => d2(q.x, q.z, p))), `at ${s.toFixed(2)}`).toBeLessThan(ROAD_WIDE / 2 - 0.9); was = q;
+    }
+    expect(top).toBeLessThanOrEqual(13.001); expect(slow).toBeLessThan(top); const e = t.at(t.time); expect(e.x).toBeCloseTo(PARK.x, 3); expect(e.z).toBeCloseTo(PARK.z, 3); expect(e.v).toBeCloseTo(0, 2); expect(Math.cos(e.yaw - PARK.yaw)).toBeGreaterThan(0.99);
+  });
+  it('pulls away from where it stands, and can be cut away from while it is still moving', () => {
+    const t = new Trip([[0, 0], [0, 60]], axles, { start: { x: 0.6, z: -0.4, yaw: 0.1, v: 0 }, stop: false }); expect(t.at(0)).toMatchObject({ v: 0 }); expect(t.at(0).x).toBeCloseTo(0.6, 1); expect(t.at(1).v).toBeGreaterThan(1); expect(t.at(t.time).v).toBeGreaterThan(9); expect(new Trip([[0, 0], [0, 60]], axles, { from: 40 }).long).toBeCloseTo(20);
+  });
 });
