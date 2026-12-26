@@ -2,6 +2,18 @@
 
 What every builder of [Flyby](flyby-plan.md) works to, so parts made apart fit together. **If a name, size or mark here doesn't work, don't quietly change it: say so in your handover.** Anything not mentioned is yours to decide.
 
+> **Built 2026-12-25.** This page is kept as it was handed to the four builders, because it's the pattern for the next game. **The sizes and marks are still right.** The code sketches are what was asked for; more was added while building, so use these instead:
+>
+> | For | Read |
+> |---|---|
+> | The lake, its ice and mist, sliding snow, mountain shadows | [Lakes and mountains](environment-engine.md#lakes-and-mountains) |
+> | People on the dock, your own hands, rods, fish | [The Character Engine](character-engine.md) |
+> | The car, the land and the forest | [The Fine Voxel Engine](fine-voxel-engine.md) |
+> | Planes and banners | The top of `src/games/flyby/scene/planes.ts` |
+> | The trivia | [Writing a day of Flyby](writing-a-flyby.md) |
+>
+> The difference that matters most: point a camera at a towed banner's `gaze`, not at its `middle` as written below.
+
 ## For every builder
 
 **Read first:** `CLAUDE.md`, [flyby-plan.md](flyby-plan.md), [graphical-style.md](graphical-style.md), and the reference for the engine you work in. Then look at the real thing in a browser ([how](testing-graphical-games.md)).

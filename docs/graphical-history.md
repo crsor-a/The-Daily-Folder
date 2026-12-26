@@ -1,10 +1,10 @@
 # How the Graphical games got here
 
-The story of Crawford and the three engines, 22 to 24 December 2026, from the first idea to the second game. **Read it to know why things are the way they are, and what has already been tried.** It holds no rules: those live in the pages it links to.
+The story of three games and three engines, 22 to 25 December 2026. **Read it to know why things are the way they are, and what has already been tried.** It holds no rules: those live in the pages it links to.
 
 | Where it ended | |
 |---|---|
-| **A game** | [Crawford](crawford-plan.md): the restaurant, ten guests, one group photo |
+| **Three games** | [Crawford](crawford-plan.md): the restaurant, ten guests, one group photo. [Gavel](gavel-plan.md): a judge, one case, two days. [Flyby](flyby-plan.md): a lake, fifteen banners, one fish |
 | **A look** | [The Graphical look](graphical-style.md): very small blocks, realistic light |
 | **Three engines** | [Environment](environment-engine.md) (outside), [Fine Voxel](fine-voxel-engine.md) (everything built), [Character](character-engine.md) (everyone in it) |
 
@@ -28,6 +28,8 @@ The Environment Engine existed before this began. Everything else here was made 
 
 **8. Gavel.** The owner's idea, and the engines' test: seven places, a crowd, two days in fifteen minutes. One chat led and six builders worked side by side, each on a computer of its own, from [a written agreement](gavel-agreement.md) of sizes, marks and names. The first courthouse was an ordinary building on a street. The owner wanted it *"a lot more grand, larger, separate, and courthouse-like"*, with columns, and the second one got *"It's beautiful."* The engines gained a sped-up night, traffic, things people can hold, feelings, crowds, court clothes, and a way of not drawing what nobody can see.
 
+**9. Flyby.** The owner's idea, and the first game outdoors: planes tow trivia over a mountain lake while two people fish. It was settled in chat and built the same day. One chat led and four more made the weather and water, the people and tackle, the machines, and the trivia, again from [a written agreement](flyby-agreement.md). The owner asked to see the lake before anything else was built on it: *"It looks stunning. Greenlit."* Two things were cut on their word: logos as a kind of question, and any explanation of the planes (*"Hell no"*). The engines gained a lake that freezes and reflects, mountains that shade the land and shed their snow, whole forests, cars that drive, and your own two hands.
+
 ## Tried and turned down
 
 Don't bring these back without asking.
@@ -43,6 +45,7 @@ Don't bring these back without asking.
 | Deep-set eyes, hollow cheeks, carved wrinkles | Skull-like, worst on old people | [Soft shapes, and age as tone](character-engine.md#faces) |
 | The restaurant 200 m up | The floor hid the river | About 90 m |
 | Designing each guest by hand | They're only used for one day | One `look` line each |
+| Logos as a kind of question | The owner cut them, and the project uses no real brands | [Flags and outlines](flyby-plan.md#the-trivia) |
 
 ## What it taught us
 
@@ -51,6 +54,8 @@ Don't bring these back without asking.
 | Show the riskiest thing first, as one picture | [What this owner wants](making-a-game.md#what-this-owner-wants) |
 | Say when a picture is only a preview | The same |
 | Building a Graphical game: what the first one changed | [What Crawford taught us](game-classes.md#what-crawford-taught-us) |
+| Many places, many builders | [What Gavel taught us](game-classes.md#what-gavel-taught-us) |
+| Outdoors, and against a clock | [What Flyby taught us](game-classes.md#what-flyby-taught-us) |
 | Faces: what makes one frightening | [Faces](character-engine.md#faces) |
 | Rooms: black rods, flicker, stray bright spots | [Fine Voxel Engine traps](fine-voxel-engine.md#traps) |
 | Slow computers: old buttons outlive their screen | [Traps we already hit](building-games.md#traps-we-already-hit) |
@@ -58,9 +63,9 @@ Don't bring these back without asking.
 
 ## Still unknown
 
-- **How it runs on a real graphics card.** Crawford has never been timed on one, and with its people it's [over the memory target](graphical-style.md#budget-for-one-game) by our estimate.
+- **How they run on a real graphics card.** None of the three has been timed on one. Flyby's widest shots draw more than we aim for, and Crawford with its people it's [over the memory target](graphical-style.md#budget-for-one-game) by our estimate.
 - **Safari and Firefox,** and **every sound by ear.**
-- **How long the third one takes.** Gavel was built in two days by seven chats, and most of that went on things the engines didn't have yet. They have them now.
+- **How long one takes when the engines need nothing new.** Gavel was seven chats over two days and Flyby five in one, and both had to add a lot to the engines.
 
 ## Where it is in the project's record
 
@@ -68,5 +73,7 @@ Don't bring these back without asking.
 |---|---|
 | Crawford, the look, the Fine Voxel Engine, the Character Engine | [Pull request 5](https://github.com/crsor-a/The-Daily-Folder/pull/5) |
 | The new faces, and this page | [Pull request 6](https://github.com/crsor-a/The-Daily-Folder/pull/6) |
+| Gavel | [Pull request 7](https://github.com/crsor-a/The-Daily-Folder/pull/7) |
+| Flyby | [Pull request 8](https://github.com/crsor-a/The-Daily-Folder/pull/8) |
 
 Day by day: [sessions.md](sessions.md). Each decision, and who made it: [decisions.md](decisions.md#the-graphical-look).

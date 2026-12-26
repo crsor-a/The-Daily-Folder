@@ -5,7 +5,7 @@ The one visual style for **every Graphical game**: very small blocks, realistic 
 - **Decided by the owner, 2026-12-22,** starting from the game Teardown. Then, on seeing the first version rendered: *"way smaller blocks and a far more realistic look, based off the same core… realistic, modern, fresh-looking, passes as a 2026 game."* **That's the bar.** Where the research disagrees with this page, this page wins.
 - **The blocks cover everything we build:** ground, buildings, rooms, furniture, props.
 - **The sky and the weather are not ours to restyle.** They come from the [Environment Engine](environment-engine.md) exactly as they are.
-- **First game to use it:** [Crawford](crawford-plan.md). Most numbers below come from it.
+- **Used by** [Crawford](crawford-plan.md), where most numbers below come from, [Gavel](gavel-plan.md) and [Flyby](flyby-plan.md), the first one outdoors.
 - **The evidence** is in [the research](library/research/teardown-look/README.md). **The story,** with what was tried and turned down, is in [graphical-history.md](graphical-history.md).
 
 **Study Teardown, never take from it.** No Teardown textures, models, palettes or names in our files or on screen. Make every texture ourselves or start from CC0 photographs.
@@ -122,12 +122,12 @@ With the **[Fine Voxel Engine](fine-voxel-engine.md)**, which every Graphical ga
 
 ## Budget for one game
 
-| | Most | Crawford |
-|---|---|---|
-| Triangles in view, reflections included | 500,000 | 223,000 empty, 413,000 with all ten guests at the table |
-| Draw calls, all passes | 120 indoors, 250 outdoors | 83 empty, 104 with everyone |
-| Graphics memory for the scene | 130 MB (80 was the guess before anything was built; two rooms at these block sizes need more) | about 128 MB, and an estimated 20 to 35 MB more for its people, so it is over. Not measured on a real graphics card yet |
-| Download | 15 MB; aim for under 8 | about 6 MB |
+| | Most | Crawford (a room) | Flyby (a landscape) |
+|---|---|---|---|
+| Triangles in view, reflections included | 500,000 | 223,000 empty, 413,000 with all ten guests at the table | 245,000 from the dock, where you play. Up to 736,000 in the widest shots of the forest, so those are over |
+| Draw calls, all passes | 120 indoors, 250 outdoors | 83 empty, 104 with everyone | Checked by `npm run voxel` |
+| Graphics memory for the scene | 130 MB (80 was the guess before anything was built; two rooms at these block sizes need more) | about 128 MB, and an estimated 20 to 35 MB more for its people, so it is over. Not measured on a real graphics card yet | Not measured |
+| Download | 15 MB; aim for under 8 | about 6 MB | about 4 MB |
 
 ## Is it right? Check every scene
 

@@ -1,6 +1,6 @@
 # Testing a Graphical game
 
-How to look at a Graphical game, play it from start to finish without a person, and know what a passing check does and doesn't prove. Worked out on Crawford; the next game can copy it.
+How to look at a Graphical game, play it from start to finish without a person, and know what a passing check does and doesn't prove. Worked out on Crawford, Gavel and Flyby; the next game can copy it.
 
 The ordinary checks (types, unit tests, build, screenshots) are in [CLAUDE.md](../CLAUDE.md). What each one covers is in [decisions.md](decisions.md#testing).
 
@@ -27,8 +27,10 @@ The ordinary checks (types, unit tests, build, screenshots) are in [CLAUDE.md](.
 | `/people.html` | People side by side | [All its options](character-engine.md#the-lineup-page) |
 | `/voxel.html` | Every material, prop and place | [The showroom](fine-voxel-engine.md#the-showroom) |
 | `/weather.html` | Sky and weather | [The test page](environment-engine.md#the-test-page) |
+| `/gavel.html` | The whole of Gavel, without either computer | [All its options](gavel-plan.md#the-code) |
 | `/flyby.html` | The whole of Flyby, without either computer | [All its options](flyby-plan.md#looking-at-it-npm-run-dev-first) |
-| `/machines.html`, `/tackle.html` | Planes and cars; hands, rods and fish | |
+| `/machines.html` | Flyby's planes, banners, swarm and cars | Options at the top of `src/games/flyby/scene/machines.ts` |
+| `/tackle.html` | Your own hands, the rods and the fish | Options at the top of `src/people/pier.ts` |
 
 Only `/crawford.html`, `/gavel.html` and `/flyby.html` are part of the released site.
 
@@ -114,7 +116,7 @@ Remove it afterwards with `git worktree remove --force ../old-look`.
 
 ## Checking the sound without ears
 
-`npm run loud` renders every sound in Gavel, its rooms and the weather around them, and prints how loud each is. `npm run loud -- gavel rain` does only some. It takes under a minute and fails if anything clips or rivals the gavel.
+`npm run loud` renders every sound in Gavel and Flyby, their places and the weather around them, and prints how loud each is. `npm run loud -- gavel rain` does only some, and `-- lake` is all of Flyby. It fails if anything clips, or if anything in Gavel rivals the gavel.
 
 | Kind | About how loud a blow is, in LUFS |
 |---|---|
@@ -123,8 +125,12 @@ Remove it afterwards with `git worktree remove --force ../old-look`.
 | Speech blips | −26: 14 above the courtroom, and just above a downpour on the roof |
 | Doors, pages, chairs, footsteps, a camera | −23 to −39 |
 | A room doing nothing | −30 (the hall) to −53 (a cell) |
+| Flyby: the swarm overhead | −21 |
+| Flyby: the car, its doors and boot | −24 to −26 |
+| Flyby: a banner going by | −31 |
+| Flyby: the lake with nothing happening | −34 (midnight), −35 (winter), −38 (a summer morning) |
 
-10 higher sounds about twice as loud. **It can't tell you whether a sound is any good.** Another game needs its own list at the top of `scripts/loud.mjs`.
+10 higher sounds about twice as loud. **It can't tell you whether a sound is any good.** The next game needs its own list at the top of `scripts/loud.mjs`.
 
 ## Traps
 

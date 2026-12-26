@@ -157,6 +157,8 @@ The plan: [flyby-plan.md](flyby-plan.md). From the owner in chat, 2026-12-25, un
 | The flight of a banner (building) | A bend of 130 m, nearest 92 m away, 24 m up, 13 m/s, in over the right-hand shore. Letters are 3.55 to 4.1 m. A long message is narrowed, never shrunk |
 | Smoke (building) | Hangs for 60 to 75 seconds, contrails for 110. Winding the day on clears them |
 | How dark midnight is (building) | Never pitch black. Under cloud or with no moon, the lake keeps about as much light as a half moon gives (`starlight`) |
+| An empty box (building) | Enter does nothing, so nobody throws a banner away by accident. The button reads Let It Go until something is typed, then Lock It In |
+| Coming back part-way (building) | Straight to the dock at the next banner. The opening plays once a day |
 | Lamplight on the dock (building) | The hand lantern stands between the two of them and lights itself after dark. The dock keeps its light off the water |
 
 ## Gavel
@@ -175,7 +177,7 @@ The plan: [gavel-plan.md](gavel-plan.md). All from the owner, 2026-12-23.
 | The room's reaction | The same size and split whatever the ruling |
 | Regulars | A permanent cast of about 14, whose habits players learn over time |
 | The sample day | `default.json` holds one of every built game, so it has Gavel and Crawford together. Real days never do |
-| Its own clock (code) | A game may run its own time of day through the Environment Engine. Only Gavel does. The second day uses the first day's weather line |
+| Its own clock (code) | A game may run its own time of day through the Environment Engine, as Gavel and [Flyby](#flyby) do. The second day uses the first day's weather line |
 | The night | Twelve seconds, in one shot, with the traffic melting into streaks. Nothing flashes while time runs |
 | The courthouse | A free-standing building with steps, columns and a tower (owner: "It's beautiful"). Dark stone, cool inside, warm lamps |
 | Where the witness stands | Standing, in the box beside the bench. You lean to your left to see them past your lamp |
@@ -218,7 +220,7 @@ The plan: [gavel-plan.md](gavel-plan.md). All from the owner, 2026-12-23.
 
 ## Deploying
 
-`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`. Pages must be switched on once in the repo settings (Settings ▸ Pages ▸ Source: GitHub Actions). **It isn't yet (checked 2026-12-23), so every deploy so far has built, then failed at its last step.** Once it's on, run the latest one again. `ci.yml` runs typecheck, tests and build on other branches.
+`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`. It needs **Settings ▸ Pages ▸ Source: GitHub Actions**, which has been on since 2026-12-26; the first deploy to finish was that day's. **Never set the source to "Deploy from a branch":** that publishes the source code as it is, which a browser can't run, so the page is blank while GitHub reports success. Every deploy before that date built, then failed at its last step because Pages was off. `ci.yml` runs typecheck, tests and build on other branches.
 
 ## Daily content
 

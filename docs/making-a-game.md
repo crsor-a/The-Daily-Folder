@@ -132,6 +132,8 @@ Taken from what they've actually said, not guessed.
 - **Modern above all.** The old computer is the joke; the game isn't.
 - **Personality.** Edgy and funny is welcome where it fits.
 - **No uncanny people.** Realistic guests for Crawford came out "scary" and were scrapped, after a lot of work. Everyone now comes from [the Character Engine](character-engine.md), as sculpted collectibles. Its first faces were still uncanny, and the owner named each fault: chins, cheeks, necks, hairlines, one shared smirk. [Faces](character-engine.md#faces) is the answer. Show the riskiest visual early, as one picture.
+- **The place, before what happens in it.** For Flyby they asked for pictures of the lake from every view as soon as the land was done. They got them, said "It looks stunning. Greenlit.", and it never had to change.
+- **Big games are built by several chats.** When a job needs splitting, they mean separate chats they can open and watch, not helpers hidden inside one. Write [an agreement](flyby-agreement.md) first.
 - **Compare, then choose.** For a matter of taste, send old and new side by side and wait for the pick. That's how the faces were settled.
 - **Nobody should look like anybody else.** "Why don't they have varying body types?" was one of the first complaints.
 - **Realistic, modern, fresh.** They love how Teardown's blocks take realistic light, but turned down a version with big blocks, wood panelling and gilt: "it's more 2000s than a 2026 game." They want "way smaller blocks and a far more realistic look". That's now [the Graphical look](graphical-style.md).

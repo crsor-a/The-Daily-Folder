@@ -181,7 +181,7 @@ A day uses 2 of each class, so 3 is the least that gives a real rotation.
 *(suggested)*
 
 - **Pick the start date.** Turns on day numbers ("Day 132") and moves the version out of alpha.
-- **Hosting:** GitHub Pages is still off (checked 2026-12-23), so no deploy has ever finished. Switch it on in Settings ▸ Pages ▸ Source: GitHub Actions, then run the latest deploy again. Or move elsewhere if Stage 3 added a server. A real web address.
+- **Hosting:** `main` goes to GitHub Pages by itself ([how, and the one setting that breaks it](decisions.md#deploying)). The first deploy to finish was on 2026-12-26. Still to do: a real web address, or somewhere else if Stage 3 added a server.
 - ~~**Repository:** make `main` the default branch.~~ Done. `main` is what deploys.
 - **The page around the game:** title, description, and the picture people see when a link is shared.
 - **A way to report problems,** and to notice when a day is broken.
