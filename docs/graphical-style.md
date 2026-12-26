@@ -122,10 +122,10 @@ With the **[Fine Voxel Engine](fine-voxel-engine.md)**, which every Graphical ga
 
 ## Budget for one game
 
-| | Most | Crawford (a room) | Flyby (a landscape) |
+| | Most | Crawford (a room) | Flyby (a landscape, with no people, car or planes in it) |
 |---|---|---|---|
 | Triangles in view, reflections included | 500,000 | 223,000 empty, 413,000 with all ten guests at the table | 245,000 from the dock, where you play. Up to 736,000 in the widest shots of the forest, so those are over |
-| Draw calls, all passes | 120 indoors, 250 outdoors | 83 empty, 104 with everyone | Checked by `npm run voxel` |
+| Draw calls, all passes | 120 indoors, 250 outdoors | 83 empty, 104 with everyone | 75 from the dock, 232 at most |
 | Graphics memory for the scene | 130 MB (80 was the guess before anything was built; two rooms at these block sizes need more) | about 128 MB, and an estimated 20 to 35 MB more for its people, so it is over. Not measured on a real graphics card yet | Not measured |
 | Download | 15 MB; aim for under 8 | about 6 MB | about 4 MB |
 
