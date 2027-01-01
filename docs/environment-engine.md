@@ -12,7 +12,7 @@ The master reference for the sky, weather, light and time of day in every Graphi
 | Put it by a lake or among mountains | [Lakes and mountains](#lakes-and-mountains) |
 | Change the engine itself | [How it works](#how-it-works) onward |
 
-**Status (2026-12-23):** built, and used by all three Graphical games: [Crawford](crawford-plan.md) looks out at it from indoors, [Gavel](gavel-plan.md) runs a night of it in seconds, and [Flyby](flyby-plan.md) puts a lake and mountains under it. See [Limits and what's untested](#limits-and-whats-untested).
+**Status (2026-12-25):** built, and used by all three Graphical games: [Crawford](crawford-plan.md) looks out at it from indoors, [Gavel](gavel-plan.md) runs a night of it in seconds, and [Flyby](flyby-plan.md) puts a lake and mountains under it. See [Limits and what's untested](#limits-and-whats-untested).
 
 **The sky and weather look the same in both classes.** Graphical games are made of blocks and 3D games are realistic, but both stand under this sky, and its rain, puddles and snow land on either.
 

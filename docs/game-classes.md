@@ -2,7 +2,7 @@
 
 What each class is, and how to build one properly. The class is an internal blueprint; players never see it. The process for making any game is in [making-a-game.md](making-a-game.md), the code steps are in [building-games.md](building-games.md).
 
-**How sure we are:** the Puzzle section comes from four finished games. The Graphical section has been tried once, on [Crawford](crawford-plan.md), and [what it taught us](#what-crawford-taught-us) is included. The 3D section is still a plan nobody has tried: correct it after the first 3D game.
+**How sure we are:** the Puzzle section comes from four finished games. The Graphical section comes from three: [Crawford](#what-crawford-taught-us), [Gavel](#what-gavel-taught-us) and [Flyby](#what-flyby-taught-us) each taught us something, and it's included. The 3D section is still a plan nobody has tried: correct it after the first 3D game.
 
 ## At a glance
 
@@ -131,6 +131,16 @@ How to use it and how it works: **[The Daily Folder Environment Engine](environm
 - **Build with rough bakes, finish with final ones.** Scenes were filmed in draft rooms for a day before the good light arrived, and nothing had to be redone.
 - **Watch it play itself.** Single pictures looked fine while a lawyer stood for the whole hearing and a door hung open on black. Only [a full play-through](testing-graphical-games.md#gavel-plays-itself) showed it.
 - **First person needs a head, not a camera.** Weight, a late start and a small settle are the difference (`scene/eye.ts`).
+
+### What Flyby taught us
+
+- **Show the place before anything happens in it.** The owner asked for pictures of the lake as soon as it was done, to "correct it sooner rather than later". They approved it, and nothing built on it had to move.
+- **Make the thing you must read the easiest thing to see.** Banners come close, face you and carry their own lights, and your head turns to keep all of one in view. The mountains can be as wild as they like behind that.
+- **Light a night for playing.** A true moonless midnight is a black screen. The lake keeps [a little light](environment-engine.md) whatever the sky does.
+- **Everybody gets the same light.** When reading is the game, noon against midnight isn't fair, so the game keeps its own clock.
+- **A real clock needs a slow computer in mind.** The world may slow down, but fifteen seconds stay fifteen seconds.
+- **Close the window at every moment, loading included.** Shutting it before the hands had been made broke it, and no other test had looked.
+- **Give trivia to somebody who hasn't seen the answers.** Mark them with the game's own checker: it shows fair answers you never thought of. [How](writing-a-flyby.md).
 
 **Checklist before showing it**
 - [ ] The whole game fits in one verb

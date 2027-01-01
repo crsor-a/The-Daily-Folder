@@ -2,7 +2,7 @@
 
 A daily puzzle game that happens inside a parody computer. Two parody operating systems take turns, one per local day: **Fruit X Tabby** (Snow Leopard era) and **GlassPanes RT** (early-2000s era). Each day, files arrive in **Tasks**, including one file per game in the day's lineup; the player opens them, plays, puts the results in **Finished**, and submits the folder at **submitfolder.org** (the only site the in-game browsers can reach). The folder *is* the answer: the fake OS is part of the puzzle, not a skin.
 
-**Where it stands:** both OSes are built, and so are four puzzle games (**Sorts**, **Chesser**, **Autocomplete**, **Pretenses**) and three Graphical games, **Crawford**, **Gavel** and **Flyby**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: puzzles are done, and so are the three engines every Graphical game is made with: the Environment Engine (sky, weather, light, time of day), the Fine Voxel Engine (everything built) and the Character Engine (everyone in it). One more Graphical game is next, then 3D. The built ones also have a page of their own: `/crawford.html`, `/gavel.html` and `/flyby.html`. The website itself isn't switched on yet (`docs/roadmap.md`, Stage 6).
+**Where it stands:** both OSes are built, and so are four puzzle games (**Sorts**, **Chesser**, **Autocomplete**, **Pretenses**) and three Graphical games, **Crawford**, **Gavel** and **Flyby**. The goal is six games a day (2 3D, 2 Graphical, 2 Puzzle) from a rotating pool. `docs/roadmap.md` has the staged plan. We're in **Stage 1 (games)**: puzzles are done, and so are the three engines every Graphical game is made with: the Environment Engine (sky, weather, light, time of day), the Fine Voxel Engine (everything built) and the Character Engine (everyone in it). One more Graphical game is next, then 3D. The built ones also have a page of their own: `/crawford.html`, `/gavel.html` and `/flyby.html`. `main` is published on GitHub Pages as an alpha; the launch is still to come (`docs/roadmap.md`, Stage 6).
 
 ## Where things are written down
 
@@ -65,7 +65,7 @@ At the end of every chat that changed something, add an entry to the top of `doc
 - `src/games/` — the games (OS-neutral): registry, game files, per-day state, and one folder per game (`sorts/`, `chesser/`, `autocomplete/`, `pretenses/`, `crawford/`, `gavel/`, `flyby/`). Each shell hosts them from `apps/games/`.
 - `src/world/` — the Environment Engine, the shared world for Graphical and 3D games: `WorldView.tsx` is what a game uses; `forecast.ts` reads the day file's `weather` line. Never build a second sky, sun or weather. `range/` and `weather.html` are its test page.
 - `src/voxel/` + `tools/voxel/` — the Fine Voxel Engine every Graphical game is built with. Start a scene with `python tools/voxel/new.py <game> <place>`; never write a second engine. `voxel.html` is its showroom (development only). `tools/crawford/`, `tools/gavel/` and `tools/flyby/` build each game's places into `public/`.
-- `src/people/` — the Character Engine: makes everyone in a Graphical game from a plain description. Never model a person by hand. `people.html` is its lineup page (development only).
+- `src/people/` — the Character Engine: makes everyone in a Graphical game from a plain description. Never model a person by hand. `people.html` is its lineup page and `tackle.html` shows its hands, rods and fish (development only).
 - `cases/` + `tools/case/` — Gavel's cases as plain text, and what checks them and puts them in a day.
 - `banners/` + `tools/flyby/banners/` — Flyby's days as plain text, and what checks them and puts them in a day.
 - `src/sites/submitfolder/` — submitfolder.org, shared by Sahara (Fruit X) and Internet Ruminator (GlassPanes).
@@ -83,12 +83,12 @@ npm run build       # production build
 npm run dev         # then, in another terminal:
 npm run visual      # screenshots of both OSes vs tests/visual/baseline
 npm run voxel       # only after touching src/voxel, tools/voxel or a Graphical game's places
-npm run loud        # only after touching Gavel's sounds or the weather's
+npm run loud        # only after touching Gavel's or Flyby's sounds, or the weather's
 ```
 
 - `npm run visual:update` rewrites **every** baseline. Afterwards, restore the ones you didn't mean to change with `git checkout -- <files>` so the diff only holds intended changes.
 - `ONLY=fruitx npm run visual` and `ONLY=glasspanes npm run visual` can run at the same time, which halves the wait.
-- `npm run visual` hides Crawford's 3D picture, so after changing anything visible in a Graphical game, take pictures inside it: `docs/testing-graphical-games.md`.
+- `npm run visual` hides every Graphical game's 3D picture, so after changing anything visible in a Graphical game, take pictures inside it: `docs/testing-graphical-games.md`.
 - Restart `npm run dev` before `npm run visual` or any scripted browser test if you edited source while it was running.
 - Also click through the change in a real browser (Playwright is preinstalled; `require('playwright')`). The dev build exposes `window.__fx` (Fruit X) and `window.__gp` (GlassPanes) for scripted menu smoke tests.
 - Report honestly: if something wasn't verified, say so.

@@ -5,7 +5,7 @@ The first Graphical game. Complete, people included. How it came to be: [graphic
 > **Three things to know before touching it**
 > 1. **Everyone in it is made by the [Character Engine](character-engine.md).** Guests come from each day's file in plain words, are used for one night and never return. The staff are permanent. Strangers fill the lounge. Who is who: `src/games/crawford/people/index.ts`.
 > 2. **The look is modern new money.** Smoked oak, bronze, dark stone, bouclé, hidden light, empty space. The first version had walnut panelling, gilt and leather, and the owner turned it down: *"it's more 2000s than a 2026 game."*
-> 3. **It's in the released lineup,** and has been on `main` since pull request 5. Nobody can play it on the web yet, because [the site itself isn't switched on](roadmap.md#stage-6-launch).
+> 3. **It's in the released lineup,** and has been on `main` since pull request 5. The site it's published on [is an alpha](roadmap.md#stage-6-launch).
 
 ---
 

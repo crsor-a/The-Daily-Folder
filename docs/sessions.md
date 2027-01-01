@@ -4,6 +4,18 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-26: Flyby's documentation finished, and the site switched on
+
+**Done:** every page that mentions Flyby was read against the code. Added: [its lessons](game-classes.md#what-flyby-taught-us), its part of [the story](graphical-history.md), and in [flyby-plan.md](flyby-plan.md) stopping and coming back, saving, sounds, reduced motion, all of its files, tools and tests, and pictures. Corrected: how long its two films are, what `npm run loud` covers, and that three games use the Graphical look, not one. The README didn't mention Flyby at all.
+
+**The site:** [the address](https://crsor-a.github.io/The-Daily-Folder/) was blank because Pages was publishing the source code instead of the built game. The owner fixed the setting and the deploy finished. [The setting to never pick](decisions.md#deploying).
+
+**Next:** the owner plays Flyby. Then the fourth Graphical game, which isn't picked yet.
+
+**Not checked:** the live address itself, which can't be reached from the building computer. The same build was opened locally and worked. No code changed.
+
+---
+
 ## 2026-12-25: Flyby built
 
 **Done:** the third Graphical game, from the owner's idea to the finish page: Lake Willow, the car, the walk, the dock, the swarm, fifteen banners from morning to midnight, the fish and the drive home. It has fourteen days of banners, a page of its own (`/flyby.html`), an icon and a window in both computers, Help, scoring, a language for writing days ([writing-a-flyby.md](writing-a-flyby.md)) and a script that plays it (`npm run play:flyby`). How it works is in [flyby-plan.md](flyby-plan.md#the-code).
