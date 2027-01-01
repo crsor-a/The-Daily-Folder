@@ -33,7 +33,7 @@ const part = (a: number, b: number, x: number) => Math.min(1, Math.max(0, (x - a
 export class FilmSet {
   readonly reel = new Reel(); /** Everything that carries on whether or not a scene is skipped: people in the street, cars. */ readonly life = new Reel(); readonly rig: Rig; readonly eye: Eye; readonly cast: Cast<Who>; readonly sound: Sound; readonly looks: Map<string, Look>;
   /** Where the camera is. */ here: Place | null = null; where: Where | null = null; day = 0; hour = 8.67; last: Shot = heading([0, 1.6, 0], 0, 0, 45);
-  folder: Loose | null = null; shut: Loose | null = null; /** Whether the folder's words are on it. */ reading = false; /** How far they have come up, 0 to 1. */ private ink = 0;
+  folder: Loose | null = null; shut: Loose | null = null; /** Whether the folder's words are on it. */ reading = false; private inked = false;
   private asked = new Map<Where, Promise<Place | null>>(); private places = new Map<Where, Place>(); private view: 'rig' | 'eye' | ((dt: number) => Shot) = 'rig'; private stops: (() => void)[] = []; private each = new Set<(dt: number, t: number) => void>(); private loose = new Set<Loose>(); private laid: Laid[] = []; gone = false; private paper: Screen | null = null; private studio = openStudio(); private dimmed = false;
 
   constructor(readonly world: World, readonly o: SetOptions) {
@@ -126,7 +126,7 @@ export class FilmSet {
   private tick(t: number, dt: number) {
     if (this.gone || !this.here) return; this.reel.tick(dt); this.life.tick(dt); this.each.forEach((f) => f(dt, t)); this.cast.tick(dt); this.loose.forEach((l) => l.tick()); this.here.tick(t, dt); if (this.where) this.air.get(this.where)?.tick(t);
     const s = this.view === 'rig' ? this.rig.view : this.view === 'eye' ? this.eye.tick(dt, this.world.camera.aspect) : this.view(dt); if (this.view !== 'rig') this.rig.view = s; this.last = s; this.rig.frame(s, t);
-    const el = this.o.page(); if (el && this.paper) { this.ink = this.reading ? Math.min(1, this.ink + dt / 0.22) : 0; el.style.opacity = this.ink < 1 ? this.ink.toFixed(3) : ''; layOver(el, this.paper, this.world.camera, this.world.canvas, this.reading, 0, 0.0004); }
+    const el = this.o.page(); if (el && this.paper) { layOver(el, this.paper, this.world.camera, this.world.canvas, this.reading, 0, 0.0004); if (this.reading && !this.inked && !this.calm) el.animate({ opacity: [0, 1] }, 220); this.inked = this.reading; }   // the browser runs the fade, so it ends even if the picture is paused
     if (this.here.dirty) { const p = this.here; p.dirty = false; queueMicrotask(() => { if (!this.gone && p === this.here) p.shine(256, 1); }); }
   }
   /** Runs a scene. Whatever goes wrong inside one, the case goes on. */
