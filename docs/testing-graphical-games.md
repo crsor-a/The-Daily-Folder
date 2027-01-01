@@ -150,3 +150,11 @@ npm run play:flyby -- shots "n=10&weather=snow"  # from the eleventh banner, in 
 It clicks and types what a player would, and leaves pictures of the films and the banners. The film runs in even steps, but a banner is up for fifteen real seconds, so it flies at its real speed and the clock waits while a picture is taken. `SKIP=2` skips every film after two seconds, `CALM=1` asks for reduced motion, and the rest is at the top of `scripts/play-flyby.mjs`.
 
 **Don't edit anything under `src/` while it plays.** The page reloads in the middle, and the pictures go blank.
+
+## Looking in Firefox
+
+Chromium isn't enough: Firefox draws pages with a different engine, and Gavel's folder was unreadable there while every check passed.
+
+1. **Get it.** On a computer without one, the `conda-forge` packages `firefox` and `geckodriver` work, driven by `selenium`. Keep them outside the project.
+2. **Give it a screen and the graphics-card path.** Run it inside `Xvfb`, not headless, with Mesa's software drivers (`LIBGL_ALWAYS_SOFTWARE=1`) and these preferences on: `webgl.force-enabled`, `gfx.webrender.all`, `layers.acceleration.force-enabled`, `gfx.x11-egl.force-enabled`. With `gfx.webrender.software` on instead, the fault we were looking for disappears.
+3. **Photograph the screen,** for example with Pillow's `ImageGrab.grab(xdisplay=':77')`. Selenium's `save_screenshot` draws the page again and hides faults.

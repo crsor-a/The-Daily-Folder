@@ -92,6 +92,9 @@ The example to copy, every hint and method, and what to check are in **[environm
 - **Minimized windows stay loaded,** so loops and timers keep going. Pause them yourself. (`WorldView` stops its own drawing and sound, not your timers.)
 - **A drawn picture vanishes when copied.** Minimizing photographs the window, and a WebGL canvas comes out blank unless it draws again first. The shared world handles it; a canvas of your own must too.
 - **Our test browser draws 3D in software,** at a few frames a second. It can prove a scene works and take pictures. It can't tell you whether it's smooth.
+- **Firefox chops up words drawn in perspective.** When a page of HTML is laid over the picture at a slant (`layOver`), Firefox on a graphics card draws only slivers of each letter, worse further down the page. Gavel's folder couldn't be read at all. Read things square on with `readShot`, and keep the words hidden until the camera stops. `tests/screens.test.ts` checks the arithmetic.
+- **Firefox's own screenshots don't show that.** They draw the page again another way, and it comes out perfect. Photograph the screen instead: [how](testing-graphical-games.md#looking-in-firefox).
+- **Something that finishes late can still act.** `cutTo` stops waiting for its last argument after 30 seconds, but the work goes on. Check that it's still wanted before moving the camera.
 - **Old buttons outlive their screen.** After `setState` from a timer, the previous buttons stay clickable until React draws, which is long on a slow computer. Crawford lost its tablet for a whole minute that way. Use `useScreens` from `src/voxel/`, and check `on('…')` first in every click. Play through once with the processor swamped.
 - **Global shortcuts listen on the window.** Call `stopPropagation` on keys your game uses.
 - **Pick files by name in scripts,** not by position.

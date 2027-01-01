@@ -138,7 +138,9 @@ export class Court {
   }
   face() { return this.face_; }
   async order() {
-    const s = this.s; const ok = s.where === 'court' && !s.atPage; if (!ok || !this.face_) { await s.cutTo('court', 1, 14.5, () => { this.fill(); s.sit('bench').look(spot([0, 1.5, -10]), 0.7); }, false, async () => { await this.full(); await s.cast.everyone.get(this.everyone('defendant')[0])?.dressed; if (s.where === 'court') { this.portrait(); s.sit('bench').look(spot([0, 1.5, -10]), 0.7); } }); if (s.where !== 'court') return; } s.title('Your ruling', clockOf(14.5)); this.look(spot(BENCH)); s.sound.people(0.12); const e = s.see(); e.look(spot(FOLDER), 0.5); await s.reel.wait(0.9); s.lay(...FOLDER); s.sound.play('folder', 0.6); await s.read(1.2);
+    const s = this.s; const ok = s.where === 'court' && !s.atPage; let late = false;
+    // The dark only waits so long. If everybody turns up after that, the ruling goes ahead without a photograph: the camera is already on the folder
+    if (!ok || !this.face_) { await s.cutTo('court', 1, 14.5, () => { this.fill(); s.sit('bench').look(spot([0, 1.5, -10]), 0.7); }, false, async () => { await this.full(); await s.cast.everyone.get(this.everyone('defendant')[0])?.dressed; if (s.where === 'court' && !late) { this.portrait(); s.sit('bench').look(spot([0, 1.5, -10]), 0.7); } }); late = true; if (s.where !== 'court') return; } s.title('Your ruling', clockOf(14.5)); this.look(spot(BENCH)); s.sound.people(0.12); const e = s.see(); e.look(spot(FOLDER), 0.5); await s.reel.wait(0.9); s.lay(...FOLDER); s.sound.play('folder', 0.6); await s.read(1.2);
   }
   async rise() {
     const s = this.s; if (s.where !== 'court') await s.cutTo('court', 1, 14.75, () => { this.fill(); s.sit('bench'); }, false, this.full); if (s.where !== 'court') return; s.reading = false; s.lay(...FOLDER, false); const e = s.see(); e.look(spot([0, 1.5, -11]), 0.6).lean(48); void e.shift([0, 2.5, -0.02], 1.2); s.sound.play('rise'); this.room?.mood('state', 'stand'); this.room?.mood('defence', 'stand'); this.up(true); this.look(spot(BENCH)); s.sound.people(0.05); await s.reel.wait(1.5);

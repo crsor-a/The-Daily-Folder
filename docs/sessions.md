@@ -4,6 +4,20 @@ Newest entry at the top. At the end of every chat that changed something, add an
 
 ---
 
+## 2026-12-31: Gavel's folder can be read in Firefox
+
+**Done:** the owner found the folder's words unreadable in a Firefox-type browser. Two faults, both fixed:
+- **The folder was seen at a slant,** and Firefox draws only slivers of words in perspective. It's now read from straight above, which also makes the words bigger.
+- **The ruling could be taken away again.** If the courtroom needed more than 30 seconds to load, the defendant's photograph was taken after the folder had opened, and the camera stayed up at the bench. A late photograph is now left out.
+
+**Checked:** the cover, the evidence and the ruling page in Firefox 162, before and after, photographed off the screen; types, unit tests, the build and every reference screenshot. Crawford's desk in Firefox too.
+
+**Not checked:** a real graphics card, Safari, Flyby in Firefox, and Crawford's tablet while the camera is still moving towards it (it's read square on, so it should be fine once it stops).
+
+**Next:** go through all three Graphical games in Firefox. [How to look](testing-graphical-games.md#looking-in-firefox).
+
+---
+
 ## 2026-12-26: Flyby's documentation finished, and the site switched on
 
 **Done:** every page that mentions Flyby was read against the code. Added: [its lessons](game-classes.md#what-flyby-taught-us), its part of [the story](graphical-history.md), and in [flyby-plan.md](flyby-plan.md) stopping and coming back, saving, sounds, reduced motion, all of its files, tools and tests, and pictures. Corrected: how long its two films are, what `npm run loud` covers, and that three games use the Graphical look, not one. The README didn't mention Flyby at all.

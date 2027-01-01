@@ -24,8 +24,6 @@ export type Who = { id: string }; export type Walker = Person<Who>;
 export type Mark = [number, number, number, number];
 export interface SetOptions { c: GavelCase; base: string; calm: boolean; sounds: () => boolean; page: () => HTMLElement | null; dark: (on: boolean) => void; place: (where: string, when: string) => void }
 export const RAD = Math.PI / 180, turn = (m: Mark) => m[3] * RAD, at = (m: Mark | P3): P3 => [m[0], m[1], m[2]];
-/** How far the reading camera leans back from straight above the folder, in degrees: enough to feel like a desk, not enough to make a line hard to read. */
-const LEAN = 9;
 /** How thick the air is where the sun comes in. */
 const HAZE: Partial<Record<Where, number>> = { office: 0.9, hall: 1.1, court: 0.65, glass: 0.45 };
 /** How much brighter the picture is taken under a grey sky, in stops: there are faces to see. A storm gets half as much again. */
@@ -35,7 +33,7 @@ const part = (a: number, b: number, x: number) => Math.min(1, Math.max(0, (x - a
 export class FilmSet {
   readonly reel = new Reel(); /** Everything that carries on whether or not a scene is skipped: people in the street, cars. */ readonly life = new Reel(); readonly rig: Rig; readonly eye: Eye; readonly cast: Cast<Who>; readonly sound: Sound; readonly looks: Map<string, Look>;
   /** Where the camera is. */ here: Place | null = null; where: Where | null = null; day = 0; hour = 8.67; last: Shot = heading([0, 1.6, 0], 0, 0, 45);
-  folder: Loose | null = null; shut: Loose | null = null; /** Whether the folder's words are on it. */ reading = false;
+  folder: Loose | null = null; shut: Loose | null = null; /** Whether the folder's words are on it. */ reading = false; /** How far they have come up, 0 to 1. */ private ink = 0;
   private asked = new Map<Where, Promise<Place | null>>(); private places = new Map<Where, Place>(); private view: 'rig' | 'eye' | ((dt: number) => Shot) = 'rig'; private stops: (() => void)[] = []; private each = new Set<(dt: number, t: number) => void>(); private loose = new Set<Loose>(); private laid: Laid[] = []; gone = false; private paper: Screen | null = null; private studio = openStudio(); private dimmed = false;
 
   constructor(readonly world: World, readonly o: SetOptions) {
@@ -98,9 +96,10 @@ export class FilmSet {
   // ————— the folder —————
   /** Puts the open folder somewhere: the middle of its back. */
   lay(x: number, y: number, z: number, open = true) { const [a, b] = open ? [this.folder, this.shut] : [this.shut, this.folder]; b?.into(null); if (!a || !this.here) return; a.into(this.here).put(x, y, z); const h = a.room.head as unknown as { lies: number; page?: [number, number] }; if (open) this.paper = { at: [x, y + h.lies, z], turn: 0, tilt: 0, size: h.page ?? [0.78, 0.4826] } as unknown as Screen; }
-  private pageShot(): Shot { const s = this.paper!, w = readShot(s, this.world.camera.aspect, 40, [0.96, 0.93]), a = this.calm ? 0 : LEAN * RAD, d = w.p.y - s.at[1], c = new THREE.Vector3(...(s.at as P3)), p = c.clone().add(new THREE.Vector3(0, Math.cos(a), Math.sin(a)).multiplyScalar(d * (1 + a * 0.12))); return { p, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(p, c, new THREE.Vector3(0, 0, -1))), fov: 40, wide: 0, sway: 0 }; }
-  /** Leans over the folder until it can be read, and holds still there. */
-  async read(seconds = 1.1) { if (!this.paper) return; if (seconds > 0) { this.reading = seconds < 1.6; await this.glide(this.pageShot(), seconds); } this.reading = true; this.view = () => this.pageShot(); }
+  /** Straight above the folder, never at a slant: Firefox chops up words that are drawn in perspective (docs/building-games.md). */
+  private pageShot(): Shot { return readShot(this.paper!, this.world.camera.aspect, 40, [0.96, 0.93]); }
+  /** Leans over the folder until it can be read, and holds still there. The words come up once it has stopped. */
+  async read(seconds = 1.1) { if (!this.paper) return; if (seconds > 0) { this.reading = false; await this.glide(this.pageShot(), seconds); } this.reading = true; this.view = () => this.pageShot(); }
   get atPage() { return this.reading && typeof this.view === 'function'; }
 
   // ————— people —————
@@ -127,7 +126,7 @@ export class FilmSet {
   private tick(t: number, dt: number) {
     if (this.gone || !this.here) return; this.reel.tick(dt); this.life.tick(dt); this.each.forEach((f) => f(dt, t)); this.cast.tick(dt); this.loose.forEach((l) => l.tick()); this.here.tick(t, dt); if (this.where) this.air.get(this.where)?.tick(t);
     const s = this.view === 'rig' ? this.rig.view : this.view === 'eye' ? this.eye.tick(dt, this.world.camera.aspect) : this.view(dt); if (this.view !== 'rig') this.rig.view = s; this.last = s; this.rig.frame(s, t);
-    const el = this.o.page(); if (el && this.paper) layOver(el, this.paper, this.world.camera, this.world.canvas, this.reading, 0, 0.0004);
+    const el = this.o.page(); if (el && this.paper) { this.ink = this.reading ? Math.min(1, this.ink + dt / 0.22) : 0; el.style.opacity = this.ink < 1 ? this.ink.toFixed(3) : ''; layOver(el, this.paper, this.world.camera, this.world.canvas, this.reading, 0, 0.0004); }
     if (this.here.dirty) { const p = this.here; p.dirty = false; queueMicrotask(() => { if (!this.gone && p === this.here) p.shine(256, 1); }); }
   }
   /** Runs a scene. Whatever goes wrong inside one, the case goes on. */

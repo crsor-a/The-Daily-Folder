@@ -182,6 +182,7 @@ The plan: [gavel-plan.md](gavel-plan.md). All from the owner, 2026-12-23.
 | The courthouse | A free-standing building with steps, columns and a tower (owner: "It's beautiful"). Dark stone, cool inside, warm lamps |
 | Where the witness stands | Standing, in the box beside the bench. You lean to your left to see them past your lamp |
 | Close-ups in the hearing | The camera never leaves the bench while people speak. It leans in instead, like a person paying attention |
+| Reading the folder (2026-12-31) | From straight above, and the words come up once the camera has stopped. It used to lean back nine degrees, and Firefox couldn't draw the words ([why](building-games.md#traps-we-already-hit)). |
 | Your own body | A sleeve, a cuff and a hand, in one medium skin tone for everybody. No ring, no polish, no face, ever |
 | Who fills the room | Everybody in the case and the eight strangers nearest the aisle are full people. The rest are one crowd drawn together, for 6 metres and further |
 | How the verdict is shown | One shot from above with both halves in it, then the defendant, then the family. The same length for guilty and not guilty |
